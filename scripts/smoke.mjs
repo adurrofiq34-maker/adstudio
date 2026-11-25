@@ -27,7 +27,13 @@ try {
     canvas.getContext('2d').fillRect(0, 0, 4, 4);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await page.evaluate(() => setCharacterMode('manual'));
+  await page.evaluate(() => { goToStep(2); setCharacterMode('manual'); });
+  assert.equal(await page.locator('#manual-upload-note').isVisible(), true, 'panduan mode manual tampil');
+  assert.equal(await page.locator('#manual-prompt-list > div').count(), 4, '4 prompt pose manual');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di mode manual');
+  const { prompts, sheet } = await page.evaluate(() => ({ prompts: buildManualPosePrompts(), sheet: document.getElementById('character-sheet-text').value.trim() }));
+  assert.ok(sheet && prompts[0].includes(sheet), 'prompt 01 memuat character sheet');
+  assert.ok(prompts.slice(1).every(p => p.startsWith('Using the exact same person')), 'prompt 02-04 menjaga wajah');
   for (let pose = 0; pose < 4; pose++) {
     await page.locator(`#manual-pose-${pose}`).setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
     await page.waitForFunction(expected => getActiveProject().character.images.length === expected, pose + 1);
