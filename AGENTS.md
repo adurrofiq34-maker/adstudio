@@ -1,0 +1,68 @@
+# AGENTS.md — Panduan Pengembangan Studio Video Realistis (Commercial Edition)
+
+Dokumen ini adalah instruksi permanen untuk AI Coding Agent (OpenAI Codex, Claude Code, Cursor, dll.) saat memodifikasi atau mengembangkan repositori ini menjadi **produk digital siap jual**.
+
+## 1. Identitas & Model Bisnis Produk Digital
+
+* **Nama Aplikasi:** Studio Video Realistis
+* **Model Distribusi:** Produk Digital Komersial berbasis **BYOK (Bring Your Own Key)** dan *Client-Side First* (tanpa biaya server bulanan bagi penjual). Pembeli menggunakan API Key mereka sendiri (DeepSeek / Google Gemini) yang disimpan lokal di browser mereka.
+* **Arsitektur:** Single-file web application (`index.html`) menggunakan Vanilla JavaScript dan Tailwind CSS (CDN), atau struktur statis ringan yang mudah di-deploy ke Vercel, Netlify, Cloudflare Pages, maupun dibagikan sebagai paket HTML mandiri.
+* **Tujuan:** Meja kerja persiapan aset iklan AI (karakter konsisten, naskah 30 detik, storyboard lembar naskah film) sebelum pengguna me-render videonya sendiri secara manual di Google Flow.
+* **Batasan Mutlak (Dilarang Keras):**
+  * JANGAN menambahkan API video generator (Veo, fal.ai, Runway, Kling, dll.) di dalam aplikasi.
+  * JANGAN menambahkan klaim penghasilan, janji hasil instan, atau testimoni palsu di halaman aplikasi maupun materi bantuan.
+  * JANGAN menanamkan (*hardcode*) API Key milik developer/penjual di dalam kode sumber.
+
+## 2. Standar Kualitas Produk Komersial (Wajib Diterapkan di Codex)
+
+Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak tiket komplain:
+
+### A. Sistem BYOK (Bring Your Own Key) & Pengaturan API Mandiri
+* Sediakan tombol **"Pengaturan API"** yang jelas di header dengan indikator status (misal: *API Terhubung* / *Belum Diatur*).
+* Simpan kunci di `localStorage` perangkat pembeli dengan opsi tombol **"Uji Koneksi"** dan **"Hapus Kunci"**.
+* **Multi-Provider Cerdas:**
+  * **Teks (Langkah 4 Naskah & Langkah 5 Storyboard):** Wajib mendukung **DeepSeek API** (`https://api.deepseek.com/chat/completions`, model `deepseek-chat`) DAN **Google Gemini API** (`gemini-3-flash-preview`) agar pembeli bebas memilih penyedia yang paling murah/nyaman bagi mereka.
+  * **Gambar (Langkah 2 Karakter 4 Pose):** Menggunakan **Google Gemini Image API** (`gemini-3.1-flash-image`), sekaligus menyediakan mode alternatif **"Unggah Karakter Manual"** (4 slot unggah gambar) bagi pembeli yang hanya memiliki API Key DeepSeek atau ingin memakai gambar dari luar.
+
+### B. Penanganan Error Ramah Pemula (Zero Jargon Teknis)
+* Pembeli produk digital sering kali bukan orang teknis. Dilarang menampilkan pesan error mentah seperti `HTTP 401`, `429 Quota Exceeded`, atau `Failed to fetch` langsung ke layar.
+* Terjemahkan semua error API ke Bahasa Indonesia yang solutif:
+  * *Kunci salah / kosong (401/403):* "API Key belum diisi atau tidak valid. Klik Pengaturan API di pojok kanan atas untuk memeriksa kembali."
+  * *Kuota habis / terlalu cepat (429):* "Batas pemakaian API sementara tercapai. Tunggu 1 menit lalu coba klik lagi, atau periksa saldo kredit di akun AI kamu."
+  * *Koneksi terputus:* "Koneksi internet terganggu. Tenang, draf ketikanmu sudah tersimpan otomatis."
+
+### C. Keamanan Data Pembeli (Backup & Restore)
+* Karena data disimpan di `localStorage`, sediakan fitur **Ekspor Backup (.json)** dan **Impor Backup (.json)** di dalam panel *Proyek Tersimpan* agar pembeli tidak kehilangan puluhan proyek saat ganti HP atau membersihkan cache browser.
+
+### D. Panduan Cepat Mandiri (In-App Onboarding)
+* Sediakan modal/laci **"Panduan & Cara Dapat API Key"** yang berisi langkah singkat cara mendapatkan API Key DeepSeek maupun Google AI Studio (gratis/berbayar), sehingga pembeli tidak bingung saat pertama kali membuka produk setelah membeli.
+
+## 3. Standar Desain Wajib (Impeccable, TasteSkill, UI/UX Pro Max & Gemini Frontend Design)
+
+### A. Arah Kreatif & Palet Warna
+* **Estetika:** Meja kerja editorial hangat (kertas krem, tinta arang, stabilo lime). Terasa seperti alat kerja kreator premium, bukan template SaaS gratisan.
+* **Warna Wajib:**
+  * Latar utama: `#F7F5EE` (krem kertas hangat)
+  * Kartu / permukaan: `#FDFCF8` (putih tulang bertint krem)
+  * Latar redup / sekunder: `#ECE8DC`
+  * Tinta utama: `#181815` (JANGAN gunakan hitam murni `#000000` atau putih murni `#FFFFFF`)
+  * Aksen tunggal: `#D3F94F` (stabilo lime, maksimal 10% luas layar)
+* **Signature Visual Element:** Storyboard di Langkah 5 WAJIB mempertahankan tampilan **Lembar Naskah Film** (nomor scene raksasa `01`–`04` + strip perforasi film vertikal), bukan grid kartu identik yang berulang.
+
+### B. Tipografi & Copywriting
+* **Pasangan Font:** Display/Judul menggunakan `Fraunces` (tracking `-0.03em`), teks isi menggunakan `Plus Jakarta Sans`. Dilarang mengganti ke Inter, Roboto, atau Arial.
+* **Sentence Case:** Semua label formulir, tombol, dan subjudul wajib menggunakan *Sentence case*. Dilarang menggunakan *ALL CAPS* dengan spasi huruf renggang.
+* **Tanpa Eyebrow/Kicker:** Langsung buka setiap bagian dengan heading utama yang jelas dan bermanfaat.
+* **Copywriting Jujur:** Bahasa Indonesia lisan kreator yang konkret. Dilarang memakai kata klise AI (*revolusioner, canggih, seamless, elevate, tak tertandingi*) dan dilarang memakai tanda em dash (`—`).
+
+### C. Tata Letak, Aksesibilitas & Gerakan
+* **Larangan Visual:** Dilarang memakai gradien warna, teks bergradien, glassmorphism berlebihan, `border-left` tebal pada kartu, kotak ikon bulat di atas judul, maupun emoji sebagai ikon (gunakan SVG tipis atau teks).
+* **Mobile-First & Thumb-Friendly:** Target sentuh minimal `44x44px` (`48px` untuk tombol utama). Pertahankan bilah navigasi melayang di bawah layar (`#mobile-sticky-bar`) pada viewport `< 768px`.
+* **Gerakan (Motion):** Hanya animasikan `transform` dan `opacity` dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)` berdurasi `180ms–220ms`. Hormati `prefers-reduced-motion`.
+
+## 4. Checklist Sebelum Rilis ke Pembeli
+Setiap kali Codex menyelesaikan fitur baru, pastikan 4 hal ini terpenuhi:
+1. Semua tombol berjalan mulus di layar HP (`375px`) tanpa scroll horizontal.
+2. Aplikasi tetap bisa dicoba dari Langkah 1 sampai 6 memakai data contoh **Scripta** meskipun pembeli belum memasukkan API Key.
+3. Tidak ada API Key pribadi yang tertinggal di kode sumber.
+4. Seluruh teks antarmuka memakai Bahasa Indonesia yang konsisten (kecuali *Character Sheet* dan *Prompt Visual* yang memang harus Bahasa Inggris untuk Google Flow).

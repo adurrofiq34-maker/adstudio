@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Video Realistis - Meja Kerja Produksi Konten AI</title>
+  
+  <!-- Google Fonts: Fraunces (Display Serif) & Plus Jakarta Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F5EE',       /* Krem kertas hangat */
+            paperCard: '#FDFCF8',   /* Putih tulang bertint krem */
+            paperMuted: '#ECE8DC',  /* Krem redup untuk latar sekunder */
+            ink: '#181815',         /* Tinta arang gelap (bukan hitam murni) */
+            inkMuted: '#58564E',    /* Abu-abu hangat untuk teks sekunder */
+            borderWarm: '#DCD7C9',  /* Garis batas kertas */
+            limeAccent: '#D3F94F',  /* Stabilo lime (maks 10% permukaan) */
+            limeHover: '#C2EB38',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            'card': '16px',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Pengaturan Dasar & Anti AI Slop Rules */
+    :root {
+      --bg-paper: #F7F5EE;
+      --bg-card: #FDFCF8;
+      --bg-muted: #ECE8DC;
+      --text-ink: #181815;
+      --text-muted: #58564E;
+      --border-warm: #DCD7C9;
+      --accent-lime: #D3F94F;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Fraunces', serif;
+      letter-spacing: -0.03em;
+    }
+
+    /* Fokus aksesibilitas yang tegas */
+    *:focus-visible {
+      outline: 2px solid #181815;
+      outline-offset: 2px;
+    }
+
+    /* Transisi terkalibrasi (140ms-240ms, cubic-bezier(0.22, 1, 0.36, 1), hanya transform & opacity) */
+    .btn-transition {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-transition:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes stepReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-animate {
+      animation: stepReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-transition,
+      .step-animate {
+        transition: none;
+        animation: none;
+      }
+    }
+
+    /* Lembar Naskah Film (Film Strip Storyboard) */
+    .film-strip-container {
+      border-top: 2px solid #181815;
+      border-bottom: 2px solid #181815;
+      position: relative;
+    }
+
+    .film-sprocket-col {
+      background-image: radial-gradient(#181815 2px, transparent 2.5px);
+      background-size: 14px 24px;
+      background-position: center top;
+    }
+
+    /* Stabilo Lime Marker Effect */
+    .lime-highlight {
+      background-color: #D3F94F;
+      padding: 0.1em 0.35em;
+      border-radius: 6px;
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F5EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9C3B2;
+      border-radius: 9999px;
+    }
+
+    /* Sembunyikan scrollbar di navigasi horizontal HP tapi tetap bisa digeser */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ruang aman bawah untuk sticky bar di HP */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: 84px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#D3F94F] selection:text-[#181815]">
+
+  <!-- Toast / Message Box (Pengganti alert) -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Header & Navigasi Meja Kerja -->
+  <header class="border-b border-borderWarm bg-paper/95 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Ikon SVG sederhana: Bingkai Film -->
+        <div class="w-9 h-9 rounded-full bg-ink text-paperCard flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+            <line x1="7" y1="2" x2="7" y2="22"></line>
+            <line x1="17" y1="2" x2="17" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="2" y1="7" x2="7" y2="7"></line>
+            <line x1="2" y1="17" x2="7" y2="17"></line>
+            <line x1="17" y1="17" x2="22" y2="17"></line>
+            <line x1="17" y1="7" x2="22" y2="7"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-lg sm:text-xl tracking-tight truncate">Studio Video Realistis</span>
+            <span class="hidden sm:inline-block text-xs text-inkMuted truncate max-w-[200px]" id="active-project-label">
+              Proyek: Scripta
+            </span>
+          </div>
+          <span class="text-xs text-inkMuted block truncate">Meja persiapan naskah dan karakter untuk Google Flow</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex items-center gap-1.5">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Proyek (<span id="project-count">1</span>)</span>
+        </button>
+        <button type="button" onclick="createNewProject()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-ink text-paperCard text-xs sm:text-sm font-semibold hover:opacity-90 btn-transition">
+          + Baru
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar 6 Langkah (Auto-scroll di HP, grid rapi di Desktop) -->
+    <nav aria-label="Tahapan produksi video" id="stepper-scroll-container" class="bg-paperMuted/80 border-t border-borderWarm overflow-x-auto no-scrollbar scroll-smooth">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center md:justify-between gap-1.5 w-max md:w-full" id="stepper-nav">
+        <!-- Diisi oleh JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-11">
+    
+    <!-- ==================== LANGKAH 1: PRODUK (Layout Editorial Asimetris) ==================== -->
+    <section id="step-1" class="step-section step-animate">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-start">
+        
+        <!-- Kolom Kiri (5 kolom): Pengantar Editorial langsung ke Judul Manfaat -->
+        <div class="lg:col-span-5 space-y-5">
+          <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] text-ink">
+            Siapkan bahan video iklan tanpa kamera, <span class="lime-highlight">langsung jadi</span> di meja kerja.
+          </h1>
+          <p class="text-inkMuted text-base max-w-[65ch]">
+            Aplikasi ini meracik wajah karakter yang konsisten, menulis naskah 30 detik bergaya obrolan jujur, dan menyusun prompt per adegan. Setelah siap, bawa bahannya ke Google Flow untuk di-render menjadi video.
+          </p>
+
+          <!-- Kartu Catatan Meja Kerja -->
+          <div class="p-5 rounded-card bg-paperMuted border border-borderWarm space-y-3.5">
+            <h2 class="font-display font-bold text-lg text-ink">Mulai cepat dengan contoh Scripta</h2>
+            <p class="text-sm text-inkMuted max-w-[65ch]">
+              Formulir di samping sudah terisi data produk <strong>Scripta</strong> agar kamu bisa langsung mencoba alurnya dari awal sampai akhir, atau ganti dengan produk jualanmu sendiri.
+            </p>
+            <div class="pt-1 flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="fillExampleScripta()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paper btn-transition">
+                Muat contoh Scripta
+              </button>
+              <button type="button" onclick="clearProductForm()" class="min-h-[44px] px-3 py-2 rounded-full text-xs font-medium text-inkMuted hover:text-ink underline">
+                Kosongkan formulir
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (7 kolom): Formulir Produk -->
+        <div class="lg:col-span-7 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-8 shadow-xs">
+          <div class="border-b border-borderWarm pb-4 mb-6">
+            <h2 class="text-xl sm:text-2xl font-bold">Ceritakan produk yang dipromosikan</h2>
+            <p class="text-sm text-inkMuted mt-1">Tulis singkat dan jujur seperti menjelaskan produk ke teman dekat.</p>
+          </div>
+
+          <form id="product-form" class="space-y-5" onsubmit="event.preventDefault(); goToStep(2);">
+            <div>
+              <label for="prod-name" class="block text-sm font-semibold mb-1.5">Nama produk</label>
+              <input type="text" id="prod-name" required
+                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                placeholder="Contoh: Scripta, Serum Wajah Cerah, Kopi Susu">
+            </div>
+
+            <div>
+              <label for="prod-benefit" class="block text-sm font-semibold mb-1.5">Manfaat utama (1 kalimat)</label>
+              <input type="text" id="prod-benefit" required
+                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                placeholder="Apa hasil paling terasa bagi pembeli?">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="prod-price" class="block text-sm font-semibold mb-1.5">Harga</label>
+                <input type="text" id="prod-price" required
+                  class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                  placeholder="Contoh: Rp 39.000 per bulan">
+              </div>
+              <div>
+                <label for="prod-audience" class="block text-sm font-semibold mb-1.5">Target pembeli</label>
+                <input type="text" id="prod-audience" required
+                  class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                  placeholder="Siapa yang paling butuh produk ini?">
+              </div>
+            </div>
+
+            <div>
+              <label for="prod-problem" class="block text-sm font-semibold mb-1.5">Masalah yang diselesaikan produk (1 kalimat)</label>
+              <textarea id="prod-problem" rows="3" required
+                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                placeholder="Keluhan sehari-hari sebelum memakai produk ini"></textarea>
+            </div>
+
+            <!-- Tombol Desktop -->
+            <div class="hidden md:flex pt-3 items-center justify-end">
+              <button type="submit" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+                <span>Lanjut ke Karakter</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 2: KARAKTER ==================== -->
+    <section id="step-2" class="step-section hidden space-y-7 sm:space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-borderWarm pb-5">
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-bold">Casting karakter yang konsisten</h1>
+          <p class="text-inkMuted text-base max-w-[65ch] mt-1.5">
+            Atur penampilan pemeran iklanmu. Sistem membuat 4 sudut pengambilan gambar dari wajah yang sama beserta deskripsi bahasa Inggris untuk dikunci di semua adegan.
+          </p>
+        </div>
+        <button type="button" onclick="toggleCharacterLibraryModal()" class="min-h-[46px] px-5 py-2.5 rounded-full bg-paperCard border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition self-start md:self-auto shrink-0">
+          Perpustakaan karakter (<span id="char-lib-count">0</span>)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <!-- Panel Kiri (5 col): Pengaturan Ciri Fisik -->
+        <div class="lg:col-span-5 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
+          <h2 class="text-xl font-bold">Ciri fisik dan latar</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="char-gender" class="block text-sm font-semibold text-ink mb-1.5">Jenis kelamin</label>
+              <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                <option value="Perempuan">Perempuan</option>
+                <option value="Laki-laki">Laki-laki</option>
+              </select>
+            </div>
+            <div>
+              <label for="char-age" class="block text-sm font-semibold text-ink mb-1.5">Rentang usia</label>
+              <select id="char-age" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                <option value="Awal 20-an">Awal 20-an (20-24)</option>
+                <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
+                <option value="30-an">30-an (30-39)</option>
+                <option value="40-an">40-an (40-49)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="char-style" class="block text-sm font-semibold text-ink mb-1.5">Gaya pembawaan</label>
+              <select id="char-style" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                <option value="Kasual" selected>Kasual</option>
+                <option value="Profesional">Profesional</option>
+                <option value="Gen Z">Gen Z</option>
+                <option value="Ibu rumah tangga">Ibu rumah tangga</option>
+              </select>
+            </div>
+            <div>
+              <label for="char-skin" class="block text-sm font-semibold text-ink mb-1.5">Warna kulit</label>
+              <select id="char-skin" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                <option value="Sawo matang hangat" selected>Sawo matang hangat</option>
+                <option value="Kuning langsat">Kuning langsat</option>
+                <option value="Cokelat manis">Cokelat manis</option>
+                <option value="Putih cerah natural">Putih cerah natural</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="char-ethnicity" class="block text-sm font-semibold text-ink mb-1.5">Etnis atau penampilan lokal</label>
+            <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+          </div>
+
+          <div>
+            <label for="char-hair" class="block text-sm font-semibold text-ink mb-1.5">Rambut atau hijab</label>
+            <input type="text" id="char-hair" oninput="updateCharacterSheetPreview()" value="Rambut hitam sebahu tergerai rapi"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
+              placeholder="Contoh: Hijab pashmina krem, atau rambut pendek ikal">
+          </div>
+
+          <div>
+            <label for="char-outfit" class="block text-sm font-semibold text-ink mb-1.5">Pakaian</label>
+            <input type="text" id="char-outfit" oninput="updateCharacterSheetPreview()" value="Sweater rajut tipis warna krem kasual"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+          </div>
+
+          <div>
+            <label for="char-bg" class="block text-sm font-semibold text-ink mb-1.5">Latar favorit</label>
+            <input type="text" id="char-bg" oninput="updateCharacterSheetPreview()" value="Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+          </div>
+
+          <!-- Unggah Foto Referensi (Opsional) -->
+          <div class="pt-1">
+            <label for="char-ref-upload" class="block text-sm font-semibold text-ink mb-1.5">Foto referensi wajah (opsional)</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="char-ref-upload" class="min-h-[44px] px-4 py-2 rounded-xl bg-paper border border-dashed border-ink text-xs font-semibold cursor-pointer hover:bg-paperMuted flex items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Pilih foto</span>
+              </label>
+              <input type="file" id="char-ref-upload" accept="image/*" class="hidden" onchange="handleReferenceImageUpload(event)">
+              <span id="ref-file-name" class="text-xs text-inkMuted truncate max-w-[180px]">Belum ada foto dipilih</span>
+              <button type="button" id="clear-ref-btn" onclick="clearReferenceImage()" class="hidden min-h-[44px] px-2 text-xs text-red-700 underline">Hapus</button>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[50px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Buat Karakter (4 Variasi)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Kanan (7 col): Hasil 4 Variasi & Character Sheet -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Character Sheet Box -->
+          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold">Character Sheet (Bahasa Inggris)</h3>
+                <p class="text-xs text-inkMuted">Teks pengunci wajah ini otomatis disisipkan ke setiap prompt adegan.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="saveCurrentCharacterToLibrary()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                  Simpan ke perpustakaan
+                </button>
+                <button type="button" onclick="copyTextValue(document.getElementById('character-sheet-text').value, this)" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
+                  Salin sheet
+                </button>
+              </div>
+            </div>
+            <textarea id="character-sheet-text" rows="3" oninput="syncCharacterSheetManual(this.value)"
+              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed"></textarea>
+          </div>
+
+          <!-- Grid 4 Variasi Pose -->
+          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold">Empat variasi pose karakter</h3>
+                <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat Karakter" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
+              </div>
+              <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition self-start sm:self-auto">
+                Unduh semua (4 gambar)
+              </button>
+            </div>
+
+            <div id="character-poses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Langkah 2 (Desktop) -->
+      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+        <button type="button" onclick="goToStep(1)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Produk
+        </button>
+        <button type="button" onclick="goToStep(3)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Lanjut ke Format</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 3: FORMAT ==================== -->
+    <section id="step-3" class="step-section hidden space-y-7 sm:space-y-8">
+      <div class="max-w-2xl">
+        <h1 class="text-2xl sm:text-4xl font-bold">Pilih pendekatan cerita video</h1>
+        <p class="text-inkMuted text-base mt-1.5">
+          Tentukan gaya penyampaian video 30 detik. Pilihan ini mengatur cara karakter berbicara dan sudut kamera di storyboard.
+        </p>
+      </div>
+
+      <!-- Layout Variatif: Tidak Identik (Campuran kartu lebar & ringkas) -->
+      <div id="formats-container" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <!-- Navigasi Bawah Langkah 3 (Desktop) -->
+      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+        <button type="button" onclick="goToStep(2)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Karakter
+        </button>
+        <button type="button" onclick="goToStep(4)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Lanjut ke Naskah</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 4: NASKAH ==================== -->
+    <section id="step-4" class="step-section hidden space-y-7 sm:space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        
+        <!-- Kolom Kiri (4 col): Kontrol & Panduan Struktur -->
+        <div class="lg:col-span-4 space-y-5">
+          <div>
+            <h1 class="text-2xl sm:text-4xl font-bold">Susun naskah bicara 30 detik</h1>
+            <p class="text-inkMuted text-sm mt-2">
+              Ditulis dengan bahasa lisan kreator Indonesia yang natural, bukan bahasa brosur.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+            <button type="button" id="btn-write-script" onclick="generateScriptWithGemini(false)" class="w-full min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>Tulis Naskah</span>
+            </button>
+            <button type="button" id="btn-rewrite-script" onclick="generateScriptWithGemini(true)" class="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-paperCard border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+              Tulis ulang (variasi baru)
+            </button>
+          </div>
+
+          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-3">
+            <h2 class="text-base font-bold">Alur ritme 30 detik</h2>
+            <ul class="text-sm text-inkMuted space-y-2.5">
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-paperMuted text-ink mt-0.5 shrink-0">0-5d</span>
+                <span><strong>Hook:</strong> Kalimat pembuka yang menghentikan scroll tanpa basa-basi.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-paperMuted text-ink mt-0.5 shrink-0">6-22d</span>
+                <span><strong>Isi (2-3 poin):</strong> Cerita masalah nyata dan bagaimana produk membantu.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-paperMuted text-ink mt-0.5 shrink-0">23-30d</span>
+                <span><strong>CTA:</strong> Ajakan ringan komentar kata kunci atau cek link di bio.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (8 col): Editor Naskah -->
+        <div class="lg:col-span-8 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
+            <div>
+              <span class="text-xs font-medium text-inkMuted">Format terpilih:</span>
+              <span id="script-format-badge" class="ml-1.5 text-sm font-bold text-ink">UGC Review</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="word-count-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-paperMuted text-ink">
+                0 kata (patokan ~75 kata)
+              </span>
+              <button type="button" onclick="copyTextValue(document.getElementById('script-editor').value, this)" class="min-h-[44px] px-4 py-2 rounded-full border border-borderWarm text-xs font-semibold hover:bg-paperMuted btn-transition">
+                Salin naskah
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="script-editor" class="sr-only">Editor Naskah Video</label>
+            <textarea id="script-editor" rows="11" oninput="handleScriptEdit(this.value)"
+              class="w-full p-4 rounded-xl bg-paper border border-borderWarm text-ink text-base leading-relaxed focus:border-ink transition"
+              placeholder="Klik tombol 'Tulis Naskah' untuk membuat naskah otomatis dari data produkmu, atau ketik langsung di sini..."></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-inkMuted">
+            <span>Tips: Baca naskah dengan suara keras. Jika terasa kaku, edit langsung di kotak atas.</span>
+            <span id="estimated-duration" class="font-semibold text-ink">Estimasi baca: 0 detik</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Navigasi Bawah Langkah 4 (Desktop) -->
+      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+        <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Format
+        </button>
+        <button type="button" onclick="proceedToStoryboard()" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Pecah ke Storyboard</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 5: STORYBOARD (Lembar Naskah Film) ==================== -->
+    <section id="step-5" class="step-section hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-bold">Lembar naskah film per adegan</h1>
+          <p class="text-inkMuted text-base max-w-[65ch] mt-1.5">
+            Setiap scene berdurasi 8 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-regenerate-storyboard" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted btn-transition">
+            Susun ulang scene
+          </button>
+          <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition">
+            Salin semua prompt
+          </button>
+          <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
+            Unduh Prompt Formula (.txt)
+          </button>
+        </div>
+      </div>
+
+      <!-- Lembar Naskah Film (Signature Visual Element: Nomor scene besar + garis vertikal strip film) -->
+      <div id="storyboard-film-sheet" class="film-strip-container bg-paperCard my-4 rounded-sm overflow-hidden">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <!-- Navigasi Bawah Langkah 5 (Desktop) -->
+      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+        <button type="button" onclick="goToStep(4)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Naskah
+        </button>
+        <button type="button" onclick="goToStep(6)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Lanjut ke Generate di Flow</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 6: GENERATE DI FLOW (SERAH TERIMA) ==================== -->
+    <section id="step-6" class="step-section hidden space-y-7 sm:space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        
+        <!-- Kolom Kiri (7 col): Panduan Bernomor Serah Terima -->
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <h1 class="text-2xl sm:text-4xl font-bold">Bawa bahan produksi ke Google Flow</h1>
+            <p class="text-inkMuted text-base mt-2 max-w-[65ch]">
+              Semua bahan produksi sudah siap di mejamu. Ikuti urutan langkah di bawah untuk merender klip video langsung di akun Google milikmu.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Langkah 1 -->
+            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
+              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">1</span>
+              <div class="space-y-2 flex-1 min-w-0">
+                <h2 class="text-lg font-bold">Unduh paket gambar karakter dari Langkah 2</h2>
+                <p class="text-sm text-inkMuted">Gunakan gambar karakter yang sudah kamu buat sebagai referensi visual di Flow agar wajah tidak berubah antar adegan.</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="downloadAllCharacterImages()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                    Unduh Gambar Karakter
+                  </button>
+                  <button type="button" onclick="goToStep(2)" class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold underline text-inkMuted hover:text-ink">
+                    Lihat di Langkah 2
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
+              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">2</span>
+              <div class="space-y-2 flex-1 min-w-0">
+                <h2 class="text-lg font-bold">Siapkan prompt per scene dari Langkah 5</h2>
+                <p class="text-sm text-inkMuted">Unduh file teks berisi seluruh prompt bahasa Inggris dan dialog bahasa Indonesia untuk memudahkan salin-tempel.</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                    Unduh Prompt Formula (.txt)
+                  </button>
+                  <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                    Salin Semua Prompt
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
+              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-limeAccent border border-ink flex items-center justify-center shrink-0">3</span>
+              <div class="space-y-2 flex-1 min-w-0">
+                <h2 class="text-lg font-bold">Buka Google Flow di tab baru</h2>
+                <p class="text-sm text-inkMuted">Masuk menggunakan akun Google pribadimu. Pastikan memilih rasio aspek vertikal 9:16 untuk TikTok, Reels, atau Shopee Video.</p>
+                <div class="pt-1">
+                  <a href="https://labs.google/flow" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
+                    <span>Buka Google Flow (labs.google/flow)</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 4 -->
+            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
+              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">4</span>
+              <div class="space-y-1.5 flex-1 min-w-0">
+                <h2 class="text-lg font-bold">Render berurutan dan gabungkan</h2>
+                <p class="text-sm text-inkMuted">
+                  Di Google Flow: unggah foto karakter sebagai acuan (Ingredients/Frames to Video), tempel prompt Scene 1, lalu generate. Ulangi untuk Scene 2 sampai 4, kemudian gabungkan keempat klip di CapCut atau editor video pilihanmu bersama teks layar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (5 col): Informasi Biaya Jujur & Etika Publikasi -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Kartu Biaya Google Flow -->
+          <div class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
+            <h2 class="text-xl font-bold">Informasi Biaya Generate di Google</h2>
+            <p class="text-sm text-inkMuted">
+              Studio Video Realistis gratis digunakan untuk menyiapkan bahan. Biaya pembuatan video dibayarkan langsung ke Google sesuai paket akunmu:
+            </p>
+
+            <div class="divide-y divide-borderWarm border-t border-b border-borderWarm text-sm">
+              <div class="py-3 flex justify-between gap-4">
+                <span class="font-semibold">Akun Google Gratis</span>
+                <span class="text-right text-inkMuted">50 kredit/hari (cukup untuk 2 klip Fast per hari)</span>
+              </div>
+              <div class="py-3 flex justify-between gap-4">
+                <span class="font-semibold">Google AI Plus</span>
+                <span class="text-right font-medium">Rp 75.000 / bulan</span>
+              </div>
+              <div class="py-3 flex justify-between gap-4">
+                <span class="font-semibold">Google AI Pro</span>
+                <span class="text-right font-medium">Rp 309.000 / bulan</span>
+              </div>
+              <div class="py-3 flex justify-between gap-4">
+                <span class="font-semibold">Google AI Ultra</span>
+                <span class="text-right font-medium">mulai Rp 1.579.000 / bulan</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-inkMuted">
+              * Langganan dan kuota kredit dikelola dan dibayar langsung ke Google, bukan melalui aplikasi ini.
+            </p>
+          </div>
+
+          <!-- Kartu Etika & Transparansi -->
+          <div class="bg-paperMuted border border-borderWarm rounded-card p-5 sm:p-6 space-y-3">
+            <h3 class="text-lg font-bold">Catatan Etika Publikasi</h3>
+            <ul class="text-sm text-ink space-y-2.5 list-disc pl-5">
+              <li>
+                <strong>Wajib beri label "Dibuat dengan AI"</strong> saat mengunggah video ke TikTok, Instagram Reels, atau Shopee Video sesuai aturan platform.
+              </li>
+              <li>
+                <strong>Jangan mengaku sebagai pelanggan sungguhan.</strong> Gunakan karakter AI sebagai ilustrasi penyampai informasi produk secara jujur tanpa klaim palsu.
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Langkah 6 (Desktop) -->
+      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+        <button type="button" onclick="goToStep(5)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Storyboard
+        </button>
+        <button type="button" onclick="goToStep(1)" class="min-h-[46px] px-6 py-2.5 rounded-full bg-ink text-paperCard text-sm font-semibold hover:opacity-90 btn-transition">
+          Kembali ke Awal Proyek
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bilah Navigasi Melayang Bawah (Khusus Mode HP / Layar Kecil < 768px) -->
+  <div id="mobile-sticky-bar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paperCard/95 backdrop-blur-sm border-t border-borderWarm px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(24,24,21,0.06)]">
+    <button type="button" id="mobile-prev-btn" onclick="handleMobilePrev()" class="min-h-[48px] px-4 py-2.5 rounded-full border border-ink bg-paperCard text-ink text-sm font-semibold hover:bg-paperMuted btn-transition shrink-0">
+      Kembali
+    </button>
+    <button type="button" id="mobile-next-btn" onclick="handleMobileNext()" class="flex-1 min-h-[48px] px-5 py-2.5 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+      <span id="mobile-next-label">Lanjut ke Karakter</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Drawer Daftar Proyek Tersimpan -->
+  <div id="projects-drawer" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="fixed inset-0 bg-ink/30" onclick="toggleProjectsDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-paperCard border-l border-borderWarm p-6 flex flex-col justify-between overflow-y-auto shadow-xl">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between border-b border-borderWarm pb-4">
+          <h2 id="drawer-title" class="text-2xl font-bold">Proyek Tersimpan</h2>
+          <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] min-w-[44px] rounded-full border border-borderWarm flex items-center justify-center hover:bg-paperMuted" aria-label="Tutup panel proyek">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <p class="text-xs text-inkMuted">Semua perubahan otomatis tersimpan di peramban (localStorage) perangkat ini tanpa perlu akun.</p>
+        <div id="projects-list" class="space-y-3">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-borderWarm mt-6">
+        <button type="button" onclick="createNewProject(); toggleProjectsDrawer();" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
+          + Buat Proyek Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Perpustakaan Karakter -->
+  <div id="char-library-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="char-lib-title">
+    <div class="fixed inset-0 bg-ink/30" onclick="toggleCharacterLibraryModal()"></div>
+    <div class="relative bg-paperCard border border-borderWarm rounded-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="p-5 border-b border-borderWarm flex items-center justify-between">
+        <div>
+          <h2 id="char-lib-title" class="text-2xl font-bold">Perpustakaan Karakter</h2>
+          <p class="text-xs text-inkMuted">Pakai ulang karakter yang sudah kamu simpan ke proyek aktif.</p>
+        </div>
+        <button type="button" onclick="toggleCharacterLibraryModal()" class="min-h-[44px] min-w-[44px] rounded-full border border-borderWarm flex items-center justify-center hover:bg-paperMuted" aria-label="Tutup perpustakaan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="char-library-list" class="p-5 overflow-y-auto space-y-4">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Aplikasi Utama -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI & STATE GLOBAL
+    // =========================================================================
+    const apiKey = ""; // Otomatis diisi oleh lingkungan runtime saat memanggil Gemini API
+    const STORAGE_KEY_PROJECTS = "svr_projects_v1";
+    const STORAGE_KEY_ACTIVE_ID = "svr_active_project_id_v1";
+    const STORAGE_KEY_CHAR_LIB = "svr_character_library_v1";
+
+    const STEPS = [
+      { num: 1, label: "Produk" },
+      { num: 2, label: "Karakter" },
+      { num: 3, label: "Format" },
+      { num: 4, label: "Naskah" },
+      { num: 5, label: "Storyboard" },
+      { num: 6, label: "Generate di Flow" }
+    ];
+
+    const FORMAT_MODES = [
+      {
+        id: "ugc-review",
+        title: "UGC Review",
+        desc: "Karakter mereview produk seperti pelanggan sungguhan",
+        span: "md:col-span-7"
+      },
+      {
+        id: "unboxing-pov",
+        title: "Unboxing / POV",
+        desc: "Sudut pandang orang pertama saat membuka dan memakai produk",
+        span: "md:col-span-5"
+      },
+      {
+        id: "commercial-ad",
+        title: "Iklan Komersial",
+        desc: "Gaya iklan TV, sinematik dan meyakinkan",
+        span: "md:col-span-5"
+      },
+      {
+        id: "storytelling",
+        title: "Storytelling",
+        desc: "Cerita pendek dengan masalah lalu solusi",
+        span: "md:col-span-7"
+      },
+      {
+        id: "testimoni",
+        title: "Testimoni",
+        desc: "Karakter bercerita pengalamannya memakai produk",
+        span: "md:col-span-6"
+      },
+      {
+        id: "daily-vlog",
+        title: "Vlog Sehari-hari",
+        desc: "Karakter memakai produk dalam aktivitas harian",
+        span: "md:col-span-6"
+      },
+      {
+        id: "short-drama",
+        title: "Short Drama",
+        desc: "Adegan singkat dengan konflik kecil lalu produk sebagai penyelesaian",
+        span: "md:col-span-7"
+      },
+      {
+        id: "light-comedy",
+        title: "Komedi Ringan",
+        desc: "Situasi lucu sehari-hari yang nyambung ke produk",
+        span: "md:col-span-5"
+      }
+    ];
+
+    const POSE_DEFINITIONS = [
+      { id: "closeup", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field" },
+      { id: "medium", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation" },
+      { id: "holding", label: "03. Memegang / Memakai Produk", promptSuffix: "medium shot holding a smartphone or minimalist notebook naturally near chest level while showing something useful to the viewer" },
+      { id: "smiling", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight" }
+    ];
+
+    let projects = [];
+    let activeProjectId = null;
+    let characterLibrary = [];
+    let currentStep = 1;
+    let referenceImageBase64 = null;
+
+    // =========================================================================
+    // DATA DEFAULT (CONTOH PRODUK SCRIPTA)
+    // =========================================================================
+    function createDefaultScriptaProject() {
+      const defaultSheet = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
+      
+      return {
+        id: "proj_" + Date.now(),
+        updatedAt: new Date().toISOString(),
+        product: {
+          name: "Scripta",
+          benefit: "Menulis naskah konten video dan carousel dari Blueprint pribadi, tanpa buntu ide",
+          price: "Rp 39.000 per bulan",
+          audience: "Kreator pemula Indonesia yang mau konsisten posting tapi sering buntu ide dan naskah",
+          problem: "Kreator sering menatap layar kosong berjam-jam karena tidak tahu mau posting apa"
+        },
+        character: {
+          gender: "Perempuan",
+          age: "Akhir 20-an",
+          style: "Kasual",
+          skin: "Sawo matang hangat",
+          ethnicity: "Indonesian, natural Southeast Asian features",
+          hair: "Rambut hitam sebahu tergerai rapi",
+          outfit: "Sweater rajut tipis warna krem kasual",
+          bg: "Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami",
+          sheet: defaultSheet,
+          images: [] // Array berisi { id, label, dataUrl }
+        },
+        formatId: "ugc-review",
+        script: `Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.\n\nSemenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri. Nggak perlu pusing mulai dari nol lagi.\n\nHarganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian. Kalau kamu juga sering buntu ide konten, coba komen kata "SCRIPTA" di bawah atau langsung cek link di bio ya!`,
+        storyboard: [
+          {
+            sceneNumber: 1,
+            duration: "00:00 - 00:08",
+            visualPrompt: `${defaultSheet}, close-up shot looking slightly frustrated while staring at a blank laptop screen at a wooden desk, leaning chin on hand, relatable creator moment, natural window lighting, vertical 9:16`,
+            dialogue: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.",
+            onScreenText: "2 jam bengong mikirin ide konten?",
+            cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur."
+          },
+          {
+            sceneNumber: 2,
+            duration: "00:08 - 00:16",
+            visualPrompt: `${defaultSheet}, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, showing clean structured notes, warm room tone, handheld UGC camera feel, vertical 9:16`,
+            dialogue: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri.",
+            onScreenText: "Isi Blueprint sekali -> Naskah langsung jadi",
+            cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri."
+          },
+          {
+            sceneNumber: 3,
+            duration: "00:16 - 00:24",
+            visualPrompt: `${defaultSheet}, medium close-up talking enthusiastically to the camera while gesturing naturally with one hand, warm cozy workspace background, crisp focus on face, vertical 9:16`,
+            dialogue: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.",
+            onScreenText: "Cuma Rp 39.000/bulan, anti buntu ide",
+            cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman."
+          },
+          {
+            sceneNumber: 4,
+            duration: "00:24 - 00:30",
+            visualPrompt: `${defaultSheet}, warm friendly close-up smiling brightly at the camera and pointing gently downward toward the caption area, authentic Indonesian content creator, vertical 9:16`,
+            dialogue: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!",
+            onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
+            cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip."
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // INISIALISASI & LOCALSTORAGE
+    // =========================================================================
+    window.onload = function () {
+      loadFromStorage();
+      renderStepper();
+      renderFormats();
+      loadActiveProjectIntoUI();
+      updateCharacterLibCount();
+    };
+
+    function loadFromStorage() {
+      try {
+        const rawProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
+        const rawActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_ID);
+        const rawCharLib = localStorage.getItem(STORAGE_KEY_CHAR_LIB);
+
+        if (rawProjects) {
+          projects = JSON.parse(rawProjects);
+        }
+        if (!Array.isArray(projects) || projects.length === 0) {
+          const defaultProj = createDefaultScriptaProject();
+          projects = [defaultProj];
+          activeProjectId = defaultProj.id;
+          saveToStorage();
+        } else {
+          activeProjectId = rawActiveId && projects.some(p => p.id === rawActiveId)
+            ? rawActiveId
+            : projects[0].id;
+        }
+
+        if (rawCharLib) {
+          characterLibrary = JSON.parse(rawCharLib);
+        }
+      } catch (err) {
+        console.error("Gagal memuat localStorage:", err);
+        const defaultProj = createDefaultScriptaProject();
+        projects = [defaultProj];
+        activeProjectId = defaultProj.id;
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        const proj = getActiveProject();
+        if (proj) {
+          proj.updatedAt = new Date().toISOString();
+        }
+        localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
+        localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activeProjectId);
+        document.getElementById("project-count").textContent = projects.length;
+      } catch (err) {
+        // Jika gambar base64 terlalu besar untuk quota localStorage, simpan tanpa gambar base64 berat
+        try {
+          const lightProjects = projects.map(p => ({
+            ...p,
+            character: { ...p.character, images: [] }
+          }));
+          localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(lightProjects));
+          showToast("Penyimpanan browser penuh untuk foto besar. Teks proyek tetap tersimpan otomatis.");
+        } catch (e) {
+          console.error("Gagal menyimpan ke storage:", e);
+        }
+      }
+    }
+
+    function getActiveProject() {
+      return projects.find(p => p.id === activeProjectId) || projects[0];
+    }
+
+    // =========================================================================
+    // NAVIGASI STEPPER & UI SINKRONISASI
+    // =========================================================================
+    function renderStepper() {
+      const nav = document.getElementById("stepper-nav");
+      nav.innerHTML = STEPS.map((step, idx) => {
+        const isActive = step.num === currentStep;
+        const isPassed = step.num < currentStep;
+        return `
+          <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})"
+            class="min-h-[42px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 btn-transition shrink-0
+            ${isActive ? 'bg-limeAccent text-ink border border-ink shadow-xs' : isPassed ? 'bg-paperCard text-ink border border-borderWarm' : 'text-inkMuted hover:text-ink'}">
+            <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold ${isActive ? 'bg-ink text-paperCard' : isPassed ? 'bg-ink/10 text-ink' : 'bg-paperMuted text-inkMuted'}">
+              ${step.num}
+            </span>
+            <span>${step.label}</span>
+          </button>
+          ${idx < STEPS.length - 1 ? '<span class="text-borderWarm select-none" aria-hidden="true">/</span>' : ''}
+        `;
+      }).join("");
+
+      // Otomatis gulir pill aktif ke tengah layar di HP
+      const activePill = document.getElementById(`step-pill-${currentStep}`);
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+
+      updateMobileStickyBar();
+    }
+
+    function updateMobileStickyBar() {
+      const prevBtn = document.getElementById("mobile-prev-btn");
+      const nextBtn = document.getElementById("mobile-next-btn");
+      const nextLabel = document.getElementById("mobile-next-label");
+      if (!prevBtn || !nextBtn || !nextLabel) return;
+
+      if (currentStep === 1) {
+        prevBtn.classList.add("hidden");
+      } else {
+        prevBtn.classList.remove("hidden");
+      }
+
+      const nextLabels = {
+        1: "Lanjut ke Karakter",
+        2: "Lanjut ke Format",
+        3: "Lanjut ke Naskah",
+        4: "Pecah ke Storyboard",
+        5: "Lanjut ke Flow",
+        6: "Kembali ke Awal"
+      };
+      nextLabel.textContent = nextLabels[currentStep] || "Lanjut";
+
+      if (currentStep === 6) {
+        nextBtn.classList.remove("bg-limeAccent", "text-ink");
+        nextBtn.classList.add("bg-ink", "text-paperCard");
+      } else {
+        nextBtn.classList.add("bg-limeAccent", "text-ink");
+        nextBtn.classList.remove("bg-ink", "text-paperCard");
+      }
+    }
+
+    function handleMobilePrev() {
+      if (currentStep > 1) {
+        goToStep(currentStep - 1);
+      }
+    }
+
+    function handleMobileNext() {
+      if (currentStep === 1) {
+        const form = document.getElementById("product-form");
+        if (form && !form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        goToStep(2);
+      } else if (currentStep === 4) {
+        proceedToStoryboard();
+      } else if (currentStep < 6) {
+        goToStep(currentStep + 1);
+      } else {
+        goToStep(1);
+      }
+    }
+
+    function goToStep(stepNum) {
+      currentStep = stepNum;
+      document.querySelectorAll(".step-section").forEach(sec => {
+        sec.classList.add("hidden");
+        sec.classList.remove("step-animate");
+      });
+      const target = document.getElementById(`step-${stepNum}`);
+      if (target) {
+        target.classList.remove("hidden");
+        void target.offsetWidth;
+        target.classList.add("step-animate");
+      }
+      renderStepper();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loadActiveProjectIntoUI() {
+      const proj = getActiveProject();
+      if (!proj) return;
+
+      // Langkah 1
+      document.getElementById("prod-name").value = proj.product.name || "";
+      document.getElementById("prod-benefit").value = proj.product.benefit || "";
+      document.getElementById("prod-price").value = proj.product.price || "";
+      document.getElementById("prod-audience").value = proj.product.audience || "";
+      document.getElementById("prod-problem").value = proj.product.problem || "";
+
+      // Langkah 2
+      document.getElementById("char-gender").value = proj.character.gender || "Perempuan";
+      document.getElementById("char-age").value = proj.character.age || "Akhir 20-an";
+      document.getElementById("char-style").value = proj.character.style || "Kasual";
+      document.getElementById("char-skin").value = proj.character.skin || "Sawo matang hangat";
+      document.getElementById("char-ethnicity").value = proj.character.ethnicity || "";
+      document.getElementById("char-hair").value = proj.character.hair || "";
+      document.getElementById("char-outfit").value = proj.character.outfit || "";
+      document.getElementById("char-bg").value = proj.character.bg || "";
+      document.getElementById("character-sheet-text").value = proj.character.sheet || "";
+
+      renderCharacterPoses();
+      renderFormats();
+      updateScriptUI();
+      renderStoryboard();
+      document.getElementById("project-count").textContent = projects.length;
+      const activeLabel = document.getElementById("active-project-label");
+      if (activeLabel) {
+        activeLabel.textContent = `Proyek: ${proj.product.name || "Baru"}`;
+      }
+    }
+
+    // =========================================================================
+    // LANGKAH 1: PRODUK HANDLERS
+    // =========================================================================
+    function syncProductFromInputs() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      proj.product = {
+        name: document.getElementById("prod-name").value.trim(),
+        benefit: document.getElementById("prod-benefit").value.trim(),
+        price: document.getElementById("prod-price").value.trim(),
+        audience: document.getElementById("prod-audience").value.trim(),
+        problem: document.getElementById("prod-problem").value.trim()
+      };
+      const activeLabel = document.getElementById("active-project-label");
+      if (activeLabel) {
+        activeLabel.textContent = `Proyek: ${proj.product.name || "Baru"}`;
+      }
+      saveToStorage();
+    }
+
+    // Auto-save saat mengetik di langkah 1
+    ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncProductFromInputs);
+    });
+
+    function fillExampleScripta() {
+      const sample = createDefaultScriptaProject();
+      const proj = getActiveProject();
+      proj.product = { ...sample.product };
+      loadActiveProjectIntoUI();
+      saveToStorage();
+      showToast("Data contoh Scripta dimuat ke formulir.");
+    }
+
+    function clearProductForm() {
+      const proj = getActiveProject();
+      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "" };
+      loadActiveProjectIntoUI();
+      saveToStorage();
+      showToast("Formulir produk dikosongkan.");
+    }
+
+    // =========================================================================
+    // LANGKAH 2: KARAKTER & GEMINI IMAGE GENERATION (NANO BANANA)
+    // =========================================================================
+    function buildEnglishCharacterSheetFromInputs() {
+      const genderMap = { "Perempuan": "woman", "Laki-laki": "man" };
+      const ageMap = {
+        "Awal 20-an": "in their early 20s",
+        "Akhir 20-an": "in their late 20s",
+        "30-an": "in their 30s",
+        "40-an": "in their 40s"
+      };
+      const styleMap = {
+        "Kasual": "friendly casual",
+        "Profesional": "smart professional",
+        "Gen Z": "trendy expressive Gen Z",
+        "Ibu rumah tangga": "warm relatable homemaker"
+      };
+      const skinMap = {
+        "Sawo matang hangat": "warm tan brown skin",
+        "Kuning langsat": "fair warm olive skin",
+        "Cokelat manis": "rich medium-dark brown skin",
+        "Putih cerah natural": "natural light skin"
+      };
+
+      const gender = genderMap[document.getElementById("char-gender").value] || "woman";
+      const age = ageMap[document.getElementById("char-age").value] || "in their late 20s";
+      const style = styleMap[document.getElementById("char-style").value] || "casual";
+      const skin = skinMap[document.getElementById("char-skin").value] || "warm brown skin";
+      const ethnicity = document.getElementById("char-ethnicity").value.trim() || "Indonesian";
+      const hair = document.getElementById("char-hair").value.trim() || "neat dark hair";
+      const outfit = document.getElementById("char-outfit").value.trim() || "casual everyday outfit";
+      const bg = document.getElementById("char-bg").value.trim() || "cozy Indonesian home interior with natural window lighting";
+
+      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, set in ${bg}, natural lighting, photorealistic, shot on 35mm lens, authentic candid look`;
+    }
+
+    function updateCharacterSheetPreview() {
+      const proj = getActiveProject();
+      proj.character.gender = document.getElementById("char-gender").value;
+      proj.character.age = document.getElementById("char-age").value;
+      proj.character.style = document.getElementById("char-style").value;
+      proj.character.skin = document.getElementById("char-skin").value;
+      proj.character.ethnicity = document.getElementById("char-ethnicity").value;
+      proj.character.hair = document.getElementById("char-hair").value;
+      proj.character.outfit = document.getElementById("char-outfit").value;
+      proj.character.bg = document.getElementById("char-bg").value;
+
+      const sheet = buildEnglishCharacterSheetFromInputs();
+      proj.character.sheet = sheet;
+      document.getElementById("character-sheet-text").value = sheet;
+      saveToStorage();
+    }
+
+    function syncCharacterSheetManual(val) {
+      const proj = getActiveProject();
+      proj.character.sheet = val;
+      saveToStorage();
+    }
+
+    function handleReferenceImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        referenceImageBase64 = e.target.result.split(",")[1];
+        document.getElementById("ref-file-name").textContent = file.name;
+        document.getElementById("clear-ref-btn").classList.remove("hidden");
+        showToast("Foto referensi wajah siap digunakan.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReferenceImage() {
+      referenceImageBase64 = null;
+      document.getElementById("char-ref-upload").value = "";
+      document.getElementById("ref-file-name").textContent = "Belum ada foto dipilih";
+      document.getElementById("clear-ref-btn").classList.add("hidden");
+    }
+
+    function renderCharacterPoses() {
+      const proj = getActiveProject();
+      const grid = document.getElementById("character-poses-grid");
+      const downloadAllBtn = document.getElementById("btn-download-all-chars");
+      const images = proj.character.images || [];
+
+      if (images.length > 0) {
+        downloadAllBtn.classList.remove("hidden");
+      } else {
+        downloadAllBtn.classList.add("hidden");
+      }
+
+      grid.innerHTML = POSE_DEFINITIONS.map((pose, index) => {
+        const existing = images.find(img => img.id === pose.id);
+        return `
+          <div class="border border-borderWarm rounded-xl bg-paper overflow-hidden flex flex-col">
+            <div class="aspect-[3/4] bg-paperMuted relative flex items-center justify-center overflow-hidden">
+              ${existing && existing.dataUrl
+                ? `<img src="${existing.dataUrl}" alt="${pose.label}" class="w-full h-full object-cover">`
+                : `<div class="p-4 text-center space-y-2">
+                    <div class="w-10 h-10 rounded-full border border-borderWarm mx-auto flex items-center justify-center text-inkMuted text-xs font-mono">0${index + 1}</div>
+                    <p class="text-xs text-inkMuted">${pose.label.replace(/^0\d\.\s/, "")}</p>
+                   </div>`
+              }
+            </div>
+            <div class="p-2.5 flex items-center justify-between gap-2 bg-paperCard border-t border-borderWarm">
+              <span class="text-xs font-semibold truncate">${pose.label}</span>
+              ${existing && existing.dataUrl
+                ? `<button type="button" onclick="downloadSingleImage('${existing.dataUrl}', 'karakter-${pose.id}.png')"
+                    class="min-h-[34px] px-2.5 py-1 rounded-full bg-paperMuted hover:bg-limeAccent text-[11px] font-semibold shrink-0 transition">
+                    Unduh
+                   </button>`
+                : `<span class="text-[11px] text-inkMuted">Siap</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) return await response.json();
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          const errText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errText}`);
+        } catch (error) {
+          if (attempt === maxRetries) throw error;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function generateCharacterSet() {
+      const btn = document.getElementById("btn-generate-char");
+      const statusText = document.getElementById("char-status-text");
+      const proj = getActiveProject();
+      const sheet = document.getElementById("character-sheet-text").value.trim() || buildEnglishCharacterSheetFromInputs();
+      proj.character.sheet = sheet;
+
+      btn.disabled = true;
+      btn.classList.add("opacity-60", "cursor-not-allowed");
+
+      // Tampilkan placeholder loading di grid
+      const grid = document.getElementById("character-poses-grid");
+      grid.innerHTML = POSE_DEFINITIONS.map((pose) => `
+        <div class="border border-borderWarm rounded-xl bg-paper overflow-hidden flex flex-col">
+          <div class="aspect-[3/4] bg-paperMuted flex flex-col items-center justify-center p-4 text-center">
+            <div class="w-7 h-7 border-2 border-ink border-t-transparent rounded-full animate-spin mb-2"></div>
+            <span class="text-xs font-semibold">Merender ${pose.label}...</span>
+          </div>
+          <div class="p-2.5 bg-paperCard border-t border-borderWarm">
+            <span class="text-xs font-semibold truncate block">${pose.label}</span>
+          </div>
+        </div>
+      `).join("");
+
+      const generatedImages = [];
+      let baseCharacterImageBase64 = referenceImageBase64;
+
+      try {
+        // Gunakan gemini-3.1-flash-image untuk konsistensi subjek tinggi & dukungan image-to-image
+        const modelName = "gemini-3.1-flash-image";
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        for (let i = 0; i < POSE_DEFINITIONS.length; i++) {
+          const pose = POSE_DEFINITIONS[i];
+          statusText.textContent = `Membuat gambar ${i + 1} dari 4: ${pose.label}...`;
+
+          const parts = [];
+          if (baseCharacterImageBase64) {
+            parts.push({
+              text: `Keep the exact same person, face, skin tone, hairstyle, and clothing from the reference image. Generate a new camera angle/pose: ${pose.promptSuffix}. Character details: ${sheet}. Photorealistic candid photography, no text or watermark.`
+            });
+            parts.push({
+              inlineData: {
+                mimeType: "image/png",
+                data: baseCharacterImageBase64
+              }
+            });
+          } else {
+            parts.push({
+              text: `${sheet}, ${pose.promptSuffix}, photorealistic candid photography, natural skin texture, no text, no watermark.`
+            });
+          }
+
+          const payload = {
+            contents: [{ role: "user", parts }],
+            generationConfig: {
+              responseModalities: ["IMAGE"],
+              imageConfig: { aspectRatio: "3:4" }
+            }
+          };
+
+          const result = await fetchWithBackoff(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (imgPart && imgPart.inlineData?.data) {
+            const b64 = imgPart.inlineData.data;
+            const mime = imgPart.inlineData.mimeType || "image/png";
+            // Kunci potret pertama sebagai referensi untuk pose 2, 3, dan 4 agar konsisten
+            if (i === 0 && !baseCharacterImageBase64) {
+              baseCharacterImageBase64 = b64;
+            }
+            generatedImages.push({
+              id: pose.id,
+              label: pose.label,
+              dataUrl: `data:${mime};base64,${b64}`
+            });
+          }
+        }
+
+        if (generatedImages.length > 0) {
+          proj.character.images = generatedImages;
+          saveToStorage();
+          renderCharacterPoses();
+          statusText.textContent = "4 variasi karakter konsisten berhasil dibuat.";
+          showToast("Karakter berhasil dibuat dengan 4 variasi pose.");
+        } else {
+          throw new Error("Respons gambar kosong dari model.");
+        }
+      } catch (err) {
+        console.error("Kesalahan image generation:", err);
+        statusText.textContent = "Gagal terhubung ke layanan gambar. Pastikan fitur Gemini aktif atau coba lagi.";
+        renderCharacterPoses();
+        showToast("Gagal membuat gambar karakter. Silakan coba klik ulang.");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60", "cursor-not-allowed");
+      }
+    }
+
+    function downloadSingleImage(dataUrl, filename) {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadAllCharacterImages() {
+      const proj = getActiveProject();
+      const images = proj.character.images || [];
+      if (images.length === 0) {
+        showToast("Belum ada gambar karakter yang dibuat. Klik 'Buat Karakter' terlebih dahulu.");
+        return;
+      }
+      images.forEach((img, idx) => {
+        setTimeout(() => {
+          downloadSingleImage(img.dataUrl, `karakter-${idx + 1}-${img.id}.png`);
+        }, idx * 350);
+      });
+      showToast("Mengunduh 4 gambar karakter...");
+    }
+
+    // Perpustakaan Karakter
+    function saveCurrentCharacterToLibrary() {
+      const proj = getActiveProject();
+      const entry = {
+        id: "char_" + Date.now(),
+        createdAt: new Date().toLocaleDateString("id-ID"),
+        summary: `${proj.character.gender}, ${proj.character.age} (${proj.character.style})`,
+        character: JSON.parse(JSON.stringify(proj.character))
+      };
+      // Hindari menyimpan gambar terlalu besar jika penuh
+      try {
+        characterLibrary.unshift(entry);
+        localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+      } catch (e) {
+        entry.character.images = [];
+        localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+      }
+      updateCharacterLibCount();
+      showToast("Karakter disimpan ke perpustakaan.");
+    }
+
+    function updateCharacterLibCount() {
+      document.getElementById("char-lib-count").textContent = characterLibrary.length;
+    }
+
+    function toggleCharacterLibraryModal() {
+      const modal = document.getElementById("char-library-modal");
+      modal.classList.toggle("hidden");
+      if (!modal.classList.contains("hidden")) {
+        renderCharacterLibraryList();
+      }
+    }
+
+    function renderCharacterLibraryList() {
+      const container = document.getElementById("char-library-list");
+      if (characterLibrary.length === 0) {
+        container.innerHTML = `<p class="text-sm text-inkMuted py-6 text-center">Belum ada karakter tersimpan di perpustakaan.</p>`;
+        return;
+      }
+      container.innerHTML = characterLibrary.map(item => `
+        <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="font-bold text-sm">${item.summary}</div>
+            <p class="text-xs text-inkMuted line-clamp-2 font-mono">${item.character.sheet}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="applyCharacterFromLibrary('${item.id}')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
+              Pakai Karakter
+            </button>
+            <button type="button" onclick="deleteCharacterFromLibrary('${item.id}')" class="min-h-[40px] px-3 py-1.5 rounded-full border border-borderWarm text-xs text-red-700 hover:bg-red-50">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function applyCharacterFromLibrary(charId) {
+      const found = characterLibrary.find(c => c.id === charId);
+      if (!found) return;
+      const proj = getActiveProject();
+      proj.character = JSON.parse(JSON.stringify(found.character));
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      toggleCharacterLibraryModal();
+      showToast("Karakter dimuat ke proyek aktif.");
+    }
+
+    function deleteCharacterFromLibrary(charId) {
+      characterLibrary = characterLibrary.filter(c => c.id !== charId);
+      localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+      updateCharacterLibCount();
+      renderCharacterLibraryList();
+    }
+
+    // =========================================================================
+    // LANGKAH 3: FORMAT KONTEN
+    // =========================================================================
+    function renderFormats() {
+      const proj = getActiveProject();
+      const container = document.getElementById("formats-container");
+
+      container.innerHTML = FORMAT_MODES.map((mode, idx) => {
+        const isSelected = proj.formatId === mode.id;
+        return `
+          <button type="button" onclick="selectFormat('${mode.id}')"
+            class="${mode.span} text-left p-5 rounded-card border transition btn-transition flex flex-col justify-between min-h-[118px]
+            ${isSelected
+              ? 'bg-paperCard border-2 border-ink shadow-sm'
+              : 'bg-paperCard/70 border-borderWarm hover:bg-paperCard hover:border-ink/50'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-xs text-inkMuted">0${idx + 1}</span>
+              ${isSelected
+                ? `<span class="text-xs font-bold px-3 py-0.5 rounded-full bg-limeAccent text-ink border border-ink">Terpilih</span>`
+                : `<span class="w-4 h-4 rounded-full border border-borderWarm"></span>`
+              }
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-ink">${mode.title}</h2>
+              <p class="text-sm text-inkMuted mt-1">${mode.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectFormat(formatId) {
+      const proj = getActiveProject();
+      proj.formatId = formatId;
+      saveToStorage();
+      renderFormats();
+    }
+
+    // =========================================================================
+    // LANGKAH 4: NASKAH (GEMINI TEXT GENERATION)
+    // =========================================================================
+    function updateScriptUI() {
+      const proj = getActiveProject();
+      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+      document.getElementById("script-format-badge").textContent = formatObj.title;
+      const editor = document.getElementById("script-editor");
+      editor.value = proj.script || "";
+      updateWordCounter(editor.value);
+    }
+
+    function handleScriptEdit(val) {
+      const proj = getActiveProject();
+      proj.script = val;
+      saveToStorage();
+      updateWordCounter(val);
+    }
+
+    function updateWordCounter(text) {
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const estSeconds = Math.round(words / 2.5);
+      const badge = document.getElementById("word-count-badge");
+      badge.textContent = `${words} kata (patokan ~75 kata)`;
+      document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
+    }
+
+    async function generateScriptWithGemini(isRewrite = false) {
+      const proj = getActiveProject();
+      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+      const btnWrite = document.getElementById("btn-write-script");
+      const btnRewrite = document.getElementById("btn-rewrite-script");
+
+      btnWrite.disabled = true;
+      btnRewrite.disabled = true;
+      const originalLabel = btnWrite.innerHTML;
+      btnWrite.innerHTML = `<span>Menulis naskah...</span>`;
+
+      const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia.
+Tulis naskah berdurasi 30 detik (sekitar 70 sampai 85 kata) dalam Bahasa Indonesia lisan yang santai, natural, dan jujur seperti kreator bercerita kepada teman.
+Aturan ketat:
+1. Struktur wajib:
+   - Hook kuat di 5 detik pertama (kalimat pembuka yang relevan dengan masalah penonton).
+   - 2 sampai 3 poin isi yang konkret tentang manfaat produk.
+   - CTA ringan di akhir (ajak komentar kata kunci tertentu atau cek link di bio).
+2. JANGAN gunakan bahasa iklan kaku, klise AI, atau kata berlebihan seperti "revolusioner", "canggih", "solusi terbaik", "tak tertandingi".
+3. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
+4. Tulis HANYA teks narasi/dialog yang diucapkan oleh karakter, pisahkan per paragraf pendek (4 paragraf untuk 4 scene). Tanpa judul, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].`;
+
+      const userQuery = `Buatkan naskah video 30 detik dengan detail berikut:
+- Format video: ${formatObj.title} (${formatObj.desc})
+- Nama produk: ${proj.product.name}
+- Manfaat utama: ${proj.product.benefit}
+- Harga: ${proj.product.price}
+- Target pembeli: ${proj.product.audience}
+- Masalah yang diselesaikan: ${proj.product.problem}
+${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: userQuery }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        const result = await fetchWithBackoff(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (generatedText) {
+          proj.script = generatedText;
+          // Reset storyboard agar tersinkronisasi saat pindah ke langkah 5
+          proj.storyboard = [];
+          saveToStorage();
+          updateScriptUI();
+          showToast(isRewrite ? "Variasi naskah baru selesai ditulis." : "Naskah 30 detik selesai ditulis.");
+        } else {
+          throw new Error("Teks kosong");
+        }
+      } catch (err) {
+        console.error("Gagal menulis naskah:", err);
+        showToast("Gagal terhubung ke Gemini Text. Kamu tetap bisa mengedit naskah secara manual.");
+      } finally {
+        btnWrite.disabled = false;
+        btnRewrite.disabled = false;
+        btnWrite.innerHTML = originalLabel;
+      }
+    }
+
+    async function proceedToStoryboard() {
+      const proj = getActiveProject();
+      const currentScript = document.getElementById("script-editor").value.trim();
+      if (!currentScript) {
+        showToast("Isi atau tulis naskah terlebih dahulu sebelum ke Storyboard.");
+        return;
+      }
+      proj.script = currentScript;
+      saveToStorage();
+
+      goToStep(5);
+      if (!proj.storyboard || proj.storyboard.length !== 4) {
+        await generateStoryboardFromScript(false);
+      }
+    }
+
+    // =========================================================================
+    // LANGKAH 5: STORYBOARD (LEMBAR NASKAH FILM 4 SCENE)
+    // =========================================================================
+    async function generateStoryboardFromScript(forceRegenerate = true) {
+      const proj = getActiveProject();
+      const btn = document.getElementById("btn-regenerate-storyboard");
+      const container = document.getElementById("storyboard-film-sheet");
+      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+
+      btn.disabled = true;
+      container.innerHTML = `
+        <div class="p-10 text-center space-y-3">
+          <div class="w-8 h-8 border-2 border-ink border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="font-display text-lg font-bold">Memecah naskah menjadi 4 adegan film...</p>
+          <p class="text-xs text-inkMuted">Menyisipkan Character Sheet ke setiap prompt visual bahasa Inggris.</p>
+        </div>
+      `;
+
+      const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
+Pecah naskah Bahasa Indonesia menjadi tepat 4 scene berurutan (masing-masing 8 detik, total 30 detik).
+Aturan wajib:
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Selalu awali atau sertakan deskripsi karakter persis seperti Character Sheet yang diberikan, lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16".
+2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh 4 scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
+3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
+4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).`;
+
+      const userQuery = `Pecah naskah berikut menjadi 4 scene:
+Format Konten: ${formatObj.title}
+Produk: ${proj.product.name}
+Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
+Naskah lengkap:
+${proj.script}`;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: userQuery }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  sceneNumber: { type: "INTEGER" },
+                  duration: { type: "STRING" },
+                  visualPrompt: { type: "STRING" },
+                  dialogue: { type: "STRING" },
+                  onScreenText: { type: "STRING" },
+                  cameraNotes: { type: "STRING" }
+                },
+                required: ["sceneNumber", "duration", "visualPrompt", "dialogue", "onScreenText", "cameraNotes"]
+              }
+            }
+          }
+        };
+
+        const result = await fetchWithBackoff(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsedScenes = JSON.parse(rawJson);
+
+        if (Array.isArray(parsedScenes) && parsedScenes.length > 0) {
+          proj.storyboard = parsedScenes.slice(0, 4).map((s, idx) => ({
+            sceneNumber: idx + 1,
+            duration: s.duration || `00:0${idx * 8} - 00:${(idx + 1) * 8}`,
+            visualPrompt: s.visualPrompt,
+            dialogue: s.dialogue,
+            onScreenText: s.onScreenText,
+            cameraNotes: s.cameraNotes
+          }));
+          saveToStorage();
+          renderStoryboard();
+          showToast("Storyboard 4 scene siap digunakan.");
+        } else {
+          throw new Error("Format scene tidak valid");
+        }
+      } catch (err) {
+        console.error("Gagal membuat storyboard:", err);
+        // Fallback cerdas memecah paragraf jika API gagal
+        const paragraphs = proj.script.split(/\n+/).filter(p => p.trim().length > 0);
+        proj.storyboard = [0, 1, 2, 3].map(idx => ({
+          sceneNumber: idx + 1,
+          duration: ["00:00 - 00:08", "00:08 - 00:16", "00:16 - 00:24", "00:24 - 00:30"][idx],
+          visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[idx].promptSuffix}, vertical 9:16`,
+          dialogue: paragraphs[idx] || proj.script,
+          onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
+          cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
+        }));
+        saveToStorage();
+        renderStoryboard();
+        showToast("Storyboard disusun dari struktur paragraf naskah.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderStoryboard() {
+      const proj = getActiveProject();
+      const container = document.getElementById("storyboard-film-sheet");
+      const scenes = proj.storyboard || [];
+
+      if (scenes.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-inkMuted">Belum ada scene. Klik "Susun Ulang Scene" di atas.</div>`;
+        return;
+      }
+
+      // Desain Signature: Lembar Naskah Film (Nomor scene raksasa + strip film vertikal + tanpa kartu identik berulang)
+      container.innerHTML = scenes.map((scene, index) => `
+        <article class="grid grid-cols-1 md:grid-cols-12 ${index < scenes.length - 1 ? 'border-b-2 border-ink' : ''}">
+          
+          <!-- Kolom Strip Film & Nomor Scene Besar -->
+          <div class="md:col-span-3 border-b md:border-b-0 md:border-r-2 border-ink bg-paperMuted/60 flex md:flex-col justify-between">
+            <div class="flex items-stretch flex-1">
+              <!-- Perforasi Strip Film Vertikal -->
+              <div class="w-5 border-r border-borderWarm film-sprocket-col shrink-0" aria-hidden="true"></div>
+              
+              <div class="p-4 sm:p-5 flex flex-col justify-between flex-1">
+                <div>
+                  <span class="font-mono text-xs text-inkMuted block">Scene</span>
+                  <span class="font-display font-bold text-5xl sm:text-6xl leading-none text-ink block mt-1">
+                    0${scene.sceneNumber}
+                  </span>
+                </div>
+                <div class="mt-4 pt-3 border-t border-borderWarm space-y-1">
+                  <span class="font-mono text-xs font-bold block text-ink">${scene.duration}</span>
+                  <span class="text-xs text-inkMuted block">Rasio 9:16 • 8 detik</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Konten Adegan (Prompt Inggris, Dialog Indonesia, Teks Layar, Catatan Kamera) -->
+          <div class="md:col-span-9 p-5 sm:p-6 space-y-5">
+            
+            <!-- Prompt Visual Bahasa Inggris -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-ink">Prompt visual (Bahasa Inggris - tempel ke Flow)</span>
+                <button type="button" onclick="copyScenePrompt(${index}, this)"
+                  class="min-h-[44px] px-4 py-2 rounded-full bg-limeAccent text-ink border border-ink text-xs font-bold hover:bg-limeHover btn-transition">
+                  Salin prompt
+                </button>
+              </div>
+              <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
+                aria-label="Prompt visual scene ${scene.sceneNumber}"
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed focus:border-ink">${scene.visualPrompt}</textarea>
+            </div>
+
+            <!-- Baris Bawah: Dialog Indonesia + Teks Layar + Catatan Kamera -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
+              <div class="sm:col-span-7 space-y-1">
+                <span class="text-xs font-bold text-inkMuted block">Dialog atau narasi (Bahasa Indonesia)</span>
+                <p class="text-base text-ink bg-paper/70 p-3 rounded-xl border border-borderWarm/70 leading-relaxed">
+                  "${scene.dialogue}"
+                </p>
+              </div>
+
+              <div class="sm:col-span-5 space-y-3">
+                <div>
+                  <span class="text-xs font-bold text-inkMuted block mb-1">Teks di layar</span>
+                  <div class="inline-block px-3 py-1.5 rounded-lg bg-paperMuted text-sm font-semibold text-ink">
+                    ${scene.onScreenText}
+                  </div>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-inkMuted block mb-0.5">Catatan kamera dan suasana</span>
+                  <p class="text-xs text-inkMuted leading-relaxed">${scene.cameraNotes}</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateSceneField(index, field, value) {
+      const proj = getActiveProject();
+      if (proj.storyboard[index]) {
+        proj.storyboard[index][field] = value;
+        saveToStorage();
+      }
+    }
+
+    function copyScenePrompt(index, btnElement) {
+      const proj = getActiveProject();
+      const text = proj.storyboard[index]?.visualPrompt || "";
+      copyTextValue(text, btnElement);
+    }
+
+    function copyAllPrompts() {
+      const proj = getActiveProject();
+      const scenes = proj.storyboard || [];
+      if (scenes.length === 0) return;
+
+      const combined = scenes.map(s =>
+        `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${s.visualPrompt}\nDIALOG: ${s.dialogue}`
+      ).join("\n\n");
+
+      copyTextValue(combined);
+      showToast("Semua prompt scene tersalin ke clipboard.");
+    }
+
+    function downloadPromptFormulaTxt() {
+      const proj = getActiveProject();
+      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+
+      const lines = [
+        "==========================================================",
+        "STUDIO VIDEO REALISTIS - PROMPT FORMULA UNTUK GOOGLE FLOW",
+        "==========================================================",
+        `Produk: ${proj.product.name}`,
+        `Manfaat: ${proj.product.benefit}`,
+        `Harga: ${proj.product.price}`,
+        `Format: ${formatObj.title}`,
+        "",
+        "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
+        proj.character.sheet,
+        "",
+        "--- NASKAH LENGKAP (BAHASA INDONESIA) ---",
+        proj.script,
+        "",
+        "--- STORYBOARD 4 SCENE (9:16 VERTIKAL, 8 DETIK/SCENE) ---"
+      ];
+
+      (proj.storyboard || []).forEach(s => {
+        lines.push("");
+        lines.push(`[SCENE 0${s.sceneNumber} | ${s.duration}]`);
+        lines.push(`Prompt Visual (Inggris): ${s.visualPrompt}`);
+        lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
+        lines.push(`Teks Layar: ${s.onScreenText}`);
+        lines.push(`Catatan Kamera: ${s.cameraNotes}`);
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (proj.product.name || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `prompt-formula-${safeName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File Prompt Formula (.txt) berhasil diunduh.");
+    }
+
+    // =========================================================================
+    // MANAJEMEN PROYEK (BUKA, DUPLIKAT, HAPUS, BARU)
+    // =========================================================================
+    function toggleProjectsDrawer() {
+      const drawer = document.getElementById("projects-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        renderProjectsList();
+      }
+    }
+
+    function renderProjectsList() {
+      const container = document.getElementById("projects-list");
+      container.innerHTML = projects.map(p => {
+        const isCurrent = p.id === activeProjectId;
+        const title = p.product.name || "Proyek Tanpa Nama";
+        return `
+          <div class="p-4 rounded-xl border ${isCurrent ? 'bg-paper border-2 border-ink' : 'bg-paper border-borderWarm'} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">${title}</h3>
+                <p class="text-xs text-inkMuted line-clamp-1">${p.product.benefit || "Belum ada deskripsi manfaat"}</p>
+              </div>
+              ${isCurrent ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-limeAccent border border-ink">Aktif</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${!isCurrent ? `
+                <button type="button" onclick="openProject('${p.id}')" class="min-h-[38px] px-3.5 py-1 rounded-full bg-ink text-paperCard text-xs font-semibold">
+                  Buka
+                </button>` : ''
+              }
+              <button type="button" onclick="duplicateProject('${p.id}')" class="min-h-[38px] px-3.5 py-1 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted">
+                Duplikat
+              </button>
+              ${projects.length > 1 ? `
+                <button type="button" onclick="deleteProject('${p.id}')" class="min-h-[38px] px-3 py-1 rounded-full text-xs text-red-700 hover:bg-red-50">
+                  Hapus
+                </button>` : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function createNewProject() {
+      const base = createDefaultScriptaProject();
+      base.id = "proj_" + Date.now();
+      base.product = { name: "", benefit: "", price: "", audience: "", problem: "" };
+      base.character.images = [];
+      base.script = "";
+      base.storyboard = [];
+      projects.unshift(base);
+      activeProjectId = base.id;
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      goToStep(1);
+      showToast("Proyek baru dibuat.");
+    }
+
+    function openProject(id) {
+      activeProjectId = id;
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      toggleProjectsDrawer();
+      showToast("Proyek dibuka.");
+    }
+
+    function duplicateProject(id) {
+      const source = projects.find(p => p.id === id);
+      if (!source) return;
+      const copy = JSON.parse(JSON.stringify(source));
+      copy.id = "proj_" + Date.now();
+      copy.product.name = (copy.product.name || "Proyek") + " (Salinan)";
+      projects.unshift(copy);
+      activeProjectId = copy.id;
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      renderProjectsList();
+      showToast("Proyek berhasil diduplikat.");
+    }
+
+    function deleteProject(id) {
+      if (projects.length <= 1) return;
+      projects = projects.filter(p => p.id !== id);
+      if (activeProjectId === id) {
+        activeProjectId = projects[0].id;
+      }
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      renderProjectsList();
+      showToast("Proyek dihapus.");
+    }
+
+    // =========================================================================
+    // UTILITAS: CLIPBOARD (EXEC-COMMAND) & TOAST MESSAGE BOX
+    // =========================================================================
+    function copyTextValue(text, buttonEl = null) {
+      if (!text) return;
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        if (buttonEl) {
+          const originalText = buttonEl.textContent;
+          buttonEl.textContent = "Tersalin";
+          setTimeout(() => {
+            buttonEl.textContent = originalText;
+          }, 1600);
+        } else {
+          showToast("Tersalin ke clipboard.");
+        }
+      } catch (err) {
+        console.error("Gagal menyalin:", err);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto bg-ink text-paperCard px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 border border-borderWarm/20";
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 200ms ease-out";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
