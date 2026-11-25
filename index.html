@@ -10,33 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            paper: '#F7F5EE',       /* Krem kertas hangat */
-            paperCard: '#FDFCF8',   /* Putih tulang bertint krem */
-            paperMuted: '#ECE8DC',  /* Krem redup untuk latar sekunder */
-            ink: '#181815',         /* Tinta arang gelap (bukan hitam murni) */
-            inkMuted: '#58564E',    /* Abu-abu hangat untuk teks sekunder */
-            borderWarm: '#DCD7C9',  /* Garis batas kertas */
-            limeAccent: '#D3F94F',  /* Stabilo lime (maks 10% permukaan) */
-            limeHover: '#C2EB38',
-          },
-          fontFamily: {
-            display: ['Fraunces', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-          },
-          borderRadius: {
-            'card': '16px',
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./assets/styles.css">
 
   <style>
     /* Pengaturan Dasar & Anti AI Slop Rules */
@@ -159,8 +133,8 @@
 
   <!-- Header & Navigasi Meja Kerja -->
   <header class="border-b border-borderWarm bg-paper/95 backdrop-blur-sm sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto">
         <!-- Ikon SVG sederhana: Bingkai Film -->
         <div class="w-9 h-9 rounded-full bg-ink text-paperCard flex items-center justify-center shrink-0" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -185,15 +159,22 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0 w-full sm:w-auto">
+        <button type="button" onclick="openApiSettings()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex flex-col items-start justify-center leading-tight" aria-haspopup="dialog" aria-controls="api-settings-modal">
+          <span>Pengaturan API</span>
+          <span id="api-status" class="text-[10px] font-medium text-inkMuted">Belum diatur</span>
+        </button>
+        <button type="button" onclick="openApiGuide()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-borderWarm bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
+          <span class="sm:hidden">Panduan</span><span class="hidden sm:inline">Panduan API Key</span>
+        </button>
         <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex items-center gap-1.5">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>Proyek (<span id="project-count">1</span>)</span>
+          <span class="hidden sm:inline">Proyek (<span id="project-count">1</span>)</span><span class="sm:hidden">(<span id="project-count-mobile">1</span>)</span>
         </button>
         <button type="button" onclick="createNewProject()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-ink text-paperCard text-xs sm:text-sm font-semibold hover:opacity-90 btn-transition">
-          + Baru
+          <span class="hidden sm:inline">+ Baru</span><span class="sm:hidden">+</span>
         </button>
       </div>
     </div>
@@ -317,6 +298,14 @@
         <!-- Panel Kiri (5 col): Pengaturan Ciri Fisik -->
         <div class="lg:col-span-5 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
           <h2 class="text-xl font-bold">Ciri fisik dan latar</h2>
+          <fieldset class="border-b border-borderWarm pb-4">
+            <legend class="text-sm font-semibold mb-2">Cara menyiapkan gambar karakter</legend>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="gemini" onchange="setCharacterMode('gemini')" checked> Buat dengan Gemini</label>
+              <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="manual" onchange="setCharacterMode('manual')"> Unggah Karakter Manual</label>
+            </div>
+            <p id="character-mode-note" class="text-xs text-inkMuted mt-2">Gunakan Gemini API Key untuk membuat empat pose.</p>
+          </fieldset>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
@@ -384,7 +373,7 @@
           </div>
 
           <!-- Unggah Foto Referensi (Opsional) -->
-          <div class="pt-1">
+          <div id="reference-upload-wrap" class="pt-1">
             <label for="char-ref-upload" class="block text-sm font-semibold text-ink mb-1.5">Foto referensi wajah (opsional)</label>
             <div class="flex flex-wrap items-center gap-3">
               <label for="char-ref-upload" class="min-h-[44px] px-4 py-2 rounded-xl bg-paper border border-dashed border-ink text-xs font-semibold cursor-pointer hover:bg-paperMuted flex items-center gap-2">
@@ -401,7 +390,7 @@
             </div>
           </div>
 
-          <div class="pt-2">
+          <div id="generate-character-wrap" class="pt-2">
             <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[50px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -411,6 +400,7 @@
               <span>Buat Karakter (4 Variasi)</span>
             </button>
           </div>
+          <p id="manual-upload-note" class="hidden text-sm text-inkMuted">Unggah gambar pada masing-masing pose di panel sebelah. Foto diperkecil di perangkat ini agar lebih mudah tersimpan.</p>
         </div>
 
         <!-- Panel Kanan (7 col): Hasil 4 Variasi & Character Sheet -->
@@ -514,14 +504,14 @@
           </div>
 
           <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5">
-            <button type="button" id="btn-write-script" onclick="generateScriptWithGemini(false)" class="w-full min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+            <button type="button" id="btn-write-script" onclick="generateScript(false)" class="w-full min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
               </svg>
               <span>Tulis Naskah</span>
             </button>
-            <button type="button" id="btn-rewrite-script" onclick="generateScriptWithGemini(true)" class="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-paperCard border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+            <button type="button" id="btn-rewrite-script" onclick="generateScript(true)" class="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-paperCard border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
               Tulis ulang (variasi baru)
             </button>
           </div>
@@ -807,13 +797,21 @@
             </svg>
           </button>
         </div>
-        <p class="text-xs text-inkMuted">Semua perubahan otomatis tersimpan di peramban (localStorage) perangkat ini tanpa perlu akun.</p>
+        <p class="text-xs text-inkMuted">Proyek tersimpan di perangkat ini. Foto karakter disimpan terpisah di browser. Ekspor backup sebelum berganti perangkat atau menghapus data browser.</p>
         <div id="projects-list" class="space-y-3">
           <!-- Diisi oleh JS -->
         </div>
       </div>
 
-      <div class="pt-4 border-t border-borderWarm mt-6">
+      <div class="pt-4 border-t border-borderWarm mt-6 space-y-3">
+        <p class="text-sm font-semibold">Cadangkan proyek di perangkat ini</p>
+        <p class="text-xs text-inkMuted">Backup berisi proyek, gambar karakter yang tersimpan, dan perpustakaan karakter. API Key tidak ikut diekspor.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackup()" class="min-h-[48px] px-3 py-2 rounded-full border border-ink bg-paperCard text-xs font-semibold hover:bg-paperMuted btn-transition">Ekspor Backup (.json)</button>
+          <label for="backup-file-input" class="min-h-[48px] px-3 py-2 rounded-full border border-ink bg-paperCard text-xs font-semibold hover:bg-paperMuted btn-transition cursor-pointer flex items-center justify-center text-center">Impor Backup (.json)</label>
+          <input id="backup-file-input" type="file" accept=".json,application/json" class="sr-only" onchange="importBackup(event)" aria-label="Impor Backup (.json)">
+        </div>
+        <p class="text-xs text-inkMuted">Impor akan menambahkan proyek dari backup tanpa menghapus proyek yang sudah ada.</p>
         <button type="button" onclick="createNewProject(); toggleProjectsDrawer();" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
           + Buat Proyek Baru
         </button>
@@ -822,6 +820,85 @@
   </div>
 
   <!-- Modal Perpustakaan Karakter -->
+  <div id="api-settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="api-settings-title">
+    <div class="fixed inset-0 bg-ink/40" onclick="closeApiSettings()"></div>
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
+        <div>
+          <h2 id="api-settings-title" class="text-2xl font-bold">Pengaturan API</h2>
+          <p class="text-sm text-inkMuted mt-1">Kunci disimpan hanya di browser perangkat ini. Biaya pemakaian mengikuti akun penyedia milikmu.</p>
+        </div>
+        <button type="button" onclick="closeApiSettings()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup pengaturan API">&times;</button>
+      </div>
+      <div class="space-y-5 pt-5">
+        <div>
+          <label for="deepseek-api-key" class="block text-sm font-semibold mb-1.5">DeepSeek API Key</label>
+          <input id="deepseek-api-key" type="password" autocomplete="off" spellcheck="false" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci DeepSeek">
+          <p id="deepseek-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Untuk naskah dan storyboard.</p>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" onclick="testApiConnection('deepseek')" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Uji koneksi</button>
+            <button type="button" onclick="deleteApiKey('deepseek')" class="min-h-[44px] px-3 text-xs text-inkMuted underline">Hapus kunci</button>
+          </div>
+        </div>
+        <div class="border-t border-borderWarm pt-5">
+          <label for="gemini-api-key" class="block text-sm font-semibold mb-1.5">Gemini API Key</label>
+          <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci Gemini">
+          <p id="gemini-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Untuk naskah, storyboard, dan gambar karakter.</p>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" onclick="testApiConnection('gemini')" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Uji koneksi</button>
+            <button type="button" onclick="deleteApiKey('gemini')" class="min-h-[44px] px-3 text-xs text-inkMuted underline">Hapus kunci</button>
+          </div>
+        </div>
+        <div class="border-t border-borderWarm pt-5">
+          <label for="text-provider" class="block text-sm font-semibold mb-1.5">Penyedia untuk naskah dan storyboard</label>
+          <select id="text-provider" onchange="saveApiSettings()" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm">
+            <option value="auto">Otomatis (DeepSeek lebih dulu)</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </div>
+        <button type="button" onclick="openApiGuide()" class="w-full min-h-[44px] px-4 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">Panduan API Key</button>
+        <button type="button" onclick="saveApiSettings(); closeApiSettings()" class="w-full min-h-[48px] px-5 rounded-full bg-limeAccent border border-ink font-bold">Simpan pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="api-guide-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="api-guide-title">
+    <div class="fixed inset-0 bg-ink/40" onclick="closeApiGuide()"></div>
+    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
+        <div>
+          <h2 id="api-guide-title" class="text-2xl font-bold">Panduan &amp; Cara Dapat API Key</h2>
+          <p class="text-sm text-inkMuted mt-1">Pilih penyedia sesuai kebutuhanmu. DeepSeek untuk teks, Gemini untuk teks dan gambar karakter.</p>
+        </div>
+        <button type="button" onclick="closeApiGuide()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup panduan API Key">&times;</button>
+      </div>
+      <div class="pt-5 space-y-6">
+        <section class="space-y-2">
+          <h3 class="text-xl font-bold">DeepSeek</h3>
+          <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
+            <li>Buka platform DeepSeek dan masuk atau buat akun.</li>
+            <li>Di menu API Keys, buat kunci baru lalu salin kuncinya.</li>
+            <li>Tempel di Pengaturan API bagian DeepSeek, simpan, lalu pilih Uji koneksi.</li>
+          </ol>
+          <p class="text-xs text-inkMuted">Pemakaian API dapat memerlukan saldo kredit. Periksa ketentuan akun sebelum memakai.</p>
+          <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka platform DeepSeek</a>
+        </section>
+        <section class="space-y-2 border-t border-borderWarm pt-5">
+          <h3 class="text-xl font-bold">Google Gemini</h3>
+          <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
+            <li>Buka Google AI Studio dan masuk dengan akun Google.</li>
+            <li>Buka halaman API Keys. Salin kunci yang tersedia atau pilih Create API key untuk membuat yang baru.</li>
+            <li>Tempel di Pengaturan API bagian Gemini, simpan, lalu pilih Uji koneksi.</li>
+          </ol>
+          <p class="text-xs text-inkMuted">Akses gratis dan berbayar bergantung pada model, batas pemakaian, dan pengaturan penagihan akunmu.</p>
+          <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka API Keys di Google AI Studio</a>
+        </section>
+        <p class="border-t border-borderWarm pt-4 text-sm text-inkMuted">Simpan kuncimu sendiri. Jangan kirim API Key lewat chat atau bagikan file yang berisi kunci.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="char-library-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="char-lib-title">
     <div class="fixed inset-0 bg-ink/30" onclick="toggleCharacterLibraryModal()"></div>
     <div class="relative bg-paperCard border border-borderWarm rounded-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
@@ -848,10 +925,20 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const apiKey = ""; // Otomatis diisi oleh lingkungan runtime saat memanggil Gemini API
+    const STORAGE_KEY_API = "svr_api_settings_v1";
+    const API_MESSAGES = {
+      key: "API Key belum diisi atau tidak valid. Klik Pengaturan API di pojok kanan atas untuk memeriksa kembali.",
+      quota: "Batas pemakaian API sementara tercapai. Tunggu 1 menit lalu coba klik lagi, atau periksa saldo kredit di akun AI kamu.",
+      network: "Koneksi internet terganggu. Tenang, draf ketikanmu sudah tersimpan otomatis.",
+      other: "Layanan AI sedang sulit dihubungi. Coba lagi sebentar. Drafmu tetap tersimpan."
+    };
+    let apiSettings = { deepseek: "", gemini: "", textProvider: "auto" };
+    let testedProviders = { deepseek: false, gemini: false };
     const STORAGE_KEY_PROJECTS = "svr_projects_v1";
     const STORAGE_KEY_ACTIVE_ID = "svr_active_project_id_v1";
     const STORAGE_KEY_CHAR_LIB = "svr_character_library_v1";
+    const IMAGE_DB_NAME = "svr_character_images_v1";
+    let imageDb;
 
     const STEPS = [
       { num: 1, label: "Produk" },
@@ -925,6 +1012,8 @@
     let characterLibrary = [];
     let currentStep = 1;
     let referenceImageBase64 = null;
+    let referenceImageMimeType = "image/png";
+    let apiGuideReturnFocus = null;
 
     // =========================================================================
     // DATA DEFAULT (CONTOH PRODUK SCRIPTA)
@@ -996,13 +1085,104 @@
     // =========================================================================
     // INISIALISASI & LOCALSTORAGE
     // =========================================================================
-    window.onload = function () {
+    window.onload = async function () {
+      loadApiSettings();
       loadFromStorage();
+      try {
+        imageDb = await openImageDb();
+        await migrateLegacyImages();
+        await hydrateImages();
+        saveToStorage();
+      } catch (err) {
+        console.error("Gagal membuka penyimpanan foto:", err);
+        showToast("Penyimpanan foto browser belum tersedia. Periksa ruang penyimpanan atau pengaturan browser, lalu muat ulang halaman.");
+      }
       renderStepper();
       renderFormats();
       loadActiveProjectIntoUI();
       updateCharacterLibCount();
     };
+
+    function openImageDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(IMAGE_DB_NAME, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("images", { keyPath: "key" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error("Database foto sedang dipakai tab lain"));
+      });
+    }
+
+    function imageOwner(type, id) { return `${type}:${id}:`; }
+
+    function replaceOwnerImages(owner, images) {
+      if (!imageDb) return Promise.reject(new Error("Penyimpanan foto tidak tersedia"));
+      return new Promise((resolve, reject) => {
+        const tx = imageDb.transaction("images", "readwrite");
+        const store = tx.objectStore("images");
+        const range = IDBKeyRange.bound(owner, `${owner}\uffff`);
+        const cursor = store.openCursor(range);
+        cursor.onsuccess = () => {
+          if (cursor.result) {
+            cursor.result.delete();
+            cursor.result.continue();
+          } else {
+            images.forEach(image => store.put({ key: owner + image.id, dataUrl: image.dataUrl }));
+          }
+        };
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    async function migrateLegacyImages() {
+      const owners = [
+        ...projects.map(p => [imageOwner("project", p.id), p.character]),
+        ...characterLibrary.map(c => [imageOwner("library", c.id), c.character])
+      ];
+      for (const [owner, character] of owners) {
+        if (character?.images?.some(image => image.dataUrl)) {
+          await replaceOwnerImages(owner, character.images);
+        }
+      }
+      // Hapus salinan base64 lama hanya setelah seluruh migrasi berhasil.
+      if (owners.some(([, character]) => character?.images?.some(image => image.dataUrl))) {
+        persistMetadata();
+      }
+    }
+
+    function hydrateImages() {
+      return new Promise((resolve, reject) => {
+        const tx = imageDb.transaction("images", "readonly");
+        const request = tx.objectStore("images").getAll();
+        request.onsuccess = () => {
+          const images = new Map(request.result.map(item => [item.key, item.dataUrl]));
+          for (const [type, collection] of [["project", projects], ["library", characterLibrary]]) {
+            collection.forEach(item => {
+              item.character.images = (item.character.images || []).map(image => ({
+                ...image, dataUrl: images.get(imageOwner(type, item.id) + image.id) || image.dataUrl
+              })).filter(image => image.dataUrl);
+            });
+          }
+          resolve();
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function withoutImageData(items) {
+      return items.map(item => ({ ...item, character: {
+        ...item.character,
+        images: (item.character.images || []).map(({ id, label }) => ({ id, label }))
+      } }));
+    }
+
+    function persistMetadata() {
+      localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(withoutImageData(projects)));
+      localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activeProjectId);
+      localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(withoutImageData(characterLibrary)));
+    }
 
     function loadFromStorage() {
       try {
@@ -1036,31 +1216,169 @@
     }
 
     function saveToStorage() {
+      if (!imageDb) return;
       try {
         const proj = getActiveProject();
         if (proj) {
           proj.updatedAt = new Date().toISOString();
         }
-        localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
-        localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activeProjectId);
+        persistMetadata();
         document.getElementById("project-count").textContent = projects.length;
+        document.getElementById("project-count-mobile").textContent = projects.length;
       } catch (err) {
-        // Jika gambar base64 terlalu besar untuk quota localStorage, simpan tanpa gambar base64 berat
-        try {
-          const lightProjects = projects.map(p => ({
-            ...p,
-            character: { ...p.character, images: [] }
-          }));
-          localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(lightProjects));
-          showToast("Penyimpanan browser penuh untuk foto besar. Teks proyek tetap tersimpan otomatis.");
-        } catch (e) {
-          console.error("Gagal menyimpan ke storage:", e);
-        }
+        console.error("Gagal menyimpan proyek:", err);
+        showToast("Ruang penyimpanan proyek penuh. Ekspor backup, lalu kosongkan ruang browser.");
       }
     }
 
     function getActiveProject() {
       return projects.find(p => p.id === activeProjectId) || projects[0];
+    }
+
+    function loadApiSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_API) || "{}");
+        apiSettings = {
+          deepseek: typeof saved.deepseek === "string" ? saved.deepseek : "",
+          gemini: typeof saved.gemini === "string" ? saved.gemini : "",
+          textProvider: ["auto", "deepseek", "gemini"].includes(saved.textProvider) ? saved.textProvider : "auto"
+        };
+      } catch (err) {
+        apiSettings = { deepseek: "", gemini: "", textProvider: "auto" };
+      }
+      updateApiStatus();
+    }
+
+    function updateApiStatus() {
+      const anyKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
+      const tested = (apiSettings.deepseek && testedProviders.deepseek) || (apiSettings.gemini && testedProviders.gemini);
+      document.getElementById("api-status").textContent = tested ? "API terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
+    }
+
+    function openApiSettings() {
+      document.getElementById("deepseek-api-key").value = apiSettings.deepseek;
+      document.getElementById("gemini-api-key").value = apiSettings.gemini;
+      document.getElementById("text-provider").value = apiSettings.textProvider;
+      document.getElementById("api-settings-modal").classList.remove("hidden");
+      document.getElementById("deepseek-api-key").focus();
+    }
+
+    function closeApiSettings() {
+      document.getElementById("api-settings-modal").classList.add("hidden");
+      document.querySelector('[aria-controls="api-settings-modal"]').focus();
+    }
+
+    function openApiGuide() {
+      apiGuideReturnFocus = document.activeElement;
+      const settingsModal = document.getElementById("api-settings-modal");
+      if (!settingsModal.classList.contains("hidden")) settingsModal.inert = true;
+      document.getElementById("api-guide-modal").classList.remove("hidden");
+      document.querySelector('#api-guide-modal [aria-label="Tutup panduan API Key"]').focus();
+    }
+
+    function closeApiGuide() {
+      document.getElementById("api-guide-modal").classList.add("hidden");
+      document.getElementById("api-settings-modal").inert = false;
+      apiGuideReturnFocus?.focus();
+      apiGuideReturnFocus = null;
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (!document.getElementById("api-guide-modal").classList.contains("hidden")) closeApiGuide();
+      else if (!document.getElementById("api-settings-modal").classList.contains("hidden")) closeApiSettings();
+    });
+
+    function saveApiSettings() {
+      const deepseek = document.getElementById("deepseek-api-key").value.trim();
+      const gemini = document.getElementById("gemini-api-key").value.trim();
+      if (deepseek !== apiSettings.deepseek) testedProviders.deepseek = false;
+      if (gemini !== apiSettings.gemini) testedProviders.gemini = false;
+      apiSettings = { deepseek, gemini, textProvider: document.getElementById("text-provider").value };
+      try {
+        localStorage.setItem(STORAGE_KEY_API, JSON.stringify(apiSettings));
+        updateApiStatus();
+        showToast("Pengaturan API tersimpan di perangkat ini.");
+      } catch (err) {
+        showToast("Browser tidak bisa menyimpan kunci. Periksa ruang penyimpanan perangkat.");
+      }
+    }
+
+    function deleteApiKey(provider) {
+      document.getElementById(`${provider}-api-key`).value = "";
+      document.getElementById(`${provider}-test-status`).textContent = "Kunci dihapus dari perangkat ini.";
+      saveApiSettings();
+    }
+
+    function apiErrorMessage(error) {
+      if (error?.status === 401 || error?.status === 403 || error?.code === "missing-key") return API_MESSAGES.key;
+      if (error?.status === 429) return API_MESSAGES.quota;
+      if (error?.network || error instanceof TypeError || !navigator.onLine) return API_MESSAGES.network;
+      return API_MESSAGES.other;
+    }
+
+    async function testApiConnection(provider) {
+      const key = document.getElementById(`${provider}-api-key`).value.trim();
+      const status = document.getElementById(`${provider}-test-status`);
+      if (!key) { status.textContent = API_MESSAGES.key; return; }
+      saveApiSettings();
+      status.textContent = "Menguji koneksi...";
+      try {
+        if (provider === "deepseek") {
+          await fetchWithBackoff("https://api.deepseek.com/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+            body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: "Balas: siap" }], max_tokens: 8 })
+          }, 0);
+        } else {
+          await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({ contents: [{ parts: [{ text: "Balas: siap" }] }] })
+          }, 0);
+        }
+        testedProviders[provider] = true;
+        status.textContent = "API terhubung. Kunci siap dipakai.";
+        updateApiStatus();
+      } catch (err) {
+        testedProviders[provider] = false;
+        status.textContent = apiErrorMessage(err);
+        updateApiStatus();
+      }
+    }
+
+    function selectedTextProvider() {
+      const preferred = apiSettings.textProvider;
+      if (preferred === "deepseek" || preferred === "gemini") return preferred;
+      return apiSettings.deepseek ? "deepseek" : "gemini";
+    }
+
+    async function requestText(systemPrompt, userQuery, jsonMode = false) {
+      const provider = selectedTextProvider();
+      const key = apiSettings[provider];
+      if (!key) throw { code: "missing-key" };
+      if (provider === "deepseek") {
+        const result = await fetchWithBackoff("https://api.deepseek.com/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ model: "deepseek-chat", messages: [
+            { role: "system", content: systemPrompt + (jsonMode ? " Jawab hanya JSON valid berbentuk objek dengan properti scenes berisi tepat 4 scene. Tanpa markdown." : "") },
+            { role: "user", content: userQuery }
+          ], ...(jsonMode ? { response_format: { type: "json_object" } } : {}) })
+        });
+        return result?.choices?.[0]?.message?.content?.trim();
+      }
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+      if (jsonMode) payload.generationConfig = { responseMimeType: "application/json" };
+      const result = await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(payload)
+      });
+      return result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
     }
 
     // =========================================================================
@@ -1184,12 +1502,24 @@
       document.getElementById("char-outfit").value = proj.character.outfit || "";
       document.getElementById("char-bg").value = proj.character.bg || "";
       document.getElementById("character-sheet-text").value = proj.character.sheet || "";
+      const mode = proj.character.mode || "gemini";
+      document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
+      document.getElementById("reference-upload-wrap").classList.toggle("hidden", mode === "manual");
+      document.getElementById("generate-character-wrap").classList.toggle("hidden", mode === "manual");
+      document.getElementById("manual-upload-note").classList.toggle("hidden", mode !== "manual");
+      document.getElementById("character-mode-note").textContent = mode === "manual"
+        ? "Cocok jika hanya punya DeepSeek API Key atau sudah punya foto karakter."
+        : "Gunakan Gemini API Key untuk membuat empat pose.";
+      document.getElementById("char-status-text").textContent = mode === "manual"
+        ? "Unggah satu foto untuk setiap pose."
+        : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
 
       renderCharacterPoses();
       renderFormats();
       updateScriptUI();
       renderStoryboard();
       document.getElementById("project-count").textContent = projects.length;
+      document.getElementById("project-count-mobile").textContent = projects.length;
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
         activeLabel.textContent = `Proyek: ${proj.product.name || "Baru"}`;
@@ -1300,9 +1630,15 @@
     function handleReferenceImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB.");
+        event.target.value = "";
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function (e) {
         referenceImageBase64 = e.target.result.split(",")[1];
+        referenceImageMimeType = file.type;
         document.getElementById("ref-file-name").textContent = file.name;
         document.getElementById("clear-ref-btn").classList.remove("hidden");
         showToast("Foto referensi wajah siap digunakan.");
@@ -1312,6 +1648,7 @@
 
     function clearReferenceImage() {
       referenceImageBase64 = null;
+      referenceImageMimeType = "image/png";
       document.getElementById("char-ref-upload").value = "";
       document.getElementById("ref-file-name").textContent = "Belum ada foto dipilih";
       document.getElementById("clear-ref-btn").classList.add("hidden");
@@ -1352,6 +1689,11 @@
                 : `<span class="text-[11px] text-inkMuted">Siap</span>`
               }
             </div>
+            ${proj.character.mode === "manual" ? `<div class="p-2.5 border-t border-borderWarm flex flex-wrap items-center gap-2">
+              <label for="manual-pose-${index}" class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center">${existing ? "Ganti foto" : "Unggah foto"}</label>
+              <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadManualPose(event, '${pose.id}')">
+              ${existing ? `<button type="button" onclick="removeManualPose('${pose.id}')" class="min-h-[44px] px-2 text-xs text-inkMuted underline">Hapus foto</button>` : ""}
+            </div>` : ""}
           </div>
         `;
       }).join("");
@@ -1360,24 +1702,80 @@
     async function fetchWithBackoff(url, options, maxRetries = 3) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        let response;
         try {
-          const response = await fetch(url, options);
-          if (response.ok) return await response.json();
-          if (response.status === 429 || response.status >= 500) {
-            if (attempt < maxRetries) {
-              await new Promise(r => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-          }
-          const errText = await response.text();
-          throw new Error(`HTTP ${response.status}: ${errText}`);
+          response = await fetch(url, options);
         } catch (error) {
-          if (attempt === maxRetries) throw error;
+          if (attempt === maxRetries) throw { network: true };
           await new Promise(r => setTimeout(r, delay));
           delay *= 2;
+          continue;
         }
+        if (response.ok) return response.json();
+        if (response.status >= 500 && attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        throw { status: response.status };
       }
+    }
+
+    function setCharacterMode(mode) {
+      const proj = getActiveProject();
+      proj.character.mode = mode;
+      document.getElementById("reference-upload-wrap").classList.toggle("hidden", mode === "manual");
+      document.getElementById("generate-character-wrap").classList.toggle("hidden", mode === "manual");
+      document.getElementById("manual-upload-note").classList.toggle("hidden", mode !== "manual");
+      document.getElementById("character-mode-note").textContent = mode === "manual"
+        ? "Cocok jika hanya punya DeepSeek API Key atau sudah punya foto karakter."
+        : "Gunakan Gemini API Key untuk membuat empat pose.";
+      document.getElementById("char-status-text").textContent = mode === "manual"
+        ? "Unggah satu foto untuk setiap pose."
+        : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
+      saveToStorage();
+      renderCharacterPoses();
+    }
+
+    async function uploadManualPose(event, poseId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB.");
+        return;
+      }
+      try {
+        const img = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.close();
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        const proj = getActiveProject();
+        const pose = POSE_DEFINITIONS.find(item => item.id === poseId);
+        const nextImages = (proj.character.images || []).filter(item => item.id !== poseId);
+        nextImages.push({ id: poseId, label: pose.label, dataUrl });
+        await replaceOwnerImages(imageOwner("project", proj.id), nextImages);
+        proj.character.images = nextImages;
+        saveToStorage();
+        renderCharacterPoses();
+        showToast("Foto karakter ditambahkan ke pose ini.");
+      } catch (err) {
+        console.error("Gagal mengunggah foto:", err);
+        showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
+      }
+    }
+
+    async function removeManualPose(poseId) {
+      const proj = getActiveProject();
+      const nextImages = (proj.character.images || []).filter(item => item.id !== poseId);
+      try { await replaceOwnerImages(imageOwner("project", proj.id), nextImages); }
+      catch (err) { showToast("Foto belum bisa dihapus. Coba lagi."); return; }
+      proj.character.images = nextImages;
+      saveToStorage();
+      renderCharacterPoses();
     }
 
     async function generateCharacterSet() {
@@ -1386,6 +1784,12 @@
       const proj = getActiveProject();
       const sheet = document.getElementById("character-sheet-text").value.trim() || buildEnglishCharacterSheetFromInputs();
       proj.character.sheet = sheet;
+      saveToStorage();
+      if (!apiSettings.gemini) {
+        statusText.textContent = API_MESSAGES.key;
+        showToast(API_MESSAGES.key);
+        return;
+      }
 
       btn.disabled = true;
       btn.classList.add("opacity-60", "cursor-not-allowed");
@@ -1406,11 +1810,12 @@
 
       const generatedImages = [];
       let baseCharacterImageBase64 = referenceImageBase64;
+      let baseCharacterMimeType = referenceImageMimeType;
 
       try {
         // Gunakan gemini-3.1-flash-image untuk konsistensi subjek tinggi & dukungan image-to-image
         const modelName = "gemini-3.1-flash-image";
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
         for (let i = 0; i < POSE_DEFINITIONS.length; i++) {
           const pose = POSE_DEFINITIONS[i];
@@ -1423,7 +1828,7 @@
             });
             parts.push({
               inlineData: {
-                mimeType: "image/png",
+                mimeType: baseCharacterMimeType,
                 data: baseCharacterImageBase64
               }
             });
@@ -1443,7 +1848,7 @@
 
           const result = await fetchWithBackoff(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
             body: JSON.stringify(payload)
           });
 
@@ -1454,6 +1859,7 @@
             // Kunci potret pertama sebagai referensi untuk pose 2, 3, dan 4 agar konsisten
             if (i === 0 && !baseCharacterImageBase64) {
               baseCharacterImageBase64 = b64;
+              baseCharacterMimeType = mime;
             }
             generatedImages.push({
               id: pose.id,
@@ -1463,7 +1869,8 @@
           }
         }
 
-        if (generatedImages.length > 0) {
+        if (generatedImages.length === 4) {
+          await replaceOwnerImages(imageOwner("project", proj.id), generatedImages);
           proj.character.images = generatedImages;
           saveToStorage();
           renderCharacterPoses();
@@ -1474,9 +1881,11 @@
         }
       } catch (err) {
         console.error("Kesalahan image generation:", err);
-        statusText.textContent = "Gagal terhubung ke layanan gambar. Pastikan fitur Gemini aktif atau coba lagi.";
+        statusText.textContent = err?.name === "QuotaExceededError"
+          ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
+          : apiErrorMessage(err);
         renderCharacterPoses();
-        showToast("Gagal membuat gambar karakter. Silakan coba klik ulang.");
+        showToast(statusText.textContent);
       } finally {
         btn.disabled = false;
         btn.classList.remove("opacity-60", "cursor-not-allowed");
@@ -1508,7 +1917,7 @@
     }
 
     // Perpustakaan Karakter
-    function saveCurrentCharacterToLibrary() {
+    async function saveCurrentCharacterToLibrary() {
       const proj = getActiveProject();
       const entry = {
         id: "char_" + Date.now(),
@@ -1516,13 +1925,15 @@
         summary: `${proj.character.gender}, ${proj.character.age} (${proj.character.style})`,
         character: JSON.parse(JSON.stringify(proj.character))
       };
-      // Hindari menyimpan gambar terlalu besar jika penuh
       try {
+        await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images || []);
         characterLibrary.unshift(entry);
-        localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+        persistMetadata();
       } catch (e) {
-        entry.character.images = [];
-        localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+        characterLibrary = characterLibrary.filter(item => item.id !== entry.id);
+        await replaceOwnerImages(imageOwner("library", entry.id), []).catch(() => {});
+        showToast("Karakter belum tersimpan. Periksa ruang penyimpanan browser.");
+        return;
       }
       updateCharacterLibCount();
       showToast("Karakter disimpan ke perpustakaan.");
@@ -1549,8 +1960,8 @@
       container.innerHTML = characterLibrary.map(item => `
         <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
-            <div class="font-bold text-sm">${item.summary}</div>
-            <p class="text-xs text-inkMuted line-clamp-2 font-mono">${item.character.sheet}</p>
+            <div class="font-bold text-sm">${escapeHtml(item.summary)}</div>
+            <p class="text-xs text-inkMuted line-clamp-2 font-mono">${escapeHtml(item.character.sheet)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="applyCharacterFromLibrary('${item.id}')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
@@ -1564,20 +1975,30 @@
       `).join("");
     }
 
-    function applyCharacterFromLibrary(charId) {
+    async function applyCharacterFromLibrary(charId) {
       const found = characterLibrary.find(c => c.id === charId);
       if (!found) return;
       const proj = getActiveProject();
-      proj.character = JSON.parse(JSON.stringify(found.character));
+      const nextCharacter = JSON.parse(JSON.stringify(found.character));
+      try { await replaceOwnerImages(imageOwner("project", proj.id), nextCharacter.images || []); }
+      catch (err) { showToast("Foto karakter belum bisa disalin. Coba lagi."); return; }
+      proj.character = nextCharacter;
       saveToStorage();
       loadActiveProjectIntoUI();
       toggleCharacterLibraryModal();
       showToast("Karakter dimuat ke proyek aktif.");
     }
 
-    function deleteCharacterFromLibrary(charId) {
+    async function deleteCharacterFromLibrary(charId) {
+      const previousLibrary = characterLibrary;
       characterLibrary = characterLibrary.filter(c => c.id !== charId);
-      localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(characterLibrary));
+      try { persistMetadata(); }
+      catch (err) {
+        characterLibrary = previousLibrary;
+        showToast("Karakter belum bisa dihapus. Coba lagi.");
+        return;
+      }
+      await replaceOwnerImages(imageOwner("library", charId), []).catch(console.error);
       updateCharacterLibCount();
       renderCharacterLibraryList();
     }
@@ -1647,7 +2068,7 @@
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
     }
 
-    async function generateScriptWithGemini(isRewrite = false) {
+    async function generateScript(isRewrite = false) {
       const proj = getActiveProject();
       const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
       const btnWrite = document.getElementById("btn-write-script");
@@ -1679,19 +2100,7 @@ Aturan ketat:
 ${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const payload = {
-          contents: [{ parts: [{ text: userQuery }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
-        };
-
-        const result = await fetchWithBackoff(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        const generatedText = await requestText(systemPrompt, userQuery);
         if (generatedText) {
           proj.script = generatedText;
           // Reset storyboard agar tersinkronisasi saat pindah ke langkah 5
@@ -1704,7 +2113,7 @@ ${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda 
         }
       } catch (err) {
         console.error("Gagal menulis naskah:", err);
-        showToast("Gagal terhubung ke Gemini Text. Kamu tetap bisa mengedit naskah secara manual.");
+        showToast(apiErrorMessage(err));
       } finally {
         btnWrite.disabled = false;
         btnRewrite.disabled = false;
@@ -1737,6 +2146,10 @@ ${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda 
       const container = document.getElementById("storyboard-film-sheet");
       const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
 
+      if (!proj.script.trim()) {
+        showToast("Isi naskah terlebih dahulu, lalu susun storyboard.");
+        return;
+      }
       btn.disabled = true;
       container.innerHTML = `
         <div class="p-10 text-center space-y-3">
@@ -1762,40 +2175,12 @@ Naskah lengkap:
 ${proj.script}`;
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const payload = {
-          contents: [{ parts: [{ text: userQuery }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  sceneNumber: { type: "INTEGER" },
-                  duration: { type: "STRING" },
-                  visualPrompt: { type: "STRING" },
-                  dialogue: { type: "STRING" },
-                  onScreenText: { type: "STRING" },
-                  cameraNotes: { type: "STRING" }
-                },
-                required: ["sceneNumber", "duration", "visualPrompt", "dialogue", "onScreenText", "cameraNotes"]
-              }
-            }
-          }
-        };
+        if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
+        const rawJson = await requestText(systemPrompt, userQuery, true);
+        const parsedResult = JSON.parse(rawJson);
+        const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
 
-        const result = await fetchWithBackoff(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        const parsedScenes = JSON.parse(rawJson);
-
-        if (Array.isArray(parsedScenes) && parsedScenes.length > 0) {
+        if (Array.isArray(parsedScenes) && parsedScenes.length === 4 && parsedScenes.every(s => s.visualPrompt && s.dialogue && s.onScreenText && s.cameraNotes)) {
           proj.storyboard = parsedScenes.slice(0, 4).map((s, idx) => ({
             sceneNumber: idx + 1,
             duration: s.duration || `00:0${idx * 8} - 00:${(idx + 1) * 8}`,
@@ -1812,19 +2197,22 @@ ${proj.script}`;
         }
       } catch (err) {
         console.error("Gagal membuat storyboard:", err);
-        // Fallback cerdas memecah paragraf jika API gagal
-        const paragraphs = proj.script.split(/\n+/).filter(p => p.trim().length > 0);
-        proj.storyboard = [0, 1, 2, 3].map(idx => ({
-          sceneNumber: idx + 1,
-          duration: ["00:00 - 00:08", "00:08 - 00:16", "00:16 - 00:24", "00:24 - 00:30"][idx],
-          visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[idx].promptSuffix}, vertical 9:16`,
-          dialogue: paragraphs[idx] || proj.script,
-          onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
-          cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
-        }));
-        saveToStorage();
+        if (err?.code === "missing-key") {
+          const paragraphs = proj.script.split(/\n+/).filter(p => p.trim().length > 0);
+          proj.storyboard = [0, 1, 2, 3].map(idx => ({
+            sceneNumber: idx + 1,
+            duration: ["00:00 - 00:08", "00:08 - 00:16", "00:16 - 00:24", "00:24 - 00:30"][idx],
+            visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[idx].promptSuffix}, vertical 9:16`,
+            dialogue: paragraphs[idx] || proj.script,
+            onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
+            cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
+          }));
+          saveToStorage();
+          showToast("Belum ada API Key. Storyboard contoh disusun dari naskahmu; buka Pengaturan API untuk hasil AI.");
+        } else {
+          showToast(apiErrorMessage(err));
+        }
         renderStoryboard();
-        showToast("Storyboard disusun dari struktur paragraf naskah.");
       } finally {
         btn.disabled = false;
       }
@@ -1854,11 +2242,11 @@ ${proj.script}`;
                 <div>
                   <span class="font-mono text-xs text-inkMuted block">Scene</span>
                   <span class="font-display font-bold text-5xl sm:text-6xl leading-none text-ink block mt-1">
-                    0${scene.sceneNumber}
+                    0${index + 1}
                   </span>
                 </div>
                 <div class="mt-4 pt-3 border-t border-borderWarm space-y-1">
-                  <span class="font-mono text-xs font-bold block text-ink">${scene.duration}</span>
+                  <span class="font-mono text-xs font-bold block text-ink">${escapeHtml(scene.duration)}</span>
                   <span class="text-xs text-inkMuted block">Rasio 9:16 • 8 detik</span>
                 </div>
               </div>
@@ -1878,8 +2266,8 @@ ${proj.script}`;
                 </button>
               </div>
               <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
-                aria-label="Prompt visual scene ${scene.sceneNumber}"
-                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed focus:border-ink">${scene.visualPrompt}</textarea>
+                aria-label="Prompt visual scene ${index + 1}"
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed focus:border-ink">${escapeHtml(scene.visualPrompt)}</textarea>
             </div>
 
             <!-- Baris Bawah: Dialog Indonesia + Teks Layar + Catatan Kamera -->
@@ -1887,7 +2275,7 @@ ${proj.script}`;
               <div class="sm:col-span-7 space-y-1">
                 <span class="text-xs font-bold text-inkMuted block">Dialog atau narasi (Bahasa Indonesia)</span>
                 <p class="text-base text-ink bg-paper/70 p-3 rounded-xl border border-borderWarm/70 leading-relaxed">
-                  "${scene.dialogue}"
+                  "${escapeHtml(scene.dialogue)}"
                 </p>
               </div>
 
@@ -1895,12 +2283,12 @@ ${proj.script}`;
                 <div>
                   <span class="text-xs font-bold text-inkMuted block mb-1">Teks di layar</span>
                   <div class="inline-block px-3 py-1.5 rounded-lg bg-paperMuted text-sm font-semibold text-ink">
-                    ${scene.onScreenText}
+                    ${escapeHtml(scene.onScreenText)}
                   </div>
                 </div>
                 <div>
                   <span class="text-xs font-bold text-inkMuted block mb-0.5">Catatan kamera dan suasana</span>
-                  <p class="text-xs text-inkMuted leading-relaxed">${scene.cameraNotes}</p>
+                  <p class="text-xs text-inkMuted leading-relaxed">${escapeHtml(scene.cameraNotes)}</p>
                 </div>
               </div>
             </div>
@@ -1984,6 +2372,163 @@ ${proj.script}`;
     // =========================================================================
     // MANAJEMEN PROYEK (BUKA, DUPLIKAT, HAPUS, BARU)
     // =========================================================================
+    function exportBackup() {
+      const backup = {
+        format: "studio-video-realistis",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        activeProjectId,
+        projects,
+        characterLibrary
+      };
+      try {
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `studio-video-realistis-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Backup proyek berhasil diunduh. Simpan file di tempat yang aman.");
+      } catch (err) {
+        showToast("Backup belum bisa dibuat. Coba lagi setelah menutup tab lain.");
+      }
+    }
+
+    function safeBackupText(value, fallback = "") {
+      return typeof value === "string" ? value : fallback;
+    }
+
+    function readBackupCharacter(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Karakter tidak valid");
+      const fields = ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "bg", "sheet"];
+      const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
+      character.mode = raw.mode === "manual" ? "manual" : "gemini";
+      character.images = Array.isArray(raw.images) ? raw.images.filter(image =>
+        image && POSE_DEFINITIONS.some(pose => pose.id === image.id) &&
+        typeof image.dataUrl === "string" &&
+        /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image.dataUrl)
+      ).map(image => ({
+        id: image.id,
+        label: POSE_DEFINITIONS.find(pose => pose.id === image.id).label,
+        dataUrl: image.dataUrl
+      })) : [];
+      return character;
+    }
+
+    function readBackupProject(raw, newId) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
+          !raw.product || typeof raw.product !== "object" || Array.isArray(raw.product) ||
+          !Array.isArray(raw.storyboard)) throw new Error("Proyek tidak valid");
+      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem"]
+        .map(field => [field, safeBackupText(raw.product[field])]));
+      const storyboard = raw.storyboard.slice(0, 4).map((scene, index) => {
+        if (!scene || typeof scene !== "object" || Array.isArray(scene)) throw new Error("Scene tidak valid");
+        return {
+          sceneNumber: index + 1,
+          duration: safeBackupText(scene.duration),
+          visualPrompt: safeBackupText(scene.visualPrompt),
+          dialogue: safeBackupText(scene.dialogue),
+          onScreenText: safeBackupText(scene.onScreenText),
+          cameraNotes: safeBackupText(scene.cameraNotes)
+        };
+      });
+      return {
+        id: newId,
+        updatedAt: safeBackupText(raw.updatedAt, new Date().toISOString()),
+        product,
+        character: readBackupCharacter(raw.character),
+        formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
+        script: safeBackupText(raw.script),
+        storyboard
+      };
+    }
+
+    function newBackupId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    async function importBackup(event) {
+      const input = event.target;
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        if (!file.name.toLowerCase().endsWith(".json") || file.size > 50 * 1024 * 1024) {
+          throw new Error("Jenis atau ukuran file tidak sesuai");
+        }
+        const backup = JSON.parse(await file.text());
+        if (backup?.format !== "studio-video-realistis" || backup.version !== 1 ||
+            !Array.isArray(backup.projects) || backup.projects.length === 0 ||
+            !Array.isArray(backup.characterLibrary)) throw new Error("Format backup tidak sesuai");
+
+        const importedIds = new Map();
+        const importedProjects = backup.projects.map(raw => {
+          const newId = newBackupId("proj");
+          if (typeof raw.id === "string") importedIds.set(raw.id, newId);
+          return readBackupProject(raw, newId);
+        });
+        const importedLibrary = backup.characterLibrary.map(raw => {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Perpustakaan tidak valid");
+          return {
+            id: newBackupId("char"),
+            createdAt: safeBackupText(raw.createdAt),
+            summary: safeBackupText(raw.summary),
+            character: readBackupCharacter(raw.character)
+          };
+        });
+        const nextProjects = [...importedProjects, ...projects];
+        const nextLibrary = [...importedLibrary, ...characterLibrary];
+        const nextActiveId = importedIds.get(backup.activeProjectId) || importedProjects[0].id;
+        const previous = {
+          projects: localStorage.getItem(STORAGE_KEY_PROJECTS),
+          active: localStorage.getItem(STORAGE_KEY_ACTIVE_ID),
+          library: localStorage.getItem(STORAGE_KEY_CHAR_LIB)
+        };
+        try {
+          for (const project of importedProjects) {
+            await replaceOwnerImages(imageOwner("project", project.id), project.character.images);
+          }
+          for (const entry of importedLibrary) {
+            await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images);
+          }
+          localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(withoutImageData(nextProjects)));
+          localStorage.setItem(STORAGE_KEY_ACTIVE_ID, nextActiveId);
+          localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(withoutImageData(nextLibrary)));
+        } catch (storageError) {
+          for (const [key, oldValue] of [
+            [STORAGE_KEY_PROJECTS, previous.projects],
+            [STORAGE_KEY_ACTIVE_ID, previous.active],
+            [STORAGE_KEY_CHAR_LIB, previous.library]
+          ]) {
+            try { oldValue === null ? localStorage.removeItem(key) : localStorage.setItem(key, oldValue); }
+            catch (rollbackError) { console.error("Gagal memulihkan penyimpanan:", rollbackError); }
+          }
+          for (const project of importedProjects) {
+            await replaceOwnerImages(imageOwner("project", project.id), []).catch(console.error);
+          }
+          for (const entry of importedLibrary) {
+            await replaceOwnerImages(imageOwner("library", entry.id), []).catch(console.error);
+          }
+          showToast("Ruang penyimpanan browser tidak cukup untuk backup ini. Proyek lama tetap tersedia.");
+          return;
+        }
+        projects = nextProjects;
+        characterLibrary = nextLibrary;
+        activeProjectId = nextActiveId;
+        loadActiveProjectIntoUI();
+        updateCharacterLibCount();
+        renderProjectsList();
+        goToStep(1);
+        showToast(`${importedProjects.length} proyek ditambahkan dari backup. API Key tetap memakai pengaturan perangkat ini.`);
+      } catch (err) {
+        showToast("File backup tidak cocok atau rusak. Pilih file .json hasil ekspor dari aplikasi ini.");
+      } finally {
+        input.value = "";
+      }
+    }
+
     function toggleProjectsDrawer() {
       const drawer = document.getElementById("projects-drawer");
       drawer.classList.toggle("hidden");
@@ -1996,13 +2541,13 @@ ${proj.script}`;
       const container = document.getElementById("projects-list");
       container.innerHTML = projects.map(p => {
         const isCurrent = p.id === activeProjectId;
-        const title = p.product.name || "Proyek Tanpa Nama";
+        const title = escapeHtml(p.product.name || "Proyek Tanpa Nama");
         return `
           <div class="p-4 rounded-xl border ${isCurrent ? 'bg-paper border-2 border-ink' : 'bg-paper border-borderWarm'} space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="font-bold text-base">${title}</h3>
-                <p class="text-xs text-inkMuted line-clamp-1">${p.product.benefit || "Belum ada deskripsi manfaat"}</p>
+                <p class="text-xs text-inkMuted line-clamp-1">${escapeHtml(p.product.benefit || "Belum ada deskripsi manfaat")}</p>
               </div>
               ${isCurrent ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-limeAccent border border-ink">Aktif</span>` : ''}
             </div>
@@ -2049,12 +2594,14 @@ ${proj.script}`;
       showToast("Proyek dibuka.");
     }
 
-    function duplicateProject(id) {
+    async function duplicateProject(id) {
       const source = projects.find(p => p.id === id);
       if (!source) return;
       const copy = JSON.parse(JSON.stringify(source));
       copy.id = "proj_" + Date.now();
       copy.product.name = (copy.product.name || "Proyek") + " (Salinan)";
+      try { await replaceOwnerImages(imageOwner("project", copy.id), copy.character.images || []); }
+      catch (err) { showToast("Foto proyek belum bisa disalin. Periksa ruang penyimpanan browser."); return; }
       projects.unshift(copy);
       activeProjectId = copy.id;
       saveToStorage();
@@ -2063,13 +2610,14 @@ ${proj.script}`;
       showToast("Proyek berhasil diduplikat.");
     }
 
-    function deleteProject(id) {
+    async function deleteProject(id) {
       if (projects.length <= 1) return;
       projects = projects.filter(p => p.id !== id);
       if (activeProjectId === id) {
         activeProjectId = projects[0].id;
       }
       saveToStorage();
+      await replaceOwnerImages(imageOwner("project", id), []).catch(console.error);
       loadActiveProjectIntoUI();
       renderProjectsList();
       showToast("Proyek dihapus.");
@@ -2101,6 +2649,12 @@ ${proj.script}`;
         console.error("Gagal menyalin:", err);
       }
       document.body.removeChild(tempArea);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
     }
 
     function showToast(message) {

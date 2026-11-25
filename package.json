@@ -1,0 +1,12 @@
+{
+  "name": "studio-video-realistis",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "tailwindcss": "3.4.17"
+  }
+}
