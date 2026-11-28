@@ -33,8 +33,10 @@ Tombol "+" (proyek baru) menempel ke tepi kanan layar di lebar 375px.
 - Semua target sentuh tetap minimal 44x44px, tidak ada scroll horizontal.
 - Smoke test: assert setiap tombol header punya `getBoundingClientRect().right <= innerWidth - 8`.
 
-### Tugas 2: Panduan pembeli (PDF)
+### Tugas 2: Panduan pembeli (PDF) - SELESAI 28 November 2026
 Deskripsi Scalev dan landing page menjanjikan "Panduan praktis siap pakai (PDF)". File-nya belum ada.
+
+> Sudah dikerjakan: `docs/panduan-pembeli.md`, `scripts/build-guide.mjs`, dan `npm run guide` menghasilkan `dist-guide/panduan-studio-video-realistis.pdf` (5 halaman A4). Jangan dikerjakan ulang. Kalau versi aplikasi naik, samakan baris "Versi x.y.z" di panduan karena perender menolak jalan bila berbeda.
 - Tulis `docs/panduan-pembeli.md` dengan bahasa pemula, berisi:
   1. Membuka aplikasi dan mencoba contoh Scripta.
   2. Membuat API Key DeepSeek (isi saldo, buat kunci, tempel, Uji koneksi).
