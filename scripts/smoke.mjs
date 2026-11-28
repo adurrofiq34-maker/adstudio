@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -11,8 +12,21 @@ try {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, acceptDownloads: true });
   const page = await context.newPage();
   const errors = [];
+  const remoteFonts = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(request.url())) remoteFonts.push(request.url());
+  });
   await page.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
+  assert.ok(existsSync(resolve('dist/fonts/fraunces-latin.woff2')), 'Fraunces ikut hasil build');
+  assert.ok(existsSync(resolve('dist/fonts/plus-jakarta-sans-latin.woff2')), 'Plus Jakarta Sans ikut hasil build');
+  assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(readFileSync(resolve('dist/_headers'), 'utf8')), 'CSP tanpa Google Fonts');
+  const fontSiap = await page.evaluate(async () => {
+    await Promise.all([document.fonts.load('700 24px Fraunces'), document.fonts.load('400 16px "Plus Jakarta Sans"')]);
+    return { fraunces: [...document.fonts].some(font => font.family === 'Fraunces' && font.status === 'loaded'), jakarta: [...document.fonts].some(font => font.family === 'Plus Jakarta Sans' && font.status === 'loaded') };
+  });
+  assert.deepEqual(fontSiap, { fraunces: true, jakarta: true }, 'fonta lokal termuat');
+  assert.deepEqual(remoteFonts, [], 'tidak ada permintaan ke Google Fonts');
   await page.waitForFunction(() => imageDb && projects.length === 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di 375px');
   assert.equal(await page.locator('#mobile-sticky-bar').isVisible(), true);

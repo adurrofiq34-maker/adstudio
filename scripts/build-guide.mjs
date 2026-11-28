@@ -1,6 +1,6 @@
 // Merender docs/panduan-pembeli.md menjadi PDF A4 bergaya editorial.
 // Jalankan: npm run guide
-import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -82,6 +82,8 @@ function keHtml(markdown) {
 
 function gaya() {
   return `
+    @font-face { font-family: Fraunces; font-style: normal; font-weight: 500 700; font-display: swap; src: url('./fonts/fraunces-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('./fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
     @page { size: A4; margin: 20mm 18mm 18mm; }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -143,9 +145,6 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(judul)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${gaya()}</style>
 </head>
 <body>
@@ -171,6 +170,7 @@ const html = `<!DOCTYPE html>
 
 const tujuanHtml = resolve('dist-guide/panduan-studio-video-realistis.html');
 mkdirSync(dirname(tujuanHtml), { recursive: true });
+cpSync(resolve('static/fonts'), resolve('dist-guide/fonts'), { recursive: true });
 const { writeFileSync } = await import('node:fs');
 writeFileSync(tujuanHtml, html, 'utf8');
 
@@ -183,13 +183,11 @@ try {
   await page.evaluate(() => document.fonts.ready);
 
   const hurufSiap = await page.evaluate(() => ({
-    fraunces: document.fonts.check('700 24px Fraunces'),
-    jakarta: document.fonts.check('400 15px "Plus Jakarta Sans"')
+    fraunces: [...document.fonts].some(font => font.family === 'Fraunces' && font.status === 'loaded'),
+    jakarta: [...document.fonts].some(font => font.family === 'Plus Jakarta Sans' && font.status === 'loaded')
   }));
   if (!hurufSiap.fraunces || !hurufSiap.jakarta) {
-    const pesan = `Fonta tidak termuat (Fraunces: ${hurufSiap.fraunces}, Plus Jakarta Sans: ${hurufSiap.jakarta}). Periksa koneksi internet, atau jalankan dengan ALLOW_FONT_FALLBACK=1 untuk tetap membuat PDF dengan fonta cadangan.`;
-    if (process.env.ALLOW_FONT_FALLBACK !== '1') throw new Error(pesan);
-    console.warn('PERINGATAN: ' + pesan);
+    throw new Error(`Fonta lokal tidak termuat (Fraunces: ${hurufSiap.fraunces}, Plus Jakarta Sans: ${hurufSiap.jakarta}).`);
   }
   if (galat.length) throw new Error('Galat di halaman panduan: ' + galat.join('; '));
 
