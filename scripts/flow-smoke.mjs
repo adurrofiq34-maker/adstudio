@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 
 const shotDir = process.argv[2] || 'mockups/flow-step6';
 mkdirSync(shotDir, { recursive: true });
-const url = pathToFileURL(resolve('dist/index.html')).href;
+const url = pathToFileURL(resolve('dist/studio/index.html')).href;
 const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 
 function readZipEntries(buffer) {

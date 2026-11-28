@@ -13,7 +13,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: width < 768 ? 844 : 900 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => imageDb && projects.length > 0);
     await page.locator('#stepper-nav button', { hasText: 'Format' }).click();
     assert.equal(await page.locator('#step-3').isVisible(), true, `${width}px: tab Format tidak membuka langkah`);

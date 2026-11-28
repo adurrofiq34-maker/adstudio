@@ -1,8 +1,8 @@
 # Deploy ke Cloudflare Pages
 
-1. Jalankan `npm ci`, `npm run build`, lalu `npm run zip:app` dari folder proyek. ZIP aplikasi ada di `release/adstudio-v<versi>.zip` dan berisi isi folder `dist/`, termasuk fonta lokal.
-2. Jalankan `node scripts/smoke-landing.mjs`, lalu `npm run zip:landing` untuk membuat `release/adstudio-landing-v<versi>.zip` dari folder `landing-page/`.
-3. Di Cloudflare Dashboard, buka **Workers & Pages > Create application > Get started > Drag and drop your files**. Unggah ZIP aplikasi ke proyek aplikasi. ZIP landing page adalah paket terpisah untuk halaman penjualan. Untuk pembaruan, buat deployment baru dan unggah ZIP terbaru.
+1. Jalankan `npm ci`, `npm run build`, lalu `npm test` dari folder proyek. Build menyusun satu situs di `dist/`: landing page di `/` dan aplikasi di `/studio/`.
+2. Jalankan `npm run zip`. Hasilnya `release/adstudio-v<versi>.zip`, berisi seluruh situs termasuk fonta lokal.
+3. Di Cloudflare Dashboard buka **Workers & Pages > adstudio > Create deployment**, unggah ZIP itu ke Production. Alamat aplikasi untuk pembeli: `https://adstudio.stackdevv.com/studio/`.
 4. Buka proyek Pages, pilih **Custom domains > Set up a domain**, lalu masukkan subdomain, misalnya `studio.namadomain.com`. Bila domain dikelola di Cloudflare, konfirmasi DNS yang disiapkan. Bila DNS ada di penyedia lain, buat CNAME subdomain tersebut menuju `<nama-proyek>.pages.dev` sesuai instruksi Cloudflare.
 5. Buka subdomain melalui HTTPS di HP dan laptop. Periksa Langkah 1–6, Pengaturan API, unggah foto manual, muat ulang halaman, lalu ekspor dan impor backup.
 

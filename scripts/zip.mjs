@@ -2,12 +2,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { join, relative, resolve, sep } from 'node:path';
 import { crc32 } from 'node:zlib';
 
-const target = process.argv[2];
-if (!['app', 'landing'].includes(target)) throw new Error('Pilih app atau landing.');
+// Satu ZIP untuk seluruh situs (landing di /, aplikasi di /studio/). Unggah ke Pages proyek adstudio.
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-const root = resolve(target === 'app' ? 'dist' : 'landing-page');
-if (!existsSync(join(root, 'index.html')) || !existsSync(join(root, '_headers'))) {
-  throw new Error(`Isi ${root} belum lengkap. Jalankan npm run build untuk aplikasi.`);
+const root = resolve('dist');
+for (const required of ['index.html', '_headers', 'studio/index.html', 'assets/styles.css']) {
+  if (!existsSync(join(root, required))) throw new Error(`dist/${required} belum ada. Jalankan npm run build dulu.`);
 }
 
 function filesIn(dir) {
@@ -75,6 +74,6 @@ end.writeUInt32LE(directorySize, 12);
 end.writeUInt32LE(offset, 16);
 
 mkdirSync('release', { recursive: true });
-const output = resolve('release', `adstudio-${target === 'app' ? '' : 'landing-'}v${version}.zip`);
+const output = resolve('release', `adstudio-v${version}.zip`);
 writeFileSync(output, Buffer.concat([...chunks, ...directory, end]));
 console.log(`ZIP siap: ${output} (${count} berkas)`);

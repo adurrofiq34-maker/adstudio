@@ -12,7 +12,7 @@ try {
     if (viewport.width === 1440) await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(pathToFileURL(resolve('landing-page/index.html')).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `landing melebar di ${viewport.width}px`);
     assert.deepEqual(errors, [], `galat halaman di ${viewport.width}px`);
     const links = await page.locator('[data-checkout]').evaluateAll(elements => elements.map(element => element.href));

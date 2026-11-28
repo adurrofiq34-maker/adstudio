@@ -1,6 +1,6 @@
 # Panduan pembeli Studio Video Realistis
 
-Versi 1.2.0, 28 November 2026
+Versi 1.3.0, 28 November 2026
 
 Panduan ini menemanimu dari pertama membuka aplikasi sampai empat klip video siap digabung untuk TikTok, Instagram Reels, atau Shopee Video. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
 
@@ -18,7 +18,7 @@ Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 30 detik, dan pro
 
 ## 1. Membuka aplikasi dan mencoba contoh Scripta
 
-Buka tautan aplikasi yang kamu terima setelah pembelian di Chrome (Android) atau Safari (iPhone). Simpan ke layar utama supaya cepat dibuka lagi. Aplikasi berjalan di browser, tidak perlu memasang apa pun.
+Buka aplikasi di **adstudio.stackdevv.com/studio** (tautan ini juga ada di pesan setelah pembelian) memakai Chrome (Android) atau Safari (iPhone). Simpan ke layar utama supaya cepat dibuka lagi. Aplikasi berjalan di browser, tidak perlu memasang apa pun.
 
 Penting: proyek dan API Key tersimpan di browser perangkat itu, bukan di server kami. Kalau kamu membersihkan data browser atau berganti perangkat tanpa mengekspor backup, proyeknya hilang. Cara backup ada di bagian 6.
 
