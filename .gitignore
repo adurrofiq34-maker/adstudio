@@ -1,2 +1,15 @@
 node_modules/
 dist/
+release/
+
+# Artefak build dan screenshot uji (tidak perlu masuk repo)
+adstudio-deploy.zip
+mockups/
+
+# Setelan lokal perkakas agen
+.claude/
+
+# Skill vendor besar yang tidak dipakai produk (43 MB)
+.agents/skills/impeccable/
+.agents/skills/taste-skill/
+.agents/skills/ui-ux-pro-max/
