@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Video Realistis - Meja kerja persiapan video iklan AI</title>
+  <meta name="description" content="Siapkan pemeran AI yang konsisten, naskah 30 detik yang terdengar jujur, dan prompt per adegan siap tempel ke Google Flow. Sekali bayar Rp 99.000.">
+  <meta name="theme-color" content="#F7F5EE">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Studio Video Realistis">
+  <meta property="og:title" content="Studio Video Realistis">
+  <meta property="og:description" content="Pemeran AI konsisten, naskah 30 detik, dan storyboard 4 adegan siap pakai di Google Flow.">
+  <meta property="og:image" content="https://adstudio.stackdevv.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F7F5EE;
+      --card: #FDFCF8;
+      --muted: #ECE8DC;
+      --ink: #181815;
+      --ink-soft: #58564E;
+      --line: #DCD7C9;
+      --lime: #D3F94F;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.03em; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    a { color: inherit; }
+    ::selection { background: var(--lime); color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .muted { color: var(--ink-soft); }
+    .mark { background: var(--lime); padding: 0 0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+    /* Tombol */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 12px 26px; border-radius: 999px;
+      border: 1.5px solid var(--ink); font-weight: 700; font-size: 16px; text-decoration: none;
+      transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-lime { background: var(--lime); color: var(--ink); }
+    .btn-ghost { background: var(--card); color: var(--ink); min-height: 48px; font-weight: 600; }
+    .btn svg { flex-shrink: 0; }
+
+    /* Header */
+    .top { border-bottom: 1px solid var(--line); background: rgba(247, 245, 238, 0.96); position: sticky; top: 0; z-index: 20; }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; white-space: nowrap; text-decoration: none; font-family: 'Fraunces', serif; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .top-cta { min-height: 44px; padding: 8px 16px; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+
+    /* Hero */
+    .hero { padding: 48px 0 64px; }
+    .hero-grid { display: grid; gap: 48px; align-items: center; }
+    .hero h1 { font-size: clamp(34px, 8.6vw, 60px); line-height: 1.06; }
+    .hero .lead { font-size: 18px; margin-top: 22px; max-width: 58ch; }
+    .hero-actions { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .hero-note { font-size: 14px; max-width: 46ch; }
+    .hero-facts { margin: 34px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; font-weight: 600; }
+    .hero-facts li { display: flex; align-items: center; gap: 8px; }
+    .hero-facts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+
+    /* Mockup HP */
+    .phone-col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .phone {
+      width: min(300px, 80vw); aspect-ratio: 9 / 16; padding: 10px; border-radius: 40px;
+      background: var(--ink); box-shadow: 0 30px 60px -30px rgba(24, 24, 21, 0.45);
+      position: relative; transform: rotate(1.5deg);
+    }
+    .phone::before { content: ""; position: absolute; top: 18px; left: 50%; width: 76px; height: 20px; margin-left: -38px; border-radius: 999px; background: var(--ink); z-index: 2; }
+    .screen { width: 100%; height: 100%; border-radius: 31px; background: var(--card); overflow: hidden; display: grid; grid-template-columns: 22px 1fr; grid-template-rows: minmax(0, 1fr); }
+    .perf { background: var(--ink); display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 34px 0 14px; }
+    .perf i { display: block; width: 9px; height: 12px; border-radius: 3px; background: var(--paper); }
+    .sheet { padding: 40px 14px 16px; display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; overflow: hidden; transition: opacity 200ms var(--ease); }
+    .sheet.is-switching { opacity: 0; }
+    .sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    .scene-num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 58px; line-height: 0.82; letter-spacing: -0.05em; }
+    .scene-meta { font-size: 10px; text-align: right; line-height: 1.35; color: var(--ink-soft); }
+    .shot { position: relative; flex: 1; min-height: 0; border-radius: 12px; background: var(--muted); border: 1px solid var(--line); overflow: hidden; display: flex; align-items: flex-end; padding: 10px; }
+    .shot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .shot-text { position: relative; background: var(--lime); font-weight: 700; font-size: 12px; line-height: 1.3; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--ink); }
+    .sheet-label { font-size: 9.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 1px; }
+    .sheet-dialog { font-size: 11.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .sheet-prompt { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 9.5px; line-height: 1.4; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; }
+    .sheet-prompt span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .scene-tabs { display: flex; gap: 6px; }
+    .scene-tabs button {
+      min-width: 48px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+      font: 600 14px 'Plus Jakarta Sans', sans-serif; color: var(--ink); cursor: pointer;
+      transition: transform 200ms var(--ease);
+    }
+    .scene-tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--card); }
+    .phone-caption { font-size: 13px; text-align: center; max-width: 30ch; }
+
+    /* Section umum */
+    section { scroll-margin-top: 72px; }
+    .band { padding: 72px 0; border-top: 1px solid var(--line); }
+    .h2 { font-size: clamp(28px, 6.4vw, 44px); line-height: 1.1; }
+    .intro { font-size: 17px; margin-top: 16px; max-width: 60ch; }
+
+    /* Masalah */
+    .problem { max-width: 680px; }
+    .problem-list { list-style: none; margin: 32px 0 0; padding: 0; }
+    .problem-list li { padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 40px 1fr; gap: 6px; }
+    .problem-list li:last-child { border-bottom: 1px solid var(--line); }
+    .problem-list .idx { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; color: var(--ink-soft); line-height: 1.4; }
+    .problem-list strong { display: block; font-size: 18px; margin-bottom: 4px; }
+
+    /* Enam langkah */
+    .steps-grid { display: grid; gap: 40px; }
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .steps li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); }
+    .steps li:last-child { border-bottom: 1px solid var(--line); }
+    .steps .num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 44px; line-height: 0.9; letter-spacing: -0.04em; }
+    .steps h3 { font-size: 21px; line-height: 1.25; margin-bottom: 6px; }
+    .steps li.is-signature { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 18px; margin: 10px 0; }
+    .steps li.is-signature + li { border-top: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding: 0; list-style: none; }
+    .chips li { display: block; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--paper); }
+
+    /* Transparansi */
+    .trust { background: var(--muted); border: 1px solid var(--line); border-radius: 24px; padding: 32px 22px; }
+    .trust-items { display: grid; gap: 30px; margin-top: 32px; }
+    .trust-item h3 { font-size: 21px; line-height: 1.25; margin-bottom: 8px; }
+    .cost { margin-top: 16px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; overflow: hidden; }
+    .cost-row { display: grid; gap: 4px; padding: 16px 18px; }
+    .cost-row + .cost-row { border-top: 1px solid var(--line); }
+    .cost-row dt { font-weight: 700; }
+    .cost-row dd { margin: 0; color: var(--ink-soft); font-size: 15px; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: var(--card); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
+
+    /* Paket */
+    .package { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 0; }
+    .package li { padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 44px 1fr; gap: 10px; }
+    .package .tick { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+    .package h3 { font-size: 19px; line-height: 1.3; margin-bottom: 4px; }
+
+    /* Harga */
+    .offer { max-width: 560px; margin: 0 auto; text-align: center; background: var(--card); border: 1.5px solid var(--ink); border-radius: 28px; padding: 40px 22px; }
+    .offer .h2 { margin-bottom: 18px; }
+    .offer-item { font-weight: 600; }
+    .price { font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(48px, 13vw, 72px); letter-spacing: -0.04em; line-height: 1; margin: 22px 0 8px; }
+    .offer .btn { width: 100%; margin-top: 26px; }
+    .offer-small { font-size: 14px; margin-top: 14px; }
+
+    /* FAQ */
+    .faq { max-width: 760px; }
+    .faq details { border-top: 1px solid var(--line); }
+    .faq details:last-of-type { border-bottom: 1px solid var(--line); }
+    .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 16px 0; font-weight: 700; font-size: 17px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary .plus { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; transition: transform 200ms var(--ease); }
+    .faq details[open] summary .plus { transform: rotate(45deg); }
+    .faq details p { padding: 0 48px 22px 0; color: var(--ink-soft); }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); background: var(--muted); padding: 40px 0 120px; font-size: 15px; }
+    .foot-grid { display: grid; gap: 24px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+    .foot-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+    .ethics { font-size: 14px; max-width: 70ch; border-top: 1px solid var(--line); padding-top: 20px; }
+
+    /* CTA melayang di HP */
+    .sticky-cta {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(253, 252, 248, 0.97); border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transform: translateY(110%); opacity: 0; transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+    }
+    .sticky-cta.is-visible { transform: translateY(0); opacity: 1; }
+    .sticky-cta .btn { flex: 1; min-height: 48px; padding: 10px 16px; font-size: 15px; }
+    .sticky-price { font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px; letter-spacing: -0.03em; white-space: nowrap; }
+
+    @media (min-width: 768px) {
+      .wrap { padding: 0 32px; }
+      .hero { padding: 72px 0 96px; }
+      .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 56px; }
+      .brand { font-size: 18px; }
+      .btn { white-space: nowrap; }
+      .band { padding: 104px 0; }
+      .steps-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+      .steps-head { position: sticky; top: 104px; }
+      .steps li { grid-template-columns: 88px 1fr; }
+      .steps .num { font-size: 56px; }
+      .steps li.is-signature { padding: 28px 24px; margin: 12px -24px; }
+      .trust { padding: 56px; }
+      .trust-items { grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+      .trust-item.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: start; }
+      .trust-item.wide .cost { margin-top: 0; }
+      .cost-row { grid-template-columns: 200px 1fr; gap: 16px; }
+      .package { grid-template-columns: 1fr 1fr; column-gap: 56px; }
+      .offer { padding: 56px 48px; }
+      .foot-grid { grid-template-columns: 1fr auto; align-items: start; }
+      footer { padding-bottom: 48px; }
+      .sticky-cta { display: none; }
+    }
+    @media (min-width: 1024px) {
+      .phone { width: 320px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      .phone { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#">
+        <img src="./favicon.svg" alt="" width="32" height="32">
+        <span>Studio Video Realistis</span>
+      </a>
+      <a class="btn btn-lime top-cta" href="#harga" data-checkout>Ambil akses</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Bikin video iklan produk yang terlihat <span class="mark">realistis</span>, tanpa perlu sewa talent, tanpa kamera, dan tanpa pusing mikirin naskah.</h1>
+          <p class="lead muted">Studio Video Realistis adalah meja kerja berbasis web yang membantu kreator dan penjual online menyiapkan pemeran AI yang konsisten, menulis naskah 30 detik yang terdengar seperti obrolan jujur, hingga memecahnya menjadi prompt siap tempel untuk Google Flow.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lime" href="#harga" data-checkout>
+              Miliki akses Studio Video Realistis
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <p class="hero-note muted">Sekali bayar untuk akses aplikasi selamanya. Bisa langsung dibuka lewat browser HP maupun laptop.</p>
+          </div>
+          <ul class="hero-facts" aria-label="Ringkasan produk">
+            <li>Karakter 4 pose</li>
+            <li>Naskah 30 detik</li>
+            <li>Storyboard 4 adegan</li>
+            <li>Pakai API Key sendiri</li>
+          </ul>
+        </div>
+
+        <div class="phone-col">
+          <div class="phone" role="img" aria-labelledby="phone-caption">
+            <div class="screen">
+              <div class="perf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="sheet" id="sheet" aria-live="polite">
+                <div class="sheet-head">
+                  <span class="scene-num" id="scene-num">01</span>
+                  <span class="scene-meta"><span id="scene-time">00:00 - 00:08</span><br>Vertikal 9:16</span>
+                </div>
+                <div class="shot">
+                  <svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect x="120" y="22" width="62" height="86" rx="4" fill="#FDFCF8" stroke="#DCD7C9"/>
+                    <path d="M151 22v86M120 65h62" stroke="#DCD7C9"/>
+                    <rect x="0" y="176" width="200" height="64" fill="#DCD7C9"/>
+                    <circle cx="86" cy="104" r="28" fill="#58564E"/>
+                    <path d="M40 240c4-52 26-82 46-82s42 30 46 82z" fill="#58564E"/>
+                  </svg>
+                  <span class="shot-text" id="scene-text">2 jam bengong mikirin ide konten?</span>
+                </div>
+                <div>
+                  <p class="sheet-label">Dialog</p>
+                  <p class="sheet-dialog" id="scene-dialog">Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa.</p>
+                </div>
+                <div>
+                  <p class="sheet-label">Prompt visual</p>
+                  <p class="sheet-prompt"><span id="scene-prompt">A cheerful Indonesian woman in her late 20s, close-up shot looking slightly frustrated while staring at a blank laptop screen, vertical 9:16</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="scene-tabs" role="group" aria-label="Pilih adegan contoh">
+            <button type="button" aria-pressed="true" data-scene="0">01</button>
+            <button type="button" aria-pressed="false" data-scene="1">02</button>
+            <button type="button" aria-pressed="false" data-scene="2">03</button>
+            <button type="button" aria-pressed="false" data-scene="3">04</button>
+          </div>
+          <p class="phone-caption muted" id="phone-caption">Contoh lembar storyboard dari data produk Scripta yang sudah terpasang di aplikasi.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="masalah">
+      <div class="wrap">
+        <div class="problem">
+          <h2 class="h2">Pernah mengalami hal ini saat mau bikin konten promosi produk?</h2>
+          <p class="intro muted">Mau rutin posting di TikTok, Instagram Reels, atau Shopee Video, tapi kendalanya selalu berulang di tempat yang sama:</p>
+          <ul class="problem-list">
+            <li><span class="idx">1</span><p><strong>Bingung mau ngomong apa di depan kamera.</strong><span class="muted">Sudah menatap layar HP berjam-jam, tapi naskah tidak kunjung jadi atau malah terdengar kaku seperti brosur jualan.</span></p></li>
+            <li><span class="idx">2</span><p><strong>Wajah karakter AI berubah-ubah di setiap adegan.</strong><span class="muted">Saat coba pakai AI video sendiri, wajah pemeran di detik ke-1 dan detik ke-10 sering kali berbeda orang karena prompt-nya tidak dikunci dengan benar.</span></p></li>
+            <li><span class="idx">3</span><p><strong>Biaya langganan aplikasi video AI terasa berat.</strong><span class="muted">Banyak aplikasi di luar sana mematok biaya langganan ratusan ribu setiap bulan dengan sistem kredit yang cepat habis.</span></p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="cara-kerja">
+      <div class="wrap steps-grid">
+        <div class="steps-head">
+          <h2 class="h2">Enam langkah terarah dari ide produk sampai siap render</h2>
+          <p class="intro muted">Kamu tidak perlu jago merangkai prompt bahasa Inggris yang rumit. Cukup ikuti alur meja kerja yang sudah disusun rapi.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="num">01</span><div><h3>Isi detail produk dalam bahasa Indonesia</h3><p class="muted">Masukkan nama produk, manfaat utama, harga, target pembeli, dan masalah yang diselesaikan.</p></div></li>
+          <li><span class="num">02</span><div><h3>Casting karakter yang konsisten</h3><p class="muted">Tentukan ciri fisik, gaya pakaian, dan latar tempat. Aplikasi membuatkan 4 variasi pose dari wajah yang sama beserta <em>Character Sheet</em> bahasa Inggris untuk mengunci penampilan pemeran di semua adegan.</p></div></li>
+          <li><span class="num">03</span><div><h3>Pilih 1 dari 8 format cerita</h3><p class="muted">Sesuaikan gaya video dengan produk dan pembelimu.</p>
+            <ul class="chips" aria-label="Format cerita">
+              <li>UGC Review</li><li>Unboxing / POV</li><li>Iklan Komersial</li><li>Storytelling</li><li>Testimoni</li><li>Vlog Sehari-hari</li><li>Short Drama</li><li>Komedi Ringan</li>
+            </ul></div></li>
+          <li><span class="num">04</span><div><h3>Tulis naskah 30 detik otomatis</h3><p class="muted">Sistem menyusun naskah berbahasa Indonesia lisan dengan struktur <em>hook</em> 5 detik pertama, poin isi yang natural, dan ajakan bertindak (<em>CTA</em>) di akhir. Bisa kamu edit bebas sebelum lanjut.</p></div></li>
+          <li class="is-signature"><span class="num">05</span><div><h3>Pecah ke storyboard lembar naskah film</h3><p class="muted">Naskah otomatis dipecah menjadi 4 adegan (masing-masing 8 detik, rasio vertikal 9:16) lengkap dengan prompt bahasa Inggris, dialog Indonesia, teks layar, dan arahan kamera.</p></div></li>
+          <li><span class="num">06</span><div><h3>Bawa ke Google Flow untuk di-render</h3><p class="muted">Tinggal unggah gambar karakter dan salin-tempel prompt per adegan ke Google Flow menggunakan akun Google milikmu sendiri.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="transparansi">
+      <div class="wrap">
+        <div class="trust">
+          <h2 class="h2">Cara kerja aplikasi ini dan hal-hal yang perlu kamu ketahui</h2>
+          <p class="intro muted">Kami ingin kamu membeli alat ini dengan ekspektasi yang tepat dan jelas sejak awal.</p>
+          <div class="trust-items">
+            <div class="trust-item">
+              <h3>Aplikasi ini adalah studio persiapan produksi, bukan video generator internal</h3>
+              <p class="muted">Studio Video Realistis bertugas merancang karakter konsisten, menulis naskah, dan meracik prompt per adegan. Proses rendering video dilakukan langsung di <strong>Google Flow</strong> (<code>flow.google.com</code>) menggunakan akun Google milikmu sendiri.</p>
+            </div>
+            <div class="trust-item">
+              <h3>Data tersimpan aman di perangkatmu</h3>
+              <p class="muted">Seluruh proyek dan API Key disimpan langsung di browser HP atau laptop milikmu. Kami tidak pernah melihat atau menyimpan kunci API-mu. Ada fitur <strong>Ekspor/Impor Backup (.json)</strong> agar mudah dipindahkan antar perangkat.</p>
+            </div>
+            <div class="trust-item wide">
+              <div>
+                <h3>Mengapa sistemnya seperti ini? Justru supaya kamu jauh lebih hemat.</h3>
+                <p class="muted">Kami tidak mengenakan biaya langganan bulanan atau mengambil untung dari kuota render videomu. Kamu terhubung langsung ke penyedia AI menggunakan kunci milikmu sendiri (<em>Bring Your Own Key</em>).</p>
+              </div>
+              <dl class="cost">
+                <div class="cost-row">
+                  <dt>Naskah &amp; storyboard</dt>
+                  <dd>Pakai API Key <strong>DeepSeek</strong> (isi saldo mulai sekitar Rp30 ribuan sudah cukup untuk menulis ratusan naskah) atau <strong>Google Gemini</strong>.</dd>
+                </div>
+                <div class="cost-row">
+                  <dt>Render video di Google Flow</dt>
+                  <dd>Akun Google gratis mendapat kuota kredit harian terbatas. Satu klip 8 detik di 720p memakai sekitar 24 kredit (per November 2026), jadi 4 scene bisa butuh 2 hari. Jika butuh kuota lebih banyak, kamu bisa berlangganan langsung ke Google (mulai paket Google AI Plus Rp75.000/bulan) tanpa perantara.</dd>
+                </div>
+                <div class="cost-row">
+                  <dt>Ke kami</dt>
+                  <dd>Sekali bayar Rp 99.000. Tidak ada biaya bulanan.</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="paket">
+      <div class="wrap">
+        <h2 class="h2">Semua yang langsung kamu terima setelah pembayaran lunas</h2>
+        <ul class="package">
+          <li><span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><h3>Akses penuh aplikasi web Studio Video Realistis</h3><p class="muted">Bisa langsung dibuka dari browser HP (Android/iPhone) maupun laptop tanpa perlu instal aplikasi berat.</p></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><h3>Panduan praktis siap pakai (PDF)</h3><p class="muted">Langkah demi langkah cara mengambil API Key DeepSeek, API Key Google AI Studio, hingga cara memasukkan bahan ke Google Flow untuk pemula.</p></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><h3>Contoh blueprint produk siap uji coba</h3><p class="muted">Data contoh sudah terpasang di dalam aplikasi sehingga kamu bisa langsung mencoba alurnya dalam hitungan menit.</p></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><h3>Dukungan bantuan via email</h3><p class="muted">Tersedia tombol bantuan langsung di dalam aplikasi jika kamu menemui kendala teknis saat penggunaan.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" id="harga">
+      <div class="wrap">
+        <div class="offer">
+          <h2 class="h2">Miliki meja kerja produksi kontenmu hari ini</h2>
+          <p class="offer-item">Akses Studio Video Realistis + panduan lengkap</p>
+          <p class="price">Rp 99.000</p>
+          <p class="muted">Sekali bayar, tanpa biaya langganan bulanan dari kami.</p>
+          <a class="btn btn-lime" href="#harga" data-checkout>
+            Ambil akses sekarang
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <p class="offer-small muted">Biaya API dan kuota Google ditanggung di akunmu sendiri, sesuai penjelasan di atas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="faq">
+      <div class="wrap faq">
+        <h2 class="h2" style="margin-bottom: 28px;">Pertanyaan yang sering ditanyakan</h2>
+        <details>
+          <summary>Apakah saya perlu punya komputer atau laptop spek tinggi?<span class="plus" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Tidak. Aplikasi ini berjalan lewat browser dan seluruh proses pemrosesan AI dilakukan di server penyedia API maupun Google Flow. Kamu bisa mengerjakannya langsung dari HP.</p>
+        </details>
+        <details>
+          <summary>Apakah ada biaya tambahan setelah membeli aplikasi ini?<span class="plus" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Tidak ada biaya lagi ke kami. Kamu hanya perlu menyiapkan saldo API Key pribadi (seperti DeepSeek mulai sekitar Rp30 ribuan untuk pemakaian teks berbulan-bulan) dan kuota akun Google kamu sendiri untuk merender video di Google Flow.</p>
+        </details>
+        <details>
+          <summary>Apakah video yang dihasilkan langsung ada suaranya?<span class="plus" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Google Flow mendukung pembuatan klip video beserta audio atau suara sesuai prompt. Selain itu, naskah dan teks layar bahasa Indonesia sudah disediakan per adegan sehingga kamu bisa menyempurnakan dubbing atau subtitle di CapCut dengan cepat.</p>
+        </details>
+        <details>
+          <summary>Bagaimana jika saya ganti HP atau ingin membuka proyek di laptop?<span class="plus" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Di menu Proyek di pojok kanan atas aplikasi, tersedia tombol Ekspor Backup (.json) untuk mengunduh seluruh proyek beserta foto karaktermu, lalu tinggal klik Impor Backup (.json) di perangkat yang baru.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <p class="serif" style="font-size: 22px;">Studio Video Realistis</p>
+          <p class="muted" style="margin-top: 6px;">Bantuan: <a href="mailto:contact@stackdevv.com">contact@stackdevv.com</a></p>
+        </div>
+        <nav class="foot-links" aria-label="Tautan footer">
+          <a href="https://adstudio.stackdevv.com">Buka aplikasi</a>
+          <a href="https://adstudio.stackdevv.com/#privasi">Privasi &amp; ketentuan</a>
+          <a href="mailto:contact@stackdevv.com">Hubungi bantuan</a>
+        </nav>
+      </div>
+      <p class="ethics muted" style="margin-top: 28px;">Catatan penggunaan: sesuai kebijakan platform media sosial (TikTok, Instagram, Shopee), selalu aktifkan label "Dibuat dengan AI" saat mempublikasikan video hasil generate AI, dan gunakan karakter AI secara jujur tanpa klaim testimoni palsu.</p>
+      <p class="muted" style="font-size: 13px; margin-top: 16px;">&copy; 2026 StackDevv</p>
+    </div>
+  </footer>
+
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+    <span class="sticky-price">Rp 99.000</span>
+    <a class="btn btn-lime" href="#harga" data-checkout tabindex="-1">Ambil akses sekarang</a>
+  </div>
+
+  <script>
+    // Ganti dengan link checkout Scalev. Selama kosong, tombol mengarah ke bagian harga.
+    const CHECKOUT_URL = "https://stackdevv.myscalev.com/p/studio-video-realistis";
+
+    if (CHECKOUT_URL) {
+      document.querySelectorAll("[data-checkout]").forEach(link => {
+        link.href = CHECKOUT_URL;
+        link.rel = "noopener";
+      });
+    }
+
+    const SCENES = [
+      { time: "00:00 - 00:08", text: "2 jam bengong mikirin ide konten?", dialog: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa.", prompt: "A cheerful Indonesian woman in her late 20s, close-up shot looking slightly frustrated while staring at a blank laptop screen, vertical 9:16" },
+      { time: "00:08 - 00:16", text: "Isi Blueprint sekali, naskah langsung jadi", dialog: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah langsung disusun.", prompt: "Same woman, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, handheld UGC feel, vertical 9:16" },
+      { time: "00:16 - 00:24", text: "Cuma Rp 39.000/bulan, anti buntu ide", dialog: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan.", prompt: "Same woman, medium close-up talking enthusiastically to the camera, gesturing naturally, warm cozy workspace, vertical 9:16" },
+      { time: "00:24 - 00:30", text: "Komen 'SCRIPTA' atau cek link di bio", dialog: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!", prompt: "Same woman, warm friendly close-up smiling at the camera and pointing gently downward toward the caption area, vertical 9:16" }
+    ];
+    const sheet = document.getElementById("sheet");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-scene]").forEach(button => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.scene);
+        document.querySelectorAll("[data-scene]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+        const apply = () => {
+          const scene = SCENES[index];
+          document.getElementById("scene-num").textContent = String(index + 1).padStart(2, "0");
+          document.getElementById("scene-time").textContent = scene.time;
+          document.getElementById("scene-text").textContent = scene.text;
+          document.getElementById("scene-dialog").textContent = scene.dialog;
+          document.getElementById("scene-prompt").textContent = scene.prompt;
+          sheet.classList.remove("is-switching");
+        };
+        if (reduceMotion) return apply();
+        sheet.classList.add("is-switching");
+        setTimeout(apply, 180);
+      });
+    });
+
+    // CTA melayang di HP: muncul setelah hero lewat, sembunyi saat bagian harga terlihat
+    const sticky = document.getElementById("sticky-cta");
+    const visible = { hero: true, price: false };
+    const updateSticky = () => {
+      const show = !visible.hero && !visible.price;
+      sticky.classList.toggle("is-visible", show);
+      sticky.setAttribute("aria-hidden", String(!show));
+      sticky.querySelector("a").tabIndex = show ? 0 : -1;
+    };
+    new IntersectionObserver(entries => {
+      entries.forEach(entry => { visible[entry.target.id === "harga" ? "price" : "hero"] = entry.isIntersecting; });
+      updateSticky();
+    }).observe(document.querySelector(".hero"));
+    new IntersectionObserver(entries => {
+      entries.forEach(entry => { visible.price = entry.isIntersecting; });
+      updateSticky();
+    }).observe(document.getElementById("harga"));
+  </script>
+</body>
+</html>
