@@ -104,6 +104,32 @@ try {
   assert.equal(timeoutMessage, await page.evaluate(() => API_MESSAGES.timeout));
   await page.unroute('https://api.deepseek.com/**');
 
+  // Jawaban AI rusak harus memberi petunjuk dan menjaga storyboard sebelumnya.
+  const previousStoryboard = await page.evaluate(() => {
+    const project = getActiveProject();
+    project.script = 'Naskah contoh yang tetap tersimpan.';
+    project.storyboard = [1, 2, 3, 4].map(sceneNumber => ({ sceneNumber, duration: '00:00 - 00:08', visualPrompt: `Previous visual ${sceneNumber}`, dialogue: `Dialog ${sceneNumber}`, onScreenText: `Teks ${sceneNumber}`, cameraNotes: `Catatan ${sceneNumber}` }));
+    apiSettings.deepseek = 'kunci-uji-lokal';
+    apiSettings.textProvider = 'deepseek';
+    saveToStorage();
+    renderStoryboard();
+    goToStep(5);
+    return JSON.stringify(project.storyboard);
+  });
+  await page.route('https://api.deepseek.com/chat/completions', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { content: 'bukan JSON valid' } }] }) }));
+  await page.evaluate(() => generateStoryboardFromScript(true));
+  assert.equal(await page.locator('#toast-container').getByText('Jawaban AI terpotong atau tidak sesuai format.', { exact: false }).isVisible(), true, 'pesan jawaban AI rusak tampil');
+  assert.equal(await page.evaluate(() => JSON.stringify(getActiveProject().storyboard)), previousStoryboard, 'storyboard lama tetap tersimpan');
+  assert.equal(await page.getByRole('textbox', { name: 'Prompt visual scene 1' }).inputValue(), 'Previous visual 1', 'storyboard lama tetap terlihat');
+  await page.unroute('https://api.deepseek.com/chat/completions');
+  await page.route('https://api.deepseek.com/chat/completions', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{rusak' }));
+  const invalidBodyMessage = await page.evaluate(async () => {
+    try { await fetchWithBackoff('https://api.deepseek.com/chat/completions', { method: 'POST' }); return 'tidak gagal'; }
+    catch (err) { return apiErrorMessage(err); }
+  });
+  assert.equal(invalidBodyMessage, await page.evaluate(() => API_MESSAGES.badOutput), 'respons JSON rusak memakai pesan yang sama');
+  await page.unroute('https://api.deepseek.com/chat/completions');
+
   const migrationContext = await browser.newContext();
   const migrationPage = await migrationContext.newPage();
   await migrationPage.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });

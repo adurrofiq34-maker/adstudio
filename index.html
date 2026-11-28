@@ -1222,6 +1222,7 @@
       quota: "Batas pemakaian API sementara tercapai. Tunggu 1 menit lalu coba klik lagi, atau periksa saldo kredit di akun AI kamu.",
       network: "Koneksi internet terganggu. Tenang, draf ketikanmu sudah tersimpan otomatis.",
       timeout: "AI terlalu lama merespons. Periksa koneksi internet lalu coba klik lagi. Drafmu tetap tersimpan.",
+      badOutput: "Jawaban AI terpotong atau tidak sesuai format. Klik tombol lagi untuk membuat ulang. Naskahmu tetap tersimpan.",
       other: "Layanan AI sedang sulit dihubungi. Coba lagi sebentar. Drafmu tetap tersimpan.",
       freeTier: "Model ini tidak tersedia di paket gratis akun Google kamu. Aktifkan penagihan (billing) di Google AI Studio, lalu coba lagi.",
       imageFreeTier: "Pembuatan gambar Gemini tidak tersedia di paket gratis. Aktifkan penagihan (billing) di Google AI Studio, atau pilih mode Unggah Karakter Manual."
@@ -1661,6 +1662,7 @@
     }
 
     function apiErrorMessage(error, context) {
+      if (error?.detail === "invalid-json") return API_MESSAGES.badOutput;
       if (error?.status === 401 || error?.status === 403 || error?.code === "missing-key") return API_MESSAGES.key;
       if (error?.freeTierBlocked) return context === "image" ? API_MESSAGES.imageFreeTier : API_MESSAGES.freeTier;
       if (error?.status === 429) return API_MESSAGES.quota;
@@ -2608,7 +2610,9 @@ ${proj.script}`;
       try {
         if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
         const rawJson = await requestText(systemPrompt, userQuery, true);
-        const parsedResult = JSON.parse(rawJson);
+        let parsedResult;
+        try { parsedResult = JSON.parse(rawJson); }
+        catch { throw { detail: "invalid-json" }; }
         const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
 
         if (Array.isArray(parsedScenes) && parsedScenes.length === 4 && parsedScenes.every(s => s.visualPrompt && s.dialogue && s.onScreenText && s.cameraNotes)) {
@@ -2625,7 +2629,7 @@ ${proj.script}`;
           renderStoryboard();
           showToast("Storyboard 4 scene siap digunakan.");
         } else {
-          throw new Error("Format scene tidak valid");
+          throw { detail: "invalid-json" };
         }
       } catch (err) {
         console.error("Gagal membuat storyboard:", err);
