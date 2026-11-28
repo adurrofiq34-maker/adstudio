@@ -15,7 +15,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => imageDb && projects.length > 0);
-    await page.locator('#step-pill-3').click();
+    await page.locator('#stepper-nav button', { hasText: 'Format' }).click();
     assert.equal(await page.locator('#step-3').isVisible(), true, `${width}px: tab Format tidak membuka langkah`);
 
     for (const step of [1, 2, 3, 4, 5, 6]) {
