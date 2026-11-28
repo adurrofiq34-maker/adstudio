@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "guide": "node scripts/build-guide.mjs"
+    "guide": "node scripts/build-guide.mjs",
+    "zip:app": "node scripts/zip.mjs app",
+    "zip:landing": "node scripts/zip.mjs landing"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",
