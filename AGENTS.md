@@ -1,10 +1,10 @@
-# AGENTS.md — Panduan Pengembangan Studio Video Realistis (Commercial Edition)
+# AGENTS.md — Panduan Pengembangan adstudio (Commercial Edition)
 
 Dokumen ini adalah instruksi permanen untuk AI Coding Agent (OpenAI Codex, Claude Code, Cursor, dll.) saat memodifikasi atau mengembangkan repositori ini menjadi **produk digital siap jual**.
 
 ## 1. Identitas & Model Bisnis Produk Digital
 
-* **Nama Aplikasi:** Studio Video Realistis
+* **Nama Aplikasi:** adstudio
 * **Model Distribusi:** Produk Digital Komersial berbasis **BYOK (Bring Your Own Key)** dan *Client-Side First* (tanpa biaya server bulanan bagi penjual). Pembeli menggunakan API Key mereka sendiri (DeepSeek / Google Gemini) yang disimpan lokal di browser mereka.
 * **Arsitektur:** Single-file web application (`index.html`) menggunakan Vanilla JavaScript dan Tailwind CSS (CDN), atau struktur statis ringan yang mudah di-deploy ke Vercel, Netlify, Cloudflare Pages, maupun dibagikan sebagai paket HTML mandiri.
 * **Tujuan:** Meja kerja persiapan aset iklan AI (karakter konsisten, naskah 30 detik, storyboard lembar naskah film) sebelum pengguna me-render videonya sendiri secara manual di Google Flow.

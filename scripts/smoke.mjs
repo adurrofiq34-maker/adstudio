@@ -58,6 +58,38 @@ try {
   await page.waitForFunction(() => imageDb && characterLibrary[0]?.character.images.length === 4);
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
+  // Bantuan, privasi, versi
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.1.0');
+  await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
+  const mailto = await page.evaluate(() => buildSupportMailto());
+  const mailBody = decodeURIComponent(mailto);
+  assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.1.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
+  await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  assert.equal(await page.locator('#support-mailto').isVisible(), true);
+  await page.getByRole('button', { name: 'Privasi & ketentuan' }).click();
+  assert.equal(await page.locator('#legal-modal').isVisible(), true, 'modal privasi terbuka');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di modal privasi');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#legal-modal').isHidden(), true, 'modal privasi tertutup dengan Escape');
+
+  // Pengingat backup: muncul bila lama tidak backup, hilang setelah ekspor
+  await page.evaluate(() => { localStorage.setItem('svr_backup_meta_v1', JSON.stringify({ firstSeenAt: Date.now() - 10 * 86400000 })); updateBackupReminder(); });
+  assert.equal(await page.locator('#backup-reminder').isVisible(), true, 'pengingat backup tampil');
+  await Promise.all([page.waitForEvent('download'), page.locator('#backup-reminder button', { hasText: 'Ekspor backup' }).click()]);
+  assert.equal(await page.locator('#backup-reminder').isHidden(), true, 'pengingat hilang setelah ekspor');
+
+  // Batas waktu: jaringan menggantung harus berakhir dengan pesan ramah
+  await page.route('https://api.deepseek.com/**', () => {});
+  const timeoutMessage = await page.evaluate(async () => {
+    try { await fetchWithBackoff('https://api.deepseek.com/chat/completions', { method: 'POST' }, 3, 300); return 'tidak timeout'; }
+    catch (err) { return apiErrorMessage(err); }
+  });
+  assert.equal(timeoutMessage, await page.evaluate(() => API_MESSAGES.timeout));
+  await page.unroute('https://api.deepseek.com/**');
+
   const migrationContext = await browser.newContext();
   const migrationPage = await migrationContext.newPage();
   await migrationPage.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
@@ -71,7 +103,7 @@ try {
   assert.equal(await migrationPage.evaluate(() => localStorage.getItem('svr_projects_v1').includes('data:image')), false);
   await migrationContext.close();
   assert.deepEqual(errors, []);
-  console.log('Smoke test lulus: 375px, Langkah 1–6, IndexedDB, reload, perpustakaan, duplikasi, backup, migrasi.');
+  console.log('Smoke test lulus: 375px, Langkah 1-6, IndexedDB, reload, perpustakaan, duplikasi, backup, migrasi, bantuan, privasi, pengingat backup, timeout.');
 } finally {
   await browser.close();
 }

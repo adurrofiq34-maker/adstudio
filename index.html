@@ -3,8 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Video Realistis - Meja Kerja Produksi Konten AI</title>
-  
+  <title>adstudio | Meja kerja iklan video</title>
+  <meta name="description" content="Siapkan karakter konsisten, naskah iklan 30 detik, dan storyboard 4 scene sebelum render video di Google Flow. Pakai API Key milikmu sendiri, data tersimpan di browser.">
+  <meta name="theme-color" content="#F7F5EE">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="adstudio">
+  <meta property="og:title" content="adstudio | Meja kerja iklan video">
+  <meta property="og:description" content="Meja kerja persiapan iklan video: karakter 4 pose, naskah 30 detik, dan storyboard siap pakai di Google Flow.">
+  <meta property="og:url" content="https://adstudio.stackdevv.com/">
+  <meta property="og:image" content="https://adstudio.stackdevv.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
   <!-- Google Fonts: Fraunces (Display Serif) & Plus Jakarta Sans (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,6 +101,18 @@
       background-size: 14px 24px;
       background-position: center top;
     }
+    .film-scene { display: grid; grid-template-columns: 22px minmax(0, 1fr); min-width: 0; }
+    .film-scene-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+    .film-scene-number { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; padding: 14px 18px; background: var(--bg-muted); border-bottom: 1px solid var(--text-ink); }
+    .film-scene-number strong { font-family: 'Fraunces', serif; font-size: 50px; line-height: 1; letter-spacing: -0.04em; }
+    .film-scene-content { min-width: 0; padding: 18px; }
+    @media (min-width: 768px) {
+      .film-scene { grid-template-columns: 28px minmax(0, 1fr); }
+      .film-scene-body { grid-template-columns: 220px minmax(0, 1fr); }
+      .film-scene-number { min-height: 230px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 22px 24px; border-bottom: 0; border-right: 1px solid var(--text-ink); }
+      .film-scene-number strong { font-size: 76px; }
+      .film-scene-content { padding: 24px 30px; }
+    }
 
     /* Stabilo Lime Marker Effect */
     .lime-highlight {
@@ -124,6 +149,70 @@
         padding-bottom: 84px;
       }
     }
+
+    /* Sistem visual adstudio: kertas hangat, tinta arang, satu aksen lime. */
+    .studio-shell {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg-paper);
+    }
+    .studio-workspace { min-width: 0; min-height: 100vh; background: var(--bg-paper); display: flex; flex-direction: column; }
+    .studio-workspace > header { position: relative; background: var(--bg-card); border-bottom: 1.5px solid var(--text-ink); backdrop-filter: none; }
+    .studio-workspace > header > div:first-child { max-width: none; padding: 18px clamp(18px, 3vw, 40px); }
+    .studio-workspace > header .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+    .studio-workspace > header button { border-radius: 12px; border-width: 1.5px; white-space: normal; text-align: center; }
+    .studio-workspace > header button span { white-space: normal; overflow-wrap: normal; }
+    .studio-workspace > header #stepper-scroll-container { background: var(--bg-muted); border-top: 1px solid var(--border-warm); }
+    .studio-workspace > header #stepper-nav { max-width: none; padding: 8px clamp(18px, 3vw, 40px); }
+    .studio-workspace > header #stepper-nav .bg-limeAccent { background-color: var(--accent-lime); }
+    .studio-workspace > main { max-width: 1480px; padding: 38px clamp(18px, 3vw, 40px) 64px; }
+    .studio-workspace > footer { margin-top: auto; background: var(--bg-card); border-top: 1.5px solid var(--text-ink); }
+    .studio-workspace > footer > div { max-width: none; }
+    .studio-workspace h1, .studio-workspace h2, .studio-workspace h3 { overflow-wrap: break-word; }
+    .studio-workspace p, .studio-workspace label, .studio-workspace button { overflow-wrap: break-word; }
+    .studio-workspace .rounded-card { border-radius: 18px; }
+    .studio-workspace button.rounded-full, .studio-workspace a.rounded-full { border-radius: 12px; }
+    .studio-workspace input:not([type="radio"]):not([type="file"]),
+    .studio-workspace textarea, .studio-workspace select { border-color: #AAA79E; border-radius: 12px; }
+    .studio-workspace input:focus-visible, .studio-workspace textarea:focus-visible, .studio-workspace select:focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
+    #step-1 > div > div:first-child { padding: 6px 0; }
+    #step-1 > div > div:first-child > div { background: var(--bg-muted); }
+    #step-1 > div > div:last-child { border: 1.5px solid var(--text-ink); box-shadow: none; }
+    #formats-container > button { border: 1.5px solid var(--border-warm); border-radius: 18px; box-shadow: none; background: var(--bg-card); }
+    #formats-container > button:hover { transform: translateY(-2px); }
+    #step-4 textarea, #step-5 textarea { background: var(--bg-card); }
+    #storyboard-film-sheet { border: 1.5px solid var(--text-ink); border-radius: 16px; box-shadow: none; }
+    #storyboard-film-sheet textarea { overflow-wrap: anywhere; }
+    #storyboard-film-sheet textarea, #prod-benefit, #prod-audience { field-sizing: content; min-height: 72px; resize: vertical; }
+    #storyboard-film-sheet p { overflow-wrap: anywhere; }
+    #mobile-sticky-bar { background: var(--bg-card); border-top: 1.5px solid var(--text-ink); backdrop-filter: none; }
+    #mobile-sticky-bar button { border-radius: 12px; white-space: normal; line-height: 1.2; }
+
+    @media (max-width: 1050px) {
+      .studio-workspace > header > div:first-child { flex-wrap: wrap; }
+    }
+    @media (max-width: 767px) {
+      body { background: var(--bg-paper); }
+      .studio-workspace { min-height: 100vh; }
+      .studio-workspace > header > div:first-child { padding: 14px 16px 12px; gap: 12px; }
+      .studio-workspace > header > div:first-child > div:first-child { width: 100%; }
+      .studio-workspace > header .header-actions { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .studio-workspace > header .header-actions > button { width: 100%; min-width: 0; min-height: 48px; padding: 5px 4px; font-size: 11px; line-height: 1.2; }
+      .studio-workspace > header #api-status { font-size: 10px; }
+      .studio-workspace > header #stepper-nav { padding: 8px 16px; }
+      .studio-workspace > header #stepper-nav button { border-radius: 10px; }
+      .studio-workspace > main { padding: 22px 16px 112px; }
+      #step-1 > div > div:first-child { padding: 0; }
+      #step-1 h1 { font-size: clamp(30px, 8vw, 39px); line-height: 1.08; }
+      #storyboard-film-sheet article textarea { min-height: 144px; }
+      #storyboard-film-sheet article button { max-width: 100%; }
+      #mobile-sticky-bar { padding: 9px 12px max(9px, env(safe-area-inset-bottom)); }
+      #mobile-next-btn { min-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #formats-container > button { transition: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#D3F94F] selection:text-[#181815]">
@@ -131,50 +220,41 @@
   <!-- Toast / Message Box (Pengganti alert) -->
   <div id="toast-container" aria-live="polite" class="fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
+  <div class="studio-shell">
+    <div class="studio-workspace">
+
   <!-- Header & Navigasi Meja Kerja -->
   <header class="border-b border-borderWarm bg-paper/95 backdrop-blur-sm sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-        <!-- Ikon SVG sederhana: Bingkai Film -->
-        <div class="w-9 h-9 rounded-full bg-ink text-paperCard flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
-            <line x1="7" y1="2" x2="7" y2="22"></line>
-            <line x1="17" y1="2" x2="17" y2="22"></line>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <line x1="2" y1="7" x2="7" y2="7"></line>
-            <line x1="2" y1="17" x2="7" y2="17"></line>
-            <line x1="17" y1="17" x2="22" y2="17"></line>
-            <line x1="17" y1="7" x2="22" y2="7"></line>
-          </svg>
-        </div>
+        <img src="./favicon.svg" width="42" height="42" class="w-[42px] h-[42px] shrink-0" alt="" aria-hidden="true">
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
-            <span class="font-display font-bold text-lg sm:text-xl tracking-tight truncate">Studio Video Realistis</span>
+            <span class="font-sans font-bold text-xl sm:text-2xl tracking-tight truncate">adstudio</span>
             <span class="hidden sm:inline-block text-xs text-inkMuted truncate max-w-[200px]" id="active-project-label">
               Proyek: Scripta
             </span>
           </div>
-          <span class="text-xs text-inkMuted block truncate">Meja persiapan naskah dan karakter untuk Google Flow</span>
+          <span class="text-xs text-inkMuted block truncate">Meja kerja iklan video</span>
         </div>
       </div>
 
-      <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0 w-full sm:w-auto">
+      <div class="header-actions flex items-center justify-between sm:justify-start gap-2 shrink-0 w-full sm:w-auto">
         <button type="button" onclick="openApiSettings()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex flex-col items-start justify-center leading-tight" aria-haspopup="dialog" aria-controls="api-settings-modal">
-          <span>Pengaturan API</span>
+          <span class="sm:hidden">API</span><span class="hidden sm:inline">Pengaturan API</span>
           <span id="api-status" class="text-[10px] font-medium text-inkMuted">Belum diatur</span>
         </button>
         <button type="button" onclick="openApiGuide()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-borderWarm bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
           <span class="sm:hidden">Panduan</span><span class="hidden sm:inline">Panduan API Key</span>
         </button>
-        <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex items-center gap-1.5">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex items-center justify-center gap-1.5" aria-label="Buka proyek tersimpan">
+          <svg class="hidden sm:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span class="hidden sm:inline">Proyek (<span id="project-count">1</span>)</span><span class="sm:hidden">(<span id="project-count-mobile">1</span>)</span>
+          <span class="hidden sm:inline">Proyek (<span id="project-count">1</span>)</span><span class="sm:hidden">Proyek <span id="project-count-mobile">1</span></span>
         </button>
-        <button type="button" onclick="createNewProject()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-ink text-paperCard text-xs sm:text-sm font-semibold hover:opacity-90 btn-transition">
-          <span class="hidden sm:inline">+ Baru</span><span class="sm:hidden">+</span>
+        <button type="button" onclick="createNewProject()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-ink text-paperCard text-xs sm:text-sm font-semibold hover:opacity-90 btn-transition" aria-label="Buat proyek baru">
+          <span class="hidden sm:inline">+ Baru</span><span class="sm:hidden">Baru</span>
         </button>
       </div>
     </div>
@@ -189,6 +269,13 @@
 
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-11">
+    <div id="backup-reminder" class="hidden mb-6 rounded-card border border-ink bg-paperCard p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status">
+      <p class="text-sm"><span class="font-semibold">Proyekmu hanya tersimpan di browser ini.</span> <span id="backup-reminder-text" class="text-inkMuted">Ekspor backup supaya aman.</span></p>
+      <div class="flex gap-2 shrink-0">
+        <button type="button" onclick="exportBackup()" class="min-h-[44px] px-4 rounded-full bg-limeAccent border border-ink text-sm font-bold">Ekspor backup</button>
+        <button type="button" onclick="snoozeBackupReminder()" class="min-h-[44px] px-3 text-sm text-inkMuted underline">Nanti saja</button>
+      </div>
+    </div>
     
     <!-- ==================== LANGKAH 1: PRODUK (Layout Editorial Asimetris) ==================== -->
     <section id="step-1" class="step-section step-animate">
@@ -197,17 +284,17 @@
         <!-- Kolom Kiri (5 kolom): Pengantar Editorial langsung ke Judul Manfaat -->
         <div class="lg:col-span-5 space-y-5">
           <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] text-ink">
-            Siapkan bahan video iklan tanpa kamera, <span class="lime-highlight">langsung jadi</span> di meja kerja.
+            Siapkan bahan iklan video yang terasa nyata.
           </h1>
           <p class="text-inkMuted text-base max-w-[65ch]">
-            Aplikasi ini meracik wajah karakter yang konsisten, menulis naskah 30 detik bergaya obrolan jujur, dan menyusun prompt per adegan. Setelah siap, bawa bahannya ke Google Flow untuk di-render menjadi video.
+            Mulai dari produkmu. Lalu susun karakter, naskah 30 detik, dan empat adegan untuk dipakai di Google Flow.
           </p>
 
           <!-- Kartu Catatan Meja Kerja -->
           <div class="p-5 rounded-card bg-paperMuted border border-borderWarm space-y-3.5">
-            <h2 class="font-display font-bold text-lg text-ink">Mulai cepat dengan contoh Scripta</h2>
+            <h2 class="font-display font-bold text-xl text-ink">Coba dulu dengan Scripta</h2>
             <p class="text-sm text-inkMuted max-w-[65ch]">
-              Formulir di samping sudah terisi data produk <strong>Scripta</strong> agar kamu bisa langsung mencoba alurnya dari awal sampai akhir, atau ganti dengan produk jualanmu sendiri.
+              Formulir sudah terisi data produk <strong>Scripta</strong> agar kamu bisa mencoba seluruh alur. Kamu bisa menggantinya dengan produkmu kapan saja.
             </p>
             <div class="pt-1 flex flex-wrap items-center gap-2.5">
               <button type="button" onclick="fillExampleScripta()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paper btn-transition">
@@ -237,9 +324,9 @@
 
             <div>
               <label for="prod-benefit" class="block text-sm font-semibold mb-1.5">Manfaat utama (1 kalimat)</label>
-              <input type="text" id="prod-benefit" required
+              <textarea id="prod-benefit" rows="2" required
                 class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
-                placeholder="Apa hasil paling terasa bagi pembeli?">
+                placeholder="Apa hasil paling terasa bagi pembeli?"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -251,9 +338,9 @@
               </div>
               <div>
                 <label for="prod-audience" class="block text-sm font-semibold mb-1.5">Target pembeli</label>
-                <input type="text" id="prod-audience" required
+                <textarea id="prod-audience" rows="2" required
                   class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
-                  placeholder="Siapa yang paling butuh produk ini?">
+                  placeholder="Siapa yang paling butuh produk ini?"></textarea>
               </div>
             </div>
 
@@ -559,7 +646,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
             <div>
               <span class="text-xs font-medium text-inkMuted">Format terpilih:</span>
-              <span id="script-format-badge" class="ml-1.5 text-sm font-bold text-ink">UGC Review</span>
+              <span id="script-format-badge" class="ml-1.5 text-sm font-bold text-ink">Ulasan gaya kreator</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="word-count-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-paperMuted text-ink">
@@ -607,7 +694,7 @@
         <div>
           <h1 class="text-2xl sm:text-4xl font-bold">Lembar naskah film per adegan</h1>
           <p class="text-inkMuted text-base max-w-[65ch] mt-1.5">
-            Setiap scene berdurasi 8 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
+            Empat adegan membentuk naskah 30 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
         </div>
 
@@ -635,7 +722,7 @@
           Kembali ke Naskah
         </button>
         <button type="button" onclick="goToStep(6)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
-          <span>Lanjut ke Generate di Flow</span>
+          <span>Lanjut ke Google Flow</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
@@ -732,7 +819,7 @@
           <div class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
             <h2 class="text-xl font-bold">Informasi Biaya Generate di Google</h2>
             <p class="text-sm text-inkMuted">
-              Studio Video Realistis gratis digunakan untuk menyiapkan bahan. Biaya pembuatan video dibayarkan langsung ke Google sesuai paket akunmu:
+              adstudio digunakan untuk menyiapkan bahan. Biaya pembuatan video dibayarkan langsung ke Google sesuai paket akunmu:
             </p>
 
             <div class="divide-y divide-borderWarm border-t border-b border-borderWarm text-sm">
@@ -787,6 +874,59 @@
     </section>
 
   </main>
+
+  <footer class="border-t border-borderWarm bg-paperMuted/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="min-h-[44px] px-4 py-2 rounded-full border border-ink bg-paperCard text-sm font-semibold hover:bg-paperMuted btn-transition inline-flex items-center">Butuh bantuan?</a>
+        <button type="button" onclick="copySupportEmail(this)" class="min-h-[44px] px-4 py-2 rounded-full border border-borderWarm bg-paperCard text-sm font-semibold hover:bg-paperMuted btn-transition">Salin alamat email</button>
+        <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
+      </div>
+      <p class="text-xs text-inkMuted">Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
+    </div>
+  </footer>
+
+    </div>
+  </div>
+
+  <div id="legal-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="fixed inset-0 bg-ink/40" onclick="closeLegalModal()"></div>
+    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
+        <div>
+          <h2 id="legal-title" class="text-2xl font-bold">Privasi &amp; ketentuan</h2>
+          <p class="text-sm text-inkMuted mt-1">Terakhir diperbarui 26 November 2026.</p>
+        </div>
+        <button type="button" onclick="closeLegalModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup privasi dan ketentuan">&times;</button>
+      </div>
+      <div class="pt-5 space-y-6 text-sm text-inkMuted">
+        <section class="space-y-2">
+          <h3 class="text-xl font-bold text-ink">Data kamu tetap di perangkatmu</h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Proyek, foto karakter, dan API Key disimpan hanya di browser perangkat ini. Aplikasi ini tidak punya server yang menyimpan atau membaca datamu.</li>
+            <li>Saat kamu menekan tombol pembuatan naskah, storyboard, atau gambar, isi formulir dan foto referensi dikirim langsung dari browsermu ke penyedia AI yang kamu pilih (DeepSeek atau Google Gemini). Data tersebut diproses sesuai kebijakan privasi penyedia itu.</li>
+            <li>API Key tidak pernah ikut dalam file backup maupun email bantuan.</li>
+            <li>Kami memakai Cloudflare Web Analytics untuk menghitung jumlah kunjungan halaman. Layanan ini tidak memakai cookie dan tidak mencatat isi proyek atau API Key.</li>
+            <li>Menghapus data browser, memakai mode penyamaran, atau berganti perangkat bisa menghilangkan proyekmu. Ekspor backup secara rutin dari panel Proyek tersimpan.</li>
+            <li>Saat menghubungi bantuan lewat email, kami hanya menerima informasi yang kamu tulis di email tersebut.</li>
+          </ul>
+        </section>
+        <section class="space-y-2 border-t border-borderWarm pt-5">
+          <h3 class="text-xl font-bold text-ink">Ketentuan pemakaian</h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Biaya pemakaian API ditanggung pemilik API Key. Pantau saldo dan batas pemakaian di akun DeepSeek atau Google milikmu.</li>
+            <li>Aplikasi ini menyiapkan karakter, naskah, dan storyboard. Video tetap kamu render sendiri di Google Flow, mengikuti ketentuan Google.</li>
+            <li>Hasil AI bisa keliru. Periksa naskah dan klaim produk sebelum dipublikasikan, dan pastikan sesuai aturan iklan platform serta peraturan yang berlaku.</li>
+            <li>Gunakan foto dan wajah yang kamu punya haknya. Jangan memakai wajah orang lain tanpa izin.</li>
+            <li>Tidak ada jaminan hasil penjualan, penayangan, atau penghasilan dari konten yang dibuat.</li>
+            <li>Akses aplikasi diberikan untuk pembeli. Mohon tidak membagikan ulang atau menjual ulang link akses.</li>
+            <li>Fitur bisa berubah bila penyedia AI mengubah model atau aturannya. Aplikasi disediakan sebagaimana adanya.</li>
+          </ul>
+        </section>
+        <p class="border-t border-borderWarm pt-4">Pertanyaan soal privasi atau ketentuan: <a href="mailto:contact@stackdevv.com" class="font-semibold text-ink underline underline-offset-4">contact@stackdevv.com</a></p>
+      </div>
+    </div>
+  </div>
 
   <!-- Bilah Navigasi Melayang Bawah (Khusus Mode HP / Layar Kecil < 768px) -->
   <div id="mobile-sticky-bar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paperCard/95 backdrop-blur-sm border-t border-borderWarm px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(24,24,21,0.06)]">
@@ -945,11 +1085,18 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
+    const APP_VERSION = "1.1.0";
+    const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
+    const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
+    const TEXT_TIMEOUT_MS = 90000;
+    const IMAGE_TIMEOUT_MS = 150000;
+    const TEST_TIMEOUT_MS = 20000;
     const API_MESSAGES = {
       key: "API Key belum diisi atau tidak valid. Klik Pengaturan API di pojok kanan atas untuk memeriksa kembali.",
       quota: "Batas pemakaian API sementara tercapai. Tunggu 1 menit lalu coba klik lagi, atau periksa saldo kredit di akun AI kamu.",
       network: "Koneksi internet terganggu. Tenang, draf ketikanmu sudah tersimpan otomatis.",
+      timeout: "AI terlalu lama merespons. Periksa koneksi internet lalu coba klik lagi. Drafmu tetap tersimpan.",
       other: "Layanan AI sedang sulit dihubungi. Coba lagi sebentar. Drafmu tetap tersimpan.",
       freeTier: "Model ini tidak tersedia di paket gratis akun Google kamu. Aktifkan penagihan (billing) di Google AI Studio, lalu coba lagi.",
       imageFreeTier: "Pembuatan gambar Gemini tidak tersedia di paket gratis. Aktifkan penagihan (billing) di Google AI Studio, atau pilih mode Unggah Karakter Manual."
@@ -968,19 +1115,19 @@
       { num: 3, label: "Format" },
       { num: 4, label: "Naskah" },
       { num: 5, label: "Storyboard" },
-      { num: 6, label: "Generate di Flow" }
+      { num: 6, label: "Google Flow" }
     ];
 
     const FORMAT_MODES = [
       {
         id: "ugc-review",
-        title: "UGC Review",
+        title: "Ulasan gaya kreator",
         desc: "Karakter mereview produk seperti pelanggan sungguhan",
         span: "md:col-span-7"
       },
       {
         id: "unboxing-pov",
-        title: "Unboxing / POV",
+        title: "Buka paket / sudut pandang",
         desc: "Sudut pandang orang pertama saat membuka dan memakai produk",
         span: "md:col-span-5"
       },
@@ -992,7 +1139,7 @@
       },
       {
         id: "storytelling",
-        title: "Storytelling",
+        title: "Cerita pendek",
         desc: "Cerita pendek dengan masalah lalu solusi",
         span: "md:col-span-7"
       },
@@ -1010,7 +1157,7 @@
       },
       {
         id: "short-drama",
-        title: "Short Drama",
+        title: "Drama singkat",
         desc: "Adegan singkat dengan konflik kecil lalu produk sebagai penyelesaian",
         span: "md:col-span-7"
       },
@@ -1123,7 +1270,62 @@
       renderFormats();
       loadActiveProjectIntoUI();
       updateCharacterLibCount();
+      document.getElementById("app-version-label").textContent = `Versi ${APP_VERSION}`;
+      requestPersistentStorage();
+      updateBackupReminder();
+      if (location.hash === "#privasi") openLegalModal();
     };
+
+    // Minta browser (terutama Safari/iOS) tidak menghapus proyek otomatis saat ruang menipis atau lama tidak dibuka
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+      } catch (err) {
+        console.warn("Penyimpanan permanen tidak tersedia:", err);
+      }
+    }
+
+    function readBackupMeta() {
+      try {
+        const meta = JSON.parse(localStorage.getItem(STORAGE_KEY_BACKUP_META) || "{}");
+        return meta && typeof meta === "object" ? meta : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function writeBackupMeta(changes) {
+      try {
+        localStorage.setItem(STORAGE_KEY_BACKUP_META, JSON.stringify({ ...readBackupMeta(), ...changes }));
+      } catch (err) {
+        console.warn("Gagal menyimpan catatan backup:", err);
+      }
+    }
+
+    function updateBackupReminder() {
+      const DAY = 86400000;
+      const now = Date.now();
+      const meta = readBackupMeta();
+      if (!meta.firstSeenAt) {
+        writeBackupMeta({ firstSeenAt: now });
+        return;
+      }
+      const lastBackup = meta.lastBackupAt || 0;
+      const due = now - meta.firstSeenAt > 3 * DAY && now - lastBackup > 7 * DAY;
+      const snoozed = meta.snoozedAt && now - meta.snoozedAt < 3 * DAY;
+      const banner = document.getElementById("backup-reminder");
+      banner.classList.toggle("hidden", !due || snoozed);
+      if (due && !snoozed) {
+        document.getElementById("backup-reminder-text").textContent = lastBackup
+          ? `Backup terakhir ${Math.floor((now - lastBackup) / DAY)} hari lalu. Ekspor lagi supaya proyek terbaru ikut aman.`
+          : "Kamu belum pernah ekspor backup. Simpan file backup supaya proyek tidak hilang saat data browser terhapus.";
+      }
+    }
+
+    function snoozeBackupReminder() {
+      writeBackupMeta({ snoozedAt: Date.now() });
+      updateBackupReminder();
+    }
 
     function openImageDb() {
       return new Promise((resolve, reject) => {
@@ -1307,7 +1509,8 @@
 
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (!document.getElementById("api-guide-modal").classList.contains("hidden")) closeApiGuide();
+      if (!document.getElementById("legal-modal").classList.contains("hidden")) closeLegalModal();
+      else if (!document.getElementById("api-guide-modal").classList.contains("hidden")) closeApiGuide();
       else if (!document.getElementById("api-settings-modal").classList.contains("hidden")) closeApiSettings();
     });
 
@@ -1336,6 +1539,7 @@
       if (error?.status === 401 || error?.status === 403 || error?.code === "missing-key") return API_MESSAGES.key;
       if (error?.freeTierBlocked) return context === "image" ? API_MESSAGES.imageFreeTier : API_MESSAGES.freeTier;
       if (error?.status === 429) return API_MESSAGES.quota;
+      if (error?.timeout) return API_MESSAGES.timeout;
       if (error?.network || error instanceof TypeError || !navigator.onLine) return API_MESSAGES.network;
       return API_MESSAGES.other;
     }
@@ -1352,13 +1556,13 @@
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
             body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: "Balas: siap" }], max_tokens: 8 })
-          }, 0);
+          }, 0, TEST_TIMEOUT_MS);
         } else {
           await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify({ contents: [{ parts: [{ text: "Balas: siap" }] }] })
-          }, 0);
+          }, 0, TEST_TIMEOUT_MS);
         }
         testedProviders[provider] = true;
         status.textContent = provider === "gemini"
@@ -1416,7 +1620,7 @@
         const isPassed = step.num < currentStep;
         return `
           <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})"
-            class="min-h-[42px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 btn-transition shrink-0
+            class="min-h-[44px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 btn-transition shrink-0
             ${isActive ? 'bg-limeAccent text-ink border border-ink shadow-xs' : isPassed ? 'bg-paperCard text-ink border border-borderWarm' : 'text-inkMuted hover:text-ink'}">
             <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold ${isActive ? 'bg-ink text-paperCard' : isPassed ? 'bg-ink/10 text-ink' : 'bg-paperMuted text-inkMuted'}">
               ${step.num}
@@ -1761,19 +1965,34 @@
       }).join("");
     }
 
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
+    async function fetchWithBackoff(url, options, maxRetries = 3, timeoutMs = TEXT_TIMEOUT_MS) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         let response;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          response = await fetch(url, options);
+          response = await fetch(url, { ...options, signal: controller.signal });
         } catch (error) {
+          clearTimeout(timer);
+          // Jaringan HP yang menggantung: hentikan, jangan ulangi agar pengguna tidak menunggu berkali-kali
+          if (controller.signal.aborted) throw { timeout: true };
           if (attempt === maxRetries) throw { network: true };
           await new Promise(r => setTimeout(r, delay));
           delay *= 2;
           continue;
         }
-        if (response.ok) return response.json();
+        if (response.ok) {
+          try {
+            return await response.json();
+          } catch (error) {
+            if (controller.signal.aborted) throw { timeout: true };
+            throw { status: response.status, detail: "invalid-json" };
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+        clearTimeout(timer);
         if (response.status >= 500 && attempt < maxRetries) {
           await new Promise(r => setTimeout(r, delay));
           delay *= 2;
@@ -1893,7 +2112,7 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
                 body: JSON.stringify(payload)
-              });
+              }, 3, IMAGE_TIMEOUT_MS);
             } catch (err) {
               if (err?.status === 404 && modelIndex < imageModels.length - 1) { modelIndex++; continue; }
               throw err;
@@ -2310,36 +2529,23 @@ ${proj.script}`;
 
       // Desain Signature: Lembar Naskah Film (Nomor scene raksasa + strip film vertikal + tanpa kartu identik berulang)
       container.innerHTML = scenes.map((scene, index) => `
-        <article class="grid grid-cols-1 md:grid-cols-12 ${index < scenes.length - 1 ? 'border-b-2 border-ink' : ''}">
-          
-          <!-- Kolom Strip Film & Nomor Scene Besar -->
-          <div class="md:col-span-3 border-b md:border-b-0 md:border-r-2 border-ink bg-paperMuted/60 flex md:flex-col justify-between">
-            <div class="flex items-stretch flex-1">
-              <!-- Perforasi Strip Film Vertikal -->
-              <div class="w-5 border-r border-borderWarm film-sprocket-col shrink-0" aria-hidden="true"></div>
-              
-              <div class="p-4 sm:p-5 flex flex-col justify-between flex-1">
-                <div>
-                  <span class="font-mono text-xs text-inkMuted block">Scene</span>
-                  <span class="font-display font-bold text-5xl sm:text-6xl leading-none text-ink block mt-1">
-                    0${index + 1}
-                  </span>
-                </div>
-                <div class="mt-4 pt-3 border-t border-borderWarm space-y-1">
-                  <span class="font-mono text-xs font-bold block text-ink">${escapeHtml(scene.duration)}</span>
-                  <span class="text-xs text-inkMuted block">Rasio 9:16 • 8 detik</span>
-                </div>
+        <article class="film-scene ${index < scenes.length - 1 ? 'border-b border-ink' : ''}">
+          <div class="film-sprocket-col border-r border-borderWarm" aria-hidden="true"></div>
+          <div class="film-scene-body">
+            <div class="film-scene-number">
+              <strong>0${index + 1}</strong>
+              <div class="text-right md:text-left">
+                <span class="text-sm font-semibold block text-ink">${escapeHtml(scene.duration)}</span>
+                <span class="text-xs text-inkMuted block">Rasio 9:16</span>
               </div>
             </div>
-          </div>
 
-          <!-- Kolom Konten Adegan (Prompt Inggris, Dialog Indonesia, Teks Layar, Catatan Kamera) -->
-          <div class="md:col-span-9 p-5 sm:p-6 space-y-5">
+          <div class="film-scene-content space-y-5">
             
             <!-- Prompt Visual Bahasa Inggris -->
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-ink">Prompt visual (Bahasa Inggris - tempel ke Flow)</span>
+                <span class="text-sm font-bold text-ink">Prompt visual untuk Google Flow</span>
                 <button type="button" onclick="copyScenePrompt(${index}, this)"
                   class="min-h-[44px] px-4 py-2 rounded-full bg-limeAccent text-ink border border-ink text-xs font-bold hover:bg-limeHover btn-transition">
                   Salin prompt
@@ -2347,7 +2553,7 @@ ${proj.script}`;
               </div>
               <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                 aria-label="Prompt visual scene ${index + 1}"
-                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed focus:border-ink">${escapeHtml(scene.visualPrompt)}</textarea>
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed focus:border-ink">${escapeHtml(scene.visualPrompt)}</textarea>
             </div>
 
             <!-- Baris Bawah: Dialog Indonesia + Teks Layar + Catatan Kamera -->
@@ -2373,6 +2579,7 @@ ${proj.script}`;
               </div>
             </div>
 
+          </div>
           </div>
         </article>
       `).join("");
@@ -2471,6 +2678,8 @@ ${proj.script}`;
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        writeBackupMeta({ lastBackupAt: Date.now() });
+        updateBackupReminder();
         showToast("Backup proyek berhasil diunduh. Simpan file di tempat yang aman.");
       } catch (err) {
         showToast("Backup belum bisa dibuat. Coba lagi setelah menutup tab lain.");
@@ -2701,6 +2910,69 @@ ${proj.script}`;
       loadActiveProjectIntoUI();
       renderProjectsList();
       showToast("Proyek dihapus.");
+    }
+
+    // =========================================================================
+    // BANTUAN PEMBELI & PRIVASI
+    // =========================================================================
+    function describeDevice() {
+      const ua = navigator.userAgent;
+      const browsers = [
+        ["Edge", /Edg(?:A|iOS)?\/(\d+)/], ["Samsung Internet", /SamsungBrowser\/(\d+)/], ["Opera", /OPR\/(\d+)/],
+        ["Firefox", /(?:Firefox|FxiOS)\/(\d+)/], ["Chrome", /(?:Chrome|CriOS)\/(\d+)/], ["Safari", /Version\/(\d+[.\d]*).*Safari/]
+      ];
+      const found = browsers.find(([, pattern]) => pattern.test(ua));
+      const browser = found ? `${found[0]} ${ua.match(found[1])[1]}` : "Browser lain";
+      const os = /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows"
+        : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Sistem lain";
+      return `${browser} di ${os}, layar ${window.innerWidth}x${window.innerHeight}`;
+    }
+
+    function buildSupportMailto() {
+      // Hanya status kunci (tersimpan/terhubung), API Key tidak pernah disertakan
+      const keyStatus = provider => apiSettings[provider]
+        ? (testedProviders[provider] ? "terhubung" : "tersimpan, belum diuji")
+        : "belum diisi";
+      const providerLabel = { auto: "Otomatis", deepseek: "DeepSeek", gemini: "Gemini" }[apiSettings.textProvider];
+      const activeText = apiSettings.deepseek || apiSettings.gemini ? (selectedTextProvider() === "deepseek" ? "DeepSeek" : "Gemini") : "belum ada";
+      const mode = getActiveProject()?.character?.mode === "manual" ? "Unggah manual" : "Buat dengan Gemini";
+      const body = [
+        "Halo, saya butuh bantuan.",
+        "",
+        "Masalah yang saya alami:",
+        "(ceritakan di sini, misalnya tombol yang diklik dan pesan yang muncul)",
+        "",
+        "---",
+        "Info teknis (terisi otomatis, tanpa API Key):",
+        `Versi aplikasi: ${APP_VERSION}`,
+        `Browser/perangkat: ${describeDevice()}`,
+        `Penyedia naskah: ${activeText} (pilihan: ${providerLabel})`,
+        `Kunci DeepSeek: ${keyStatus("deepseek")}`,
+        `Kunci Gemini: ${keyStatus("gemini")}`,
+        `Mode karakter: ${mode}`,
+        `Langkah aktif: ${currentStep}`,
+        `Jumlah proyek: ${projects.length}`
+      ].join("\r\n");
+      const subject = `Bantuan adstudio v${APP_VERSION}`;
+      return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function copySupportEmail(buttonEl) {
+      copyTextValue(SUPPORT_EMAIL, buttonEl);
+    }
+
+    let legalReturnFocus = null;
+    function openLegalModal() {
+      legalReturnFocus = document.activeElement;
+      document.getElementById("legal-modal").classList.remove("hidden");
+      document.querySelector('#legal-modal [aria-label="Tutup privasi dan ketentuan"]').focus();
+    }
+
+    function closeLegalModal() {
+      document.getElementById("legal-modal").classList.add("hidden");
+      if (location.hash === "#privasi") history.replaceState(null, "", location.pathname + location.search);
+      legalReturnFocus?.focus();
+      legalReturnFocus = null;
     }
 
     // =========================================================================
