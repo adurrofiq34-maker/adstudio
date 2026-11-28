@@ -1,0 +1,118 @@
+# Panduan pembeli Studio Video Realistis
+
+Versi 1.1.1, 28 November 2026
+
+Panduan ini menemanimu dari pertama membuka aplikasi sampai empat klip video siap digabung untuk TikTok, Instagram Reels, atau Shopee Video. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
+
+Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 30 detik, dan prompt per adegan. Proses merender video tetap dilakukan di Google Flow memakai akun Google milikmu sendiri.
+
+## Isi panduan
+
+1. Membuka aplikasi dan mencoba contoh Scripta
+2. Membuat API Key DeepSeek
+3. Membuat API Key Google Gemini
+4. Enam langkah di aplikasi
+5. Memakai karakter dan prompt di Google Flow
+6. Backup dan pindah perangkat
+7. Butuh bantuan
+
+## 1. Membuka aplikasi dan mencoba contoh Scripta
+
+Buka tautan aplikasi yang kamu terima setelah pembelian di Chrome (Android) atau Safari (iPhone). Simpan ke layar utama supaya cepat dibuka lagi. Aplikasi berjalan di browser, tidak perlu memasang apa pun.
+
+Penting: proyek dan API Key tersimpan di browser perangkat itu, bukan di server kami. Kalau kamu membersihkan data browser atau berganti perangkat tanpa mengekspor backup, proyeknya hilang. Cara backup ada di bagian 6.
+
+Sebelum memasang API Key, kamu bisa mencoba seluruh alur. Di Langkah 1, klik **Muat contoh Scripta**. Formulir langsung terisi data produk contoh, naskahnya ikut tersedia, dan kamu bisa berjalan sampai Langkah 6 memakai data itu.
+
+Untuk mencoba Langkah 6 tanpa API Key, buka Langkah 2, pilih **Unggah Karakter Manual**, lalu unggah empat foto apa saja sebagai pengganti. Semua tombol, unduhan ZIP, dan penghitung progres bisa kamu coba dari situ.
+
+## 2. Membuat API Key DeepSeek
+
+DeepSeek dipakai untuk menulis naskah dan memecah storyboard. Teksnya berbahasa Indonesia dan hasilnya biasanya paling hemat untuk pemakaian panjang.
+
+1. Buka platform DeepSeek di `platform.deepseek.com`, lalu masuk atau buat akun.
+2. Isi saldo kredit di menu penagihan. Besaran paket dan harganya mengikuti halaman resmi DeepSeek, bisa berubah kapan saja.
+3. Buka menu API Keys, buat kunci baru, lalu salin kuncinya. Kunci biasanya hanya ditampilkan sekali.
+4. Kembali ke aplikasi, klik **Pengaturan API** di pojok kanan atas.
+5. Tempel kunci di kolom **DeepSeek API Key**, klik **Simpan pengaturan**, lalu klik **Uji koneksi**.
+
+Kalau muncul pesan bahwa kunci belum diisi atau tidak valid, periksa lagi apakah ada spasi atau huruf yang terpotong saat menyalin. Kunci yang benar ditandai hijau setelah uji koneksi.
+
+Jangan pernah mengirim API Key lewat chat, tangkapan layar, atau dokumen bersama. Kunci itu setara sandi dompet saldo akunmu.
+
+## 3. Membuat API Key Google Gemini
+
+Gemini dipakai untuk naskah dan storyboard juga, dan satu-satunya jalur untuk membuat gambar karakter di dalam aplikasi.
+
+1. Buka Google AI Studio dengan akun Google milikmu.
+2. Buka halaman API Keys, lalu pilih **Create API key**.
+3. Salin kuncinya, tempel di aplikasi pada kolom **Gemini API Key**.
+4. Klik **Simpan pengaturan**, lalu **Uji koneksi**.
+
+Ada satu hal yang perlu kamu tahu sejak awal. Menulis naskah dan storyboard bisa memakai kuota gratis Gemini, tetapi pembuatan gambar karakter di Langkah 2 memerlukan penagihan (billing) aktif di proyek Google Cloud tempat kunci itu dibuat. Kalau kunci ditolak saat membuat gambar, buat kunci baru di proyek yang sama setelah penagihan aktif.
+
+Kalau kamu belum ingin mengaktifkan penagihan, pakai mode **Unggah Karakter Manual**. Aplikasi memberi empat prompt pose yang bisa kamu jalankan gratis di aplikasi Gemini biasa, lalu hasilnya kamu unggah ke aplikasi. Hasilnya sama untuk keperluan Flow.
+
+Di bagian **Penyedia untuk naskah dan storyboard** kamu bisa memilih **Otomatis**, **DeepSeek**, atau **Gemini**. Pilihan Otomatis memakai DeepSeek lebih dulu, lalu Gemini bila kunci DeepSeek kosong.
+
+## 4. Enam langkah di aplikasi
+
+**Langkah 1, Produk.** Isi nama produk, harga, target pembeli, dan satu kalimat masalah yang diselesaikan produkmu. Keempat isian ini yang menentukan sudut cerita naskah. Kalau ingin melihat contoh yang sudah jadi, klik **Muat contoh Scripta**. Setelah selesai, klik **Lanjut ke Karakter**.
+
+**Langkah 2, Karakter.** Pilih cara menyiapkan gambar: **Buat dengan Gemini** atau **Unggah Karakter Manual**. Atur jenis kelamin, rentang usia, gaya pembawaan, ciri wajah, pakaian, dan latar. Lalu klik **Buat Karakter (4 Variasi)**. Hasilnya empat pose dari orang yang sama plus Character Sheet berbahasa Inggris yang otomatis disisipkan ke setiap prompt adegan. Kalau karakternya akan dipakai di proyek lain, klik **Simpan ke Perpustakaan**.
+
+**Langkah 3, Format.** Pilih pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, atau drama singkat. Semua format disiapkan untuk video vertikal 9:16.
+
+**Langkah 4, Naskah.** Klik **Tulis Naskah** untuk membuat naskah 30 detik, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya masuk 30 detik. Setelah puas, klik **Pecah ke Storyboard**.
+
+**Langkah 5, Storyboard.** Naskah dipecah menjadi empat adegan, masing-masing 8 detik. Setiap adegan punya prompt visual bahasa Inggris, dialog bahasa Indonesia, teks layar untuk subtitle, dan catatan kamera. Tombol **Susun ulang scene** membuat pembagian baru, **Salin semua prompt** menyalin keempatnya sekaligus, dan **Unduh Prompt Formula (.txt)** menyimpan seluruh bahan ke satu berkas.
+
+**Langkah 6, Google Flow.** Ini meja kerja terakhir. Bagian atas berisi persiapan yang cukup dilakukan sekali: mengunduh foto karakter, membuka Flow, mendaftarkan karakter, dan mengubah pengaturan video. Bagian bawah berisi empat kartu adegan dengan tombol salin prompt dan penanda klip yang sudah jadi.
+
+## 5. Memakai karakter dan prompt di Google Flow
+
+Ikuti urutan ini sekali di awal proyek, lalu ulangi bagian prompt untuk setiap adegan.
+
+1. Buka `flow.google.com` dan masuk dengan akun Google milikmu.
+2. Klik **+ Project baru** di halaman awal Flow.
+3. Di sidebar kiri, buka menu **Karakter**, klik **Upload**, lalu unggah empat foto karakter dari Langkah 6. Beri nama persis seperti yang tertulis di aplikasi, misalnya `@karakter_scripta`, lalu klik **Selesai**.
+4. Ubah pengaturan video di kolom prompt: **Video**, **Bahan**, rasio **9:16**, model **Omni 1.2 Flash**, resolusi **720p**, durasi **8 detik**, dan **x1**. Pilihan x1 membuat pemakaian kredit separuh dari bawaan x2.
+5. Salin prompt adegan pertama dari aplikasi, tempel di kolom **Apa yang ingin Anda buat?**, lalu klik tombol panah dan tunggu klip selesai.
+6. Setelah klip jadi, centang **Klip sudah jadi** di aplikasi supaya kamu tidak mengulang adegan yang sama. Tombol di bawah layar HP otomatis menunjuk adegan berikutnya.
+7. Ulangi langkah 5 dan 6 untuk adegan kedua sampai keempat. Unduh keempat klip dari Flow, lalu gabungkan berurutan di CapCut atau editor pilihanmu. Teks layar tiap adegan sudah tertulis di kartu adegan.
+
+Soal kredit: satu klip 8 detik di 720p memakai sekitar 24 kredit, jadi empat adegan sekitar 96 kredit pada tampilan Flow per 28 November 2026. Angka ini bisa berubah kapan saja. Akun Google gratis punya kuota harian terbatas, jadi empat adegan mungkin perlu diselesaikan dalam dua hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu menekan tombol generate.
+
+Kalau di akunmu tidak ada menu **Karakter**, aktifkan sakelar **Saya tidak memakai menu Karakter Flow** di Langkah 6. Aplikasi akan menghapus awalan nama karakter dari prompt, dan kamu mengunggah satu sampai tiga foto lewat tombol **+** lalu **Upload media** di setiap adegan.
+
+## 6. Backup dan pindah perangkat
+
+Panel **Proyek Tersimpan** menyimpan semua proyek di browser ini. Data itu bisa hilang bila kamu membersihkan riwayat dan data situs, memakai mode penyamaran, atau berganti perangkat.
+
+1. Buka panel Proyek Tersimpan, klik **Ekspor backup**. Berkas `.json` masuk ke folder Unduhan.
+2. Simpan berkas itu di tempat aman, misalnya Google Drive atau laptop.
+3. Untuk pindah perangkat, buka aplikasi di perangkat baru, buka panel yang sama, klik **Impor backup**, lalu pilih berkas tadi.
+
+API Key tidak ikut di dalam backup. Setelah pindah perangkat, isi ulang kunci di Pengaturan API dan klik Uji koneksi. Foto karakter ikut di dalam berkas backup, jadi ukurannya bisa beberapa megabita.
+
+Aplikasi akan mengingatkanmu untuk mengekspor backup bila sudah lama tidak melakukannya. Jangan menutup pengingat itu tanpa mengekspor.
+
+## 7. Butuh bantuan
+
+Kirim email ke **contact@stackdevv.com**. Supaya cepat dibantu, sertakan:
+
+- versi aplikasi yang tertulis di bagian bawah halaman,
+- langkah yang sedang kamu kerjakan dan tombol yang kamu klik,
+- isi pesan yang muncul, atau tangkapan layar,
+- jenis perangkat dan browser yang dipakai.
+
+Jangan sertakan API Key di email atau tangkapan layar. Kalau perlu menunjukkan kunci, tutup dulu sebagian besar karakternya.
+
+## Yang tidak dilakukan aplikasi
+
+Supaya tidak ada yang salah harap, ini batas aplikasi yang perlu kamu tahu.
+
+- Aplikasi tidak merender video. Proses itu dilakukan di Google Flow memakai akun Google milikmu.
+- Aplikasi tidak menyimpan proyek di server kami dan tidak mengirim data ke mana pun selain penyedia API yang kamu pilih sendiri.
+- Aplikasi tidak menjamin hasil AI langsung sempurna. Naskah, pose, dan prompt perlu kamu periksa, dan hasil video tetap bergantung pada model di Google Flow.
+- Aplikasi tidak menjual kredit Google Flow maupun saldo DeepSeek. Semua pembayaran ke penyedia dilakukan langsung di akun masing-masing.

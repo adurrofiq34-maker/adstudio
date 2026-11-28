@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-guide/
 release/
 
 # Artefak build dan screenshot uji (tidak perlu masuk repo)
