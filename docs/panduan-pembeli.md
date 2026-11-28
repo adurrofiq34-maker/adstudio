@@ -61,7 +61,7 @@ Di bagian **Penyedia untuk naskah dan storyboard** kamu bisa memilih **Otomatis*
 
 **Langkah 2, Karakter.** Pilih cara menyiapkan gambar: **Buat dengan Gemini** atau **Unggah Karakter Manual**. Atur jenis kelamin, rentang usia, gaya pembawaan, ciri wajah, pakaian, dan latar. Lalu klik **Buat Karakter (4 Variasi)**. Hasilnya empat pose dari orang yang sama plus Character Sheet berbahasa Inggris yang otomatis disisipkan ke setiap prompt adegan. Kalau karakternya akan dipakai di proyek lain, klik **Simpan ke Perpustakaan**.
 
-**Langkah 3, Format.** Pilih pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, atau drama singkat. Semua format disiapkan untuk video vertikal 9:16.
+**Langkah 3, Format.** Pilih satu dari delapan pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, atau komedi ringan. Semua format disiapkan untuk video vertikal 9:16.
 
 **Langkah 4, Naskah.** Klik **Tulis Naskah** untuk membuat naskah 30 detik, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya masuk 30 detik. Setelah puas, klik **Pecah ke Storyboard**.
 
