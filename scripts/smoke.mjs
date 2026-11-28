@@ -86,8 +86,45 @@ try {
   await page.getByRole('button', { name: 'Privasi & ketentuan' }).click();
   assert.equal(await page.locator('#legal-modal').isVisible(), true, 'modal privasi terbuka');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di modal privasi');
+  for (let index = 0; index < 20; index++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.getElementById('legal-modal').contains(document.activeElement)), true, 'Tab tetap di modal privasi');
+  }
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#legal-modal').isHidden(), true, 'modal privasi tertutup dengan Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-controls')), 'legal-modal', 'fokus kembali ke tombol privasi');
+
+  await page.evaluate(() => openApiSettings());
+  for (let index = 0; index < 20; index++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.getElementById('api-settings-modal').contains(document.activeElement)), true, 'Tab tetap di pengaturan API');
+  }
+  await page.evaluate(() => openApiGuide());
+  for (let index = 0; index < 20; index++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.getElementById('api-guide-modal').contains(document.activeElement)), true, 'Tab tetap di panduan API');
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#api-guide-modal').isHidden(), true, 'Escape menutup panduan paling atas');
+  assert.equal(await page.locator('#api-settings-modal').isVisible(), true, 'pengaturan di bawah panduan tetap terbuka');
+  assert.equal(await page.evaluate(() => document.getElementById('api-settings-modal').contains(document.activeElement)), true, 'fokus kembali ke pengaturan');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#api-settings-modal').isHidden(), true, 'Escape menutup pengaturan');
+
+  await page.evaluate(() => { goToStep(2); toggleCharacterLibraryModal(); });
+  for (let index = 0; index < 20; index++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.getElementById('char-library-modal').contains(document.activeElement)), true, 'Tab tetap di perpustakaan karakter');
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#char-library-modal').isHidden(), true, 'Escape menutup perpustakaan');
+  await page.evaluate(() => toggleProjectsDrawer());
+  for (let index = 0; index < 20; index++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.getElementById('projects-drawer').contains(document.activeElement)), true, 'Tab tetap di panel proyek');
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#projects-drawer').isHidden(), true, 'Escape menutup panel proyek');
 
   // Pengingat backup: muncul bila lama tidak backup, hilang setelah ekspor
   await page.evaluate(() => { localStorage.setItem('svr_backup_meta_v1', JSON.stringify({ firstSeenAt: Date.now() - 10 * 86400000 })); updateBackupReminder(); });

@@ -1308,7 +1308,39 @@
     let currentStep = 1;
     let referenceImageBase64 = null;
     let referenceImageMimeType = "image/png";
-    let apiGuideReturnFocus = null;
+    const focusStack = [];
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function modalFocusable(modalEl) {
+      return [...modalEl.querySelectorAll(focusableSelector)].filter(el => el.getClientRects().length && !el.closest('[inert]'));
+    }
+
+    function trapFocus(modalEl) {
+      if (focusStack.some(entry => entry.modal === modalEl)) return;
+      focusStack.push({ modal: modalEl, returnFocus: document.activeElement });
+      modalFocusable(modalEl)[0]?.focus();
+    }
+
+    function releaseFocus(modalEl) {
+      const index = focusStack.findIndex(entry => entry.modal === modalEl);
+      if (index < 0) return;
+      const [{ returnFocus }] = focusStack.splice(index, 1);
+      if (returnFocus?.isConnected && !returnFocus.closest('[inert]')) returnFocus.focus();
+    }
+
+    document.addEventListener('keydown', event => {
+      const modalEl = focusStack.at(-1)?.modal;
+      if (!modalEl || event.key !== 'Tab') return;
+      const focusables = modalFocusable(modalEl);
+      if (!focusables.length) { event.preventDefault(); modalEl.focus(); return; }
+      const first = focusables[0];
+      const last = focusables.at(-1);
+      if (event.shiftKey && (document.activeElement === first || !modalEl.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !modalEl.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    });
 
     // =========================================================================
     // DATA DEFAULT (CONTOH PRODUK SCRIPTA)
@@ -1610,34 +1642,39 @@
       document.getElementById("gemini-api-key").value = apiSettings.gemini;
       document.getElementById("text-provider").value = apiSettings.textProvider;
       document.getElementById("api-settings-modal").classList.remove("hidden");
+      trapFocus(document.getElementById("api-settings-modal"));
       document.getElementById("deepseek-api-key").focus();
     }
 
     function closeApiSettings() {
       document.getElementById("api-settings-modal").classList.add("hidden");
-      document.querySelector('[aria-controls="api-settings-modal"]').focus();
+      releaseFocus(document.getElementById("api-settings-modal"));
     }
 
     function openApiGuide() {
-      apiGuideReturnFocus = document.activeElement;
       const settingsModal = document.getElementById("api-settings-modal");
       if (!settingsModal.classList.contains("hidden")) settingsModal.inert = true;
       document.getElementById("api-guide-modal").classList.remove("hidden");
+      trapFocus(document.getElementById("api-guide-modal"));
       document.querySelector('#api-guide-modal [aria-label="Tutup panduan API Key"]').focus();
     }
 
     function closeApiGuide() {
       document.getElementById("api-guide-modal").classList.add("hidden");
       document.getElementById("api-settings-modal").inert = false;
-      apiGuideReturnFocus?.focus();
-      apiGuideReturnFocus = null;
+      releaseFocus(document.getElementById("api-guide-modal"));
     }
 
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (!document.getElementById("legal-modal").classList.contains("hidden")) closeLegalModal();
-      else if (!document.getElementById("api-guide-modal").classList.contains("hidden")) closeApiGuide();
-      else if (!document.getElementById("api-settings-modal").classList.contains("hidden")) closeApiSettings();
+      const topModal = focusStack.at(-1)?.modal;
+      if (!topModal) return;
+      event.preventDefault();
+      if (topModal.id === "legal-modal") closeLegalModal();
+      else if (topModal.id === "api-guide-modal") closeApiGuide();
+      else if (topModal.id === "api-settings-modal") closeApiSettings();
+      else if (topModal.id === "char-library-modal") toggleCharacterLibraryModal();
+      else if (topModal.id === "projects-drawer") toggleProjectsDrawer();
     });
 
     function saveApiSettings() {
@@ -2381,6 +2418,9 @@
       modal.classList.toggle("hidden");
       if (!modal.classList.contains("hidden")) {
         renderCharacterLibraryList();
+        trapFocus(modal);
+      } else {
+        releaseFocus(modal);
       }
     }
 
@@ -2966,6 +3006,9 @@ ${proj.script}`;
       drawer.classList.toggle("hidden");
       if (!drawer.classList.contains("hidden")) {
         renderProjectsList();
+        trapFocus(drawer);
+      } else {
+        releaseFocus(drawer);
       }
     }
 
@@ -3104,18 +3147,16 @@ ${proj.script}`;
       copyTextValue(SUPPORT_EMAIL, buttonEl);
     }
 
-    let legalReturnFocus = null;
     function openLegalModal() {
-      legalReturnFocus = document.activeElement;
       document.getElementById("legal-modal").classList.remove("hidden");
+      trapFocus(document.getElementById("legal-modal"));
       document.querySelector('#legal-modal [aria-label="Tutup privasi dan ketentuan"]').focus();
     }
 
     function closeLegalModal() {
       document.getElementById("legal-modal").classList.add("hidden");
       if (location.hash === "#privasi") history.replaceState(null, "", location.pathname + location.search);
-      legalReturnFocus?.focus();
-      legalReturnFocus = null;
+      releaseFocus(document.getElementById("legal-modal"));
     }
 
     // =========================================================================
