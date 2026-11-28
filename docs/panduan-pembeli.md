@@ -1,6 +1,6 @@
 # Panduan pembeli Studio Video Realistis
 
-Versi 1.1.1, 28 November 2026
+Versi 1.2.0, 28 November 2026
 
 Panduan ini menemanimu dari pertama membuka aplikasi sampai empat klip video siap digabung untuk TikTok, Instagram Reels, atau Shopee Video. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
 
