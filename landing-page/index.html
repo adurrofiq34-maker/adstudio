@@ -91,6 +91,10 @@
     }
     .phone::before { content: ""; position: absolute; top: 18px; left: 50%; width: 76px; height: 20px; margin-left: -38px; border-radius: 999px; background: var(--ink); z-index: 2; }
     .screen { width: 100%; height: 100%; border-radius: 31px; background: var(--card); overflow: hidden; display: grid; grid-template-columns: 22px 1fr; grid-template-rows: minmax(0, 1fr); }
+    .example-video { display: none; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
+    .screen.has-video { display: block; }
+    .screen.has-video .example-video { display: block; }
+    .screen.has-video .perf, .screen.has-video .sheet { display: none; }
     .perf { background: var(--ink); display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 34px 0 14px; }
     .perf i { display: block; width: 9px; height: 12px; border-radius: 3px; background: var(--paper); }
     .sheet { padding: 40px 14px 16px; display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; overflow: hidden; transition: opacity 200ms var(--ease); }
@@ -106,6 +110,7 @@
     .sheet-prompt { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 9.5px; line-height: 1.4; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; }
     .sheet-prompt span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .scene-tabs { display: flex; gap: 6px; }
+    .scene-tabs[hidden] { display: none; }
     .scene-tabs button {
       min-width: 48px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
       font: 600 14px 'Plus Jakarta Sans', sans-serif; color: var(--ink); cursor: pointer;
@@ -259,8 +264,9 @@
         </div>
 
         <div class="phone-col">
-          <div class="phone" role="img" aria-labelledby="phone-caption">
-            <div class="screen">
+          <div class="phone" aria-labelledby="phone-caption">
+            <div class="screen" id="phone-screen">
+              <video class="example-video" id="example-video" muted playsinline loop controls preload="none" poster="./media/poster.jpg" aria-label="Video contoh vertikal"></video>
               <div class="perf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="sheet" id="sheet" aria-live="polite">
                 <div class="sheet-head">
@@ -288,7 +294,7 @@
               </div>
             </div>
           </div>
-          <div class="scene-tabs" role="group" aria-label="Pilih adegan contoh">
+          <div class="scene-tabs" id="scene-tabs" role="group" aria-label="Pilih adegan contoh">
             <button type="button" aria-pressed="true" data-scene="0">01</button>
             <button type="button" aria-pressed="false" data-scene="1">02</button>
             <button type="button" aria-pressed="false" data-scene="2">03</button>
@@ -465,6 +471,15 @@
     ];
     const sheet = document.getElementById("sheet");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const exampleVideo = document.getElementById('example-video');
+    exampleVideo.addEventListener('loadedmetadata', () => {
+      document.getElementById('phone-screen').classList.add('has-video');
+      document.getElementById('scene-tabs').hidden = true;
+      document.getElementById('phone-caption').textContent = 'Video contoh vertikal yang disiapkan pemilik.';
+      if (!reduceMotion) exampleVideo.play().catch(() => {});
+    }, { once: true });
+    exampleVideo.src = './media/contoh-1.mp4';
+    exampleVideo.load();
     document.querySelectorAll("[data-scene]").forEach(button => {
       button.addEventListener("click", () => {
         const index = Number(button.dataset.scene);
