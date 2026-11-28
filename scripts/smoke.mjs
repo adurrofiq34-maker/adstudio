@@ -59,12 +59,12 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
   // Bantuan, privasi, versi
-  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.1.0');
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.1.1');
   await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
   const mailto = await page.evaluate(() => buildSupportMailto());
   const mailBody = decodeURIComponent(mailto);
   assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
-  assert.ok(mailBody.includes('Versi aplikasi: 1.1.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.1.1') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
   assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -100,6 +100,7 @@ try {
   }, backup);
   await migrationPage.reload({ waitUntil: 'domcontentloaded' });
   await migrationPage.waitForFunction(() => imageDb && getActiveProject().character.images.length === 4);
+  await migrationPage.waitForFunction(() => !localStorage.getItem('svr_projects_v1').includes('data:image'), null, { timeout: 5000 }).catch(() => {});
   assert.equal(await migrationPage.evaluate(() => localStorage.getItem('svr_projects_v1').includes('data:image')), false);
   await migrationContext.close();
   assert.deepEqual(errors, []);

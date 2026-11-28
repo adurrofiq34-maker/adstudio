@@ -188,6 +188,35 @@
     #storyboard-film-sheet p { overflow-wrap: anywhere; }
     #mobile-sticky-bar { background: var(--bg-card); border-top: 1.5px solid var(--text-ink); backdrop-filter: none; }
     #mobile-sticky-bar button { border-radius: 12px; white-space: normal; line-height: 1.2; }
+    /* Langkah 6: meja kerja Google Flow */
+    .studio-workspace input.flow-check, .studio-workspace input.flow-check-sm { border-color: var(--text-ink); }
+    .studio-workspace input.flow-check { border-radius: 8px; }
+    .studio-workspace input.flow-check-sm { border-radius: 6px; }
+    .flow-check { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin: 2px 0 0; flex-shrink: 0; border: 1.5px solid var(--text-ink); border-radius: 8px; background: var(--bg-card); cursor: pointer; display: grid; place-content: center; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .flow-check-sm { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; flex-shrink: 0; border: 1.5px solid var(--text-ink); border-radius: 6px; background: var(--bg-card); cursor: pointer; display: grid; place-content: center; }
+    .flow-check::after, .flow-check-sm::after { content: ""; width: 8px; height: 14px; border: solid var(--text-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-10%) rotate(45deg) scale(0); opacity: 0; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .flow-check-sm::after { width: 6px; height: 11px; border-width: 0 2px 2px 0; }
+    .flow-check:checked, .flow-check-sm:checked { background: var(--accent-lime); }
+    .flow-check:checked::after, .flow-check-sm:checked::after { transform: translateY(-10%) rotate(45deg) scale(1); opacity: 1; }
+    .flow-check:active { transform: scale(0.92); }
+    .flow-check:focus-visible, .flow-check-sm:focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
+    .flow-step.is-done { background: var(--bg-muted); }
+    .flow-scene { border-color: var(--border-warm); }
+    .flow-scene.is-next { border: 1.5px solid var(--text-ink); }
+    .flow-scene.is-done { background: var(--bg-muted); }
+    .flow-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-warm); background: var(--bg-muted); font-size: 11px; font-weight: 700; }
+    .flow-chip-done { background: var(--accent-lime); border-color: var(--text-ink); }
+    .flow-schema { margin: 0; padding: 10px; border-radius: 14px; background: var(--text-ink); color: #ECE8DC; display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
+    .flow-schema-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .flow-schema-single { grid-template-columns: 1fr; }
+    .flow-schema-four { grid-template-columns: repeat(4, 1fr); }
+    .flow-schema-row span { min-height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(236, 232, 220, 0.08); text-align: center; padding: 2px 4px; }
+    .flow-schema-row span.is-on { background: var(--accent-lime); color: var(--text-ink); }
+    .flow-schema figcaption { font-size: 11px; font-weight: 500; color: #B9B5A8; padding-top: 2px; }
+    .flow-chevron { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details[open] > summary .flow-chevron { transform: rotate(180deg); }
+    details > summary::-webkit-details-marker { display: none; }
+    #flow-scenes .flow-scene { scroll-margin-top: 16px; }
 
     @media (max-width: 1050px) {
       .studio-workspace > header > div:first-child { flex-wrap: wrap; }
@@ -212,6 +241,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #formats-container > button { transition: none; }
+      .flow-check, .flow-check::after, .flow-check-sm::after, .flow-chevron { transition: none; }
     }
   </style>
 </head>
@@ -731,124 +761,219 @@
       </div>
     </section>
 
-    <!-- ==================== LANGKAH 6: GENERATE DI FLOW (SERAH TERIMA) ==================== -->
+    <!-- ==================== LANGKAH 6: RENDER DI GOOGLE FLOW (MEJA KERJA) ==================== -->
     <section id="step-6" class="step-section hidden space-y-7 sm:space-y-8">
+      <div>
+        <h1 class="text-2xl sm:text-4xl font-bold">Render 4 scene di Google Flow</h1>
+        <p class="text-inkMuted text-base mt-2 max-w-[68ch]">
+          Kerjakan dari atas ke bawah. Persiapan cukup sekali per proyek, lalu salin prompt scene satu per satu ke Flow. Semua bahan ada di halaman ini, jadi kamu tidak perlu kembali ke Langkah 2 atau 5.
+        </p>
+        <p class="hidden md:block text-sm text-inkMuted mt-2 max-w-[68ch]">
+          Tips: buka adstudio dan Google Flow berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
+        </p>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        
-        <!-- Kolom Kiri (7 col): Panduan Bernomor Serah Terima -->
-        <div class="lg:col-span-7 space-y-5">
-          <div>
-            <h1 class="text-2xl sm:text-4xl font-bold">Bawa bahan produksi ke Google Flow</h1>
-            <p class="text-inkMuted text-base mt-2 max-w-[65ch]">
-              Semua bahan produksi sudah siap di mejamu. Ikuti urutan langkah di bawah untuk merender klip video langsung di akun Google milikmu.
-            </p>
-          </div>
+        <div class="lg:col-span-7 space-y-8 min-w-0">
 
-          <div class="space-y-4">
-            <!-- Langkah 1 -->
-            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
-              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">1</span>
-              <div class="space-y-2 flex-1 min-w-0">
-                <h2 class="text-lg font-bold">Unduh paket gambar karakter dari Langkah 2</h2>
-                <p class="text-sm text-inkMuted">Gunakan gambar karakter yang sudah kamu buat sebagai referensi visual di Flow agar wajah tidak berubah antar adegan.</p>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onclick="downloadAllCharacterImages()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                    Unduh Gambar Karakter
-                  </button>
-                  <button type="button" onclick="goToStep(2)" class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold underline text-inkMuted hover:text-ink">
-                    Lihat di Langkah 2
-                  </button>
+          <!-- ========== BAGIAN A: PERSIAPAN SEKALI ========== -->
+          <section aria-labelledby="flow-setup-title" class="space-y-4">
+            <div class="flex items-end justify-between gap-3 flex-wrap">
+              <h2 id="flow-setup-title" class="text-xl sm:text-2xl font-bold">Persiapan sekali di Flow</h2>
+              <span id="flow-setup-progress" class="text-sm font-semibold text-inkMuted">0 dari 4 selesai</span>
+            </div>
+
+            <ol class="space-y-3">
+              <!-- A1: Foto karakter -->
+              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5" data-setup="photos">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="flow-setup-photos" class="flow-check" onchange="toggleFlowSetup('photos', this.checked)">
+                  <div class="flex-1 min-w-0 space-y-3">
+                    <label for="flow-setup-photos" class="block cursor-pointer">
+                      <span class="text-lg font-bold block">1. Unduh foto karakter</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Simpan ke HP atau laptop. Foto ini jadi acuan wajah supaya karakter tidak berubah antar scene.</span>
+                    </label>
+                    <div id="flow-character-thumbs"></div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </li>
 
-            <!-- Langkah 2 -->
-            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
-              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">2</span>
-              <div class="space-y-2 flex-1 min-w-0">
-                <h2 class="text-lg font-bold">Siapkan prompt per scene dari Langkah 5</h2>
-                <p class="text-sm text-inkMuted">Unduh file teks berisi seluruh prompt bahasa Inggris dan dialog bahasa Indonesia untuk memudahkan salin-tempel.</p>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                    Unduh Prompt Formula (.txt)
-                  </button>
-                  <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                    Salin Semua Prompt
-                  </button>
+              <!-- A2: Buka Flow -->
+              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5" data-setup="project">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="flow-setup-project" class="flow-check" onchange="toggleFlowSetup('project', this.checked)">
+                  <div class="flex-1 min-w-0 space-y-3">
+                    <label for="flow-setup-project" class="block cursor-pointer">
+                      <span class="text-lg font-bold block">2. Buka Flow dan buat project baru</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Masuk dengan akun Google milikmu, lalu klik <strong class="text-ink">+ Project baru</strong> (New project) di halaman awal Flow.</span>
+                    </label>
+                    <a id="flow-open-link" href="https://flow.google.com" target="_blank" rel="noopener noreferrer" onclick="toggleFlowSetup('project', true)"
+                      class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
+                      <span>Buka Google Flow (flow.google.com)</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </li>
 
-            <!-- Langkah 3 -->
-            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
-              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-limeAccent border border-ink flex items-center justify-center shrink-0">3</span>
-              <div class="space-y-2 flex-1 min-w-0">
-                <h2 class="text-lg font-bold">Buka Google Flow di tab baru</h2>
-                <p class="text-sm text-inkMuted">Masuk menggunakan akun Google pribadimu. Pastikan memilih rasio aspek vertikal 9:16 untuk TikTok, Reels, atau Shopee Video.</p>
-                <div class="pt-1">
-                  <a href="https://labs.google/flow" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
-                    <span>Buka Google Flow (labs.google/flow)</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
+              <!-- A3: Daftarkan karakter -->
+              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5" data-setup="character">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="flow-setup-character" class="flow-check" onchange="toggleFlowSetup('character', this.checked)">
+                  <div class="flex-1 min-w-0 space-y-3">
+                    <label for="flow-setup-character" class="block cursor-pointer">
+                      <span class="text-lg font-bold block">3. Daftarkan karakter di Flow</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Cukup sekali. Setelah itu karakter dipanggil lewat nama di setiap prompt.</span>
+                    </label>
+
+                    <div id="flow-character-menu-guide" class="space-y-3">
+                      <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
+                        <li>Di sidebar kiri Flow, klik <strong>Karakter</strong> (Characters).</li>
+                        <li>Klik <strong>Upload</strong>, lalu pilih 4 foto yang tadi kamu unduh.</li>
+                        <li>Beri nama karakter <strong>persis sama</strong> dengan nama di bawah ini, lalu klik <strong>Selesai</strong> (Done).</li>
+                      </ol>
+                      <div class="space-y-1.5">
+                        <label for="flow-char-name" class="text-xs font-bold text-inkMuted block">Nama karakter di Flow</label>
+                        <div class="flex gap-2 items-stretch">
+                          <div class="flex-1 min-w-0 flex items-center border rounded-xl bg-paper px-3" style="border-color:#AAA79E">
+                            <span class="text-inkMuted font-semibold" aria-hidden="true">@</span>
+                            <input id="flow-char-name" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                              class="flex-1 min-w-0 min-h-[44px] bg-transparent border-0 px-1 text-base font-semibold focus:outline-none"
+                              oninput="updateFlowCharName(this.value)" onblur="renderFlowWorkbench()">
+                          </div>
+                          <button type="button" onclick="copyFlowCharName(this)" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition shrink-0">Salin nama</button>
+                        </div>
+                        <p class="text-xs text-inkMuted">Huruf kecil, angka, dan garis bawah saja. Nama ini otomatis ditaruh di awal setiap prompt scene.</p>
+                      </div>
+                    </div>
+
+                    <div id="flow-upload-guide" class="hidden">
+                      <p class="text-sm text-ink">Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter sebagai acuan sebelum menempel prompt.</p>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer text-sm font-semibold">
+                      <input type="checkbox" id="flow-no-char-menu" class="flow-check-sm" onchange="toggleFlowNoCharMenu(this.checked)">
+                      <span>Saya tidak memakai menu Karakter Flow</span>
+                    </label>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </li>
 
-            <!-- Langkah 4 -->
-            <div class="bg-paperCard border border-borderWarm rounded-card p-5 flex items-start gap-3.5 sm:gap-4">
-              <span class="font-display font-bold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paperMuted flex items-center justify-center shrink-0">4</span>
-              <div class="space-y-1.5 flex-1 min-w-0">
-                <h2 class="text-lg font-bold">Render berurutan dan gabungkan</h2>
-                <p class="text-sm text-inkMuted">
-                  Di Google Flow: unggah foto karakter sebagai acuan (Ingredients/Frames to Video), tempel prompt Scene 1, lalu generate. Ulangi untuk Scene 2 sampai 4, kemudian gabungkan keempat klip di CapCut atau editor video pilihanmu bersama teks layar.
-                </p>
+              <!-- A4: Pengaturan -->
+              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5" data-setup="settings">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="flow-setup-settings" class="flow-check" onchange="toggleFlowSetup('settings', this.checked)">
+                  <div class="flex-1 min-w-0 space-y-3">
+                    <label for="flow-setup-settings" class="block cursor-pointer">
+                      <span class="text-lg font-bold block">4. Ubah pengaturan video</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Klik chip kecil bertuliskan <strong class="text-ink">Video · 720p · 8 dtk · x2</strong> di kanan kolom prompt Flow. Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.</span>
+                    </label>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                      <ul class="text-sm text-ink space-y-1.5">
+                        <li><strong>Video</strong>, bukan Gambar</li>
+                        <li><strong>Bahan</strong> (Ingredients), bukan Frame</li>
+                        <li><strong>9:16</strong> untuk TikTok, Reels, Shopee Video</li>
+                        <li>Model <strong data-flow-model>Omni 1.2 Flash</strong></li>
+                        <li><strong>720p</strong> dan durasi <strong>8 Dtk</strong></li>
+                        <li><strong>x1</strong> supaya kredit terpakai separuh dari bawaan x2</li>
+                      </ul>
+
+                      <!-- Skema panel pengaturan Flow -->
+                      <figure class="flow-schema" aria-label="Skema panel pengaturan di Google Flow">
+                        <div class="flow-schema-row"><span>Gambar</span><span class="is-on">Video</span></div>
+                        <div class="flow-schema-row"><span>Frame</span><span class="is-on">Bahan</span></div>
+                        <div class="flow-schema-row"><span>16:9</span><span class="is-on">9:16</span></div>
+                        <div class="flow-schema-row flow-schema-single"><span class="is-on" data-flow-model>Omni 1.2 Flash</span></div>
+                        <div class="flow-schema-row"><span>360p</span><span class="is-on">720p</span></div>
+                        <div class="flow-schema-row flow-schema-four"><span class="is-on">x1</span><span>x2</span><span>x3</span><span>x4</span></div>
+                        <figcaption>Skema sederhana. Pilihan bertanda lime yang harus aktif.</figcaption>
+                      </figure>
+                    </div>
+                    <p class="text-xs text-inkMuted">Kredit terbatas? Pakai <strong>360p</strong> dulu untuk uji coba, lalu ulangi scene terbaik di 720p.</p>
+                  </div>
+                </div>
+              </li>
+            </ol>
+            <p class="text-xs text-inkMuted">Tampilan Flow bisa sedikit berbeda karena sering diperbarui Google. Panduan ini dicek per <span data-flow-date>28 November 2026</span>.</p>
+          </section>
+
+          <!-- ========== BAGIAN B: MEJA KERJA SCENE ========== -->
+          <section aria-labelledby="flow-scenes-title" class="space-y-4">
+            <div class="flex items-end justify-between gap-3 flex-wrap">
+              <div>
+                <h2 id="flow-scenes-title" class="text-xl sm:text-2xl font-bold">Salin dan generate scene 1 sampai 4</h2>
+                <p class="text-sm text-inkMuted mt-1">Tempel prompt di kolom <strong class="text-ink">Apa yang ingin Anda buat?</strong> (What do you want to create?) lalu klik tombol panah. Tunggu klip jadi, baru lanjut ke scene berikutnya.</p>
               </div>
             </div>
-          </div>
+            <div class="flex items-center justify-between gap-3 flex-wrap bg-paperMuted border border-borderWarm rounded-xl px-4 py-2.5">
+              <span id="flow-scene-progress" class="text-sm font-bold">0 dari 4 klip selesai</span>
+              <button type="button" onclick="resetFlowProgress()" class="min-h-[44px] px-3 text-xs font-semibold underline text-inkMuted hover:text-ink">Ulangi progres klip</button>
+            </div>
+            <div id="flow-scenes" class="space-y-4"></div>
+          </section>
+
+          <!-- ========== PENUTUP: GABUNGKAN ========== -->
+          <section class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+            <h2 class="text-lg font-bold">Gabungkan keempat klip</h2>
+            <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
+              <li>Di Flow, buka setiap klip lalu klik ikon unduh.</li>
+              <li>Susun Scene 1 sampai 4 berurutan di CapCut atau editor video pilihanmu.</li>
+              <li>Tambahkan teks di layar dari catatan tiap scene di atas.</li>
+              <li>Saat mengunggah, beri label "Dibuat dengan AI".</li>
+            </ol>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                Unduh semua bahan (.txt)
+              </button>
+              <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                Salin semua prompt
+              </button>
+            </div>
+          </section>
         </div>
 
-        <!-- Kolom Kanan (5 col): Informasi Biaya Jujur & Etika Publikasi -->
-        <div class="lg:col-span-5 space-y-6">
-          
-          <!-- Kartu Biaya Google Flow -->
+        <!-- Kolom Kanan: Kredit, Harga, Etika -->
+        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
           <div class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
-            <h2 class="text-xl font-bold">Informasi Biaya Generate di Google</h2>
-            <p class="text-sm text-inkMuted">
-              adstudio digunakan untuk menyiapkan bahan. Biaya pembuatan video dibayarkan langsung ke Google sesuai paket akunmu:
-            </p>
-
+            <h2 class="text-xl font-bold">Perkiraan kredit di Flow</h2>
             <div class="divide-y divide-borderWarm border-t border-b border-borderWarm text-sm">
               <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Akun Google Gratis</span>
-                <span class="text-right text-inkMuted">50 kredit/hari (cukup untuk 2 klip Fast per hari)</span>
+                <span class="font-semibold">Per scene (720p, 8 detik, x1)</span>
+                <span class="text-right font-medium">± <span data-flow-credit-scene>24</span> kredit</span>
               </div>
               <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Google AI Plus</span>
-                <span class="text-right font-medium">Rp 75.000 / bulan</span>
-              </div>
-              <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Google AI Pro</span>
-                <span class="text-right font-medium">Rp 309.000 / bulan</span>
-              </div>
-              <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Google AI Ultra</span>
-                <span class="text-right font-medium">mulai Rp 1.579.000 / bulan</span>
+                <span class="font-semibold">Total 4 scene</span>
+                <span class="text-right font-medium">± <span data-flow-credit-total>96</span> kredit</span>
               </div>
             </div>
-
-            <p class="text-xs text-inkMuted">
-              * Langganan dan kuota kredit dikelola dan dibayar langsung ke Google, bukan melalui aplikasi ini.
+            <p class="text-sm text-inkMuted">
+              Angka dari tampilan Flow per <span data-flow-date>28 November 2026</span>, bisa berubah sewaktu-waktu. Kuota akun Google gratis terbatas per hari, jadi 4 scene kemungkinan perlu dikerjakan dalam 2 hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu klik generate.
             </p>
+
+            <details class="group border-t border-borderWarm pt-3">
+              <summary class="min-h-[44px] flex items-center justify-between cursor-pointer text-sm font-bold list-none">
+                <span>Harga paket Google AI</span>
+                <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="pt-2 space-y-3">
+                <div class="divide-y divide-borderWarm text-sm">
+                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Plus</span><span class="text-right">Rp 75.000 / bulan</span></div>
+                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Pro</span><span class="text-right">Rp 309.000 / bulan</span></div>
+                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Ultra</span><span class="text-right">mulai Rp 1.579.000 / bulan</span></div>
+                </div>
+                <p class="text-xs text-inkMuted">Harga per <span data-flow-date>28 November 2026</span>. Langganan dan kredit dibayar langsung ke Google, bukan lewat adstudio.</p>
+                <a href="https://one.google.com/about/google-ai-plans/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-4">Cek harga terbaru di Google</a>
+              </div>
+            </details>
           </div>
 
-          <!-- Kartu Etika & Transparansi -->
           <div class="bg-paperMuted border border-borderWarm rounded-card p-5 sm:p-6 space-y-3">
-            <h3 class="text-lg font-bold">Catatan Etika Publikasi</h3>
+            <h3 class="text-lg font-bold">Catatan etika publikasi</h3>
             <ul class="text-sm text-ink space-y-2.5 list-disc pl-5">
               <li>
                 <strong>Wajib beri label "Dibuat dengan AI"</strong> saat mengunggah video ke TikTok, Instagram Reels, atau Shopee Video sesuai aturan platform.
@@ -858,7 +983,6 @@
               </li>
             </ul>
           </div>
-
         </div>
       </div>
 
@@ -1085,7 +1209,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.1.0";
+    const APP_VERSION = "1.1.1";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -1661,8 +1785,13 @@
         6: "Kembali ke Awal"
       };
       nextLabel.textContent = nextLabels[currentStep] || "Lanjut";
-
       if (currentStep === 6) {
+        const proj = getActiveProject();
+        const next = proj ? flowSceneNextIndex(proj) : -1;
+        if (next !== -1) nextLabel.textContent = `Ke scene ${next + 1}`;
+      }
+
+      if (currentStep === 6 && nextLabel.textContent === nextLabels[6]) {
         nextBtn.classList.remove("bg-limeAccent", "text-ink");
         nextBtn.classList.add("bg-ink", "text-paperCard");
       } else {
@@ -1690,7 +1819,7 @@
       } else if (currentStep < 6) {
         goToStep(currentStep + 1);
       } else {
-        goToStep(1);
+        scrollToNextFlowScene();
       }
     }
 
@@ -1706,6 +1835,7 @@
         void target.offsetWidth;
         target.classList.add("step-animate");
       }
+      if (stepNum === 6) renderFlowWorkbench();
       renderStepper();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1745,6 +1875,7 @@
 
       renderManualPrompts();
       renderCharacterPoses();
+      if (currentStep === 6) renderFlowWorkbench();
       renderFormats();
       updateScriptUI();
       renderStoryboard();
@@ -2488,6 +2619,7 @@ ${proj.script}`;
             onScreenText: s.onScreenText,
             cameraNotes: s.cameraNotes
           }));
+          ensureFlowState(proj).scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
           saveToStorage();
           renderStoryboard();
           showToast("Storyboard 4 scene siap digunakan.");
@@ -2731,7 +2863,13 @@ ${proj.script}`;
         character: readBackupCharacter(raw.character),
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
         script: safeBackupText(raw.script),
-        storyboard
+        storyboard,
+        flow: raw.flow && typeof raw.flow === "object" && !Array.isArray(raw.flow) ? {
+          charName: safeBackupText(raw.flow.charName),
+          noCharMenu: raw.flow.noCharMenu === true,
+          setup: raw.flow.setup && typeof raw.flow.setup === "object" ? raw.flow.setup : {},
+          scenes: Array.isArray(raw.flow.scenes) ? raw.flow.scenes.slice(0, 4) : []
+        } : undefined
       };
     }
 
@@ -3003,6 +3141,362 @@ ${proj.script}`;
       document.body.removeChild(tempArea);
     }
 
+    // =========================================================================
+    // LANGKAH 6: MEJA KERJA GOOGLE FLOW
+    // =========================================================================
+    const FLOW_URL = "https://flow.google.com";
+    const FLOW_MODEL = "Omni 1.2 Flash";
+    const FLOW_CREDIT_PER_SCENE = 24;
+    const FLOW_INFO_DATE = "28 November 2026";
+    const FLOW_SETUP_KEYS = ["photos", "project", "character", "settings"];
+
+    function slugFlowName(value) {
+      return String(value || "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+    }
+
+    function defaultFlowCharName(proj) {
+      return slugFlowName(`karakter_${proj?.product?.name || "iklan"}`) || "karakter_iklan";
+    }
+
+    function ensureFlowState(proj) {
+      const raw = proj.flow && typeof proj.flow === "object" ? proj.flow : {};
+      const setup = raw.setup && typeof raw.setup === "object" ? raw.setup : {};
+      proj.flow = {
+        charName: slugFlowName(raw.charName) || defaultFlowCharName(proj),
+        noCharMenu: raw.noCharMenu === true,
+        setup: Object.fromEntries(FLOW_SETUP_KEYS.map(key => [key, setup[key] === true])),
+        scenes: [0, 1, 2, 3].map(i => ({
+          copied: raw.scenes?.[i]?.copied === true,
+          done: raw.scenes?.[i]?.done === true
+        }))
+      };
+      return proj.flow;
+    }
+
+    function buildFlowPrompt(proj, scene) {
+      const flow = ensureFlowState(proj);
+      const visual = String(scene?.visualPrompt || "").trim().replace(/[.\s]+$/, "");
+      const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
+      const parts = [];
+      parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
+      let prompt = parts.join("") + ".";
+      if (dialogue) prompt += ` The character speaks to the camera in natural Indonesian, saying: "${dialogue}"`;
+      prompt += " No on-screen text, no subtitles.";
+      return prompt;
+    }
+
+    function renderFlowWorkbench() {
+      const section = document.getElementById("step-6");
+      if (!section) return;
+      const proj = getActiveProject();
+      if (!proj) return;
+      const flow = ensureFlowState(proj);
+
+      document.getElementById("flow-open-link").href = FLOW_URL;
+      section.querySelectorAll("[data-flow-model]").forEach(el => { el.textContent = FLOW_MODEL; });
+      section.querySelectorAll("[data-flow-date]").forEach(el => { el.textContent = FLOW_INFO_DATE; });
+      section.querySelectorAll("[data-flow-credit-scene]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE; });
+      section.querySelectorAll("[data-flow-credit-total]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE * 4; });
+
+      // Persiapan
+      FLOW_SETUP_KEYS.forEach(key => {
+        const box = document.getElementById(`flow-setup-${key}`);
+        if (box) box.checked = flow.setup[key];
+        section.querySelector(`[data-setup="${key}"]`)?.classList.toggle("is-done", flow.setup[key]);
+      });
+      const setupDone = FLOW_SETUP_KEYS.filter(key => flow.setup[key]).length;
+      document.getElementById("flow-setup-progress").textContent = `${setupDone} dari 4 selesai`;
+
+      const nameInput = document.getElementById("flow-char-name");
+      if (document.activeElement !== nameInput) nameInput.value = flow.charName;
+      document.getElementById("flow-no-char-menu").checked = flow.noCharMenu;
+      document.getElementById("flow-character-menu-guide").classList.toggle("hidden", flow.noCharMenu);
+      document.getElementById("flow-upload-guide").classList.toggle("hidden", !flow.noCharMenu);
+
+      renderFlowCharacterThumbs(proj);
+      renderFlowScenes(proj);
+      updateMobileStickyBar();
+    }
+
+    function renderFlowCharacterThumbs(proj) {
+      const wrap = document.getElementById("flow-character-thumbs");
+      const images = (proj.character.images || []).filter(img => img.dataUrl);
+      if (images.length === 0) {
+        wrap.innerHTML = `
+          <div class="bg-paperMuted border border-borderWarm rounded-xl p-4 space-y-2">
+            <p class="text-sm text-ink">Belum ada foto karakter di proyek ini. Buat dengan Gemini atau unggah foto sendiri di Langkah 2.</p>
+            <button type="button" onclick="goToStep(2)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 2</button>
+          </div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          ${images.map((img, idx) => `
+            <div class="space-y-1.5 min-w-0">
+              <div class="aspect-[3/4] rounded-lg overflow-hidden bg-paperMuted border border-borderWarm">
+                <img src="${img.dataUrl}" alt="${escapeHtml(img.label || `Pose ${idx + 1}`)}" class="w-full h-full object-cover" loading="lazy">
+              </div>
+              <button type="button" onclick="downloadFlowImage(${idx})" class="w-full min-h-[44px] rounded-lg bg-paperMuted border border-borderWarm text-[11px] sm:text-xs font-semibold hover:bg-borderWarm/50 btn-transition">Unduh</button>
+            </div>`).join("")}
+        </div>
+        <button type="button" onclick="downloadFlowImagesZip(this)" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 py-2 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Unduh semua (ZIP)
+        </button>`;
+    }
+
+    function flowSceneNextIndex(proj) {
+      const flow = ensureFlowState(proj);
+      const total = Math.min((proj.storyboard || []).length, 4);
+      for (let i = 0; i < total; i++) if (!flow.scenes[i].done) return i;
+      return -1;
+    }
+
+    function renderFlowScenes(proj) {
+      const container = document.getElementById("flow-scenes");
+      const flow = ensureFlowState(proj);
+      const scenes = (proj.storyboard || []).slice(0, 4);
+      const doneCount = scenes.filter((_, i) => flow.scenes[i].done).length;
+      document.getElementById("flow-scene-progress").textContent = scenes.length
+        ? `${doneCount} dari ${scenes.length} klip selesai`
+        : "Belum ada storyboard";
+
+      if (scenes.length === 0) {
+        container.innerHTML = `
+          <div class="bg-paperMuted border border-borderWarm rounded-card p-5 space-y-2">
+            <p class="text-sm text-ink">Storyboard belum dibuat. Pecah naskah menjadi 4 scene di Langkah 5 dulu.</p>
+            <button type="button" onclick="goToStep(5)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 5</button>
+          </div>`;
+        return;
+      }
+
+      const nextIdx = flowSceneNextIndex(proj);
+      const reminder = flow.noCharMenu
+        ? "Cek: Bahan · 9:16 · x1 · foto karakter sudah diunggah lewat +"
+        : `Cek: Bahan · 9:16 · x1 · @${flow.charName} ada di prompt`;
+
+      container.innerHTML = scenes.map((scene, i) => {
+        const state = flow.scenes[i];
+        const isNext = i === nextIdx;
+        const prompt = buildFlowPrompt(proj, scene);
+        return `
+          <article id="flow-scene-${i}" class="flow-scene bg-paperCard border rounded-card p-4 sm:p-5 space-y-3 ${isNext ? "is-next" : ""} ${state.done ? "is-done" : ""}">
+            <div class="flex items-start gap-3 sm:gap-4">
+              <span class="font-display font-bold text-4xl sm:text-5xl leading-none tracking-tight shrink-0 ${state.done ? "text-inkMuted" : "text-ink"}">0${i + 1}</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-bold">Scene ${i + 1}</h3>
+                  <span class="text-xs text-inkMuted">${escapeHtml(scene.duration || "")}</span>
+                  ${state.done ? `<span class="flow-chip flow-chip-done">Klip selesai</span>` : state.copied ? `<span class="flow-chip">Prompt disalin</span>` : ""}
+                </div>
+                <p class="text-xs text-inkMuted mt-1">${escapeHtml(reminder)}</p>
+              </div>
+            </div>
+
+            <details class="bg-paper border border-borderWarm rounded-xl">
+              <summary class="min-h-[44px] px-3 flex items-center justify-between cursor-pointer text-xs font-bold list-none">
+                <span>Lihat isi prompt</span>
+                <svg class="flow-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p class="px-3 pb-3 text-xs leading-relaxed text-ink font-mono" style="overflow-wrap:anywhere">${escapeHtml(prompt)}</p>
+            </details>
+
+            <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+              <button type="button" onclick="copyFlowScenePrompt(${i}, this)"
+                class="min-h-[48px] px-5 py-2.5 rounded-full border border-ink font-bold text-sm btn-transition ${isNext ? "bg-limeAccent hover:bg-limeHover" : "bg-paperCard hover:bg-paperMuted"}">
+                ${state.copied ? `Salin lagi prompt scene ${i + 1}` : `Salin prompt scene ${i + 1}`}
+              </button>
+              <label class="flex items-center gap-2.5 min-h-[48px] px-1 cursor-pointer text-sm font-semibold">
+                <input type="checkbox" class="flow-check-sm" ${state.done ? "checked" : ""} onchange="toggleFlowSceneDone(${i}, this.checked)">
+                <span>Klip sudah jadi</span>
+              </label>
+            </div>
+
+            ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>` : ""}
+          </article>`;
+      }).join("");
+    }
+
+    function toggleFlowSetup(key, checked) {
+      const proj = getActiveProject();
+      ensureFlowState(proj).setup[key] = !!checked;
+      saveToStorage();
+      renderFlowWorkbench();
+    }
+
+    function toggleFlowNoCharMenu(checked) {
+      const proj = getActiveProject();
+      ensureFlowState(proj).noCharMenu = !!checked;
+      saveToStorage();
+      renderFlowWorkbench();
+    }
+
+    function updateFlowCharName(value) {
+      const proj = getActiveProject();
+      const flow = ensureFlowState(proj);
+      const clean = slugFlowName(value);
+      flow.charName = clean || defaultFlowCharName(proj);
+      saveToStorage();
+      renderFlowScenes(proj);
+    }
+
+    function copyFlowCharName(btn) {
+      const proj = getActiveProject();
+      copyTextValue(ensureFlowState(proj).charName, btn);
+    }
+
+    function copyFlowScenePrompt(index, btn) {
+      const proj = getActiveProject();
+      const scene = (proj.storyboard || [])[index];
+      if (!scene) return;
+      copyTextValue(buildFlowPrompt(proj, scene), btn);
+      ensureFlowState(proj).scenes[index].copied = true;
+      saveToStorage();
+      renderFlowScenes(proj);
+      showToast(`Prompt scene ${index + 1} tersalin. Tempel di kolom prompt Flow.`);
+    }
+
+    function toggleFlowSceneDone(index, checked) {
+      const proj = getActiveProject();
+      ensureFlowState(proj).scenes[index].done = !!checked;
+      saveToStorage();
+      renderFlowScenes(proj);
+      updateMobileStickyBar();
+      if (checked) {
+        const next = flowSceneNextIndex(proj);
+        showToast(next === -1 ? "Keempat klip selesai. Saatnya gabungkan di CapCut." : `Mantap. Lanjut ke scene ${next + 1}.`);
+      }
+    }
+
+    function resetFlowProgress() {
+      const proj = getActiveProject();
+      const flow = ensureFlowState(proj);
+      flow.scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
+      saveToStorage();
+      renderFlowWorkbench();
+      showToast("Progres 4 klip diulang. Centang persiapan tetap tersimpan.");
+    }
+
+    function scrollToNextFlowScene() {
+      const proj = getActiveProject();
+      const next = flowSceneNextIndex(proj);
+      if (next === -1) { goToStep(1); return; }
+      const card = document.getElementById(`flow-scene-${next}`);
+      if (card) card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+
+    function flowImageFileName(proj, img, idx) {
+      const ext = (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
+      return `${ensureFlowState(proj).charName}-${String(idx + 1).padStart(2, "0")}-${img.id || "pose"}.${ext}`;
+    }
+
+    function downloadFlowImage(idx) {
+      const proj = getActiveProject();
+      const img = (proj.character.images || []).filter(i => i.dataUrl)[idx];
+      if (!img) return;
+      downloadSingleImage(img.dataUrl, flowImageFileName(proj, img, idx));
+    }
+
+    // ZIP sederhana tanpa kompresi (PNG/JPG sudah terkompresi), tanpa library luar.
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function dataUrlToBytes(dataUrl) {
+      const bin = atob(dataUrl.split(",")[1] || "");
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    // Tanggal DOS supaya hasil ekstrak tidak bertanggal 1 Januari 1980.
+    function dosDateTime(date = new Date()) {
+      return {
+        time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+        date: ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+      };
+    }
+
+    function buildStoredZip(files) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      const stamp = dosDateTime();
+      let offset = 0;
+      files.forEach(file => {
+        const name = enc.encode(file.name);
+        const crc = crc32(file.bytes);
+        const size = file.bytes.length;
+        const local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034b50, true);
+        local.setUint16(4, 20, true);
+        local.setUint16(6, 0x0800, true);
+        local.setUint16(8, 0, true);
+        local.setUint16(10, stamp.time, true);
+        local.setUint16(12, stamp.date, true);
+        local.setUint32(14, crc, true);
+        local.setUint32(18, size, true);
+        local.setUint32(22, size, true);
+        local.setUint16(26, name.length, true);
+        chunks.push(local.buffer, name, file.bytes);
+
+        const entry = new DataView(new ArrayBuffer(46));
+        entry.setUint32(0, 0x02014b50, true);
+        entry.setUint16(4, 20, true);
+        entry.setUint16(6, 20, true);
+        entry.setUint16(8, 0x0800, true);
+        entry.setUint16(12, stamp.time, true);
+        entry.setUint16(14, stamp.date, true);
+        entry.setUint32(16, crc, true);
+        entry.setUint32(20, size, true);
+        entry.setUint32(24, size, true);
+        entry.setUint16(28, name.length, true);
+        entry.setUint32(42, offset, true);
+        central.push(entry.buffer, name);
+        offset += 30 + name.length + size;
+      });
+      const centralSize = central.reduce((sum, part) => sum + (part.byteLength ?? part.length), 0);
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true);
+      end.setUint16(8, files.length, true);
+      end.setUint16(10, files.length, true);
+      end.setUint32(12, centralSize, true);
+      end.setUint32(16, offset, true);
+      return new Blob([...chunks, ...central, end.buffer], { type: "application/zip" });
+    }
+
+    function downloadFlowImagesZip(btn) {
+      const proj = getActiveProject();
+      const images = (proj.character.images || []).filter(img => img.dataUrl);
+      if (images.length === 0) return;
+      try {
+        const blob = buildStoredZip(images.map((img, idx) => ({
+          name: flowImageFileName(proj, img, idx),
+          bytes: dataUrlToBytes(img.dataUrl)
+        })));
+        const url = URL.createObjectURL(blob);
+        downloadSingleImage(url, `${ensureFlowState(proj).charName}-foto-karakter.zip`);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toggleFlowSetup("photos", true);
+        showToast("File ZIP foto karakter sedang diunduh.");
+      } catch (err) {
+        console.error("Gagal membuat ZIP:", err);
+        images.forEach((img, idx) => setTimeout(() => downloadSingleImage(img.dataUrl, flowImageFileName(proj, img, idx)), idx * 350));
+        showToast("ZIP belum bisa dibuat, foto diunduh satu per satu.");
+      }
+    }
+
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -3011,6 +3505,8 @@ ${proj.script}`;
 
     function showToast(message) {
       const container = document.getElementById("toast-container");
+      // Jaga maksimal 2 toast supaya tidak menutupi kartu di layar HP.
+      while (container.childElementCount >= 2) container.removeChild(container.firstElementChild);
       const toast = document.createElement("div");
       toast.className = "pointer-events-auto bg-ink text-paperCard px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 border border-borderWarm/20";
       toast.innerHTML = `<span>${message}</span>`;
