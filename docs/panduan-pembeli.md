@@ -9,8 +9,8 @@ Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 30 detik, dan pro
 ## Isi panduan
 
 1. Membuka aplikasi dan mencoba contoh Scripta
-2. Membuat API Key DeepSeek
-3. Membuat API Key Google Gemini
+2. Membuat API Key Google Gemini (disarankan)
+3. API Key DeepSeek (opsional)
 4. Enam langkah di aplikasi
 5. Memakai karakter dan prompt di Google Flow
 6. Backup dan pindah perangkat
@@ -26,34 +26,33 @@ Sebelum memasang API Key, kamu bisa mencoba seluruh alur. Di Langkah 1, klik **M
 
 Untuk mencoba Langkah 6 tanpa API Key, buka Langkah 2, pilih **Unggah Karakter Manual**, lalu unggah empat foto apa saja sebagai pengganti. Semua tombol, unduhan ZIP, dan penghitung progres bisa kamu coba dari situ.
 
-## 2. Membuat API Key DeepSeek
+## 2. Membuat API Key Google Gemini (disarankan)
 
-DeepSeek dipakai untuk menulis naskah dan memecah storyboard. Teksnya berbahasa Indonesia dan hasilnya biasanya paling hemat untuk pemakaian panjang.
-
-1. Buka platform DeepSeek di `platform.deepseek.com`, lalu masuk atau buat akun.
-2. Isi saldo kredit di menu penagihan. Besaran paket dan harganya mengikuti halaman resmi DeepSeek, bisa berubah kapan saja.
-3. Buka menu API Keys, buat kunci baru, lalu salin kuncinya. Kunci biasanya hanya ditampilkan sekali.
-4. Kembali ke aplikasi, klik **Pengaturan API** di pojok kanan atas.
-5. Tempel kunci di kolom **DeepSeek API Key**, klik **Simpan pengaturan**, lalu klik **Uji koneksi**.
-
-Kalau muncul pesan bahwa kunci belum diisi atau tidak valid, periksa lagi apakah ada spasi atau huruf yang terpotong saat menyalin. Kunci yang benar ditandai hijau setelah uji koneksi.
-
-Jangan pernah mengirim API Key lewat chat, tangkapan layar, atau dokumen bersama. Kunci itu setara sandi dompet saldo akunmu.
-
-## 3. Membuat API Key Google Gemini
-
-Gemini dipakai untuk naskah dan storyboard juga, dan satu-satunya jalur untuk membuat gambar karakter di dalam aplikasi.
+Cukup satu kunci Gemini untuk memakai semua fitur: menulis naskah, memecah storyboard, mengisi Product Sheet dari foto produk, dan membuat gambar karakter di dalam aplikasi.
 
 1. Buka Google AI Studio dengan akun Google milikmu.
 2. Buka halaman API Keys, lalu pilih **Create API key**.
-3. Salin kuncinya, tempel di aplikasi pada kolom **Gemini API Key**.
-4. Klik **Simpan pengaturan**, lalu **Uji koneksi**.
+3. Kembali ke aplikasi, klik **Pengaturan API** di pojok kanan atas.
+4. Tempel kunci di kolom **Gemini API Key**, klik **Simpan pengaturan**, lalu **Uji koneksi**.
+
+Kalau muncul pesan bahwa kunci belum diisi atau tidak valid, periksa lagi apakah ada spasi atau huruf yang terpotong saat menyalin. Kunci yang benar ditandai hijau setelah uji koneksi.
 
 Ada satu hal yang perlu kamu tahu sejak awal. Menulis naskah dan storyboard bisa memakai kuota gratis Gemini, tetapi pembuatan gambar karakter di Langkah 2 memerlukan penagihan (billing) aktif di proyek Google Cloud tempat kunci itu dibuat. Kalau kunci ditolak saat membuat gambar, buat kunci baru di proyek yang sama setelah penagihan aktif.
 
 Kalau kamu belum ingin mengaktifkan penagihan, pakai mode **Unggah Karakter Manual**. Aplikasi memberi empat prompt pose yang bisa kamu jalankan gratis di aplikasi Gemini biasa, lalu hasilnya kamu unggah ke aplikasi. Hasilnya sama untuk keperluan Flow.
 
-Di bagian **Penyedia untuk naskah dan storyboard** kamu bisa memilih **Otomatis**, **DeepSeek**, atau **Gemini**. Pilihan Otomatis memakai DeepSeek lebih dulu, lalu Gemini bila kunci DeepSeek kosong.
+Jangan pernah mengirim API Key lewat chat, tangkapan layar, atau dokumen bersama. Kunci itu setara sandi dompet saldo akunmu.
+
+## 3. API Key DeepSeek (opsional)
+
+Bagian ini boleh dilewati. DeepSeek hanya bisa menulis naskah dan memecah storyboard. DeepSeek tidak bisa membuat gambar atau membaca foto produk. Biasanya lebih hemat untuk pemakaian teks yang panjang, tapi tidak ada kuota gratis, jadi kamu harus mengisi saldo dulu.
+
+1. Buka platform DeepSeek di `platform.deepseek.com`, lalu masuk atau buat akun.
+2. Isi saldo kredit di menu penagihan. Besaran paket dan harganya mengikuti halaman resmi DeepSeek, bisa berubah kapan saja.
+3. Buka menu API Keys, buat kunci baru, lalu salin kuncinya. Kunci biasanya hanya ditampilkan sekali.
+4. Di **Pengaturan API**, buka **Pilihan lain: DeepSeek (opsional)**, tempel kuncinya, klik **Simpan pengaturan**, lalu **Uji koneksi**.
+
+Kalau kunci Gemini dan DeepSeek sama-sama terisi, muncul pilihan **Penyedia untuk naskah dan storyboard**: **Otomatis**, **Gemini**, atau **DeepSeek**. Pilihan Otomatis memakai Gemini lebih dulu, lalu DeepSeek bila kunci Gemini kosong. Gambar dan Product Sheet dari foto tetap memakai Gemini.
 
 ## 4. Enam langkah di aplikasi
 

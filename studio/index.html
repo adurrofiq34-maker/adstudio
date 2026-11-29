@@ -209,6 +209,11 @@
     .studio-workspace main button.border-borderWarm:active { transform: translate(2px, 2px); box-shadow: none; }
     .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); box-shadow: var(--sh-sm); font-size: 14px; font-weight: 700; }
     .chip-btn:hover { transform: translate(-1px, -1px); }
+    .api-recommend { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--sky); font-size: 12px; font-weight: 700; }
+    .api-optional-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; }
+    .api-optional-summary::-webkit-details-marker { display: none; }
+    .api-optional-summary svg { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .api-optional[open] .api-optional-summary svg { transform: rotate(180deg); }
     .chip-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
     /* Langkah 2: tab mode dan kartu pose */
@@ -1332,30 +1337,41 @@
       </div>
       <div class="space-y-5 pt-5">
         <div>
-          <label for="deepseek-api-key" class="block text-sm font-semibold mb-1.5">DeepSeek API Key</label>
-          <input id="deepseek-api-key" type="password" autocomplete="off" spellcheck="false" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci DeepSeek">
-          <p id="deepseek-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Untuk naskah dan storyboard.</p>
-          <div class="flex flex-wrap gap-2 mt-2">
-            <button type="button" onclick="testApiConnection('deepseek')" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Uji koneksi</button>
-            <button type="button" onclick="deleteApiKey('deepseek')" class="min-h-[44px] px-3 text-xs text-inkMuted underline">Hapus kunci</button>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <label for="gemini-api-key" class="block text-sm font-semibold">Gemini API Key</label>
+            <span class="api-recommend">Disarankan</span>
           </div>
-        </div>
-        <div class="border-t border-borderWarm pt-5">
-          <label for="gemini-api-key" class="block text-sm font-semibold mb-1.5">Gemini API Key</label>
-          <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci Gemini">
-          <p id="gemini-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Untuk naskah, storyboard, dan gambar karakter.</p>
+          <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" oninput="updateProviderChoice()" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci Gemini">
+          <p id="gemini-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Satu kunci ini sudah cukup untuk semua fitur: naskah, storyboard, Product Sheet dari foto, dan gambar karakter.</p>
           <div class="flex flex-wrap gap-2 mt-2">
             <button type="button" onclick="testApiConnection('gemini')" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Uji koneksi</button>
             <button type="button" onclick="deleteApiKey('gemini')" class="min-h-[44px] px-3 text-xs text-inkMuted underline">Hapus kunci</button>
           </div>
         </div>
-        <div class="border-t border-borderWarm pt-5">
+        <details id="deepseek-details" class="api-optional border-t border-borderWarm pt-4">
+          <summary class="api-optional-summary">
+            <span>Pilihan lain: DeepSeek (opsional)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="pt-3">
+            <p class="text-xs text-inkMuted mb-3">Tidak wajib. DeepSeek hanya bisa menulis naskah dan storyboard, tidak bisa membuat gambar atau membaca foto. Biasanya lebih murah untuk teks, tapi harus isi saldo dulu.</p>
+            <label for="deepseek-api-key" class="block text-sm font-semibold mb-1.5">DeepSeek API Key</label>
+            <input id="deepseek-api-key" type="password" autocomplete="off" spellcheck="false" oninput="updateProviderChoice()" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm" placeholder="Masukkan kunci DeepSeek">
+            <p id="deepseek-test-status" class="text-xs text-inkMuted mt-1" aria-live="polite">Untuk naskah dan storyboard.</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" onclick="testApiConnection('deepseek')" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Uji koneksi</button>
+              <button type="button" onclick="deleteApiKey('deepseek')" class="min-h-[44px] px-3 text-xs text-inkMuted underline">Hapus kunci</button>
+            </div>
+          </div>
+        </details>
+        <div id="text-provider-wrap" class="hidden border-t border-borderWarm pt-5">
           <label for="text-provider" class="block text-sm font-semibold mb-1.5">Penyedia untuk naskah dan storyboard</label>
           <select id="text-provider" onchange="saveApiSettings()" class="w-full min-h-[48px] px-4 rounded-xl bg-paper border border-borderWarm">
-            <option value="auto">Otomatis (DeepSeek lebih dulu)</option>
-            <option value="deepseek">DeepSeek</option>
+            <option value="auto">Otomatis (Gemini lebih dulu)</option>
             <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
           </select>
+          <p class="text-xs text-inkMuted mt-1">Muncul karena kedua kunci terisi. Gambar dan foto produk tetap memakai Gemini.</p>
         </div>
         <button type="button" onclick="openApiGuide()" class="w-full min-h-[44px] px-4 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">Panduan API Key</button>
         <button type="button" onclick="saveApiSettings(); closeApiSettings()" class="w-full min-h-[48px] px-5 rounded-full bg-limeAccent border border-ink font-bold">Simpan pengaturan</button>
@@ -1369,23 +1385,13 @@
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
         <div>
           <h2 id="api-guide-title" class="text-2xl font-bold">Panduan &amp; Cara Dapat API Key</h2>
-          <p class="text-sm text-inkMuted mt-1">Pilih penyedia sesuai kebutuhanmu. DeepSeek untuk teks, Gemini untuk teks dan gambar karakter.</p>
+          <p class="text-sm text-inkMuted mt-1">Cukup satu kunci Gemini untuk memakai semua fitur. DeepSeek hanya pilihan tambahan untuk naskah dan storyboard.</p>
         </div>
         <button type="button" onclick="closeApiGuide()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup panduan API Key">&times;</button>
       </div>
       <div class="pt-5 space-y-6">
         <section class="space-y-2">
-          <h3 class="text-xl font-bold">DeepSeek</h3>
-          <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
-            <li>Buka platform DeepSeek dan masuk atau buat akun.</li>
-            <li>Di menu API Keys, buat kunci baru lalu salin kuncinya.</li>
-            <li>Tempel di Pengaturan API bagian DeepSeek, simpan, lalu pilih Uji koneksi.</li>
-          </ol>
-          <p class="text-xs text-inkMuted">Pemakaian API dapat memerlukan saldo kredit. Periksa ketentuan akun sebelum memakai.</p>
-          <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka platform DeepSeek</a>
-        </section>
-        <section class="space-y-2 border-t border-borderWarm pt-5">
-          <h3 class="text-xl font-bold">Google Gemini</h3>
+          <h3 class="text-xl font-bold">Google Gemini (disarankan)</h3>
           <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
             <li>Buka Google AI Studio dan masuk dengan akun Google.</li>
             <li>Buka halaman API Keys. Salin kunci yang tersedia atau pilih Create API key untuk membuat yang baru.</li>
@@ -1394,6 +1400,16 @@
           <p class="text-xs text-inkMuted">Akses gratis dan berbayar bergantung pada model, batas pemakaian, dan pengaturan penagihan akunmu.</p>
           <p class="text-xs text-inkMuted">Naskah dan storyboard bisa memakai kuota gratis. Pembuatan gambar karakter (Langkah 2) butuh penagihan (billing) aktif di proyek Google Cloud milik kunci tersebut. Setelah billing aktif, bila masih ditolak, buat API Key baru di proyek yang sama. Tanpa billing, pakai mode Unggah Karakter Manual.</p>
           <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka API Keys di Google AI Studio</a>
+        </section>
+        <section class="space-y-2 border-t border-borderWarm pt-5">
+          <h3 class="text-xl font-bold">DeepSeek (opsional)</h3>
+          <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
+            <li>Buka platform DeepSeek dan masuk atau buat akun.</li>
+            <li>Di menu API Keys, buat kunci baru lalu salin kuncinya.</li>
+            <li>Di Pengaturan API, buka Pilihan lain: DeepSeek, tempel kuncinya, simpan, lalu pilih Uji koneksi.</li>
+          </ol>
+          <p class="text-xs text-inkMuted">Pemakaian API dapat memerlukan saldo kredit. Periksa ketentuan akun sebelum memakai.</p>
+          <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka platform DeepSeek</a>
         </section>
         <p class="border-t border-borderWarm pt-4 text-sm text-inkMuted">Simpan kuncimu sendiri. Jangan kirim API Key lewat chat atau bagikan file yang berisi kunci.</p>
       </div>
@@ -2019,9 +2035,17 @@
       document.getElementById("deepseek-api-key").value = apiSettings.deepseek;
       document.getElementById("gemini-api-key").value = apiSettings.gemini;
       document.getElementById("text-provider").value = apiSettings.textProvider;
+      document.getElementById("deepseek-details").open = Boolean(apiSettings.deepseek);
+      updateProviderChoice();
       document.getElementById("api-settings-modal").classList.remove("hidden");
       trapFocus(document.getElementById("api-settings-modal"));
-      document.getElementById("deepseek-api-key").focus();
+      document.getElementById("gemini-api-key").focus();
+    }
+
+    // Pilihan penyedia teks hanya relevan bila kedua kunci terisi
+    function updateProviderChoice() {
+      const both = Boolean(document.getElementById("deepseek-api-key").value.trim() && document.getElementById("gemini-api-key").value.trim());
+      document.getElementById("text-provider-wrap").classList.toggle("hidden", !both);
     }
 
     function closeApiSettings() {
@@ -2076,6 +2100,7 @@
       document.getElementById(`${provider}-api-key`).value = "";
       document.getElementById(`${provider}-test-status`).textContent = "Kunci dihapus dari perangkat ini.";
       saveApiSettings();
+      updateProviderChoice();
     }
 
     function apiErrorMessage(error, context) {
@@ -2123,7 +2148,7 @@
     function selectedTextProvider() {
       const preferred = apiSettings.textProvider;
       if (preferred === "deepseek" || preferred === "gemini") return preferred;
-      return apiSettings.deepseek ? "deepseek" : "gemini";
+      return apiSettings.gemini ? "gemini" : "deepseek";
     }
 
     async function requestText(systemPrompt, userQuery, jsonMode = false) {
