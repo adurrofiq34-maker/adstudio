@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>adstudio - Siapkan naskah video iklan AI, adegan demi adegan</title>
-<meta name="description" content="Siapkan pemeran, naskah, dan prompt per adegan di adstudio. Bawa bahannya ke Google Flow. Rp 99.000 sekali bayar untuk aplikasi, memakai kunci API sendiri.">
+<title>adstudio - Dari foto produk ke 4 adegan iklan siap render</title>
+<meta name="description" content="adstudio menyusun pemeran yang konsisten, naskah jualan 15 atau 30 detik, dan prompt per adegan. Salin ke Google Flow lalu render. Rp 99.000 sekali bayar, memakai kunci API sendiri.">
 <meta name="theme-color" content="#F7F5EE">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -12,296 +12,552 @@
 <link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="adstudio">
-<meta property="og:title" content="adstudio - Siapkan bahan video iklan AI">
-<meta property="og:description" content="Pemeran, naskah, dan prompt per adegan dalam satu alur. Render video di Google Flow dengan akunmu sendiri.">
+<meta property="og:title" content="adstudio - Dari foto produk ke 4 adegan iklan siap render">
+<meta property="og:description" content="Pemeran konsisten, naskah jualan, dan prompt per adegan untuk Google Flow. Tanpa syuting, tanpa pusing prompt.">
 <meta property="og:image" content="https://adstudio.stackdevv.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url('./fonts/fraunces-latin.woff2') format('woff2')}
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/plus-jakarta-sans-latin.woff2') format('woff2')}
-:root{--paper:#F7F5EE;--card:#FDFCF8;--muted:#ECE8DC;--ink:#181815;--sub:#58564E;--line:#DCD7C9;--lime:#D3F94F;--ease:cubic-bezier(.22,1,.36,1)}
-*,*:before,*:after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}::selection{background:var(--lime);color:var(--ink)}a{color:inherit;text-underline-offset:5px}button{font:inherit;color:inherit}button,a{-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--ink);outline-offset:5px}h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;letter-spacing:-.03em;font-weight:600;margin:0}h1,h2,h3{text-wrap:balance}p{margin:0;text-wrap:pretty}.wrap{width:min(100% - 48px,1264px);margin-inline:auto}.muted{color:var(--sub)}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:14px 24px;border:1px solid var(--ink);border-radius:30px;font-size:1rem;font-weight:600;text-decoration:none;text-align:center;transition:transform 200ms var(--ease),opacity 200ms var(--ease)}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}.btn-lime{background:var(--lime)}.text-link{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:600}.top{border-bottom:1px solid var(--line);background:var(--paper)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}.brand{font:600 1.625rem/1 Fraunces,Georgia,serif;letter-spacing:-.03em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.top-actions{display:flex;align-items:center;gap:30px}.top-cta{min-height:44px;padding:10px 20px;font-size:.875rem}.top-link{display:none}
-.hero{padding:36px 0 44px}.hero-grid{display:grid;gap:40px;align-items:center}.hero-copy{min-width:0}.hero h1{font-size:clamp(2.0625rem,4vw,3.5625rem);line-height:1.18}.hero h1 span{display:block}.hero .lead{font-size:1rem;line-height:1.6;max-width:52ch;margin-top:28px}.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:36px}.hero-actions .btn{width:100%}.hero-note{font-size:.8125rem;line-height:1.55;margin-top:20px;max-width:56ch}.hero-demo{font-size:.8125rem;margin-top:7px}.hero-facts{list-style:none;padding:24px 0 0;margin:40px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.8125rem;font-weight:600}
-.phone-col{min-width:0}.phone{background:var(--ink);border:12px solid var(--ink);border-radius:16px;overflow:hidden}.screen{position:relative;background:var(--card);min-width:0;padding-left:24px}.perf{position:absolute;left:0;top:0;bottom:0;width:22px;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:16px 0}.perf i{display:block;width:9px;height:17px;background:var(--paper);border-radius:2px}.sheet{padding:24px 16px;transition:opacity 180ms var(--ease)}.sheet.is-switching{opacity:0}.sheet h2{font-size:1.3125rem;line-height:1.25}.sample-meta{font-size:.75rem;color:var(--sub);margin-top:8px}.scene-block{margin:24px 0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px}.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.scene-num{font:600 4rem/1 Fraunces,serif;letter-spacing:-.03em}.scene-meta{font-size:.75rem;color:var(--sub);font-variant-numeric:tabular-nums}.shot-text{display:inline-block;font-size:.75rem;font-weight:600;background:var(--lime);padding:3px 6px;margin-top:16px}.sheet-dialog{font-size:.875rem;line-height:1.55;margin-top:12px}.sheet-label{font-size:.75rem;font-weight:600;margin-bottom:8px}.sheet-prompt{background:var(--muted);border:1px solid var(--line);border-radius:5px;padding:12px;font-size:.75rem;line-height:1.55;overflow-wrap:anywhere}.sheet-foot{margin-top:20px;font-size:.75rem;color:var(--sub)}.scene-tabs{display:flex;justify-content:center;gap:10px;margin-top:16px}.scene-tabs[hidden]{display:none}.scene-tabs button{width:48px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:24px;cursor:pointer;transition:transform 200ms var(--ease)}.scene-tabs button:hover{transform:translateY(-2px)}.scene-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.phone-caption{font-size:.75rem;color:var(--sub);margin-top:14px;line-height:1.5}.example-video{display:none;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:var(--ink)}.screen.has-video{padding:0}.screen.has-video .example-video{display:block}.screen.has-video .sheet,.screen.has-video .perf{display:none}
-.band{padding:64px 0;border-top:1px solid var(--line)}.h2{font-size:clamp(2rem,3.4vw,3rem);line-height:1.15;max-width:28ch}.intro{font-size:1rem;color:var(--sub);max-width:65ch;margin-top:24px;line-height:1.6}.gallery{background:var(--muted)}.gallery-grid{display:grid;gap:36px;margin-top:36px}.gallery figure{margin:0;min-width:0}.gallery img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--line)}.gallery figcaption{margin-top:16px}.demo-label{font-size:.8125rem;color:var(--sub);font-weight:500}.gallery h3{font-size:1.5rem;line-height:1.25;margin-top:8px}.gallery .theme{font-size:.9375rem;color:var(--sub);margin-top:8px}.gallery-note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;font-size:.8125rem;color:var(--sub)}
-.workflow-grid{display:grid;gap:40px}.problem .h2{max-width:22ch}.problem-note{font:600 1.5rem/1.35 Fraunces,serif;letter-spacing:-.03em;border-top:1px solid var(--line);padding-top:24px;margin-top:28px;max-width:34ch}.steps-panel{background:var(--muted);padding:28px 20px;border-radius:8px}.steps-panel h3{font-size:1.625rem;line-height:1.2;max-width:25ch}.steps{list-style:none;margin:28px 0 0;padding:0}.steps li{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid #D0CABA}.steps li:last-child{border:0;padding-bottom:0}.steps .num{font:600 1.75rem/1.2 Fraunces,serif;letter-spacing:-.03em}.steps h4{font-size:1rem;margin:0 0 6px;font-weight:600}.steps p{font-size:.875rem;color:var(--sub);line-height:1.5}.deliverables{margin:32px 0 0}.deliverable{border-top:1px solid var(--line);padding:24px 0;display:grid;gap:12px}.deliverable:last-child{border-bottom:1px solid var(--line)}.deliverable h3{font-size:1.5rem;line-height:1.3}.deliverable p{color:var(--sub);max-width:65ch}.uses{display:grid;gap:28px;margin-top:32px}.uses h3{font-size:1.5rem;margin-bottom:12px}.uses p{color:var(--sub);max-width:38ch}
-.cost-band{background:var(--muted)}.cost-grid{display:grid;gap:32px}.cost{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 24px}.cost-row{padding:22px 0}.cost-row+.cost-row{border-top:1px solid var(--line)}.cost dt{font-weight:600}.cost dd{margin:8px 0 0;color:var(--sub);font-size:.9375rem}.offer{display:grid;gap:32px;align-items:start}.offer-copy{max-width:62ch}.offer-try{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:600;text-decoration:underline;text-underline-offset:4px}.pkg{background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px}.pkg-name{margin:0;font-size:.9375rem;font-weight:700;color:var(--sub)}.pkg-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0}.price{font:600 clamp(2.75rem,5vw,3.75rem)/1 Fraunces,serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pkg-unit{color:var(--sub)}.pkg-sub{margin:10px 0 0;font-size:.9375rem;color:var(--sub);padding-bottom:18px;border-bottom:2px solid var(--ink)}.pkg-list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}.pkg-list li{position:relative;padding-left:34px;line-height:1.45}.pkg-list li:before{content:'';position:absolute;left:0;top:0;width:22px;height:22px;border:2px solid var(--ink);border-radius:999px;background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23181815' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;box-sizing:border-box}.pkg .pkg-btn{width:100%;margin-top:22px;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);transition:transform 180ms var(--ease)}.pkg .pkg-btn:active{transform:translate(4px,4px);box-shadow:none}.pkg-note{margin:16px 0 0;font-size:.875rem;line-height:1.45;color:var(--sub)}.faq{max-width:960px}.faq .h2{margin-bottom:28px}.faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;min-height:64px;padding:20px 36px 20px 0;position:relative;font-weight:600;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:'+';position:absolute;right:0;top:17px;font-size:1.5rem;font-weight:400}.faq details[open] summary:after{content:'−'}.faq details p{max-width:70ch;color:var(--sub);padding-bottom:24px;line-height:1.65}.closing{background:var(--muted)}.closing .hero-actions{margin-top:28px}.closing .hero-actions .btn{width:auto}.closing .h2{max-width:36ch}footer{padding:36px 0 116px;background:var(--ink);color:var(--paper)}.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}.foot-links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.875rem}.foot-links a{display:inline-flex;min-height:44px;align-items:center}.footer-note{font-size:.8125rem;max-width:75ch;margin-top:24px}.footer-brand{font:600 1.625rem Fraunces,serif;letter-spacing:-.03em}.sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:34px;padding:8px 8px 8px 20px;opacity:0;transform:translateY(120%);transition:transform 220ms var(--ease),opacity 220ms var(--ease)}.sticky-cta.is-visible{opacity:1;transform:translateY(0)}.sticky-cta .btn{min-height:48px;font-size:.875rem;padding:12px 22px}.sticky-price{font:600 1.25rem Fraunces,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-@keyframes hero-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.hero-copy{animation:hero-arrive 200ms var(--ease) both}.phone-col{animation:hero-arrive 220ms var(--ease) 40ms both}
-@media(min-width:768px){.wrap{width:min(100% - 80px,1264px)}.top-link{display:inline-flex}.hero{padding:64px 0 44px}.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;min-height:650px}.hero h1{line-height:1.13}.hero .lead{font-size:1.1875rem}.hero-actions .btn{width:auto}.hero-demo{margin-top:0}.hero-facts{display:grid;grid-template-columns:repeat(3,1fr);font-size:1rem;margin-top:48px;padding-top:24px}.hero-note{font-size:.875rem}.sheet{padding:28px 24px}.scene-num{font-size:5rem}.scene-block{padding:20px}.band{padding:80px 0}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}.workflow-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.steps-panel{padding:36px}.deliverable{grid-template-columns:1fr 1.5fr;gap:40px;padding:32px 0}.deliverable h3{font-size:1.8125rem}.uses{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:40px}.cost-grid{grid-template-columns:1fr 1fr;gap:64px}.offer{grid-template-columns:1fr minmax(0,560px);gap:64px}.pkg{padding:32px}.sticky-cta{display:none}footer{padding-bottom:44px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.btn:hover,.btn:active,.scene-tabs button:hover{transform:none}}
+:root{--paper:#F7F5EE;--card:#FDFCF8;--muted:#ECE8DC;--ink:#181815;--sub:#58564E;--line:#DCD7C9;--lime:#D3F94F;--sky:#BFE3F2;--blush:#F6D3C4;--ease:cubic-bezier(.22,1,.36,1);--b:2px solid var(--ink)}
+*,*:before,*:after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--lime);color:var(--ink)}
+a{color:inherit;text-underline-offset:5px}
+button{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;letter-spacing:-.03em;font-weight:700;margin:0}
+h1,h2,h3{text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+ul,ol{margin:0;padding:0;list-style:none}
+.wrap{width:min(100% - 40px,1264px);margin-inline:auto}
+.muted{color:var(--sub)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Tombol stiker v3 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border:var(--b);border-radius:12px;font-size:1rem;font-weight:700;line-height:1.3;text-decoration:none;text-align:center;cursor:pointer;color:var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);transition:transform 180ms var(--ease)}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-lime{background:var(--lime)}
+.btn-ink{background:var(--ink);color:var(--lime);box-shadow:none}
+.btn-ink:active{transform:translateY(1px)}
+.btn-sm{min-height:44px;padding:8px 16px;font-size:.9375rem;box-shadow:3px 3px 0 var(--ink)}
+.btn-sm:active{transform:translate(3px,3px)}
+.tick{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border:var(--b);border-radius:999px;background:var(--lime)}
+.tick svg{width:13px;height:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:var(--b);border-radius:999px;padding:5px 12px;font-size:.8125rem;font-weight:700;line-height:1.3;background:var(--card)}
+.pill svg{width:13px;height:13px}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:var(--b)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{font:700 1.5rem/1 Fraunces,Georgia,serif;letter-spacing:-.03em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.nav{display:flex;align-items:center;gap:28px}
+.nav-link{display:none;align-items:center;min-height:44px;font-size:.9375rem;font-weight:600;text-decoration:none}
+.nav-link:hover{text-decoration:underline}
+
+/* Bagian umum */
+.sec{padding:56px 0;border-top:var(--b)}
+.sec-card{background:var(--card)}
+.sec-muted{background:var(--muted)}
+.h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.1}
+.lead{font-size:1rem;line-height:1.6;color:var(--sub)}
+
+/* Hero */
+.hero{padding:40px 0 56px}
+.hero-grid{display:grid;gap:44px;align-items:center}
+.hero-copy{min-width:0;display:grid;gap:22px}
+.hero h1{font-size:clamp(2.25rem,5.4vw,4.25rem);line-height:1.08}
+.hero h1 span{display:block}
+.hero h1 .mark{display:inline-block;background:var(--lime);border:var(--b);border-radius:12px;padding:0 .18em .08em;box-shadow:4px 4px 0 var(--ink);transform:rotate(1deg);margin:.1em 0}
+.hero .lead{font-size:1rem;max-width:56ch}
+.hero-actions{display:grid;gap:14px}
+.proof-line{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;color:var(--sub)}
+.proof-line .tick{width:22px;height:22px}
+.hero-art{position:relative;min-width:0}
+.film{display:flex;gap:10px;background:var(--ink);border:var(--b);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 14px 14px 0}
+.perf{flex:none;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:6px 0}
+.perf i{display:block;width:10px;height:13px;border-radius:3px;background:var(--paper)}
+.page{flex:1;min-width:0;background:var(--card);border-radius:10px;padding:16px}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.page-head h2{font-size:1.25rem;line-height:1.2}
+.page-head .pill{background:var(--sky);font-size:.75rem;padding:3px 10px}
+.scene-list{margin-top:6px}
+.scene-list li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px 0}
+.scene-list li+li{border-top:2px solid var(--line)}
+.scene-list .n{font:700 2.25rem/1 Fraunces,serif;letter-spacing:-.03em}
+.scene-list b{display:block;font-size:.875rem}
+.scene-list span{display:block;font-size:.75rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.scene-list p{display:none;font-size:.8125rem;line-height:1.45;color:var(--sub);margin-top:2px}
+.art-sticker{display:none;position:absolute;left:-40px;top:-26px;align-items:center;gap:8px;background:var(--blush);border:var(--b);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:9px 14px;font-size:.875rem;font-weight:700;transform:rotate(-4deg)}
+.art-sticker svg{width:18px;height:18px}
+.art-caption{font-size:.75rem;color:var(--sub);margin-top:14px;line-height:1.5}
+
+/* Hasil video */
+.vid-head{display:grid;gap:16px}
+.vid-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px -20px 0 0;padding:0 20px 10px 0;scrollbar-width:none}
+.vid-row::-webkit-scrollbar{display:none}
+.vid{flex:0 0 236px;scroll-snap-align:start;margin:0;min-width:0}
+.vid-frame{position:relative;aspect-ratio:9/16;border:var(--b);border-radius:16px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:var(--line)}
+.vid-frame img,.vid-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.vid-top .pill{font-size:.75rem;padding:3px 10px}
+.vid-top .dur{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vid-play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;display:grid;place-items:center;border:var(--b);border-radius:999px;background:var(--card);box-shadow:3px 3px 0 var(--ink)}
+.vid-play svg{width:24px;height:24px;margin-left:3px}
+.vid.has-video .vid-play{display:none}
+.vid figcaption{margin-top:12px}
+.vid h3{font-size:1.1875rem;line-height:1.2}
+.vid figcaption p{font-size:.8125rem;color:var(--sub);margin-top:4px}
+.vid-note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:24px;padding-top:18px;border-top:var(--b);font-size:.8125rem;color:var(--sub)}
+
+/* Masalah */
+.prob-grid{display:grid;gap:16px;margin-top:28px}
+.prob{display:flex;gap:14px;background:var(--card);border:var(--b);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px}
+.ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border:var(--b);border-radius:11px;background:var(--blush)}
+.ico.sky{background:var(--sky)}
+.ico svg{width:21px;height:21px}
+.prob h3{font-size:1.25rem;line-height:1.15}
+.prob p{font-size:.9375rem;color:var(--sub);margin-top:6px}
+.prob-close{display:grid;gap:10px;margin-top:32px}
+.prob-close .serif{font-size:1.625rem;line-height:1.15}
+.prob-close p:last-child{color:var(--sub)}
+
+/* Solusi */
+.sol-grid{display:grid;gap:24px}
+.lock{background:var(--muted);border:var(--b);border-radius:16px;padding:18px;margin-top:22px}
+.lock p{font-size:.875rem;font-weight:700}
+.lock div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lock .pill:nth-child(1){background:var(--sky)}
+.lock .pill:nth-child(2){background:var(--blush)}
+.lock .pill:nth-child(3){background:var(--lime)}
+.sol-list{border-top:var(--b)}
+.sol-list li{display:flex;gap:14px;padding:18px 0}
+.sol-list li+li{border-top:var(--b)}
+.sol-list h3{font-size:1.25rem;line-height:1.15}
+.sol-list p{font-size:.9375rem;color:var(--sub);margin-top:4px}
+
+/* Format */
+.fmt-head{display:grid;gap:10px}
+.chips{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:12px;overflow-x:auto;margin:24px -20px 0 0;padding:2px 20px 8px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:var(--b);border-radius:999px;background:var(--card);box-shadow:2px 2px 0 var(--ink);font-size:.875rem;font-weight:600;white-space:nowrap}
+.chip b{font:700 .875rem Fraunces,serif;color:var(--sub)}
+
+/* Cara kerja */
+.steps{display:grid;gap:24px;margin-top:28px}
+.steps li{display:flex;gap:16px}
+.num{flex:none;display:grid;place-items:center;width:60px;height:60px;border:var(--b);border-radius:14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);font:700 1.875rem/1 Fraunces,serif;letter-spacing:-.03em}
+.steps li:last-child .num{background:var(--lime)}
+.steps h3{font-size:1.3125rem;line-height:1.15}
+.steps p{font-size:.9375rem;color:var(--sub);margin-top:4px}
+
+/* Coba gratis */
+.try{display:grid;gap:18px;background:var(--card);border:var(--b);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px}
+.try h2{font-size:clamp(1.875rem,3.6vw,3rem);line-height:1.1}
+.try-copy{display:grid;gap:14px}
+.try-copy>p{font-size:1rem}
+.try-pills{display:flex;flex-wrap:wrap;gap:8px}
+.try-pills .pill{background:var(--paper)}
+
+/* Harga */
+.price-grid{display:grid;gap:28px;align-items:center}
+.price-copy{display:grid;gap:20px}
+.frame-price{display:flex;align-items:center;gap:14px;background:var(--card);border:var(--b);border-radius:16px;padding:14px 18px;max-width:440px}
+.frame-price b{font:700 1.875rem/1 Fraunces,serif;letter-spacing:-.03em;white-space:nowrap}
+.frame-price span{font-size:.9375rem;color:var(--sub);line-height:1.4}
+.extra{border-top:var(--b);padding-top:14px}
+.extra b{display:block;font-size:.875rem}
+.extra p{font-size:.875rem;color:var(--sub);margin-top:4px}
+.pkg{background:var(--card);border:var(--b);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px}
+.pkg-name{font-size:.875rem;font-weight:700;color:var(--sub)}
+.pkg-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px}
+.price{font:700 clamp(2.75rem,5vw,3.75rem)/1 Fraunces,serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.pkg-unit{color:var(--sub)}
+.pkg-rule{height:2px;background:var(--ink);margin:18px 0}
+.pkg-list{display:grid;gap:12px}
+.pkg-list li{display:flex;gap:10px;line-height:1.4}
+.pkg-list .tick{width:22px;height:22px}
+.pkg .btn{width:100%;margin-top:22px;min-height:56px;font-size:1.0625rem}
+.pkg-note{margin-top:14px;font-size:.875rem;line-height:1.45;color:var(--sub)}
+
+/* Bukti */
+.proof-head{display:grid;gap:14px}
+.scene-tabs{display:flex;gap:8px;margin-top:24px}
+.scene-tabs button{flex:1;min-height:44px;border:var(--b);border-radius:12px;background:var(--card);font:700 1.125rem Fraunces,serif;cursor:pointer}
+.scene-tabs button[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.scenes{display:grid;gap:20px;margin-top:18px}
+.scene{display:flex;background:var(--card);border:var(--b);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.scene .perf{width:24px;background:var(--ink);padding:14px 0}
+.scene .perf i{width:9px;height:12px;border-radius:2px}
+.scene-body{flex:1;min-width:0;display:grid;align-content:start;gap:10px;padding:18px}
+.scene-body .n{font:700 4rem/.95 Fraunces,serif;letter-spacing:-.03em}
+.scene-body .t{font-size:.8125rem;font-weight:700;font-variant-numeric:tabular-nums}
+.scene-body .shot{justify-self:start;font-size:.75rem;font-weight:700;background:var(--lime);border-radius:6px;padding:2px 8px}
+.scene-body .d{font-size:.9375rem;line-height:1.45}
+.prompt{background:var(--muted);border-radius:10px;padding:12px}
+.prompt small{display:block;font-size:.6875rem;font-weight:700;color:var(--sub)}
+.prompt p{font-size:.75rem;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+.scene[hidden]{display:none}
+.proof-note{font-size:.75rem;color:var(--sub);margin-top:18px}
+
+/* FAQ */
+.faq-list{margin-top:24px;border-top:var(--b)}
+.faq details{border-bottom:var(--b)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:16px 0;cursor:pointer;list-style:none;font:700 1.1875rem/1.2 Fraunces,serif;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'';flex:none;width:44px;height:44px;border:var(--b);border-radius:999px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23181815' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/18px no-repeat}
+.faq details[open] summary:after{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F7F5EE' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E") center/18px no-repeat}
+.faq details p{max-width:72ch;color:var(--sub);padding-bottom:20px;line-height:1.6}
+
+/* Penutup dan footer */
+.closing{background:var(--ink);color:var(--paper);padding:64px 0}
+.closing .h2{max-width:20ch}
+.closing .lead{color:var(--line);margin-top:18px;max-width:60ch}
+.closing .hero-actions{margin-top:26px}
+.closing .btn-lime{box-shadow:4px 4px 0 var(--paper)}
+.closing .btn-ghost{background:transparent;color:var(--paper);border-color:var(--paper);box-shadow:none}
+footer{background:var(--ink);color:var(--paper);border-top:1px solid #3A3A35;padding:28px 0 112px}
+.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.footer-brand{font:700 1.375rem Fraunces,serif;letter-spacing:-.03em}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:.875rem}
+.foot-links a{display:inline-flex;min-height:44px;align-items:center}
+.footer-note{font-size:.8125rem;color:#BDB6A4;max-width:75ch;margin-top:14px}
+
+/* CTA melayang di HP */
+.sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:var(--b);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:8px 8px 8px 16px;opacity:0;transform:translateY(130%);transition:transform 220ms var(--ease),opacity 220ms var(--ease)}
+.sticky-cta.is-visible{opacity:1;transform:translateY(0)}
+.sticky-cta .btn{min-height:52px;padding:10px 18px;font-size:.9375rem;box-shadow:3px 3px 0 var(--ink)}
+.sticky-price{font:700 1.25rem Fraunces,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero-copy{animation:arrive 200ms var(--ease) both}.hero-art{animation:arrive 220ms var(--ease) 40ms both}
+
+@media(min-width:600px){
+.prob-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-actions{display:flex;flex-wrap:wrap}
+.closing .hero-actions{display:flex}
+}
+@media(min-width:768px){
+.wrap{width:min(100% - 96px,1264px)}
+.top .wrap{min-height:80px}
+.brand{font-size:1.875rem}
+.nav-link{display:inline-flex}
+.sec{padding:96px 0}
+.hero{padding:72px 0 88px}
+.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px}
+.hero .lead{font-size:1.1875rem}
+.proof-line{font-size:.9375rem;align-items:center}
+.art-sticker{display:inline-flex}
+.film{padding:18px 18px 18px 0;gap:14px;box-shadow:6px 6px 0 var(--ink)}
+.perf{width:34px}
+.perf i{width:12px;height:16px}
+.page{padding:22px}
+.page-head h2{font-size:1.3125rem}
+.scene-list .n{font-size:3rem}
+.scene-list p{display:block}
+.vid-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:end}
+.vid-head .lead{font-size:1.0625rem}
+.vid-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;overflow:visible;margin:40px 0 0;padding:0}
+.vid-frame{border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+.vid h3{font-size:1.375rem}
+.vid figcaption p{font-size:.875rem}
+.prob-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:48px}
+.prob{flex-direction:column;padding:26px;border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+.prob h3{font-size:1.5rem}
+.prob p{font-size:1rem}
+.prob-close{grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:40px;margin-top:48px}
+.prob-close .serif{font-size:2.25rem}
+.prob-close p:last-child{font-size:1.1875rem}
+.sol-grid{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:72px}
+.sol-list li{gap:18px;padding:22px 0}
+.sol-list h3{font-size:1.5rem}
+.sol-list p{font-size:1rem}
+.fmt-head{grid-template-columns:1fr auto;align-items:end}
+.chips{display:flex;flex-wrap:wrap;overflow:visible;gap:16px 14px;margin:36px 0 0;padding:0}
+.chip{min-height:52px;padding:0 20px;font-size:1rem;box-shadow:3px 3px 0 var(--ink)}
+.chip b{font-size:1rem}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:48px}
+.steps li{flex-direction:column;padding:0 40px}
+.steps li:first-child{padding-left:0}
+.steps li:last-child{padding-right:0}
+.steps li+li{border-left:var(--b)}
+.num{width:84px;height:84px;border-radius:18px;font-size:2.75rem;box-shadow:4px 4px 0 var(--ink)}
+.steps h3{font-size:1.75rem}
+.steps p{font-size:1.0625rem}
+.try{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:48px;padding:48px 56px;border-radius:20px;box-shadow:6px 6px 0 var(--ink)}
+.try-copy>p{font-size:1.1875rem}
+.try .btn{min-height:60px;padding:14px 28px;font-size:1.0625rem}
+.price-grid{grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:72px}
+.pkg{padding:32px}
+.proof-head{grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:72px;align-items:end}
+.proof-head .lead{font-size:1.0625rem}
+.scene-tabs{display:none}
+.scenes{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}
+.scene[hidden]{display:flex}
+.faq-list{margin-top:32px}
+.faq summary{font-size:1.5rem;min-height:80px;padding:22px 0}
+.faq summary:after{width:40px;height:40px}
+.faq details p{font-size:1rem}
+.closing{padding:104px 0}
+.closing .lead{font-size:1.25rem}
+footer{padding:28px 0}
+.sticky-cta{display:none}
+}
+@media(min-width:1180px){
+.scenes{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.btn:hover,.btn:active{transform:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+</svg>
+
 <header class="top">
 <div class="wrap">
 <a class="brand" href="#" aria-label="adstudio, kembali ke awal">adstudio</a>
-<nav class="top-actions" aria-label="Navigasi utama">
-<a class="text-link top-link" href="#cara-kerja">Lihat cara kerja</a>
-<a class="btn btn-lime top-cta" href="#harga" data-checkout>Beli akses</a>
+<nav class="nav" aria-label="Navigasi utama">
+<a class="nav-link" href="#cara-kerja">Cara kerja</a>
+<a class="nav-link" href="#format">Format</a>
+<a class="nav-link" href="#harga">Harga</a>
+<a class="nav-link" href="#faq">FAQ</a>
+<a class="btn btn-sm" href="./studio/">Coba gratis</a>
 </nav>
 </div>
 </header>
+
 <main>
 <section class="hero" aria-labelledby="hero-title">
-<div class="wrap">
-<div class="hero-grid">
+<div class="wrap hero-grid">
 <div class="hero-copy">
-<h1 id="hero-title">
-<span>Siapkan naskah</span>
-<span>video iklan AI,</span>
-<span>adegan demi adegan.</span>
-</h1>
-<p class="lead muted">Siapkan pemeran, naskah, dan prompt per adegan di adstudio. Lalu render videonya di Google Flow.</p>
+<h1 id="hero-title"><span>Dari foto produk ke</span> <span><span class="mark">4 adegan iklan</span></span> <span>siap render.</span></h1>
+<p class="lead">adstudio menyusun pemeran yang konsisten, naskah jualan 15 atau 30 detik, dan prompt per adegan. Kamu tinggal salin ke Google Flow dan render. Cocok untuk affiliator, UMKM, dan kreator yang tidak mau tampil di depan kamera.</p>
 <div class="hero-actions">
-<a class="btn btn-lime" href="#harga" data-checkout>Beli akses Rp 99.000</a>
+<a class="btn btn-lime" href="#harga" data-checkout>Beli akses Rp 99.000 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="btn" href="./studio/">Coba gratis dulu, tanpa daftar</a>
 </div>
-<p class="hero-note muted">Sekali bayar untuk aplikasi. Biaya API dan render memakai akunmu sendiri.</p>
-<a class="text-link hero-demo" href="./studio/">Coba contoh Scripta tanpa kunci API</a>
+<p class="proof-line"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Sekali bayar. Pakai akun Gemini milikmu, kuota teksnya ada yang gratis.</p>
 </div>
-<div class="phone-col">
-<div class="phone" aria-labelledby="phone-caption">
-<div class="screen" id="phone-screen">
-<video class="example-video" id="example-video" muted playsinline loop controls preload="none" aria-label="Video contoh vertikal">
-</video>
-<div class="perf" aria-hidden="true">
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-<i>
-</i>
-</div>
-<div class="sheet" id="sheet" aria-live="polite">
+<div class="hero-art">
+<span class="art-sticker" aria-hidden="true"><svg><use href="#i-image"/></svg>Foto produk masuk</span>
+<div class="film">
+<div class="perf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="page">
+<div class="page-head">
 <h2>Lembar naskah film</h2>
-<p class="sample-meta">Contoh Scripta · 30 detik · 9:16</p>
-<div class="scene-block">
-<div class="sheet-head">
-<span class="scene-num" id="scene-num">01</span>
-<span class="scene-meta" id="scene-time">00:00 – 00:08</span>
+<span class="pill">Contoh Scripta · 30 detik</span>
 </div>
-<span class="shot-text" id="scene-text">2 jam bengong mikirin ide konten?</span>
-<p class="sheet-dialog" id="scene-dialog">Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa.</p>
-</div>
-<p class="sheet-label">Prompt visual untuk Google Flow</p>
-<p class="sheet-prompt" lang="en">
-<span id="scene-prompt">A cheerful Indonesian woman in her late 20s, close-up shot looking slightly frustrated while staring at a blank laptop screen, vertical 9:16</span>
-</p>
-<p class="sheet-foot">4 adegan · dialog Indonesia · arahan kamera</p>
+<ol class="scene-list">
+<li><span class="n">01</span><div><b>Pembuka</b><span>00:00 - 00:08</span><p>2 jam bengong mikirin ide konten?</p></div></li>
+<li><span class="n">02</span><div><b>Masalah dan solusi</b><span>00:08 - 00:16</span><p>Isi Blueprint sekali, naskah langsung jadi.</p></div></li>
+<li><span class="n">03</span><div><b>Manfaat dan harga</b><span>00:16 - 00:24</span><p>Nggak perlu pusing mulai dari nol lagi.</p></div></li>
+<li><span class="n">04</span><div><b>Ajakan</b><span>00:24 - 00:30</span><p>Komen SCRIPTA atau cek link di bio.</p></div></li>
+</ol>
 </div>
 </div>
+<p class="art-caption">Scripta adalah produk fiktif untuk contoh proyek. Harga dalam dialog contoh bukan harga adstudio.</p>
 </div>
-<div class="scene-tabs" id="scene-tabs" role="group" aria-label="Pilih adegan contoh">
+</div>
+</section>
+
+<section class="sec sec-muted" id="galeri" aria-labelledby="vid-title">
+<div class="wrap">
+<div class="vid-head">
+<!-- Selama isi galeri masih foto demo, pakai judul ini. Setelah ada klip asli buatan adstudio, ganti menjadi: Contoh video dari bahan adstudio. -->
+<h2 class="h2" id="vid-title">Bayangkan produkmu ada di adegan ini.</h2>
+<p class="lead">Pemeran, naskah, dan prompt disiapkan di adstudio, lalu klipnya dirender di Google Flow. Tiap contoh ditampilkan bersama format dan durasinya.</p>
+</div>
+<!-- Cara memasang video asli: isi data-video dengan alamat file MP4 9:16 (misalnya ./media/video-kopi.mp4). Label "Foto demo" otomatis berubah menjadi "Video asli". -->
+<div class="vid-row">
+<figure class="vid" data-video="">
+<div class="vid-frame">
+<img src="./media/demo-kopi.jpg" alt="Gelas kopi sebagai gambaran tema iklan kopi" width="800" height="1000" loading="lazy" decoding="async">
+<div class="vid-top"><span class="pill vid-status">Foto demo</span><span class="pill dur">30 detik</span></div>
+<span class="vid-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+</div>
+<figcaption><h3>Kopi untuk jeda sore</h3><p>Cerita pendek · 30 detik</p></figcaption>
+</figure>
+<figure class="vid" data-video="">
+<div class="vid-frame">
+<img src="./media/demo-perawatan.jpg" alt="Potret perempuan sebagai gambaran pemeran iklan perawatan wajah" width="800" height="1000" loading="lazy" decoding="async">
+<div class="vid-top"><span class="pill vid-status">Foto demo</span><span class="pill dur">15 detik</span></div>
+<span class="vid-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+</div>
+<figcaption><h3>Rutinitas perawatan wajah</h3><p>Demo produk · 15 detik</p></figcaption>
+</figure>
+<figure class="vid" data-video="">
+<div class="vid-frame">
+<img src="./media/demo-fesyen.jpg" alt="Detail pakaian bermotif sebagai gambaran iklan fesyen" width="800" height="1000" loading="lazy" decoding="async">
+<div class="vid-top"><span class="pill vid-status">Foto demo</span><span class="pill dur">30 detik</span></div>
+<span class="vid-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+</div>
+<figcaption><h3>Pakaian untuk aktivitas harian</h3><p>Try-on · 30 detik</p></figcaption>
+</figure>
+</div>
+<div class="vid-note">
+<p id="vid-honesty">Foto demo dipakai sampai klip asli siap. Label berubah menjadi Video asli saat klipnya dipasang.</p>
+<p>Foto demo: Unsplash</p>
+</div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="prob-title">
+<div class="wrap">
+<h2 class="h2" id="prob-title" style="max-width:16ch">Kenapa video AI jualanmu belum jalan?</h2>
+<ul class="prob-grid">
+<li class="prob"><span class="ico" aria-hidden="true"><svg><use href="#i-alert"/></svg></span><div><h3>Bingung mulai dari mana.</h3><p>Produk sudah ada, tapi naskahnya kosong dan adegannya belum kebayang.</p></div></li>
+<li class="prob"><span class="ico sky" aria-hidden="true"><svg><use href="#i-user"/></svg></span><div><h3>Wajah pemeran berubah tiap adegan.</h3><p>Penonton jadi sadar itu AI, lalu lanjut scroll.</p></div></li>
+<li class="prob"><span class="ico" aria-hidden="true"><svg><use href="#i-box"/></svg></span><div><h3>Produknya ikut berubah.</h3><p>Botolnya beda bentuk, warnanya meleset, labelnya ngaco.</p></div></li>
+<li class="prob"><span class="ico sky" aria-hidden="true"><svg><use href="#i-lang"/></svg></span><div><h3>Prompt bahasa Inggris bikin pusing.</h3><p>Belum lagi tulisan acak yang tiba-tiba muncul di video.</p></div></li>
+</ul>
+<div class="prob-close">
+<p class="serif">Masalahnya bukan di kamu, tapi di urutan kerjanya.</p>
+<p>Kebanyakan orang langsung lompat ke render. Padahal video yang rapi dimulai dari bahan yang rapi.</p>
+</div>
+</div>
+</section>
+
+<section class="sec sec-card" aria-labelledby="sol-title">
+<div class="wrap sol-grid">
+<div>
+<h2 class="h2" id="sol-title">adstudio membereskan bahannya sebelum kamu render.</h2>
+<div class="lock">
+<p>Yang dikunci di setiap prompt</p>
+<div><span class="pill">Character Sheet</span><span class="pill">Product Sheet</span><span class="pill">Tanpa teks di layar</span></div>
+</div>
+</div>
+<ul class="sol-list">
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Wajah pemeran sama di setiap adegan.</h3><p>Character Sheet dan 4 pose referensi dikunci ke semua prompt.</p></div></li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Produk tampil sesuai aslinya.</h3><p>Unggah foto produk, lalu adstudio membaca bentuk, warna, dan labelnya menjadi Product Sheet.</p></div></li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Nggak perlu beli sampel.</h3><p>Affiliator cukup memakai foto dari halaman toko seller.</p></div></li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Naskah jualan langsung jadi.</h3><p>Pembuka, isi, dan ajakan dalam bahasa Indonesia lisan, sesuai durasi 15 atau 30 detik.</p></div></li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Prompt siap tempel, tanpa belajar prompting.</h3><p>Prompt bahasa Inggris per adegan sudah meminta video tanpa tulisan dan tanpa watermark.</p></div></li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="format" aria-labelledby="fmt-title">
+<div class="wrap">
+<div class="fmt-head">
+<h2 class="h2" id="fmt-title">18 gaya konten, tinggal pilih.</h2>
+<p class="lead">Durasi 15 atau 30 detik, rasio 9:16.</p>
+</div>
+<ul class="chips" aria-label="Daftar 18 format konten">
+<li class="chip"><b>01</b>Ulasan kreator</li>
+<li class="chip"><b>02</b>Review tangan (POV)</li>
+<li class="chip"><b>03</b>Demo produk</li>
+<li class="chip"><b>04</b>Unboxing</li>
+<li class="chip"><b>05</b>Try-on</li>
+<li class="chip"><b>06</b>Selfie di cermin</li>
+<li class="chip"><b>07</b>ASMR produk</li>
+<li class="chip"><b>08</b>Gaya podcast</li>
+<li class="chip"><b>09</b>Talking head</li>
+<li class="chip"><b>10</b>Testimoni</li>
+<li class="chip"><b>11</b>Vlog harian</li>
+<li class="chip"><b>12</b>Cerita pendek</li>
+<li class="chip"><b>13</b>Drama singkat</li>
+<li class="chip"><b>14</b>Komedi ringan</li>
+<li class="chip"><b>15</b>Iklan komersial</li>
+<li class="chip"><b>16</b>Iklan studio</li>
+<li class="chip"><b>17</b>Review tempat</li>
+<li class="chip"><b>18</b>Balas komentar</li>
+</ul>
+</div>
+</section>
+
+<section class="sec sec-card" id="cara-kerja" aria-labelledby="steps-title">
+<div class="wrap">
+<h2 class="h2" id="steps-title">Tiga langkah, satu proyek.</h2>
+<ol class="steps">
+<li><span class="num" aria-hidden="true">01</span><div><h3>Isi produkmu.</h3><p>Nama, manfaat, harga, dan foto produk.</p></div></li>
+<li><span class="num" aria-hidden="true">02</span><div><h3>Pilih pemeran dan gaya konten.</h3><p>Buat 4 pose dengan Gemini atau unggah gambarmu sendiri.</p></div></li>
+<li><span class="num" aria-hidden="true">03</span><div><h3>Salin ke Google Flow.</h3><p>Naskah, prompt, dan gambar acuan sudah tersusun per adegan.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="try-title">
+<div class="wrap">
+<div class="try">
+<div class="try-copy">
+<h2 id="try-title">Coba dulu sebelum bayar.</h2>
+<p>Buka aplikasi, klik Muat contoh Scripta, lalu jalankan alurnya dari Langkah 1 sampai 6.</p>
+<ul class="try-pills">
+<li class="pill"><svg aria-hidden="true"><use href="#i-x"/></svg>Tanpa daftar</li>
+<li class="pill"><svg aria-hidden="true"><use href="#i-x"/></svg>Tanpa kunci API</li>
+<li class="pill"><svg aria-hidden="true"><use href="#i-x"/></svg>Tanpa kartu</li>
+</ul>
+</div>
+<a class="btn btn-ink" href="./studio/">Coba contoh Scripta <svg aria-hidden="true"><use href="#i-play"/></svg></a>
+</div>
+</div>
+</section>
+
+<section class="sec sec-muted" id="harga" aria-labelledby="price-title">
+<div class="wrap price-grid">
+<div class="price-copy">
+<h2 class="h2" id="price-title">Sekali bayar. Dipakai untuk produk berikutnya juga.</h2>
+<p class="frame-price"><b>Rp 9.900</b><span>bahan per video, kalau dipakai untuk 10 video.</span></p>
+<div class="extra">
+<b>Yang dibayar terpisah</b>
+<p>Pemakaian Gemini dan render Google Flow mengikuti akun milikmu. Kuota teks Gemini ada yang gratis. Pembuatan gambar otomatis butuh penagihan aktif. DeepSeek bisa jadi pilihan tambahan untuk teks.</p>
+</div>
+</div>
+<div class="pkg">
+<p class="pkg-name">Akses adstudio</p>
+<p class="pkg-price"><span class="price">Rp 99.000</span><span class="pkg-unit">tanpa biaya bulanan</span></p>
+<div class="pkg-rule"></div>
+<ul class="pkg-list">
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Aplikasi web 6 langkah, bisa di HP dan laptop</li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>18 gaya konten, durasi 15 atau 30 detik</li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Character Sheet, Product Sheet, dan prompt per adegan</li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Panduan PDF dan panduan mendapatkan kunci API</li>
+<li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Bantuan lewat email contact@stackdevv.com</li>
+</ul>
+<a class="btn btn-lime" href="#harga" data-checkout>Beli akses Rp 99.000</a>
+<p class="pkg-note">Sekali bayar. Biaya API dan render dibayar ke layanan yang kamu pakai.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="proof-title">
+<div class="wrap">
+<div class="proof-head">
+<h2 class="h2" id="proof-title">Lihat sendiri bahan yang kamu dapat.</h2>
+<p class="lead">Ini lembar adegan dari contoh Scripta, persis seperti yang muncul di aplikasi. Bahan inilah yang kamu salin ke Google Flow sebelum render.</p>
+</div>
+<div class="scene-tabs" role="group" aria-label="Pilih adegan contoh">
 <button type="button" aria-pressed="true" data-scene="0">01</button>
 <button type="button" aria-pressed="false" data-scene="1">02</button>
 <button type="button" aria-pressed="false" data-scene="2">03</button>
 <button type="button" aria-pressed="false" data-scene="3">04</button>
 </div>
-<p class="phone-caption" id="phone-caption">Scripta adalah produk fiktif untuk contoh proyek. Harga dalam dialog contoh bukan harga adstudio.</p>
-</div>
-</div>
-<ul class="hero-facts">
-<li>4 pose pemeran</li>
-<li>Naskah yang bisa diedit</li>
-<li>Prompt untuk tiap adegan</li>
-</ul>
+<div class="scenes" id="scenes"></div>
+<p class="proof-note">Scripta adalah produk fiktif untuk contoh proyek. Harga dalam dialog contoh bukan harga adstudio.</p>
 </div>
 </section>
-<section class="band gallery" id="galeri" aria-labelledby="gallery-title">
-<div class="wrap">
-<h2 class="h2" id="gallery-title">Bayangkan produkmu ada di adegan ini.</h2>
-<p class="intro">Kopi, perawatan wajah, atau pakaian. Ini gambar demo galeri; video produksi asli akan menggantikannya saat tersedia.</p>
-<div class="gallery-grid">
-<figure>
-<img src="./media/demo-kopi.jpg" alt="Gelas kopi untuk gambaran tema iklan kopi" width="800" height="1000" loading="lazy" decoding="async">
-<figcaption>
-<p class="demo-label">Gambar demo · video menyusul</p>
-<h3>Kopi untuk jeda sore</h3>
-<p class="theme">Cerita keseharian</p>
-</figcaption>
-</figure>
-<figure>
-<img src="./media/demo-perawatan.jpg" alt="Potret perempuan sebagai gambaran pemeran iklan perawatan wajah" width="800" height="1000" loading="lazy" decoding="async">
-<figcaption>
-<p class="demo-label">Gambar demo · video menyusul</p>
-<h3>Rutinitas perawatan wajah</h3>
-<p class="theme">Demonstrasi produk</p>
-</figcaption>
-</figure>
-<figure>
-<img src="./media/demo-fesyen.jpg" alt="Detail pakaian bermotif untuk gambaran iklan fesyen" width="800" height="1000" loading="lazy" decoding="async">
-<figcaption>
-<p class="demo-label">Gambar demo · video menyusul</p>
-<h3>Pakaian untuk aktivitas harian</h3>
-<p class="theme">Detail dan pemakaian</p>
-</figcaption>
-</figure>
-</div>
-<div class="gallery-note">
-<p>Bahan disiapkan di adstudio. Video dirender secara terpisah di Google Flow.</p>
-<p>Foto demo: Unsplash</p>
-</div>
-</div>
-</section>
-<section class="band" id="cara-kerja">
-<div class="wrap workflow-grid">
-<div class="problem">
-<h2 class="h2">Idenya ada. Naskah dan adegannya masih belum kebayang.</h2>
-<p class="intro">Mau menunjukkan produknya dari mana? Pemerannya ngomong apa? Adegan berikutnya seperti apa? adstudio memandu keputusan itu dalam satu alur.</p>
-<p class="problem-note">Mulai dari detail produk. Lanjutkan sampai setiap adegan punya arahan.</p>
-</div>
-<div class="steps-panel">
-<h3>Dari detail produk ke lembar adegan</h3>
-<ol class="steps">
-<li>
-<span class="num" aria-hidden="true">01</span>
-<div>
-<h4>Isi produk</h4>
-<p>Manfaat, harga, pembeli yang dituju, dan foto produk bila ada.</p>
-</div>
-</li>
-<li>
-<span class="num" aria-hidden="true">02</span>
-<div>
-<h4>Tentukan pemeran</h4>
-<p>Mulai dari preset, lalu buat 4 pose atau unggah gambarmu sendiri.</p>
-</div>
-</li>
-<li>
-<span class="num" aria-hidden="true">03</span>
-<div>
-<h4>Pilih format cerita</h4>
-<p>Pilih durasi 15 atau 30 detik dan satu dari 18 format, misalnya review tangan, demo produk, atau review tempat.</p>
-</div>
-</li>
-<li>
-<span class="num" aria-hidden="true">04</span>
-<div>
-<h4>Tulis naskah</h4>
-<p>Naskah awal sesuai durasi dalam bahasa Indonesia, bisa kamu edit.</p>
-</div>
-</li>
-<li>
-<span class="num" aria-hidden="true">05</span>
-<div>
-<h4>Susun adegan</h4>
-<p>Dialog, teks layar, kamera, prompt visual, dan gambar scene bila perlu.</p>
-</div>
-</li>
-<li>
-<span class="num" aria-hidden="true">06</span>
-<div>
-<h4>Render di Google Flow</h4>
-<p>Bawa bahan jadi ke akun Google milikmu.</p>
-</div>
-</li>
-</ol>
-</div>
-</div>
-</section>
-<section class="band">
-<div class="wrap">
-<h2 class="h2">Buka proyek. Siapkan bahan iklannya.</h2>
-<p class="intro">Pemeran, dialog, dan arahan visual tersusun dalam satu proyek yang bisa kamu periksa dan edit.</p>
-<div class="deliverables">
-<div class="deliverable">
-<h3>Karakter konsisten</h3>
-<p>Tentukan ciri pemeran lewat preset, Character Sheet, dan 4 pose referensi. Bisa buat gambar atau unggah sendiri. Foto produk ikut jadi acuan supaya kemasan tidak berubah.</p>
-</div>
-<div class="deliverable">
-<h3>Naskah yang bisa diedit</h3>
-<p>Susun pembuka, isi, dan ajakan bertindak dalam bahasa Indonesia lisan. Edit sampai sesuai cara bicaramu.</p>
-</div>
-<div class="deliverable">
-<h3>Lembar adegan</h3>
-<p>Dua atau empat adegan sesuai durasi. Dialog, teks layar, kamera, dan Prompt Visual bahasa Inggris tersedia per adegan, plus gambar scene opsional untuk dibawa ke Google Flow.</p>
-</div>
-</div>
-</div>
-</section>
-<section class="band">
-<div class="wrap">
-<h2 class="h2">Satu produk, banyak cerita untuk dibawa.</h2>
-<div class="uses">
-<div>
-<h3>Jualan produk</h3>
-<p>Tunjukkan manfaat, cara pakai, dan alasan orang perlu melihat produkmu.</p>
-</div>
-<div>
-<h3>Promosi usaha</h3>
-<p>Mulai dari kebutuhan calon pembeli, lalu ceritakan produk atau layananmu.</p>
-</div>
-<div>
-<h3>Konten kreator</h3>
-<p>Rencanakan pemeran dan alur cerita sebelum menghabiskan waktu di tahap render.</p>
-</div>
-</div>
-</div>
-</section>
-<section class="band cost-band">
-<div class="wrap cost-grid">
-<div>
-<h2 class="h2">Sekali beli aplikasinya. Pakai akun AI milikmu.</h2>
-<p class="intro">Kunci API kamu disimpan di browser perangkatmu. Pemakaian AI dan render dibayar ke layanan yang kamu pilih.</p>
-</div>
-<dl class="cost">
-<div class="cost-row">
-<dt>Aplikasi adstudio</dt>
-<dd>Rp 99.000 sekali bayar</dd>
-</div>
-<div class="cost-row">
-<dt>Naskah dan storyboard</dt>
-<dd>Pakai kunci API DeepSeek atau Gemini milikmu.</dd>
-</div>
-<div class="cost-row">
-<dt>Gambar karakter dan scene</dt>
-<dd>Gemini Image atau unggah gambar sendiri. Pembuatan gambar otomatis memerlukan akses dan penagihan yang sesuai di akun Gemini kamu.</dd>
-</div>
-<div class="cost-row">
-<dt>Render video</dt>
-<dd>Render manual di akun Google milikmu. Pemakaian Google Flow mengikuti kuota dan paket akunmu.</dd>
-</div>
-</dl>
-</div>
-</section>
-<section class="band" id="harga">
-<div class="wrap offer">
-<div class="offer-copy">
-<h2 class="h2">Siapkan iklan untuk produk pertamamu.</h2>
-<p class="intro">Akses adstudio dari HP atau laptop. Dapatkan panduan, contoh Scripta, dan bantuan email untuk memulai proyekmu.</p>
-<a class="offer-try" href="./studio/">Atau coba dulu contoh Scripta tanpa kunci API</a>
-</div>
-<div class="pkg">
-<p class="pkg-name">Akses adstudio</p>
-<p class="pkg-price"><span class="price">Rp 99.000</span><span class="pkg-unit">sekali bayar</span></p>
-<p class="pkg-sub">Tidak ada biaya bulanan.</p>
-<ul class="pkg-list">
-<li>Aplikasi web dengan alur 6 langkah</li>
-<li>Panduan mendapatkan kunci API dan memakai aplikasi</li>
-<li>Contoh proyek Scripta untuk mencoba alur</li>
-<li>Bantuan melalui contact@stackdevv.com</li>
-</ul>
-<a class="btn btn-lime pkg-btn" href="#harga" data-checkout>Beli akses</a>
-<p class="pkg-note">Biaya API dan Google Flow dibayar terpisah ke layanan yang kamu pilih.</p>
-</div>
-</div>
-</section>
-<section class="band" id="faq">
+
+<section class="sec" id="faq" aria-labelledby="faq-title">
 <div class="wrap faq">
-<h2 class="h2">Pertanyaan sebelum membeli</h2>
+<h2 class="h2" id="faq-title">Pertanyaan yang sering muncul</h2>
+<div class="faq-list">
+<details open>
+<summary>Apa bedanya dengan langsung pakai ChatGPT atau Gemini?</summary>
+<p>Kamu bisa saja menulis prompt sendiri. adstudio menghemat langkahnya: ciri pemeran dan produk dikunci di semua adegan, naskah mengikuti durasi dan format, dan prompt sudah dipecah per adegan 8 detik untuk Google Flow.</p>
+</details>
 <details>
 <summary>Apakah aplikasi ini langsung membuat video?</summary>
 <p>adstudio menyiapkan pemeran, naskah, dan prompt per adegan. Kamu menyalin bahannya lalu merender klip sendiri di Google Flow menggunakan akun Google milikmu.</p>
@@ -316,7 +572,7 @@
 </details>
 <details>
 <summary>Haruskah punya kunci API Gemini?</summary>
-<p>Untuk membuat gambar karakter dan gambar scene otomatis, ya. Tanpa kunci Gemini, kamu bisa menyalin prompt gambar, membuatnya di aplikasi Gemini, lalu mengunggah hasilnya, dan memakai DeepSeek untuk teks. Kunci API bisa disimpan, diuji, atau dihapus melalui Pengaturan API di aplikasi.</p>
+<p>Disarankan, karena satu kunci Gemini sudah cukup untuk semua fitur: naskah, storyboard, Product Sheet dari foto, gambar karakter, dan gambar scene. Tanpa kunci Gemini, kamu bisa menyalin prompt gambar, membuatnya di aplikasi Gemini, lalu mengunggah hasilnya, dan memakai DeepSeek untuk teks. Kunci API bisa disimpan, diuji, atau dihapus melalui Pengaturan API di aplikasi.</p>
 </details>
 <details>
 <summary>Apakah ada biaya tambahan setelah membeli?</summary>
@@ -327,102 +583,115 @@
 <p>Ekspor proyek sebagai backup JSON dari panel Proyek Tersimpan, lalu impor di perangkat baru. Data proyek disimpan di perangkat, jadi unduh backup sebelum membersihkan data browser.</p>
 </details>
 </div>
+</div>
 </section>
-<section class="band closing">
+
+<section class="closing" id="penutup" aria-labelledby="close-title">
 <div class="wrap">
-<h2 class="h2">Produk berikutnya sudah ada di pikiranmu?</h2>
-<p class="intro">Coba alurnya dengan Scripta, atau beli akses untuk mulai menyiapkan proyekmu.</p>
+<h2 class="h2" id="close-title">Produk berikutnya mau diiklankan pakai cara lama lagi?</h2>
+<p class="lead">Siapkan pemeran, naskah, dan adegannya di sini. Render di Google Flow. Selesai.</p>
 <div class="hero-actions">
-<a class="btn btn-lime" href="#harga" data-checkout>Beli akses</a>
-<a class="text-link" href="./studio/">Coba contoh Scripta</a>
+<a class="btn btn-lime" href="#harga" data-checkout>Beli akses Rp 99.000 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="btn btn-ghost" href="./studio/">Coba gratis dulu</a>
 </div>
 </div>
 </section>
 </main>
+
 <footer>
 <div class="wrap">
 <div class="foot-grid">
-<div>
 <p class="footer-brand">adstudio</p>
-<a class="text-link" href="mailto:contact@stackdevv.com">contact@stackdevv.com</a>
-</div>
 <nav class="foot-links" aria-label="Tautan footer">
 <a href="./studio/">Buka aplikasi</a>
 <a href="./studio/#privasi">Privasi &amp; ketentuan</a>
-<a href="mailto:contact@stackdevv.com">Hubungi bantuan</a>
+<a href="mailto:contact@stackdevv.com">contact@stackdevv.com</a>
 </nav>
 </div>
 <p class="footer-note">Meja kerja persiapan iklan AI. Video dirender di Google Flow dengan akunmu sendiri. Gunakan karakter dan cerita secara jujur, serta ikuti ketentuan pelabelan AI di platform tempat kamu mengunggah video.</p>
 <p class="footer-note">&copy; 2026 StackDevv</p>
 </div>
 </footer>
+
 <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
 <span class="sticky-price">Rp 99.000</span>
 <a class="btn btn-lime" href="#harga" data-checkout tabindex="-1">Beli akses</a>
 </div>
-  <script>
-    // Ganti dengan link checkout Scalev. Selama kosong, tombol mengarah ke bagian harga.
-    const CHECKOUT_URL = "https://stackdevv.myscalev.com/p/studio-video-realistis";
 
-    if (CHECKOUT_URL) {
-      document.querySelectorAll("[data-checkout]").forEach(link => {
-        link.href = CHECKOUT_URL;
-        link.rel = "noopener";
-      });
-    }
-
-    const SCENES = [
-      { time: "00:00 - 00:08", text: "2 jam bengong mikirin ide konten?", dialog: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa.", prompt: "A cheerful Indonesian woman in her late 20s, close-up shot looking slightly frustrated while staring at a blank laptop screen, vertical 9:16" },
-      { time: "00:08 - 00:16", text: "Isi Blueprint sekali, naskah langsung jadi", dialog: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah langsung disusun.", prompt: "Same woman, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, handheld UGC feel, vertical 9:16" },
-      { time: "00:16 - 00:24", text: "Cuma Rp 39.000/bulan, anti buntu ide", dialog: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan.", prompt: "Same woman, medium close-up talking enthusiastically to the camera, gesturing naturally, warm cozy workspace, vertical 9:16" },
-      { time: "00:24 - 00:30", text: "Komen 'SCRIPTA' atau cek link di bio", dialog: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!", prompt: "Same woman, warm friendly close-up smiling at the camera and pointing gently downward toward the caption area, vertical 9:16" }
-    ];
-    const sheet = document.getElementById("sheet");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const exampleVideo = document.getElementById('example-video');
-    exampleVideo.addEventListener('loadedmetadata', () => {
-      document.getElementById('phone-screen').classList.add('has-video');
-      document.getElementById('scene-tabs').hidden = true;
-      document.getElementById('phone-caption').textContent = 'Video contoh vertikal yang disiapkan pemilik.';
-      if (!reduceMotion) exampleVideo.play().catch(() => {});
-    }, { once: true });
-    // Tambahkan src video produksi ke #example-video jika sudah tersedia.
-    document.querySelectorAll("[data-scene]").forEach(button => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.scene);
-        document.querySelectorAll("[data-scene]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
-        const apply = () => {
-          const scene = SCENES[index];
-          document.getElementById("scene-num").textContent = String(index + 1).padStart(2, "0");
-          document.getElementById("scene-time").textContent = scene.time;
-          document.getElementById("scene-text").textContent = scene.text;
-          document.getElementById("scene-dialog").textContent = scene.dialog;
-          document.getElementById("scene-prompt").textContent = scene.prompt;
-          sheet.classList.remove("is-switching");
-        };
-        if (reduceMotion) return apply();
-        sheet.classList.add("is-switching");
-        setTimeout(apply, 180);
-      });
+<script>
+  // Link checkout Scalev. Selama kosong, tombol mengarah ke bagian harga.
+  const CHECKOUT_URL = "https://stackdevv.myscalev.com/p/studio-video-realistis";
+  if (CHECKOUT_URL) {
+    document.querySelectorAll("[data-checkout]").forEach(link => {
+      link.href = CHECKOUT_URL;
+      link.rel = "noopener";
     });
+  }
 
-    // CTA melayang di HP: muncul setelah hero lewat, sembunyi saat bagian harga terlihat
-    const sticky = document.getElementById("sticky-cta");
-    const visible = { hero: true, price: false };
-    const updateSticky = () => {
-      const show = !visible.hero && !visible.price;
-      sticky.classList.toggle("is-visible", show);
-      sticky.setAttribute("aria-hidden", String(!show));
-      sticky.querySelector("a").tabIndex = show ? 0 : -1;
-    };
-    new IntersectionObserver(entries => {
-      entries.forEach(entry => { visible[entry.target.id === "harga" ? "price" : "hero"] = entry.isIntersecting; });
-      updateSticky();
-    }).observe(document.querySelector(".hero"));
-    new IntersectionObserver(entries => {
-      entries.forEach(entry => { visible.price = entry.isIntersecting; });
-      updateSticky();
-    }).observe(document.getElementById("harga"));
-  </script>
+  // Galeri: kartu dengan data-video berisi alamat MP4 diganti menjadi video asli.
+  let realCount = 0;
+  document.querySelectorAll(".vid[data-video]").forEach(card => {
+    const src = card.dataset.video.trim();
+    if (!src) return;
+    const frame = card.querySelector(".vid-frame");
+    const img = frame.querySelector("img");
+    const video = document.createElement("video");
+    video.src = src;
+    video.poster = img ? img.src : "";
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.setAttribute("aria-label", "Video contoh: " + card.querySelector("h3").textContent);
+    if (img) img.replaceWith(video); else frame.prepend(video);
+    card.classList.add("has-video");
+    card.querySelector(".vid-status").textContent = "Video asli";
+    realCount++;
+  });
+  if (realCount && realCount === document.querySelectorAll(".vid").length) {
+    document.getElementById("vid-honesty").textContent = "Semua klip di atas dirender di Google Flow dari bahan adstudio.";
+  }
+
+  // Lembar adegan contoh Scripta
+  const SCENES = [
+    { time: "00:00 - 00:08", text: "2 jam bengong mikirin ide konten?", dialog: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa.", prompt: "A cheerful Indonesian woman in her late 20s, close-up shot looking slightly frustrated while staring at a blank laptop screen, vertical 9:16" },
+    { time: "00:08 - 00:16", text: "Isi Blueprint sekali, naskah langsung jadi", dialog: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah langsung disusun.", prompt: "Same woman, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, handheld UGC feel, vertical 9:16" },
+    { time: "00:16 - 00:24", text: "Cuma Rp 39.000/bulan, anti buntu ide", dialog: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan.", prompt: "Same woman, medium close-up talking enthusiastically to the camera, gesturing naturally, warm cozy workspace, vertical 9:16" },
+    { time: "00:24 - 00:30", text: "Komen 'SCRIPTA' atau cek link di bio", dialog: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!", prompt: "Same woman, warm friendly close-up smiling at the camera and pointing gently downward toward the caption area, vertical 9:16" }
+  ];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("scenes").innerHTML = SCENES.map((s, i) => `
+    <article class="scene" id="scene-${i}"${i ? " hidden" : ""} aria-label="Adegan ${i + 1}">
+      <div class="perf" aria-hidden="true">${"<i></i>".repeat(10)}</div>
+      <div class="scene-body">
+        <span class="n">${String(i + 1).padStart(2, "0")}</span>
+        <span class="t">${s.time}</span>
+        <span class="shot">${esc(s.text)}</span>
+        <p class="d">"${esc(s.dialog)}"</p>
+        <div class="prompt"><small>Prompt visual untuk Google Flow</small><p lang="en">${esc(s.prompt)}</p></div>
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("[data-scene]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.scene);
+      document.querySelectorAll("[data-scene]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      document.querySelectorAll(".scene").forEach((el, i) => { el.hidden = i !== index; });
+    });
+  });
+
+  // CTA melayang di HP: muncul setelah hero, sembunyi saat bagian harga atau penutup terlihat
+  const sticky = document.getElementById("sticky-cta");
+  const seen = new Map();
+  const updateSticky = () => {
+    const show = ![...seen.values()].some(Boolean);
+    sticky.classList.toggle("is-visible", show);
+    sticky.setAttribute("aria-hidden", String(!show));
+    sticky.querySelector("a").tabIndex = show ? 0 : -1;
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => seen.set(e.target, e.isIntersecting));
+    updateSticky();
+  });
+  [".hero", "#harga", "#penutup"].forEach(sel => { const el = document.querySelector(sel); seen.set(el, sel === ".hero"); io.observe(el); });
+</script>
 </body>
 </html>
