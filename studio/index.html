@@ -347,6 +347,13 @@
     details[open] > summary .flow-chevron { transform: rotate(180deg); }
     details > summary::-webkit-details-marker { display: none; }
     #flow-scenes .flow-scene { scroll-margin-top: 16px; }
+    .flow-column { max-width: none; }
+    @media (min-width: 1180px) {
+      .flow-setup-list, #flow-scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+      .flow-setup-list > li, #flow-scenes > * { margin-top: 0 !important; }
+    }
+    .flow-credit { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 4px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-paper); }
+    .flow-credit-line { font-size: 14px; line-height: 1.5; }
 
     @media (max-width: 1023px) {
       .app-project-pill { display: none; }
@@ -921,8 +928,8 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        <div class="lg:col-span-7 space-y-8 min-w-0">
+      <div class="flow-column">
+        <div class="space-y-8 min-w-0">
 
           <!-- ========== BAGIAN A: PERSIAPAN SEKALI ========== -->
           <section aria-labelledby="flow-setup-title" class="space-y-4">
@@ -931,7 +938,7 @@
               <span id="flow-setup-progress" class="text-sm font-semibold text-inkMuted">0 dari 4 selesai</span>
             </div>
 
-            <ol class="space-y-3">
+            <ol class="flow-setup-list space-y-3">
               <!-- A1: Foto karakter -->
               <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5" data-setup="photos">
                 <div class="flex items-start gap-3">
@@ -1042,7 +1049,25 @@
                         <figcaption>Skema sederhana. Pilihan bertanda lime yang harus aktif.</figcaption>
                       </figure>
                     </div>
-                    <p class="text-xs text-inkMuted">Kredit terbatas? Pakai <strong>360p</strong> dulu untuk uji coba, lalu ulangi scene terbaik di 720p.</p>
+                    <div class="flow-credit">
+                      <p class="flow-credit-line">Perkiraan biaya: <strong>± <span data-flow-credit-scene>24</span> kredit</strong> per scene, <strong>± <span data-flow-credit-total>96</span> kredit</strong> untuk 4 scene. Kredit terbatas? Uji dulu di <strong>360p</strong>, lalu ulangi scene terbaik di 720p.</p>
+                      <details class="group">
+                        <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold list-none">
+                          <span>Detail kredit dan harga paket Google AI</span>
+                          <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="pt-1 space-y-3 text-sm">
+                          <p class="text-inkMuted">Angka dari tampilan Flow per <span data-flow-date>28 November 2026</span>, bisa berubah sewaktu-waktu. Kuota akun Google gratis terbatas per hari, jadi 4 scene kemungkinan perlu dikerjakan dalam 2 hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu klik generate.</p>
+                          <div class="divide-y divide-borderWarm">
+                            <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Plus</span><span class="text-right">Rp 75.000 / bulan</span></div>
+                            <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Pro</span><span class="text-right">Rp 309.000 / bulan</span></div>
+                            <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Ultra</span><span class="text-right">mulai Rp 1.579.000 / bulan</span></div>
+                          </div>
+                          <p class="text-xs text-inkMuted">Harga per <span data-flow-date>28 November 2026</span>. Langganan dan kredit dibayar langsung ke Google, bukan lewat adstudio.</p>
+                          <a href="https://one.google.com/about/google-ai-plans/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-4">Cek harga terbaru di Google</a>
+                        </div>
+                      </details>
+                    </div>
                   </div>
                 </div>
               </li>
@@ -1072,7 +1097,8 @@
               <li>Di Flow, buka setiap klip lalu klik ikon unduh.</li>
               <li>Susun Scene 1 sampai 4 berurutan di CapCut atau editor video pilihanmu.</li>
               <li>Tambahkan teks di layar dari catatan tiap scene di atas.</li>
-              <li>Saat mengunggah, beri label "Dibuat dengan AI".</li>
+              <li>Saat mengunggah ke TikTok, Reels, atau Shopee Video, aktifkan label <strong>"Dibuat dengan AI"</strong> sesuai aturan platform.</li>
+              <li>Jangan mengaku sebagai pelanggan sungguhan. Karakter AI hanya penyampai informasi produk, jadi hindari klaim palsu.</li>
             </ol>
             <div class="flex flex-wrap gap-2 pt-2">
               <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
@@ -1085,53 +1111,6 @@
           </section>
         </div>
 
-        <!-- Kolom Kanan: Kredit, Harga, Etika -->
-        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
-          <div class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
-            <h2 class="text-xl font-bold">Perkiraan kredit di Flow</h2>
-            <div class="divide-y divide-borderWarm border-t border-b border-borderWarm text-sm">
-              <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Per scene (720p, 8 detik, x1)</span>
-                <span class="text-right font-medium">± <span data-flow-credit-scene>24</span> kredit</span>
-              </div>
-              <div class="py-3 flex justify-between gap-4">
-                <span class="font-semibold">Total 4 scene</span>
-                <span class="text-right font-medium">± <span data-flow-credit-total>96</span> kredit</span>
-              </div>
-            </div>
-            <p class="text-sm text-inkMuted">
-              Angka dari tampilan Flow per <span data-flow-date>28 November 2026</span>, bisa berubah sewaktu-waktu. Kuota akun Google gratis terbatas per hari, jadi 4 scene kemungkinan perlu dikerjakan dalam 2 hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu klik generate.
-            </p>
-
-            <details class="group border-t border-borderWarm pt-3">
-              <summary class="min-h-[44px] flex items-center justify-between cursor-pointer text-sm font-bold list-none">
-                <span>Harga paket Google AI</span>
-                <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </summary>
-              <div class="pt-2 space-y-3">
-                <div class="divide-y divide-borderWarm text-sm">
-                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Plus</span><span class="text-right">Rp 75.000 / bulan</span></div>
-                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Pro</span><span class="text-right">Rp 309.000 / bulan</span></div>
-                  <div class="py-2.5 flex justify-between gap-4"><span class="font-semibold">Google AI Ultra</span><span class="text-right">mulai Rp 1.579.000 / bulan</span></div>
-                </div>
-                <p class="text-xs text-inkMuted">Harga per <span data-flow-date>28 November 2026</span>. Langganan dan kredit dibayar langsung ke Google, bukan lewat adstudio.</p>
-                <a href="https://one.google.com/about/google-ai-plans/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-4">Cek harga terbaru di Google</a>
-              </div>
-            </details>
-          </div>
-
-          <div class="bg-paperMuted border border-borderWarm rounded-card p-5 sm:p-6 space-y-3">
-            <h3 class="text-lg font-bold">Catatan etika publikasi</h3>
-            <ul class="text-sm text-ink space-y-2.5 list-disc pl-5">
-              <li>
-                <strong>Wajib beri label "Dibuat dengan AI"</strong> saat mengunggah video ke TikTok, Instagram Reels, atau Shopee Video sesuai aturan platform.
-              </li>
-              <li>
-                <strong>Jangan mengaku sebagai pelanggan sungguhan.</strong> Gunakan karakter AI sebagai ilustrasi penyampai informasi produk secara jujur tanpa klaim palsu.
-              </li>
-            </ul>
-          </div>
-        </div>
       </div>
 
       <!-- Navigasi Bawah Langkah 6 (Desktop) -->
