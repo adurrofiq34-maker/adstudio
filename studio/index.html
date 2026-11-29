@@ -1660,7 +1660,7 @@
           {
             sceneNumber: 1,
             duration: "00:00 - 00:08",
-            visualPrompt: `${defaultSheet}, close-up shot looking slightly frustrated while staring at a blank laptop screen at a wooden desk, leaning chin on hand, relatable creator moment, natural window lighting, vertical 9:16`,
+            visualPrompt: `${defaultSheet}, close-up shot looking slightly frustrated while staring at a blank laptop screen at a wooden desk, leaning chin on hand, relatable creator moment, natural window lighting, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             dialogue: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.",
             onScreenText: "2 jam bengong mikirin ide konten?",
             cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur."
@@ -1668,7 +1668,7 @@
           {
             sceneNumber: 2,
             duration: "00:08 - 00:16",
-            visualPrompt: `${defaultSheet}, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, showing clean structured notes, warm room tone, handheld UGC camera feel, vertical 9:16`,
+            visualPrompt: `${defaultSheet}, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, showing clean structured notes, warm room tone, handheld UGC camera feel, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             dialogue: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri.",
             onScreenText: "Isi Blueprint sekali -> Naskah langsung jadi",
             cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri."
@@ -1676,7 +1676,7 @@
           {
             sceneNumber: 3,
             duration: "00:16 - 00:24",
-            visualPrompt: `${defaultSheet}, medium close-up talking enthusiastically to the camera while gesturing naturally with one hand, warm cozy workspace background, crisp focus on face, vertical 9:16`,
+            visualPrompt: `${defaultSheet}, medium close-up talking enthusiastically to the camera while gesturing naturally with one hand, warm cozy workspace background, crisp focus on face, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             dialogue: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.",
             onScreenText: "Cuma Rp 39.000/bulan, anti buntu ide",
             cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman."
@@ -1684,7 +1684,7 @@
           {
             sceneNumber: 4,
             duration: "00:24 - 00:30",
-            visualPrompt: `${defaultSheet}, warm friendly close-up smiling brightly at the camera and pointing gently downward toward the caption area, authentic Indonesian content creator, vertical 9:16`,
+            visualPrompt: `${defaultSheet}, warm friendly close-up smiling brightly at the camera and pointing gently downward toward the bottom of the frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             dialogue: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
             cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip."
@@ -3134,7 +3134,7 @@ ${proj.script}`;
           proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => ({
             sceneNumber: idx + 1,
             duration: sceneTimeRange(idx, count),
-            visualPrompt: s.visualPrompt,
+            visualPrompt: withNoTextGuard(s.visualPrompt),
             dialogue: s.dialogue,
             onScreenText: s.onScreenText,
             cameraNotes: s.cameraNotes
@@ -3156,7 +3156,7 @@ ${proj.script}`;
           proj.storyboard = Array.from({ length: count }, (_, idx) => ({
             sceneNumber: idx + 1,
             duration: sceneTimeRange(idx, count),
-            visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[poseOrder[idx]].promptSuffix}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16`,
+            visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[poseOrder[idx]].promptSuffix}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
             dialogue: paragraphs.slice(idx * perScene, (idx + 1) * perScene).join(" ") || proj.script,
             onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
             cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
@@ -3301,7 +3301,7 @@ ${proj.script}`;
     function buildSceneImagePrompt(proj, index) {
       const scene = (proj.storyboard || [])[index];
       const refs = sceneReferenceImages(proj);
-      const visual = String(scene?.visualPrompt || "").trim().replace(/[.\s]+$/, "");
+      const visual = stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
       const lines = ["Create one photorealistic vertical 9:16 still frame for a short social media video ad."];
       lines.push(refs.character.length
         ? "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit."
@@ -3436,10 +3436,21 @@ ${proj.script}`;
       downloadSingleImage(image.dataUrl, `${ensureFlowState(proj).charName}-scene-${String(index + 1).padStart(2, "0")}.${ext}`);
     }
 
+    // Teks di layar ditempel sendiri di CapCut, jadi video dari Flow harus bersih dari tulisan.
+    const NO_TEXT_GUARD = "no on-screen text, no subtitles, no watermark";
+    function withNoTextGuard(text) {
+      const clean = String(text || "").trim();
+      if (!clean || /no (on-screen )?text/i.test(clean)) return clean;
+      return `${clean.replace(/[.,\s]+$/, "")}, ${NO_TEXT_GUARD}`;
+    }
+    function stripNoTextGuard(text) {
+      return String(text || "").replace(/,?\s*no on-screen text, no subtitles(, no watermark)?\.?/i, "").trim();
+    }
+
     function copyScenePrompt(index, btnElement) {
       const proj = getActiveProject();
       const scene = proj.storyboard[index];
-      const text = scene?.visualPrompt || "";
+      const text = withNoTextGuard(scene?.visualPrompt);
       if (!text) return;
       copyTextValue(text, btnElement);
       if (!scene.copied) {
@@ -3457,7 +3468,7 @@ ${proj.script}`;
       if (scenes.length === 0) return;
 
       const combined = scenes.map(s =>
-        `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${s.visualPrompt}\nDIALOG: ${s.dialogue}`
+        `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${withNoTextGuard(s.visualPrompt)}\nDIALOG: ${s.dialogue}`
       ).join("\n\n");
 
       copyTextValue(combined);
@@ -3491,7 +3502,7 @@ ${proj.script}`;
       (proj.storyboard || []).forEach(s => {
         lines.push("");
         lines.push(`[SCENE 0${s.sceneNumber} | ${s.duration}]`);
-        lines.push(`Prompt Visual (Inggris): ${s.visualPrompt}`);
+        lines.push(`Prompt Visual (Inggris): ${withNoTextGuard(s.visualPrompt)}`);
         lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
         lines.push(`Teks Layar: ${s.onScreenText}`);
         lines.push(`Catatan Kamera: ${s.cameraNotes}`);
@@ -3935,7 +3946,7 @@ ${proj.script}`;
 
     function buildFlowPrompt(proj, scene) {
       const flow = ensureFlowState(proj);
-      const visual = String(scene?.visualPrompt || "").trim().replace(/[.\s]+$/, "");
+      const visual = stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
       const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
       const parts = [];
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
