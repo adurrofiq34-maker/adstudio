@@ -15,6 +15,16 @@ try {
     await page.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `landing melebar di ${viewport.width}px`);
     assert.deepEqual(errors, [], `galat halaman di ${viewport.width}px`);
+    await page.locator('#galeri').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll('.gallery img')].every(img => img.complete && img.naturalWidth > 0));
+    const posters = await page.locator('.gallery img').evaluateAll(images => images.map(img => ({ width: img.clientWidth, height: img.clientHeight })));
+    assert.equal(posters.length, 3, 'tiga thumbnail demo tersedia');
+    assert.ok(posters.every(img => Math.abs(img.width / img.height - 0.8) < 0.01), 'thumbnail mempertahankan rasio 4:5');
+    assert.equal(await page.locator('.demo-label').count(), 3, 'setiap thumbnail ditandai sebagai demo');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    if (viewport.width === 375) await page.waitForFunction(() => document.getElementById('sticky-cta').getAttribute('aria-hidden') === 'true');
+    assert.equal(await page.locator('.hero-demo').getAttribute('href'), './studio/', 'tautan contoh menuju aplikasi');
+    if (viewport.width === 1440) assert.equal(await page.locator('.hero-copy').evaluate(el => getComputedStyle(el).animationName), 'none', 'reduced motion menonaktifkan animasi masuk');
     const links = await page.locator('[data-checkout]').evaluateAll(elements => elements.map(element => element.href));
     assert.ok(links.length > 0 && links.every(href => href === checkout), `tautan checkout di ${viewport.width}px`);
     for (let scene = 1; scene <= 4; scene++) {
