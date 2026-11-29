@@ -15,7 +15,9 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => imageDb && projects.length > 0);
-    await page.locator('#stepper-nav button', { hasText: 'Format' }).click();
+    const toggle = page.locator('#stepper-nav .stepper-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    await page.locator('#stepper-nav .stepper-chip', { hasText: 'Format' }).click();
     assert.equal(await page.locator('#step-3').isVisible(), true, `${width}px: tab Format tidak membuka langkah`);
 
     for (const step of [1, 2, 3, 4, 5, 6]) {

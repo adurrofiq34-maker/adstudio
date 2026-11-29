@@ -40,13 +40,20 @@ Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak 
 ## 3. Standar Desain Wajib (Impeccable, TasteSkill, UI/UX Pro Max & Gemini Frontend Design)
 
 ### A. Arah Kreatif & Palet Warna
-* **Estetika:** Meja kerja editorial hangat (kertas krem, tinta arang, stabilo lime). Terasa seperti alat kerja kreator premium, bukan template SaaS gratisan.
+* **Estetika (v3, gaya stiker):** Meja kerja kreator yang berani dan rapi: kertas krem, garis tinta arang tebal, bayangan padat seperti stiker, stabilo lime. Acuan visual ada di `mockups/xstudio-visual-system.pen` (frame 11 sampai 16) dan `mockups/v3/`.
 * **Warna Wajib:**
   * Latar utama: `#F7F5EE` (krem kertas hangat)
   * Kartu / permukaan: `#FDFCF8` (putih tulang bertint krem)
   * Latar redup / sekunder: `#ECE8DC`
   * Tinta utama: `#181815` (JANGAN gunakan hitam murni `#000000` atau putih murni `#FFFFFF`)
-  * Aksen tunggal: `#D3F94F` (stabilo lime, maksimal 10% luas layar)
+  * Aksen utama: `#D3F94F` (stabilo lime) untuk tombol aksi utama, langkah/tab aktif, dan status selesai (misalnya prompt sudah disalin). Latar halaman tetap krem, jangan dijadikan lime.
+  * Pastel ilustrasi: langit `#BFE3F2` dan persik `#F6D3C4`, hanya untuk kotak pose kosong, ikon, dan status API. Bukan untuk teks atau tombol.
+* **Fondasi v3:**
+  * Kartu, tombol, dan kolom isian memakai garis tinta `2px solid #181815`.
+  * Bayangan padat tanpa blur: kartu `5px 5px 0 #181815`, tombol utama `4px`, tombol kecil `2px` sampai `3px`. Kolom isian tanpa bayangan; saat fokus memakai bayangan lime bergaris tinta.
+  * Sudut: kartu 16 sampai 20px, tombol dan isian 12px, pil 999px.
+  * Satu tombol lime per layar. Aksi pembuat (misalnya Buat Karakter) memakai tombol tinta.
+  * Komponen bersama ada di blok CSS "Sistem visual v3" di `studio/index.html`. Pakai kelas yang sudah ada (`chip-btn`, `format-card`, `pose-card`, `stepper-chip`, `step-actions`) sebelum membuat gaya baru.
 * **Signature Visual Element:** Storyboard di Langkah 5 WAJIB mempertahankan tampilan **Lembar Naskah Film** (nomor scene raksasa `01`–`04` + strip perforasi film vertikal), bukan grid kartu identik yang berulang.
 
 ### B. Tipografi & Copywriting
@@ -56,9 +63,10 @@ Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak 
 * **Copywriting Jujur:** Bahasa Indonesia lisan kreator yang konkret. Dilarang memakai kata klise AI (*revolusioner, canggih, seamless, elevate, tak tertandingi*) dan dilarang memakai tanda em dash (`—`).
 
 ### C. Tata Letak, Aksesibilitas & Gerakan
-* **Larangan Visual:** Dilarang memakai gradien warna, teks bergradien, glassmorphism berlebihan, `border-left` tebal pada kartu, kotak ikon bulat di atas judul, maupun emoji sebagai ikon (gunakan SVG tipis atau teks).
-* **Mobile-First & Thumb-Friendly:** Target sentuh minimal `44x44px` (`48px` untuk tombol utama). Pertahankan bilah navigasi melayang di bawah layar (`#mobile-sticky-bar`) pada viewport `< 768px`.
-* **Gerakan (Motion):** Hanya animasikan `transform` dan `opacity` dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)` berdurasi `180ms–220ms`. Hormati `prefers-reduced-motion`.
+* **Larangan Visual:** Dilarang memakai gradien warna, teks bergradien, glassmorphism, bayangan blur lembut, `border-left` tebal pada kartu, kotak ikon bulat di atas judul, maupun emoji sebagai ikon (gunakan SVG tipis atau teks).
+* **Mobile-First & Thumb-Friendly:** Target sentuh minimal `44x44px` (`52px` untuk tombol utama di bilah bawah). Pertahankan bilah navigasi melayang di bawah layar (`#mobile-sticky-bar`) pada viewport `< 768px`. Di HP, stepper tampil sebagai bilah kemajuan yang bisa dibuka, header memakai tombol ikon, dan Langkah 5 menampilkan satu adegan per layar lewat tombol 01 sampai 04.
+* **Desktop:** Bilah Kembali/Lanjut (`.step-actions`) menempel di bawah layar. Stepper berupa chip bernomor; di bawah 1180px hanya chip aktif yang berlabel.
+* **Gerakan (Motion):** Hanya animasikan `transform` dan `opacity` dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)` berdurasi `180ms–220ms`. Efek tekan tombol stiker: geser `translate` sambil bayangan berubah seketika (bayangan tidak dianimasikan). Hormati `prefers-reduced-motion`.
 
 ## 4. Checklist Sebelum Rilis ke Pembeli
 Setiap kali Codex menyelesaikan fitur baru, pastikan 4 hal ini terpenuhi:

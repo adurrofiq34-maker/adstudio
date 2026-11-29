@@ -90,31 +90,6 @@
       }
     }
 
-    /* Lembar Naskah Film (Film Strip Storyboard) */
-    .film-strip-container {
-      border-top: 2px solid #181815;
-      border-bottom: 2px solid #181815;
-      position: relative;
-    }
-
-    .film-sprocket-col {
-      background-image: radial-gradient(#181815 2px, transparent 2.5px);
-      background-size: 14px 24px;
-      background-position: center top;
-    }
-    .film-scene { display: grid; grid-template-columns: 22px minmax(0, 1fr); min-width: 0; }
-    .film-scene-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-    .film-scene-number { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; padding: 14px 18px; background: var(--bg-muted); border-bottom: 1px solid var(--text-ink); }
-    .film-scene-number strong { font-family: 'Fraunces', serif; font-size: 50px; line-height: 1; letter-spacing: -0.04em; }
-    .film-scene-content { min-width: 0; padding: 18px; }
-    @media (min-width: 768px) {
-      .film-scene { grid-template-columns: 28px minmax(0, 1fr); }
-      .film-scene-body { grid-template-columns: 220px minmax(0, 1fr); }
-      .film-scene-number { min-height: 230px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 22px 24px; border-bottom: 0; border-right: 1px solid var(--text-ink); }
-      .film-scene-number strong { font-size: 76px; }
-      .film-scene-content { padding: 24px 30px; }
-    }
-
     /* Stabilo Lime Marker Effect */
     .lime-highlight {
       background-color: #D3F94F;
@@ -144,51 +119,204 @@
       scrollbar-width: none;
     }
 
-    /* Ruang aman bawah untuk sticky bar di HP */
-    @media (max-width: 767px) {
-      body {
-        padding-bottom: 84px;
-      }
-    }
 
-    /* Sistem visual adstudio: kertas hangat, tinta arang, satu aksen lime. */
-    .studio-shell {
-      width: 100%;
-      min-height: 100vh;
-      margin: 0;
-      background: var(--bg-paper);
+    /* =====================================================================
+       Sistem visual v3 "gaya stiker": garis tinta 2px, bayangan padat tanpa
+       blur, sudut membulat, stabilo lime untuk aksi utama dan status selesai,
+       pastel langit dan persik hanya untuk ilustrasi.
+       ===================================================================== */
+    :root {
+      --ink: #181815;
+      --lime-soft: #EEFBC2;
+      --sky: #BFE3F2;
+      --blush: #F6D3C4;
+      --line-strong: #BDB6A4;
+      --sh-lg: 5px 5px 0 #181815;
+      --sh-md: 4px 4px 0 #181815;
+      --sh-sm: 2px 2px 0 #181815;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --gutter: clamp(16px, 3vw, 40px);
     }
-    .studio-workspace { min-width: 0; min-height: 100vh; background: var(--bg-paper); display: flex; flex-direction: column; }
-    .studio-workspace > header { position: relative; background: var(--bg-card); border-bottom: 1.5px solid var(--text-ink); backdrop-filter: none; }
-    .studio-workspace > header > div:first-child { max-width: none; padding: 18px clamp(18px, 3vw, 40px); }
-    .studio-workspace > header .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
-    .studio-workspace > header button { border-radius: 12px; border-width: 1.5px; white-space: normal; text-align: center; }
-    .studio-workspace > header button span { white-space: normal; overflow-wrap: normal; }
-    .studio-workspace > header #stepper-scroll-container { background: var(--bg-muted); border-top: 1px solid var(--border-warm); }
-    .studio-workspace > header #stepper-nav { max-width: none; padding: 8px clamp(18px, 3vw, 40px); }
-    .studio-workspace > header #stepper-nav .bg-limeAccent { background-color: var(--accent-lime); }
-    .studio-workspace > main { max-width: 1480px; padding: 38px clamp(18px, 3vw, 40px) 64px; }
-    .studio-workspace > footer { margin-top: auto; background: var(--bg-card); border-top: 1.5px solid var(--text-ink); }
-    .studio-workspace > footer > div { max-width: none; }
+    .studio-shell { width: 100%; min-height: 100vh; margin: 0; background: var(--bg-paper); }
+    .studio-workspace { min-width: 0; min-height: 100vh; background: var(--bg-paper); display: flex; flex-direction: column; overflow-x: clip; }
+    .studio-workspace > main { max-width: 1480px; width: 100%; padding: 32px var(--gutter) 56px; }
     .studio-workspace h1, .studio-workspace h2, .studio-workspace h3 { overflow-wrap: break-word; }
     .studio-workspace p, .studio-workspace label, .studio-workspace button { overflow-wrap: break-word; }
-    .studio-workspace .rounded-card { border-radius: 18px; }
-    .studio-workspace button.rounded-full, .studio-workspace a.rounded-full { border-radius: 12px; }
-    .studio-workspace input:not([type="radio"]):not([type="file"]),
-    .studio-workspace textarea, .studio-workspace select { border-color: #AAA79E; border-radius: 12px; }
-    .studio-workspace input:focus-visible, .studio-workspace textarea:focus-visible, .studio-workspace select:focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
-    #step-1 > div > div:first-child { padding: 6px 0; }
-    #step-1 > div > div:first-child > div { background: var(--bg-muted); }
-    #step-1 > div > div:last-child { border: 1.5px solid var(--text-ink); box-shadow: none; }
-    #formats-container > button { border: 1.5px solid var(--border-warm); border-radius: 18px; box-shadow: none; background: var(--bg-card); }
-    #formats-container > button:hover { transform: translateY(-2px); }
-    #step-4 textarea, #step-5 textarea { background: var(--bg-card); }
-    #storyboard-film-sheet { border: 1.5px solid var(--text-ink); border-radius: 16px; box-shadow: none; }
+    .studio-workspace .step-section h1 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+
+    /* Header */
+    .app-header { position: relative; z-index: 30; background: var(--bg-paper); border-bottom: 2px solid var(--ink); }
+    .app-header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gutter); }
+    .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .app-logo { width: 36px; height: 36px; flex-shrink: 0; }
+    .app-brand-name { font-weight: 700; font-size: 20px; letter-spacing: -0.03em; }
+    .app-project-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 260px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 14px; font-weight: 700; }
+    .app-project-pill #active-project-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .app-api-pill, .app-ghost, .app-new { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .app-api-pill { border: 2px solid var(--ink); border-radius: 999px; background: var(--blush); font-size: 13px; }
+    .app-api-pill[data-state="saved"] { background: var(--sky); }
+    .app-api-pill[data-state="ok"] { background: var(--accent-lime); }
+    .app-ghost { border: 2px solid transparent; border-radius: 12px; }
+    .app-ghost:hover { border-color: var(--ink); background: var(--bg-card); }
+    .app-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--accent-lime); font-size: 12px; line-height: 1; }
+    .app-new { border: 2px solid var(--ink); border-radius: 12px; background: var(--ink); color: var(--bg-paper); }
+    .app-new svg { color: var(--accent-lime); }
+    .app-new:hover { opacity: 0.9; }
+
+    /* Stepper: chip di desktop, bilah kemajuan di HP */
+    .app-stepper { padding: 14px var(--gutter) 16px; border-top: 2px solid var(--ink); background: var(--bg-paper); }
+    .stepper-toggle { display: none; }
+    .stepper-list { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .stepper-item { flex: 0 0 auto; }
+    .stepper-link { flex: 1 1 auto; min-width: 12px; height: 2px; background: var(--ink); }
+    .stepper-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 5px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .stepper-chip[data-state="active"] { background: var(--accent-lime); box-shadow: 3px 3px 0 var(--ink); }
+    .stepper-chip[data-state="todo"] { background: var(--bg-paper); border-color: var(--line-strong); color: var(--text-muted); font-weight: 600; }
+    .stepper-chip[data-state="todo"]:hover { border-color: var(--ink); color: var(--ink); }
+    .stepper-dot { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 13px; font-weight: 700; color: var(--ink); }
+    .stepper-chip[data-state="done"] .stepper-dot { background: var(--ink); color: var(--accent-lime); }
+    .stepper-chip[data-state="todo"] .stepper-dot { background: var(--bg-muted); border-color: var(--line-strong); color: var(--text-muted); }
+    @media (min-width: 768px) and (max-width: 1180px) {
+      .stepper-chip:not([data-state="active"]) { padding: 0 5px; }
+      .stepper-chip:not([data-state="active"]) > span:not(.stepper-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    }
+
+    /* Kartu */
+    .studio-workspace main .rounded-card { border: 2px solid var(--ink); border-radius: 20px; }
+    .studio-workspace main .rounded-card.bg-paperCard { box-shadow: var(--sh-lg); }
+    .studio-workspace main .rounded-card .rounded-card { box-shadow: none; }
+    [role="dialog"] .rounded-card { border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+
+    /* Kolom isian */
+    body input:not([type="radio"]):not([type="file"]):not([type="checkbox"]),
+    body textarea:not([hidden]), body select:not([hidden]) { border: 2px solid var(--ink); border-radius: 12px; background-color: var(--bg-card); }
+    body input:not([type="radio"]):not([type="file"]):not([type="checkbox"]):focus-visible,
+    body textarea:not([hidden]):focus-visible, body select:not([hidden]):focus-visible { outline: none; border-color: var(--ink); box-shadow: 4px 4px 0 var(--accent-lime), 4px 4px 0 2px var(--ink); }
+
+    /* Tombol */
+    body button.rounded-full, body a.rounded-full, body label.rounded-full { border-radius: 12px; }
+    body button.bg-limeAccent, body a.bg-limeAccent { border: 2px solid var(--ink); background: var(--accent-lime); box-shadow: var(--sh-md); font-weight: 700; }
+    body button.bg-limeAccent:hover, body a.bg-limeAccent:hover { background: var(--accent-lime); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+    body button.bg-limeAccent:active, body a.bg-limeAccent:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    body button.bg-ink { border: 2px solid var(--ink); }
+    .studio-workspace main button.border-ink:not(.bg-limeAccent):not(.bg-ink),
+    .studio-workspace main label.border-ink:not(.bg-limeAccent), .studio-workspace main a.border-ink:not(.bg-limeAccent) { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: 3px 3px 0 var(--ink); }
+    .studio-workspace main button.border-borderWarm { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: var(--sh-sm); }
+    .studio-workspace main button.border-ink:not(.bg-limeAccent):not(.bg-ink):hover,
+    .studio-workspace main button.border-borderWarm:hover { transform: translate(-1px, -1px); background-color: var(--bg-card); }
+    .studio-workspace main button.border-ink:not(.bg-limeAccent):not(.bg-ink):active,
+    .studio-workspace main button.border-borderWarm:active { transform: translate(2px, 2px); box-shadow: none; }
+    .chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); box-shadow: var(--sh-sm); font-size: 14px; font-weight: 700; }
+    .chip-btn:hover { transform: translate(-1px, -1px); }
+    .chip-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    /* Langkah 2: tab mode dan kartu pose */
+    .mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
+    .mode-tabs label { position: relative; justify-content: center; text-align: center; padding: 6px 8px; border: 2px solid transparent; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--text-muted); }
+    .mode-tabs label:has(input:checked) { background: var(--accent-lime); border-color: var(--ink); color: var(--ink); }
+    .mode-tabs label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .mode-tabs input { position: absolute; opacity: 0; pointer-events: none; }
+    #character-poses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 1180px) { #character-poses-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .pose-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); }
+    .pose-frame { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; overflow: hidden; border-bottom: 2px solid var(--ink); background: var(--bg-muted); }
+    .pose-tone-1 .pose-frame { background: var(--sky); }
+    .pose-tone-2 .pose-frame { background: var(--blush); }
+    .pose-tone-3 .pose-frame { background: var(--lime-soft); }
+    .pose-sticker { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 9px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; }
+    .pose-empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
+    .pose-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 10px 12px; }
+    .pose-meta > .truncate { white-space: normal; overflow: visible; line-height: 1.35; }
+    .pose-frame p { display: none; }
+    .pose-download { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--accent-lime); font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .pose-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-top: 2px solid var(--ink); }
+
+    /* Langkah 3: kartu format */
+    #formats-container { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    @media (min-width: 768px) { #formats-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+    .format-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 128px; padding: 20px 22px; text-align: left; border: 2px solid var(--ink); border-radius: 20px; background: var(--bg-card); }
+    .format-card:hover { transform: translate(-2px, -2px); box-shadow: var(--sh-md); }
+    .format-card[data-selected="true"] { background: var(--lime-soft); box-shadow: var(--sh-lg); }
+    .format-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; }
+    .format-badge { padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; transform: rotate(3deg); }
+    .format-radio { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
+
+    /* Langkah 5: ringkasan, pemilih adegan, lembar naskah film */
+    .story-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .story-summary:empty { display: none; }
+    .story-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
+    .story-stat strong { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .story-stat span { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
+    .scene-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .scene-tab { min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; }
+    .scene-tab[data-copied="true"] { background: var(--accent-lime); }
+    .scene-tab[data-active="true"] { background: var(--ink); color: var(--accent-lime); box-shadow: 3px 3px 0 var(--accent-lime); }
+    .film-sheet { display: flex; flex-direction: column; gap: 22px; }
+    .film-empty { padding: 32px; text-align: center; border: 2px dashed var(--ink); border-radius: 18px; color: var(--text-muted); }
+    .film-scene { display: grid; grid-template-columns: 22px minmax(0, 1fr); min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 18px; background: var(--bg-card); box-shadow: var(--sh-md); }
+    .film-sprocket-col { background-color: var(--ink); background-image: radial-gradient(circle, var(--bg-paper) 4px, transparent 4.5px); background-size: 22px 22px; background-repeat: repeat-y; background-position: center 6px; }
+    .film-scene-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+    .film-scene-number { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; padding: 12px 16px; background: var(--bg-muted); border-bottom: 2px solid var(--ink); }
+    .film-scene.is-copied .film-scene-number { background: var(--accent-lime); }
+    .film-scene-number strong { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; }
+    .film-time { padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .film-scene-content { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 16px; }
+    .film-prompt { display: flex; flex-direction: column; gap: 10px; }
+    .film-prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .film-label-strong { font-size: 15px; font-weight: 700; }
+    .film-scene.is-copied .chip-btn { background: var(--accent-lime); }
+    .film-details { display: grid; gap: 16px; }
+    .film-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .film-dialog p { font-family: 'Fraunces', serif; font-size: 17px; line-height: 1.45; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .film-side { display: flex; flex-direction: column; gap: 14px; }
+    .film-onscreen { display: inline-block; max-width: 100%; padding: 7px 12px; border-radius: 10px; background: var(--ink); color: var(--accent-lime); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .film-camera { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
     #storyboard-film-sheet textarea { overflow-wrap: anywhere; }
     #storyboard-film-sheet textarea, #prod-benefit, #prod-audience { field-sizing: content; min-height: 72px; resize: vertical; }
-    #storyboard-film-sheet p { overflow-wrap: anywhere; }
-    #mobile-sticky-bar { background: var(--bg-card); border-top: 1.5px solid var(--text-ink); backdrop-filter: none; }
-    #mobile-sticky-bar button { border-radius: 12px; white-space: normal; line-height: 1.2; }
+    @media (min-width: 640px) { .film-details { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+    @media (min-width: 768px) {
+      .film-scene { grid-template-columns: 30px minmax(0, 1fr); border-radius: 20px; box-shadow: var(--sh-lg); }
+      .film-sprocket-col { background-image: radial-gradient(circle, var(--bg-paper) 5px, transparent 5.5px); background-size: 30px 26px; }
+      .film-scene-body { grid-template-columns: 200px minmax(0, 1fr); }
+      .film-scene-number { min-height: 240px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 22px 24px; border-bottom: 0; border-right: 2px solid var(--ink); }
+      .film-scene-number strong { font-size: 92px; }
+      .film-scene-content { padding: 22px 26px; }
+    }
+
+    /* Bilah aksi desktop yang menempel di bawah */
+    .step-actions { position: sticky; bottom: 0; z-index: 20; gap: 16px; margin-top: 32px !important; padding: 16px 0; isolation: isolate; }
+    .step-actions::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: var(--bg-card); border-top: 2px solid var(--ink); }
+    .step-actions-note { order: 1; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .step-actions > button:last-child { order: 2; }
+    @media (max-width: 959px) { .step-actions-note { display: none; } }
+    @media (min-width: 768px) { .studio-workspace > main { padding-bottom: 0; } }
+
+    /* Footer */
+    .app-footer { margin-top: auto; border-top: 2px solid var(--ink); background: var(--bg-muted); }
+    .app-footer > div { max-width: none; padding-left: var(--gutter); padding-right: var(--gutter); }
+    .footer-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 14px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 4px; }
+    .footer-link:hover { color: var(--ink); }
+    .footer-link-strong { color: var(--ink); font-weight: 700; }
+
+    /* Bilah bawah HP */
+    #mobile-sticky-bar { background: var(--bg-card); border-top: 2px solid var(--ink); padding: 12px 16px max(14px, env(safe-area-inset-bottom)); }
+    #mobile-sticky-bar button { white-space: normal; line-height: 1.2; }
+    #mobile-next-btn { min-height: 52px; min-width: 0; border-radius: 12px; }
+    .mobile-prev { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); box-shadow: 3px 3px 0 var(--ink); }
+    .mobile-prev:active { transform: translate(2px, 2px); box-shadow: none; }
+    .mobile-prev.hidden { display: none; }
+
+    /* Modal dan laci memakai komponen yang sama */
+    [role="dialog"] button.border-ink:not(.bg-limeAccent):not(.bg-ink),
+    [role="dialog"] button.border-borderWarm, [role="dialog"] label.border-ink { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: var(--sh-sm); }
+    [role="dialog"] button.border-ink:not(.bg-limeAccent):not(.bg-ink):active,
+    [role="dialog"] button.border-borderWarm:active { transform: translate(2px, 2px); box-shadow: none; }
+    .drawer-panel { border-left: 2px solid var(--ink); }
+    .flow-name-field { border: 2px solid var(--ink); background: var(--bg-card); }
+    .flow-name-field:focus-within { box-shadow: 4px 4px 0 var(--accent-lime), 4px 4px 0 2px var(--ink); }
+    body .flow-name-field input#flow-char-name { border: 0; background: transparent; box-shadow: none; }
+
     /* Langkah 6: meja kerja Google Flow */
     .studio-workspace input.flow-check, .studio-workspace input.flow-check-sm { border-color: var(--text-ink); }
     .studio-workspace input.flow-check { border-radius: 8px; }
@@ -203,10 +331,11 @@
     .flow-check:focus-visible, .flow-check-sm:focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
     .flow-step.is-done { background: var(--bg-muted); }
     .flow-scene { border-color: var(--border-warm); }
-    .flow-scene.is-next { border: 1.5px solid var(--text-ink); }
+    .flow-scene.is-next { border: 2px solid var(--text-ink); box-shadow: var(--sh-md); }
     .flow-scene.is-done { background: var(--bg-muted); }
     .flow-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-warm); background: var(--bg-muted); font-size: 11px; font-weight: 700; }
     .flow-chip-done { background: var(--accent-lime); border-color: var(--text-ink); }
+    .flow-chip { border: 2px solid var(--text-ink); }
     .flow-schema { margin: 0; padding: 10px; border-radius: 14px; background: var(--text-ink); color: #ECE8DC; display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
     .flow-schema-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .flow-schema-single { grid-template-columns: 1fr; }
@@ -219,29 +348,43 @@
     details > summary::-webkit-details-marker { display: none; }
     #flow-scenes .flow-scene { scroll-margin-top: 16px; }
 
-    @media (max-width: 1050px) {
-      .studio-workspace > header > div:first-child { flex-wrap: wrap; }
+    @media (max-width: 1023px) {
+      .app-project-pill { display: none; }
+      .header-actions { gap: 6px; }
+      .app-api-pill, .app-ghost, .app-new { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; }
+      .app-ghost { border-color: var(--ink); background: var(--bg-card); }
+      .app-api-text, .app-ghost-label { display: none; }
+      .app-count { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; border: 2px solid var(--bg-paper); }
     }
     @media (max-width: 767px) {
-      body { background: var(--bg-paper); }
-      .studio-workspace { min-height: 100vh; }
-      .studio-workspace > header > div:first-child { padding: 14px 16px 12px; gap: 12px; }
-      .studio-workspace > header > div:first-child > div:first-child { width: 100%; }
-      .studio-workspace > header .header-actions { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-      .studio-workspace > header .header-actions > button { width: 100%; min-width: 0; min-height: 48px; padding: 5px 4px; font-size: 11px; line-height: 1.2; }
-      .studio-workspace > header #api-status { font-size: 10px; }
-      .studio-workspace > header #stepper-nav { padding: 8px 16px; }
-      .studio-workspace > header #stepper-nav button { border-radius: 10px; }
-      .studio-workspace > main { padding: 22px 16px 112px; }
-      #step-1 > div > div:first-child { padding: 0; }
+      body { padding-bottom: 96px; }
+      .studio-workspace > main { padding: 18px 16px 112px; }
+      .app-header-row { padding: 8px 16px; gap: 8px; }
+      .app-stepper { padding: 10px 16px 12px; }
+      .stepper-toggle { display: block; width: 100%; min-height: 44px; text-align: left; }
+      .stepper-toggle-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+      .stepper-toggle-name { font-size: 15px; font-weight: 700; }
+      .stepper-toggle-pos { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+      .stepper-toggle-chevron { transition: transform 200ms var(--ease); }
+      #stepper-nav.is-open .stepper-toggle-chevron { transform: rotate(180deg); }
+      .stepper-bar { display: block; height: 14px; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
+      .stepper-bar > span { display: block; height: 100%; background: var(--accent-lime); border-right: 2px solid var(--ink); }
+      .stepper-list { display: none; }
+      #stepper-nav.is-open .stepper-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+      #stepper-nav.is-open .stepper-link { display: none; }
+      #stepper-nav.is-open .stepper-chip { width: 100%; }
+      .story-summary { display: none; }
+      .film-scene:not(.is-active) { display: none; }
+      #storyboard-film-sheet textarea { min-height: 144px; }
       #step-1 h1 { font-size: clamp(30px, 8vw, 39px); line-height: 1.08; }
-      #storyboard-film-sheet article textarea { min-height: 144px; }
-      #storyboard-film-sheet article button { max-width: 100%; }
-      #mobile-sticky-bar { padding: 9px 12px max(9px, env(safe-area-inset-bottom)); }
-      #mobile-next-btn { min-width: 0; }
     }
+    @media (max-width: 379px) {
+      .app-brand-name { display: none; }
+    }
+    .scene-tabs { display: none; }
+    @media (max-width: 767px) { .scene-tabs { display: grid; } }
     @media (prefers-reduced-motion: reduce) {
-      #formats-container > button { transition: none; }
+      .format-card, .stepper-toggle-chevron { transition: none; }
       .flow-check, .flow-check::after, .flow-check-sm::after, .flow-chevron { transition: none; }
     }
   </style>
@@ -255,44 +398,42 @@
     <div class="studio-workspace">
 
   <!-- Header & Navigasi Meja Kerja -->
-  <header class="border-b border-borderWarm bg-paper/95 backdrop-blur-sm sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-        <img src="../favicon.svg" width="42" height="42" class="w-[42px] h-[42px] shrink-0" alt="" aria-hidden="true">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2.5">
-            <span class="font-sans font-bold text-xl sm:text-2xl tracking-tight truncate">adstudio</span>
-            <span class="hidden sm:inline-block text-xs text-inkMuted truncate max-w-[200px]" id="active-project-label">
-              Proyek: Scripta
-            </span>
-          </div>
-          <span class="text-xs text-inkMuted block truncate">Meja kerja iklan video</span>
-        </div>
+  <header class="app-header">
+    <div class="app-header-row">
+      <div class="app-brand">
+        <img src="../favicon.svg" width="36" height="36" class="app-logo" alt="" aria-hidden="true">
+        <span class="app-brand-name">adstudio</span>
+        <button type="button" onclick="toggleProjectsDrawer()" class="app-project-pill btn-transition" aria-label="Ganti proyek aktif">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span id="active-project-label">Scripta</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
       </div>
 
-      <div class="header-actions flex items-center justify-between sm:justify-start gap-2 shrink-0 w-full sm:w-auto">
-        <button type="button" onclick="openApiSettings()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex flex-col items-start justify-center leading-tight" aria-haspopup="dialog" aria-controls="api-settings-modal">
-          <span class="sm:hidden">API</span><span class="hidden sm:inline">Pengaturan API</span>
-          <span id="api-status" class="text-[10px] font-medium text-inkMuted">Belum diatur</span>
+      <div class="header-actions">
+        <button type="button" id="api-pill" data-state="none" onclick="openApiSettings()" class="app-api-pill btn-transition" aria-haspopup="dialog" aria-controls="api-settings-modal" aria-label="Pengaturan API">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+          <span class="app-api-text">API: <span id="api-status">Belum diatur</span></span>
         </button>
-        <button type="button" onclick="openApiGuide()" class="min-h-[44px] px-3 sm:px-4 py-2 rounded-full border border-borderWarm bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
-          <span class="sm:hidden">Panduan</span><span class="hidden sm:inline">Panduan API Key</span>
+        <button type="button" onclick="openApiGuide()" class="app-ghost btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <span class="app-ghost-label">Panduan</span>
         </button>
-        <button type="button" onclick="toggleProjectsDrawer()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full border border-ink bg-paperCard text-xs sm:text-sm font-semibold hover:bg-paperMuted btn-transition flex items-center justify-center gap-1.5" aria-label="Buka proyek tersimpan">
-          <svg class="hidden sm:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span class="hidden sm:inline">Proyek (<span id="project-count">1</span>)</span><span class="sm:hidden">Proyek <span id="project-count-mobile">1</span></span>
+        <button type="button" onclick="toggleProjectsDrawer()" class="app-ghost btn-transition" aria-label="Buka proyek tersimpan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
+          <span class="app-ghost-label">Tersimpan</span>
+          <span class="app-count" aria-hidden="true"><span id="project-count">1</span><span id="project-count-mobile" hidden>1</span></span>
         </button>
-        <button type="button" onclick="createNewProject()" class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-full bg-ink text-paperCard text-xs sm:text-sm font-semibold hover:opacity-90 btn-transition" aria-label="Buat proyek baru">
-          <span class="hidden sm:inline">+ Baru</span><span class="sm:hidden">Baru</span>
+        <button type="button" onclick="createNewProject()" class="app-new btn-transition" aria-label="Buat proyek baru">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span class="app-ghost-label">Proyek baru</span>
         </button>
       </div>
     </div>
 
-    <!-- Progress Bar 6 Langkah (Auto-scroll di HP, grid rapi di Desktop) -->
-    <nav aria-label="Tahapan produksi video" id="stepper-scroll-container" class="bg-paperMuted/80 border-t border-borderWarm overflow-x-auto no-scrollbar scroll-smooth">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center md:justify-between gap-1.5 w-max md:w-full" id="stepper-nav">
+    <!-- Kemajuan 6 langkah: chip di desktop, bilah kemajuan di HP -->
+    <nav aria-label="Tahapan produksi video" id="stepper-scroll-container" class="app-stepper">
+      <div id="stepper-nav">
         <!-- Diisi oleh JS -->
       </div>
     </nav>
@@ -418,7 +559,7 @@
           <h2 class="text-xl font-bold">Ciri fisik dan latar</h2>
           <fieldset class="border-b border-borderWarm pb-4">
             <legend class="text-sm font-semibold mb-2">Cara menyiapkan gambar karakter</legend>
-            <div class="flex flex-col sm:flex-row gap-2">
+            <div class="mode-tabs">
               <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="gemini" onchange="setCharacterMode('gemini')" checked> Buat dengan Gemini</label>
               <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="manual" onchange="setCharacterMode('manual')"> Unggah Karakter Manual</label>
             </div>
@@ -509,7 +650,7 @@
           </div>
 
           <div id="generate-character-wrap" class="pt-2">
-            <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[50px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+            <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -584,7 +725,8 @@
       </div>
 
       <!-- Navigasi Bawah Langkah 2 (Desktop) -->
-      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
         <button type="button" onclick="goToStep(1)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Produk
         </button>
@@ -613,7 +755,8 @@
       </div>
 
       <!-- Navigasi Bawah Langkah 3 (Desktop) -->
-      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
         <button type="button" onclick="goToStep(2)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Karakter
         </button>
@@ -641,7 +784,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5">
-            <button type="button" id="btn-write-script" onclick="generateScript(false)" class="w-full min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
+            <button type="button" id="btn-write-script" onclick="generateScript(false)" class="w-full min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -705,7 +848,8 @@
       </div>
 
       <!-- Navigasi Bawah Langkah 4 (Desktop) -->
-      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
         <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Format
         </button>
@@ -743,12 +887,15 @@
       </div>
 
       <!-- Lembar Naskah Film (Signature Visual Element: Nomor scene besar + garis vertikal strip film) -->
-      <div id="storyboard-film-sheet" class="film-strip-container bg-paperCard my-4 rounded-sm overflow-hidden">
+      <div id="storyboard-summary" class="story-summary" aria-live="polite"></div>
+      <div id="storyboard-scene-tabs" class="scene-tabs md:hidden" role="group" aria-label="Pilih adegan"></div>
+      <div id="storyboard-film-sheet" class="film-sheet">
         <!-- Diisi oleh JS -->
       </div>
 
       <!-- Navigasi Bawah Langkah 5 (Desktop) -->
-      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
         <button type="button" onclick="goToStep(4)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Naskah
         </button>
@@ -840,7 +987,7 @@
                       <div class="space-y-1.5">
                         <label for="flow-char-name" class="text-xs font-bold text-inkMuted block">Nama karakter di Flow</label>
                         <div class="flex gap-2 items-stretch">
-                          <div class="flex-1 min-w-0 flex items-center border rounded-xl bg-paper px-3" style="border-color:#AAA79E">
+                          <div class="flow-name-field flex-1 min-w-0 flex items-center rounded-xl px-3">
                             <span class="text-inkMuted font-semibold" aria-hidden="true">@</span>
                             <input id="flow-char-name" type="text" inputmode="text" autocomplete="off" spellcheck="false"
                               class="flex-1 min-w-0 min-h-[44px] bg-transparent border-0 px-1 text-base font-semibold focus:outline-none"
@@ -988,7 +1135,8 @@
       </div>
 
       <!-- Navigasi Bawah Langkah 6 (Desktop) -->
-      <div class="hidden md:flex items-center justify-between pt-4 border-t border-borderWarm">
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
         <button type="button" onclick="goToStep(5)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Storyboard
         </button>
@@ -1000,11 +1148,11 @@
 
   </main>
 
-  <footer class="border-t border-borderWarm bg-paperMuted/60">
+  <footer class="app-footer">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
-        <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="min-h-[44px] px-4 py-2 rounded-full border border-ink bg-paperCard text-sm font-semibold hover:bg-paperMuted btn-transition inline-flex items-center">Butuh bantuan?</a>
-        <button type="button" onclick="copySupportEmail(this)" class="min-h-[44px] px-4 py-2 rounded-full border border-borderWarm bg-paperCard text-sm font-semibold hover:bg-paperMuted btn-transition">Salin alamat email</button>
+        <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="footer-link footer-link-strong">Butuh bantuan?</a>
+        <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.3.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
@@ -1070,9 +1218,9 @@
   </div>
 
   <!-- Bilah Navigasi Melayang Bawah (Khusus Mode HP / Layar Kecil < 768px) -->
-  <div id="mobile-sticky-bar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paperCard/95 backdrop-blur-sm border-t border-borderWarm px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(24,24,21,0.06)]">
-    <button type="button" id="mobile-prev-btn" onclick="handleMobilePrev()" class="min-h-[48px] px-4 py-2.5 rounded-full border border-ink bg-paperCard text-ink text-sm font-semibold hover:bg-paperMuted btn-transition shrink-0">
-      Kembali
+  <div id="mobile-sticky-bar" class="md:hidden fixed bottom-0 inset-x-0 z-30 flex items-center justify-between gap-3">
+    <button type="button" id="mobile-prev-btn" onclick="handleMobilePrev()" class="mobile-prev btn-transition" aria-label="Kembali ke langkah sebelumnya">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
     </button>
     <button type="button" id="mobile-next-btn" onclick="handleMobileNext()" class="flex-1 min-h-[48px] px-5 py-2.5 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
       <span id="mobile-next-label">Lanjut ke Karakter</span>
@@ -1086,7 +1234,7 @@
   <!-- Drawer Daftar Proyek Tersimpan -->
   <div id="projects-drawer" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <div class="fixed inset-0 bg-ink/30" onclick="toggleProjectsDrawer()"></div>
-    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-paperCard border-l border-borderWarm p-6 flex flex-col justify-between overflow-y-auto shadow-xl">
+    <div class="drawer-panel fixed inset-y-0 right-0 max-w-md w-full bg-paperCard p-6 flex flex-col justify-between overflow-y-auto">
       <div class="space-y-5">
         <div class="flex items-center justify-between border-b border-borderWarm pb-4">
           <h2 id="drawer-title" class="text-2xl font-bold">Proyek Tersimpan</h2>
@@ -1652,7 +1800,12 @@
     function updateApiStatus() {
       const anyKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       const tested = (apiSettings.deepseek && testedProviders.deepseek) || (apiSettings.gemini && testedProviders.gemini);
-      document.getElementById("api-status").textContent = tested ? "API terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
+      document.getElementById("api-status").textContent = tested ? "Terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
+      const pill = document.getElementById("api-pill");
+      if (pill) {
+        pill.dataset.state = tested ? "ok" : anyKey ? "saved" : "none";
+        pill.setAttribute("aria-label", `Pengaturan API, status: ${tested ? "terhubung" : anyKey ? "kunci tersimpan" : "belum diatur"}`);
+      }
     }
 
     function openApiSettings() {
@@ -1798,29 +1951,43 @@
     // =========================================================================
     function renderStepper() {
       const nav = document.getElementById("stepper-nav");
-      nav.innerHTML = STEPS.map((step, idx) => {
-        const isActive = step.num === currentStep;
-        const isPassed = step.num < currentStep;
-        return `
-          <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})"
-            class="min-h-[44px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 btn-transition shrink-0
-            ${isActive ? 'bg-limeAccent text-ink border border-ink shadow-xs' : isPassed ? 'bg-paperCard text-ink border border-borderWarm' : 'text-inkMuted hover:text-ink'}">
-            <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold ${isActive ? 'bg-ink text-paperCard' : isPassed ? 'bg-ink/10 text-ink' : 'bg-paperMuted text-inkMuted'}">
-              ${step.num}
-            </span>
-            <span>${step.label}</span>
-          </button>
-          ${idx < STEPS.length - 1 ? '<span class="text-borderWarm select-none" aria-hidden="true">/</span>' : ''}
-        `;
-      }).join("");
-
-      // Otomatis gulir pill aktif ke tengah layar di HP
-      const activePill = document.getElementById(`step-pill-${currentStep}`);
-      if (activePill && activePill.scrollIntoView) {
-        activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
+      const activeStep = STEPS.find(step => step.num === currentStep) || STEPS[0];
+      const checkIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      const open = nav.classList.contains("is-open");
+      nav.innerHTML = `
+        <button type="button" class="stepper-toggle" aria-expanded="${open}" aria-controls="stepper-list" onclick="toggleStepperList()">
+          <span class="stepper-toggle-row">
+            <span class="stepper-toggle-name">${activeStep.label}</span>
+            <span class="stepper-toggle-pos">${currentStep} dari ${STEPS.length}</span>
+            <svg class="stepper-toggle-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+          <span class="stepper-bar" aria-hidden="true"><span style="width: ${(currentStep / STEPS.length) * 100}%"></span></span>
+          <span class="sr-only">Buka daftar langkah</span>
+        </button>
+        <ol class="stepper-list" id="stepper-list">
+          ${STEPS.map((step, idx) => {
+            const state = step.num === currentStep ? "active" : step.num < currentStep ? "done" : "todo";
+            return `
+              ${idx > 0 ? '<li class="stepper-link" aria-hidden="true"></li>' : ''}
+              <li class="stepper-item">
+                <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})" class="stepper-chip btn-transition" data-state="${state}" ${state === "active" ? 'aria-current="step"' : ''}>
+                  <span class="stepper-dot">${state === "done" ? checkIcon : step.num}</span>
+                  <span>${step.label}</span>
+                  ${state === "done" ? '<span class="sr-only">(selesai)</span>' : ''}
+                </button>
+              </li>`;
+          }).join("")}
+        </ol>`;
 
       updateMobileStickyBar();
+    }
+
+    function toggleStepperList(force) {
+      const nav = document.getElementById("stepper-nav");
+      const open = typeof force === "boolean" ? force : !nav.classList.contains("is-open");
+      nav.classList.toggle("is-open", open);
+      const toggle = nav.querySelector(".stepper-toggle");
+      if (toggle) toggle.setAttribute("aria-expanded", String(open));
     }
 
     function updateMobileStickyBar() {
@@ -1884,6 +2051,7 @@
 
     function goToStep(stepNum) {
       currentStep = stepNum;
+      document.getElementById("stepper-nav")?.classList.remove("is-open");
       document.querySelectorAll(".step-section").forEach(sec => {
         sec.classList.add("hidden");
         sec.classList.remove("step-animate");
@@ -1942,7 +2110,7 @@
       document.getElementById("project-count-mobile").textContent = projects.length;
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
-        activeLabel.textContent = `Proyek: ${proj.product.name || "Baru"}`;
+        activeLabel.textContent = proj.product.name || "Proyek baru";
       }
     }
 
@@ -1961,7 +2129,7 @@
       };
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
-        activeLabel.textContent = `Proyek: ${proj.product.name || "Baru"}`;
+        activeLabel.textContent = proj.product.name || "Proyek baru";
       }
       saveToStorage();
     }
@@ -2125,27 +2293,28 @@
       grid.innerHTML = POSE_DEFINITIONS.map((pose, index) => {
         const existing = images.find(img => img.id === pose.id);
         return `
-          <div class="border border-borderWarm rounded-xl bg-paper overflow-hidden flex flex-col">
-            <div class="aspect-[3/4] bg-paperMuted relative flex items-center justify-center overflow-hidden">
+          <div class="pose-card pose-tone-${index + 1}">
+            <div class="pose-frame">
+              <span class="pose-sticker" aria-hidden="true">0${index + 1}</span>
               ${existing && existing.dataUrl
                 ? `<img src="${existing.dataUrl}" alt="${pose.label}" class="w-full h-full object-cover">`
                 : `<div class="p-4 text-center space-y-2">
-                    <div class="w-10 h-10 rounded-full border border-borderWarm mx-auto flex items-center justify-center text-inkMuted text-xs font-mono">0${index + 1}</div>
-                    <p class="text-xs text-inkMuted">${pose.label.replace(/^0\d\.\s/, "")}</p>
+                    <div class="pose-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></div>
+                    <p class="text-sm font-semibold text-ink">${pose.label.replace(/^0\d\.\s/, "")}</p>
                    </div>`
               }
             </div>
-            <div class="p-2.5 flex items-center justify-between gap-2 bg-paperCard border-t border-borderWarm">
+            <div class="pose-meta">
               <span class="text-xs font-semibold truncate">${pose.label}</span>
               ${existing && existing.dataUrl
                 ? `<button type="button" onclick="downloadSingleImage('${existing.dataUrl}', 'karakter-${pose.id}.png')"
-                    class="min-h-[34px] px-2.5 py-1 rounded-full bg-paperMuted hover:bg-limeAccent text-[11px] font-semibold shrink-0 transition">
+                    class="pose-download btn-transition">
                     Unduh
                    </button>`
-                : `<span class="text-[11px] text-inkMuted">Siap</span>`
+                : `<span class="text-xs text-inkMuted">Belum ada</span>`
               }
             </div>
-            ${proj.character.mode === "manual" ? `<div class="p-2.5 border-t border-borderWarm flex flex-wrap items-center gap-2">
+            ${proj.character.mode === "manual" ? `<div class="pose-manual">
               <label for="manual-pose-${index}" class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center">${existing ? "Ganti foto" : "Unggah foto"}</label>
               <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadManualPose(event, '${pose.id}')">
               ${existing ? `<button type="button" onclick="removeManualPose('${pose.id}')" class="min-h-[44px] px-2 text-xs text-inkMuted underline">Hapus foto</button>` : ""}
@@ -2506,15 +2675,12 @@
         const isSelected = proj.formatId === mode.id;
         return `
           <button type="button" onclick="selectFormat('${mode.id}')"
-            class="${mode.span} text-left p-5 rounded-card border transition btn-transition flex flex-col justify-between min-h-[118px]
-            ${isSelected
-              ? 'bg-paperCard border-2 border-ink shadow-sm'
-              : 'bg-paperCard/70 border-borderWarm hover:bg-paperCard hover:border-ink/50'}">
+            class="format-card btn-transition" data-selected="${isSelected}" aria-pressed="${isSelected}">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="font-mono text-xs text-inkMuted">0${idx + 1}</span>
+              <span class="format-num">0${idx + 1}</span>
               ${isSelected
-                ? `<span class="text-xs font-bold px-3 py-0.5 rounded-full bg-limeAccent text-ink border border-ink">Terpilih</span>`
-                : `<span class="w-4 h-4 rounded-full border border-borderWarm"></span>`
+                ? `<span class="format-badge">Terpilih</span>`
+                : `<span class="format-radio" aria-hidden="true"></span>`
               }
             </div>
             <div>
@@ -2713,72 +2879,94 @@ ${proj.script}`;
       }
     }
 
+    let activeSceneMobile = 0;
+
+    function renderStoryboardSummary() {
+      const proj = getActiveProject();
+      const scenes = proj.storyboard || [];
+      const summary = document.getElementById("storyboard-summary");
+      const tabs = document.getElementById("storyboard-scene-tabs");
+      if (!summary || !tabs) return;
+      if (scenes.length === 0) {
+        summary.innerHTML = "";
+        tabs.innerHTML = "";
+        return;
+      }
+      const copied = scenes.filter(scene => scene.copied).length;
+      const stats = [
+        [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
+        ["30 detik", "Total durasi video"],
+        ["9:16", "Rasio vertikal Reels dan TikTok"],
+        [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
+      ];
+      summary.innerHTML = stats.map(([value, label]) => `
+        <div class="story-stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
+      if (activeSceneMobile >= scenes.length) activeSceneMobile = 0;
+      tabs.innerHTML = scenes.map((scene, index) => `
+        <button type="button" class="scene-tab btn-transition" data-active="${index === activeSceneMobile}" data-copied="${Boolean(scene.copied)}"
+          aria-pressed="${index === activeSceneMobile}" aria-label="Adegan ${index + 1}${scene.copied ? ", prompt sudah disalin" : ""}" onclick="showMobileScene(${index})">0${index + 1}</button>`).join("");
+    }
+
+    function showMobileScene(index) {
+      activeSceneMobile = index;
+      document.querySelectorAll("#storyboard-film-sheet .film-scene").forEach((el, i) => el.classList.toggle("is-active", i === index));
+      renderStoryboardSummary();
+    }
+
     function renderStoryboard() {
       const proj = getActiveProject();
       const container = document.getElementById("storyboard-film-sheet");
       const scenes = proj.storyboard || [];
 
       if (scenes.length === 0) {
-        container.innerHTML = `<div class="p-8 text-center text-inkMuted">Belum ada scene. Klik "Susun Ulang Scene" di atas.</div>`;
+        container.innerHTML = `<div class="film-empty">Belum ada scene. Klik "Susun ulang scene" di atas.</div>`;
+        renderStoryboardSummary();
         return;
       }
+      if (activeSceneMobile >= scenes.length) activeSceneMobile = 0;
 
-      // Desain Signature: Lembar Naskah Film (Nomor scene raksasa + strip film vertikal + tanpa kartu identik berulang)
+      // Desain signature: lembar naskah film (nomor scene raksasa + strip perforasi vertikal)
       container.innerHTML = scenes.map((scene, index) => `
-        <article class="film-scene ${index < scenes.length - 1 ? 'border-b border-ink' : ''}">
-          <div class="film-sprocket-col border-r border-borderWarm" aria-hidden="true"></div>
+        <article class="film-scene ${index === activeSceneMobile ? 'is-active' : ''} ${scene.copied ? 'is-copied' : ''}" aria-label="Adegan ${index + 1}">
+          <div class="film-sprocket-col" aria-hidden="true"></div>
           <div class="film-scene-body">
             <div class="film-scene-number">
               <strong>0${index + 1}</strong>
-              <div class="text-right md:text-left">
-                <span class="text-sm font-semibold block text-ink">${escapeHtml(scene.duration)}</span>
-                <span class="text-xs text-inkMuted block">Rasio 9:16</span>
-              </div>
+              <span class="film-time">${escapeHtml(scene.duration)}</span>
             </div>
 
-          <div class="film-scene-content space-y-5">
-            
-            <!-- Prompt Visual Bahasa Inggris -->
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-sm font-bold text-ink">Prompt visual untuk Google Flow</span>
-                <button type="button" onclick="copyScenePrompt(${index}, this)"
-                  class="min-h-[44px] px-4 py-2 rounded-full bg-limeAccent text-ink border border-ink text-xs font-bold hover:bg-limeHover btn-transition">
-                  Salin prompt
-                </button>
-              </div>
-              <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
-                aria-label="Prompt visual scene ${index + 1}"
-                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed focus:border-ink">${escapeHtml(scene.visualPrompt)}</textarea>
-            </div>
-
-            <!-- Baris Bawah: Dialog Indonesia + Teks Layar + Catatan Kamera -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
-              <div class="sm:col-span-7 space-y-1">
-                <span class="text-xs font-bold text-inkMuted block">Dialog atau narasi (Bahasa Indonesia)</span>
-                <p class="text-base text-ink bg-paper/70 p-3 rounded-xl border border-borderWarm/70 leading-relaxed">
-                  "${escapeHtml(scene.dialogue)}"
-                </p>
+            <div class="film-scene-content">
+              <div class="film-prompt">
+                <div class="film-prompt-head">
+                  <span class="film-label-strong">Prompt visual untuk Google Flow</span>
+                  <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn btn-transition">${scene.copied ? "Salin lagi" : "Salin prompt"}</button>
+                </div>
+                <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
+                  aria-label="Prompt visual scene ${index + 1}"
+                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
               </div>
 
-              <div class="sm:col-span-5 space-y-3">
-                <div>
-                  <span class="text-xs font-bold text-inkMuted block mb-1">Teks di layar</span>
-                  <div class="inline-block px-3 py-1.5 rounded-lg bg-paperMuted text-sm font-semibold text-ink">
-                    ${escapeHtml(scene.onScreenText)}
+              <div class="film-details">
+                <div class="film-dialog">
+                  <span class="film-label">Dialog atau narasi</span>
+                  <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
+                </div>
+                <div class="film-side">
+                  <div>
+                    <span class="film-label">Teks di layar</span>
+                    <span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>
+                  </div>
+                  <div>
+                    <span class="film-label">Catatan kamera dan suasana</span>
+                    <p class="film-camera">${escapeHtml(scene.cameraNotes)}</p>
                   </div>
                 </div>
-                <div>
-                  <span class="text-xs font-bold text-inkMuted block mb-0.5">Catatan kamera dan suasana</span>
-                  <p class="text-xs text-inkMuted leading-relaxed">${escapeHtml(scene.cameraNotes)}</p>
-                </div>
               </div>
             </div>
-
-          </div>
           </div>
         </article>
       `).join("");
+      renderStoryboardSummary();
     }
 
     function updateSceneField(index, field, value) {
@@ -2791,8 +2979,17 @@ ${proj.script}`;
 
     function copyScenePrompt(index, btnElement) {
       const proj = getActiveProject();
-      const text = proj.storyboard[index]?.visualPrompt || "";
+      const scene = proj.storyboard[index];
+      const text = scene?.visualPrompt || "";
+      if (!text) return;
       copyTextValue(text, btnElement);
+      if (!scene.copied) {
+        scene.copied = true;
+        saveToStorage();
+      }
+      btnElement?.closest(".film-scene")?.classList.add("is-copied");
+      setTimeout(() => { if (btnElement && btnElement.textContent === "Salin prompt") btnElement.textContent = "Salin lagi"; }, 1700);
+      renderStoryboardSummary();
     }
 
     function copyAllPrompts() {
