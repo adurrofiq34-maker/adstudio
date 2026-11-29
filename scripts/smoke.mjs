@@ -73,12 +73,12 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
   // Bantuan, privasi, versi
-  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.4.0');
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.5.0');
   await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
   const mailto = await page.evaluate(() => buildSupportMailto());
   const mailBody = decodeURIComponent(mailto);
   assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
-  assert.ok(mailBody.includes('Versi aplikasi: 1.4.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.5.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
   assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -86,9 +86,9 @@ try {
   assert.equal(await page.locator('#whats-new-dot').isVisible(), true, 'penanda versi baru tampil sebelum dibaca');
   await page.locator('#whats-new-link').click();
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
-  assert.equal(await page.locator('#whats-new-modal li').count(), 5, 'daftar pembaruan tampil');
+  assert.equal(await page.locator('#whats-new-modal li').count(), 3, 'daftar pembaruan tampil');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
-  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.4.0', 'versi yang dilihat tersimpan');
+  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.5.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#whats-new-modal').isHidden(), true, 'Escape menutup catatan pembaruan');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'whats-new-link', 'fokus kembali ke tautan pembaruan');
@@ -182,7 +182,7 @@ try {
   assert.equal(invalidBodyMessage, await page.evaluate(() => API_MESSAGES.badOutput), 'respons JSON rusak memakai pesan yang sama');
   await page.unroute('https://api.deepseek.com/chat/completions');
 
-  // v1.4: foto produk, preset karakter, 14 format, durasi 15 detik, gambar scene
+  // v1.4: foto produk, preset karakter, 18 format, durasi 15 detik, gambar scene
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; goToStep(1); });
   assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 3, '3 slot foto produk');
   await page.locator('#product-photo-0').setInputFiles({ name: 'produk.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
@@ -196,8 +196,8 @@ try {
   assert.ok((await page.locator('#character-sheet-text').inputValue()).includes('Hijab instan warna krem'), 'preset memperbarui character sheet');
 
   await page.evaluate(() => goToStep(3));
-  assert.equal(await page.locator('#formats-container .format-card').count(), 14, '14 format konten');
-  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '14', 'nomor format dua digit');
+  assert.equal(await page.locator('#formats-container .format-card').count(), 18, '18 format konten');
+  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '18', 'nomor format dua digit');
   await page.locator('.duration-card', { hasText: '15 detik' }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 2, 'durasi 15 detik = 2 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));

@@ -1,6 +1,6 @@
 # Panduan pembeli Studio Video Realistis
 
-Versi 1.4.0, 29 November 2026
+Versi 1.5.0, 29 November 2026
 
 Panduan ini menemanimu dari pertama membuka aplikasi sampai empat klip video siap digabung untuk TikTok, Instagram Reels, atau Shopee Video. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
 
@@ -57,11 +57,11 @@ Di bagian **Penyedia untuk naskah dan storyboard** kamu bisa memilih **Otomatis*
 
 ## 4. Enam langkah di aplikasi
 
-**Langkah 1, Produk.** Isi nama produk, harga, target pembeli, dan satu kalimat masalah yang diselesaikan produkmu. Keempat isian ini yang menentukan sudut cerita naskah. Kamu juga bisa mengunggah sampai tiga **foto produk** (opsional). Foto ini dipakai sebagai acuan kemasan di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller. Kalau ingin melihat contoh yang sudah jadi, klik **Muat contoh Scripta**. Setelah selesai, klik **Lanjut ke Karakter**.
+**Langkah 1, Produk.** Isi nama produk, harga, target pembeli, dan satu kalimat masalah yang diselesaikan produkmu. Keempat isian ini yang menentukan sudut cerita naskah. Kamu juga bisa mengunggah sampai tiga **foto produk** (opsional). Foto ini dipakai sebagai acuan kemasan di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller. Di bawahnya ada **Product Sheet** (opsional): satu kalimat ciri fisik produk, seperti bentuk kemasan, warna, ukuran, dan tulisan di label, yang dikunci di semua adegan. Tulis sendiri, atau klik **Isi dari foto produk** agar Gemini membacanya dari foto. Kalau ingin melihat contoh yang sudah jadi, klik **Muat contoh Scripta**. Setelah selesai, klik **Lanjut ke Karakter**.
 
 **Langkah 2, Karakter.** Pilih cara menyiapkan gambar: **Buat dengan Gemini** atau **Unggah Karakter Manual**. Supaya cepat, klik salah satu **preset** (misalnya Mahasiswi berhijab atau Pekerja kantoran) untuk mengisi kolom secara otomatis. Atur jenis kelamin, rentang usia, gaya pembawaan, ciri wajah, pakaian, dan latar. Lalu klik **Buat Karakter (4 Variasi)**. Hasilnya empat pose dari orang yang sama plus Character Sheet berbahasa Inggris yang otomatis disisipkan ke setiap prompt adegan. Kalau karakternya akan dipakai di proyek lain, klik **Simpan ke Perpustakaan**.
 
-**Langkah 3, Format.** Pilih durasi dulu: **15 detik** (2 adegan, hemat kredit Flow) atau **30 detik** (4 adegan). Lalu pilih satu dari empat belas pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, komedi ringan, review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, atau coba langsung. Semua format disiapkan untuk video vertikal 9:16.
+**Langkah 3, Format.** Pilih durasi dulu: **15 detik** (2 adegan, hemat kredit Flow) atau **30 detik** (4 adegan). Lalu pilih satu dari delapan belas pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, komedi ringan, review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, coba langsung, demo produk, review tempat, iklan studio, atau balas komentar. Semua format disiapkan untuk video vertikal 9:16.
 
 **Langkah 4, Naskah.** Klik **Tulis Naskah** untuk membuat naskah sesuai durasi yang dipilih, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya pas. Setelah puas, klik **Pecah ke Storyboard**.
 

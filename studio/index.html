@@ -577,6 +577,19 @@
               <div id="product-photos-grid" class="product-photos"></div>
             </fieldset>
 
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-end justify-between gap-2.5">
+                <label for="prod-sheet" class="block text-sm font-semibold">Product Sheet (opsional)</label>
+                <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
+                  Isi dari foto produk
+                </button>
+              </div>
+              <p class="text-xs text-inkMuted">Ciri fisik produk yang dikunci di semua adegan: bentuk kemasan, warna, ukuran, dan tulisan di label. Boleh ditulis sendiri dalam bahasa Indonesia, atau klik Isi dari foto produk (butuh foto produk dan Gemini API Key).</p>
+              <textarea id="prod-sheet" rows="3"
+                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-sm font-mono leading-relaxed focus:border-ink transition"
+                placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
+            </div>
+
             <!-- Tombol Desktop -->
             <div class="hidden md:flex pt-3 items-center justify-end">
               <button type="submit" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
@@ -1193,7 +1206,7 @@
         <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="footer-link footer-link-strong">Butuh bantuan?</a>
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.4.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.5.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted">Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -1245,15 +1258,13 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.4.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.5.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
-        <li>Unggah sampai 3 foto produk di Langkah 1. Foto ini dipakai sebagai acuan kemasan di gambar scene dan di Google Flow.</li>
-        <li>Gambar scene per adegan di Langkah 5: buat dengan Gemini, atau salin prompt lalu unggah hasil dari aplikasi Gemini.</li>
-        <li>Enam format baru: review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, dan coba langsung.</li>
-        <li>Pilih durasi 15 detik (2 adegan) atau 30 detik (4 adegan) di Langkah 3.</li>
-        <li>Preset ciri karakter di Langkah 2 untuk mengisi formulir lebih cepat.</li>
+        <li>Product Sheet di Langkah 1: satu kalimat ciri fisik produk yang dikunci di semua adegan. Tulis sendiri, atau klik Isi dari foto produk agar Gemini membacanya dari foto.</li>
+        <li>Empat format baru di Langkah 3: demo produk, review tempat, iklan studio, dan balas komentar. Totalnya sekarang 18 format.</li>
+        <li>Prompt visual untuk Google Flow kini selalu meminta video tanpa tulisan, tanpa subtitle, dan tanpa watermark. Teks di layar tetap kamu tempel sendiri di CapCut.</li>
       </ul>
     </div>
   </div>
@@ -1415,7 +1426,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.5.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -1540,6 +1551,34 @@
         desc: "Karakter mencoba atau memakai produk lalu menunjukkan hasilnya",
         span: "md:col-span-5",
         direction: "try-on style, the character tries or wears the product on camera and shows the result from several angles"
+      },
+      {
+        id: "product-demo",
+        title: "Demo produk",
+        desc: "Tunjukkan cara pakai langkah demi langkah sampai hasilnya terlihat",
+        span: "md:col-span-6",
+        direction: "step-by-step product demonstration, clear close shots of the hands using the product, each step easy to follow, ending on the visible result"
+      },
+      {
+        id: "place-review",
+        title: "Review tempat",
+        desc: "Ulas kafe, toko, atau properti. Tulis nama tempat di kolom nama produk",
+        span: "md:col-span-6",
+        direction: "place review style, the character walks through the location and shows its atmosphere, interior details, and best spots, the place itself is the product"
+      },
+      {
+        id: "studio-commercial",
+        title: "Iklan studio",
+        desc: "Latar polos dan cahaya studio, produk jadi pusat perhatian",
+        span: "md:col-span-7",
+        direction: "clean studio commercial, seamless plain backdrop, soft professional studio lighting, the product is the hero of every frame, polished premium look"
+      },
+      {
+        id: "reply-comment",
+        title: "Balas komentar",
+        desc: "Karakter menjawab pertanyaan penonton sambil menunjukkan produk",
+        span: "md:col-span-5",
+        direction: "reply-to-comment video style, the character reacts to a viewer question and answers it casually while showing the product, leave empty space at the top of the frame for a comment bubble added later in editing"
       }
     ];
 
@@ -1640,7 +1679,8 @@
           benefit: "Menulis naskah konten video dan carousel dari Blueprint pribadi, tanpa buntu ide",
           price: "Rp 39.000 per bulan",
           audience: "Kreator pemula Indonesia yang mau konsisten posting tapi sering buntu ide dan naskah",
-          problem: "Kreator sering menatap layar kosong berjam-jam karena tidak tahu mau posting apa"
+          problem: "Kreator sering menatap layar kosong berjam-jam karena tidak tahu mau posting apa",
+          sheet: "A mobile writing app shown on a modern smartphone: clean cream-colored interface, dark charcoal text blocks, one lime green action button, held naturally in one hand"
         },
         character: {
           gender: "Perempuan",
@@ -2245,6 +2285,7 @@
       document.getElementById("prod-price").value = proj.product.price || "";
       document.getElementById("prod-audience").value = proj.product.audience || "";
       document.getElementById("prod-problem").value = proj.product.problem || "";
+      document.getElementById("prod-sheet").value = proj.product.sheet || "";
 
       // Langkah 2
       document.getElementById("char-gender").value = proj.character.gender || "Perempuan";
@@ -2295,7 +2336,8 @@
         benefit: document.getElementById("prod-benefit").value.trim(),
         price: document.getElementById("prod-price").value.trim(),
         audience: document.getElementById("prod-audience").value.trim(),
-        problem: document.getElementById("prod-problem").value.trim()
+        problem: document.getElementById("prod-problem").value.trim(),
+        sheet: document.getElementById("prod-sheet").value.trim()
       };
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
@@ -2305,7 +2347,7 @@
     }
 
     // Auto-save saat mengetik di langkah 1
-    ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"].forEach(id => {
+    ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet"].forEach(id => {
       document.getElementById(id).addEventListener("input", syncProductFromInputs);
     });
 
@@ -2320,7 +2362,7 @@
 
     function clearProductForm() {
       const proj = getActiveProject();
-      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "" };
+      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "" };
       loadActiveProjectIntoUI();
       saveToStorage();
       showToast("Formulir produk dikosongkan.");
@@ -2383,6 +2425,48 @@
       proj.productImages = next;
       saveToStorage();
       renderProductPhotos();
+    }
+
+    function productSheetOf(proj) {
+      return String(proj?.product?.sheet || "").trim().replace(/[.\s]+$/, "");
+    }
+
+    // Gemini membaca foto produk lalu menulis Product Sheet bahasa Inggris
+    async function describeProductFromPhotos() {
+      const proj = getActiveProject();
+      const photos = (proj.productImages || []).filter(img => img.dataUrl);
+      if (!photos.length) { showToast("Unggah minimal satu foto produk dulu, lalu klik lagi."); return; }
+      if (!apiSettings.gemini) { showToast("Fitur ini butuh Gemini API Key. Tulis ciri produk sendiri, atau atur kunci di Pengaturan API."); return; }
+      const btn = document.getElementById("btn-describe-product");
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Membaca foto...";
+      const parts = [{ text: `Describe the physical product in these photos for an AI video prompt, so it looks identical in every scene.
+Write ONE English sentence of 25 to 45 words covering: product type, packaging shape and material, main colors, approximate size, and any brand name or label text exactly as printed.
+Describe only what is visible. Do not mention people, background, price, or benefits. No marketing words. Reply with the sentence only.${proj.product.name ? `\nThe product name given by the seller: ${proj.product.name}.` : ""}` }];
+      photos.slice(0, 3).forEach(img => {
+        const inline = dataUrlToInlineData(img.dataUrl);
+        if (inline) parts.push({ inlineData: inline });
+      });
+      try {
+        const result = await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
+          body: JSON.stringify({ contents: [{ role: "user", parts }] })
+        });
+        const text = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim().replace(/^["']|["']$/g, "");
+        if (!text) throw { detail: "invalid-json" };
+        proj.product.sheet = text;
+        document.getElementById("prod-sheet").value = text;
+        saveToStorage();
+        showToast("Product Sheet terisi. Periksa lagi dan rapikan bila ada yang kurang tepat.");
+      } catch (err) {
+        console.error("Gagal membaca foto produk:", err);
+        showToast(apiErrorMessage(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
     }
 
     // =========================================================================
@@ -3042,7 +3126,7 @@ Aturan ketat:
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
 
       try {
         const generatedText = await requestText(systemPrompt, userQuery);
@@ -3093,6 +3177,7 @@ ${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda 
       const duration = durationFor(proj);
       const count = duration.scenes;
       const hasProductPhoto = (proj.productImages || []).some(img => img.dataUrl);
+      const productSheet = productSheetOf(proj);
 
       if (!proj.script.trim()) {
         showToast("Isi naskah terlebih dahulu, lalu susun storyboard.");
@@ -3110,7 +3195,7 @@ ${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda 
       const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
-1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Selalu awali atau sertakan deskripsi karakter persis seperti Character Sheet yang diberikan, lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16".${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Selalu awali atau sertakan deskripsi karakter persis seperti Character Sheet yang diberikan, lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16".${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).`;
@@ -3118,7 +3203,7 @@ Aturan wajib:
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
 Produk: ${proj.product.name}
-Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
+${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
 Naskah lengkap:
 ${proj.script}`;
 
@@ -3308,6 +3393,7 @@ ${proj.script}`;
         : `Character: ${proj.character.sheet}.`);
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
+      if (productSheetOf(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual}.`);
       lines.push("Natural candid lighting, realistic skin texture, no text, no subtitles, no watermark.");
       return lines.join(" ");
@@ -3493,6 +3579,7 @@ ${proj.script}`;
         "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
         proj.character.sheet,
         "",
+        ...(productSheetOf(proj) ? ["--- PRODUCT SHEET (CIRI FISIK PRODUK) ---", productSheetOf(proj), ""] : []),
         "--- NASKAH LENGKAP (BAHASA INDONESIA) ---",
         proj.script,
         "",
@@ -3584,7 +3671,7 @@ ${proj.script}`;
       if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
           !raw.product || typeof raw.product !== "object" || Array.isArray(raw.product) ||
           !Array.isArray(raw.storyboard)) throw new Error("Proyek tidak valid");
-      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem"]
+      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem", "sheet"]
         .map(field => [field, safeBackupText(raw.product[field])]));
       const storyboard = raw.storyboard.slice(0, 4).map((scene, index) => {
         if (!scene || typeof scene !== "object" || Array.isArray(scene)) throw new Error("Scene tidak valid");
@@ -3952,6 +4039,7 @@ ${proj.script}`;
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
       if ((proj.productImages || []).some(img => img.dataUrl)) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
+      if (productSheetOf(proj)) prompt += ` Product details: ${productSheetOf(proj)}.`;
       if (dialogue) prompt += ` The character speaks to the camera in natural Indonesian, saying: "${dialogue}"`;
       prompt += " No on-screen text, no subtitles.";
       return prompt;
