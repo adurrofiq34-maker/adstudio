@@ -1003,6 +1003,10 @@
           <p id="storyboard-intro" class="text-inkMuted text-base max-w-[65ch] mt-1.5">
             Empat adegan membentuk naskah 30 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
+          <div id="storyboard-stale-note" role="status" class="hidden mt-3 max-w-[65ch] p-3.5 rounded-xl border-2 border-ink bg-paperCard text-sm text-ink flex flex-col sm:flex-row sm:items-center gap-3">
+            <p id="storyboard-stale-text" class="flex-1"></p>
+            <button type="button" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition shrink-0">Susun ulang scene</button>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -1799,9 +1803,11 @@
     // =========================================================================
     // DATA DEFAULT (CONTOH PRODUK SCRIPTA)
     // =========================================================================
+    const SCRIPTA_DEFAULT_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
+
     function createDefaultScriptaProject() {
-      const defaultSheet = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
-      
+      const defaultSheet = SCRIPTA_DEFAULT_SHEET;
+
       return {
         id: "proj_" + Date.now(),
         updatedAt: new Date().toISOString(),
@@ -1826,6 +1832,7 @@
           images: [] // Array berisi { id, label, dataUrl }
         },
         formatId: "ugc-review",
+        storyboardSheet: defaultSheet,
         script: `Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.\n\nSemenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri. Nggak perlu pusing mulai dari nol lagi.\n\nHarganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian. Kalau kamu juga sering buntu ide konten, coba komen kata "SCRIPTA" di bawah atau langsung cek link di bio ya!`,
         storyboard: [
           {
@@ -2668,6 +2675,8 @@
         void target.offsetWidth;
         target.classList.add("step-animate");
       }
+      if (stepNum === 5 || stepNum === 6) syncStoryboardCharacter(getActiveProject());
+      if (stepNum === 5) renderStoryboard();
       if (stepNum === 6) renderFlowWorkbench();
       renderStepper();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3623,6 +3632,7 @@ ${proj.script}`;
             cameraNotes: s.cameraNotes
           }));
           ensureFlowState(proj).scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
+          markStoryboardFresh(proj);
           saveToStorage();
           renderStoryboard();
           showToast(`Storyboard ${count} scene siap digunakan.`);
@@ -3644,6 +3654,7 @@ ${proj.script}`;
             onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
             cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
           }));
+          markStoryboardFresh(proj);
           saveToStorage();
           showToast("Belum ada API Key. Storyboard contoh disusun dari naskahmu; buka Pengaturan API untuk hasil AI.");
         } else {
@@ -3703,6 +3714,8 @@ ${proj.script}`;
           : `${wanted.scenes === 2 ? "Dua" : "Empat"} adegan membentuk naskah ${wanted.label} dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
       }
 
+      renderStoryboardStaleNote(proj);
+
       if (scenes.length === 0) {
         container.innerHTML = `<div class="film-empty">Belum ada scene. Klik "Susun ulang scene" di atas.</div>`;
         renderStoryboardSummary();
@@ -3759,8 +3772,62 @@ ${proj.script}`;
       const proj = getActiveProject();
       if (proj.storyboard[index]) {
         proj.storyboard[index][field] = value;
+        const sheet = (proj.character.sheet || "").trim();
+        if (field === "visualPrompt" && sheet && value.includes(sheet) && (proj.storyboardStaleScenes || []).includes(index)) {
+          proj.storyboardStaleScenes = proj.storyboardStaleScenes.filter(i => i !== index);
+          renderStoryboardStaleNote(proj);
+        }
         saveToStorage();
       }
+    }
+
+    // Prompt scene selalu mengikuti Character Sheet aktif. storyboardSheet mencatat
+    // sheet yang tertulis di prompt scene; bila karakter diganti (preset, kolom
+    // manual, perpustakaan), teks sheet lama ditukar dengan sheet aktif tanpa
+    // memanggil AI ulang, jadi aksi adegan dan suntingan manual tetap utuh.
+    function syncStoryboardCharacter(proj) {
+      const scenes = proj?.storyboard || [];
+      const current = (proj?.character?.sheet || "").trim();
+      if (!scenes.length || !current) return;
+      let previous = (proj.storyboardSheet || "").trim();
+      if (!previous) {
+        // Proyek dari versi lama belum mencatat sheet storyboard.
+        previous = scenes.some(scene => (scene.visualPrompt || "").includes(SCRIPTA_DEFAULT_SHEET))
+          ? SCRIPTA_DEFAULT_SHEET
+          : current;
+      }
+      const stale = new Set(proj.storyboardStaleScenes || []);
+      scenes.forEach((scene, index) => {
+        const prompt = scene.visualPrompt || "";
+        if (previous !== current && prompt.includes(previous)) {
+          scene.visualPrompt = prompt.split(previous).join(current);
+        } else if (previous !== current && !prompt.includes(current)) {
+          stale.add(index);
+        }
+        if ((scene.visualPrompt || "").includes(current)) stale.delete(index);
+      });
+      const nextStale = [...stale].filter(index => index < scenes.length).sort((a, b) => a - b);
+      const changed = proj.storyboardSheet !== current || JSON.stringify(nextStale) !== JSON.stringify(proj.storyboardStaleScenes || []);
+      proj.storyboardSheet = current;
+      proj.storyboardStaleScenes = nextStale;
+      if (changed) saveToStorage();
+    }
+
+    function markStoryboardFresh(proj) {
+      proj.storyboardSheet = (proj.character.sheet || "").trim();
+      proj.storyboardStaleScenes = [];
+    }
+
+    function renderStoryboardStaleNote(proj) {
+      const note = document.getElementById("storyboard-stale-note");
+      if (!note) return;
+      const stale = (proj.storyboardStaleScenes || []).filter(index => index < (proj.storyboard || []).length);
+      note.classList.toggle("hidden", stale.length === 0);
+      if (!stale.length) return;
+      const names = stale.map(index => index + 1);
+      const list = names.length === 1 ? `${names[0]}` : `${names.slice(0, -1).join(", ")} dan ${names[names.length - 1]}`;
+      document.getElementById("storyboard-stale-text").textContent =
+        `Karakter sudah diganti, tapi prompt scene ${list} masih memakai deskripsi karakter lama. Klik Susun ulang scene, atau ganti bagian karakternya langsung di kotak prompt.`;
     }
 
     // -------------------------------------------------------------------------
@@ -4093,6 +4160,10 @@ ${proj.script}`;
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
         script: safeBackupText(raw.script),
         storyboard,
+        storyboardSheet: safeBackupText(raw.storyboardSheet),
+        storyboardStaleScenes: Array.isArray(raw.storyboardStaleScenes)
+          ? raw.storyboardStaleScenes.filter(index => Number.isInteger(index) && index >= 0 && index < storyboard.length)
+          : [],
         flow: raw.flow && typeof raw.flow === "object" && !Array.isArray(raw.flow) ? {
           charName: safeBackupText(raw.flow.charName),
           noCharMenu: raw.flow.noCharMenu === true,
