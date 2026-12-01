@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "guide": "node scripts/build-guide.mjs",
+    "guide": "node scripts/build-guide-v2.mjs",
+    "guide:shots": "node scripts/build.mjs && node scripts/capture-guide-shots.mjs",
     "zip": "node scripts/zip.mjs",
-    "test": "node scripts/smoke.mjs && node scripts/smoke-landing.mjs"
+    "test": "node scripts/smoke.mjs && node scripts/smoke-landing.mjs && node scripts/test-admin.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

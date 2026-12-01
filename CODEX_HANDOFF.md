@@ -72,12 +72,14 @@ Meja kerja Google Flow. Bagian A: persiapan sekali (unduh foto karakter termasuk
 | `static/` | | favicon.svg, apple-touch-icon.png, og-image.png |
 | `branding/` | | aset merek (ikon, lockup, pratinjau) |
 | `landing-page/` | | halaman jual statis + `_headers` sendiri, belum di-deploy |
-| `docs/panduan-pembeli.md` | 118 | sumber panduan PDF untuk pembeli |
+| `docs/panduan/panduan.html` + `docs/panduan/shots/` | | sumber panduan PDF 9 halaman (desain v3, tangkapan layar asli). `docs/panduan-pembeli.md` hanya arsip teks lama |
 | `scripts/build.mjs` | 9 | build `dist/`: Tailwind, salin `index.html`, `_headers`, `static/` |
 | `scripts/smoke.mjs` | 110 | uji utama: 375px, Langkah 1 sampai 6, IndexedDB, reload, backup, migrasi, bantuan, privasi, pengingat, timeout |
 | `scripts/flow-smoke.mjs` | 151 | uji Langkah 6: prompt `@karakter`, ZIP (CRC, tanggal, isi utuh), progres, mode tanpa menu Karakter, backup, 375px, desktop |
 | `scripts/visual-audit.mjs` | 47 | audit 320, 375, 390, 768, 1024, 1440px: tanpa melebar, tanpa teks terpotong |
-| `scripts/build-guide.mjs` | 215 | merender panduan pembeli menjadi PDF A4 |
+| `scripts/build-guide-v2.mjs` | | `npm run guide`: merender `docs/panduan/panduan.html` ke `dist-guide/panduan-adstudio.pdf`, cek versi, fonta, em dash, isi luber |
+| `scripts/capture-guide-shots.mjs` | | `npm run guide:shots`: build lalu ambil ulang tangkapan layar panduan |
+| `scripts/build-guide.mjs` | 215 | perender panduan lama (markdown), tidak dipakai lagi |
 | `scripts/generate-brand-assets.mjs` | 23 | membuat ulang favicon dan gambar OG |
 | `release/`, `dist/`, `dist-guide/`, `mockups/` | | hasil build, tidak masuk git |
 
@@ -150,7 +152,7 @@ Sistem lisensi atau kode aktivasi, login pembeli, webhook Scalev, backend, Supab
   1. `index.html`, `const APP_VERSION`
   2. `package.json`, `version`
   3. `package-lock.json`, dua kolom `version` (root dan `packages[""]`)
-  4. `docs/panduan-pembeli.md`, baris "Versi x.y.z, tanggal"
+  4. `docs/panduan/panduan.html`, atribut `data-versi` dan teks versi di sampul
   5. `scripts/smoke.mjs`, dua assertion teks versi
 
   `scripts/build-guide.mjs` sengaja menolak jalan kalau versi panduan berbeda dari `package.json`.
@@ -199,7 +201,7 @@ Kalau Codex berjalan di Windows langsung, cukup `npm run build`, `node scripts/s
 | Berkas | Untuk |
 |---|---|
 | `release/adstudio-v1.1.1.zip` (103.672 byte) | drag and drop ke Cloudflare Pages, proyek `adstudio` |
-| `dist-guide/panduan-studio-video-realistis.pdf` (5 halaman, 227 KB) | diunggah ke Scalev sebagai bonus pembelian |
+| `dist-guide/panduan-adstudio.pdf` (9 halaman, sekitar 2,2 MB) | menggantikan PDF lama di Scalev sebagai bonus pembelian |
 
 Keduanya belum diunggah. Pemilik yang mengunggah.
 
