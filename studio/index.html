@@ -17,6 +17,11 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="noindex, nofollow">
+  <script>
+    // Sembunyikan layar aktivasi sejak awal bila perangkat ini sudah menyimpan lisensi (dicek ulang saat halaman siap)
+    try { if (localStorage.getItem("svr_license_v1") || location.hash.indexOf("#aktivasi=") === 0) document.documentElement.classList.add("has-license"); } catch (e) {}
+  </script>
 
   <style>
     @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('../fonts/fraunces-latin.woff2') format('woff2'); }
@@ -440,9 +445,51 @@
       .format-card, .stepper-toggle-chevron { transition: none; }
       .flow-check, .flow-check::after, .flow-check-sm::after, .flow-chevron { transition: none; }
     }
+
+    /* Lisensi: layar aktivasi dan area pembeli */
+    .license-gate { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px 16px; overflow-y: auto; background: var(--bg-paper); }
+    html.has-license .license-gate { display: none; }
+    .license-card { width: 100%; max-width: 30rem; margin: auto; background: var(--bg-card); border: 2px solid #181815; border-radius: 20px; box-shadow: 5px 5px 0 #181815; padding: 24px 20px; }
+    @media (min-width: 640px) { .license-card { padding: 32px; } }
+    .license-brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
+    .license-input { width: 100%; min-height: 96px; padding: 12px 14px; border: 2px solid #181815; border-radius: 12px; background: var(--bg-paper); font-size: 0.875rem; line-height: 1.5; word-break: break-all; resize: vertical; }
+    .license-input:focus { outline: none; box-shadow: 0 0 0 3px #D3F94F, 0 0 0 5px #181815; }
+    .license-input[aria-invalid="true"] { border-color: #B42318; }
+    .license-error { margin-top: 8px; font-size: 0.875rem; font-weight: 600; color: #8A1C12; }
+    .license-submit { width: 100%; min-height: 52px; margin-top: 16px; border: 2px solid #181815; border-radius: 12px; background: #D3F94F; color: #181815; font-weight: 700; box-shadow: 4px 4px 0 #181815; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .license-submit:active { transform: translate(4px, 4px); box-shadow: none; }
+    .license-submit[disabled] { opacity: 0.6; cursor: progress; }
+    .license-help { margin-top: 20px; padding-top: 16px; border-top: 2px dashed #DCD7C9; font-size: 0.875rem; color: var(--text-muted); display: grid; gap: 8px; }
+    .license-help a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #181815; text-decoration: underline; text-underline-offset: 4px; }
+    .buyer-section { border-top: 1px solid var(--border-warm); padding-top: 20px; }
+    .buyer-id { display: inline-flex; align-items: center; padding: 2px 10px; border: 2px solid #181815; border-radius: 999px; background: #BFE3F2; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+    @media (prefers-reduced-motion: reduce) { .license-submit { transition: none; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#D3F94F] selection:text-[#181815]">
+
+  <!-- Layar aktivasi lisensi: tampil sampai perangkat ini punya kode lisensi yang sah -->
+  <div id="license-gate" class="license-gate" role="dialog" aria-modal="true" aria-labelledby="license-title" aria-describedby="license-desc">
+    <div class="license-card">
+      <div class="license-brand"><img src="../favicon.svg" width="32" height="32" alt="" aria-hidden="true">adstudio</div>
+      <h1 id="license-title" class="text-3xl font-bold mt-6">Aktifkan adstudio</h1>
+      <p id="license-desc" class="text-sm text-inkMuted mt-2">Tempel kode lisensi yang kamu terima setelah pembelian. Cukup sekali di setiap HP atau laptop yang kamu pakai.</p>
+      <label for="license-input" class="block text-sm font-semibold mt-6 mb-1.5">Kode lisensi</label>
+      <textarea id="license-input" class="license-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="ADS1.xxxx" aria-describedby="license-error" onkeydown="if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submitLicense(); }"></textarea>
+      <p id="license-error" class="license-error hidden" role="alert"></p>
+      <button type="button" id="license-submit" class="license-submit" onclick="submitLicense()">Aktifkan</button>
+      <div class="license-help">
+        <div>
+          <p>Belum punya kode?</p>
+          <a id="license-buy-link" href="../#harga" rel="noopener">Beli akses adstudio</a>
+        </div>
+        <div>
+          <p>Sudah membayar tapi kodenya belum sampai? Kirim email dengan nomor pesanan Scalev.</p>
+          <a href="mailto:contact@stackdevv.com?subject=Kode%20lisensi%20adstudio">contact@stackdevv.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast / Message Box (Pengganti alert) -->
   <div id="toast-container" aria-live="polite" class="fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
@@ -1208,12 +1255,13 @@
   <footer class="app-footer">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="buyer-area-link" onclick="openBuyerModal()" class="footer-link footer-link-strong" aria-haspopup="dialog" aria-controls="buyer-modal">Area pembeli</button>
         <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="footer-link footer-link-strong">Butuh bantuan?</a>
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.5.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
-      <p class="text-xs text-inkMuted">Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
+      <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
   </footer>
 
@@ -1237,6 +1285,7 @@
             <li>Proyek, foto karakter, dan API Key disimpan hanya di browser perangkat ini. Aplikasi ini tidak punya server yang menyimpan atau membaca datamu.</li>
             <li>Saat kamu menekan tombol pembuatan naskah, storyboard, atau gambar, isi formulir dan foto referensi dikirim langsung dari browsermu ke penyedia AI yang kamu pilih (DeepSeek atau Google Gemini). Data tersebut diproses sesuai kebijakan privasi penyedia itu.</li>
             <li>API Key tidak pernah ikut dalam file backup maupun email bantuan.</li>
+            <li>Kode lisensi diperiksa langsung di browsermu dan disimpan di perangkat ini. Pemeriksaannya tidak mengirim data ke server mana pun.</li>
             <li>Kami memakai Cloudflare Web Analytics untuk menghitung jumlah kunjungan halaman. Layanan ini tidak memakai cookie dan tidak mencatat isi proyek atau API Key.</li>
             <li>Menghapus data browser, memakai mode penyamaran, atau berganti perangkat bisa menghilangkan proyekmu. Ekspor backup secara rutin dari panel Proyek tersimpan.</li>
             <li>Saat menghubungi bantuan lewat email, kami hanya menerima informasi yang kamu tulis di email tersebut.</li>
@@ -1250,7 +1299,7 @@
             <li>Hasil AI bisa keliru. Periksa naskah dan klaim produk sebelum dipublikasikan, dan pastikan sesuai aturan iklan platform serta peraturan yang berlaku.</li>
             <li>Gunakan foto dan wajah yang kamu punya haknya. Jangan memakai wajah orang lain tanpa izin.</li>
             <li>Tidak ada jaminan hasil penjualan, penayangan, atau penghasilan dari konten yang dibuat.</li>
-            <li>Akses aplikasi diberikan untuk pembeli. Mohon tidak membagikan ulang atau menjual ulang link akses.</li>
+            <li>Satu kode lisensi untuk satu pembeli, boleh dipakai di HP dan laptop milik sendiri. Kode memuat nama pembeli. Kode yang dibagikan atau dijual ulang bisa dinonaktifkan.</li>
             <li>Fitur bisa berubah bila penyedia AI mengubah model atau aturannya. Aplikasi disediakan sebagaimana adanya.</li>
           </ul>
         </section>
@@ -1271,6 +1320,49 @@
         <li>Empat format baru di Langkah 3: demo produk, review tempat, iklan studio, dan balas komentar. Totalnya sekarang 18 format.</li>
         <li>Prompt visual untuk Google Flow kini selalu meminta video tanpa tulisan, tanpa subtitle, dan tanpa watermark. Teks di layar tetap kamu tempel sendiri di CapCut.</li>
       </ul>
+    </div>
+  </div>
+
+  <div id="buyer-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="buyer-title">
+    <div class="fixed inset-0 bg-ink/40" onclick="closeBuyerModal()"></div>
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
+        <div>
+          <h2 id="buyer-title" class="text-2xl font-bold">Area pembeli</h2>
+          <p class="text-sm text-inkMuted mt-1">Lisensi atas nama <strong id="buyer-name" class="text-ink"></strong></p>
+          <p class="mt-2"><span class="buyer-id">ID <span id="buyer-id" class="ml-1"></span></span> <span id="buyer-date" class="text-xs text-inkMuted ml-1"></span></p>
+        </div>
+        <button type="button" onclick="closeBuyerModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup area pembeli">&times;</button>
+      </div>
+      <div class="pt-5 space-y-5 text-sm">
+        <section class="space-y-2">
+          <h3 class="text-xl font-bold">Pakai di HP dan laptop</h3>
+          <p class="text-inkMuted">Buka adstudio di perangkatmu yang lain, lalu tempel kode lisensi yang sama. Proyek tidak ikut pindah sendiri: ekspor backup di sini, lalu impor di perangkat baru.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="copyLicenseCode(this)" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Salin kode lisensi</button>
+            <button type="button" onclick="exportBackup()" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Ekspor backup (.json)</button>
+          </div>
+        </section>
+        <section id="buyer-community" class="buyer-section space-y-2 hidden">
+          <h3 class="text-xl font-bold">Grup pembeli</h3>
+          <p class="text-inkMuted">Tempat tanya jawab sesama pembeli, berbagi hasil video, dan kabar versi baru.</p>
+          <a id="buyer-community-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4">Gabung grup pembeli</a>
+        </section>
+        <section class="buyer-section space-y-2">
+          <h3 class="text-xl font-bold">Bantuan pembeli</h3>
+          <p class="text-inkMuted">Email bantuan dari tombol ini sudah berisi ID lisensimu, jadi kami bisa langsung mengecek pesananmu.</p>
+          <a href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4">Kirim email bantuan</a>
+        </section>
+        <section class="buyer-section space-y-2">
+          <h3 class="text-xl font-bold">Pembaruan aplikasi</h3>
+          <p class="text-inkMuted">Versi baru langsung terpakai saat kamu membuka adstudio, tanpa unduh ulang dan tanpa kode baru.</p>
+          <button type="button" onclick="closeBuyerModal(); openWhatsNewModal();" class="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4">Lihat yang baru di versi ini</button>
+        </section>
+        <section class="buyer-section space-y-2">
+          <p class="text-inkMuted">Kode lisensi memuat namamu. Mohon simpan untuk dirimu sendiri: kode yang tersebar bisa dinonaktifkan dan pemiliknya perlu meminta kode baru.</p>
+          <button type="button" id="license-remove-btn" onclick="removeLicenseFromDevice(this)" class="min-h-[44px] px-1 text-xs text-inkMuted underline underline-offset-4">Lepas lisensi dari perangkat ini</button>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -1447,6 +1539,23 @@
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
     const STORAGE_KEY_SEEN_VERSION = "svr_seen_version_v1";
+    // Lisensi: hanya kunci PUBLIK di sini. Kode baru dibuat dengan `node scripts/lisensi.mjs buat "Nama"`.
+    const STORAGE_KEY_LICENSE = "svr_license_v1";
+    const LICENSE_PUBLIC_KEY = { kty: "EC", crv: "P-256", x: "jQJ8h0NnnFcv_AQUn4fKSxpRXNP2UO0J9xpSnzpw87c", y: "B_7DUZwDxJFebE6nzueUSrpfQQXOutuCnZyU0_LIiwQ" };
+    // ID lisensi yang ketahuan disebar. Tambahkan ID di sini lalu rilis ulang untuk menonaktifkannya.
+    const REVOKED_LICENSE_IDS = [];
+    const CHECKOUT_URL = "https://stackdevv.myscalev.com/p/studio-video-realistis";
+    // Link grup WhatsApp/Telegram khusus pembeli. Biarkan kosong untuk menyembunyikan bagian grup.
+    const BUYER_COMMUNITY_URL = "";
+    const LICENSE_MESSAGES = {
+      empty: "Tempel kode lisensi dulu, lalu klik Aktifkan.",
+      format: "Kodenya belum lengkap. Salin ulang seluruh kode dari pesan pembelian, mulai dari ADS1 sampai huruf terakhir.",
+      invalid: "Kode lisensi tidak dikenali. Pastikan tidak ada huruf yang terpotong saat menyalin. Kalau masih gagal, email contact@stackdevv.com.",
+      revoked: "Kode ini sudah tidak berlaku. Email contact@stackdevv.com dengan nomor pesanan Scalev untuk mendapatkan kode baru.",
+      browser: "Browser ini belum bisa memeriksa kode lisensi. Perbarui Chrome atau Safari ke versi terbaru, lalu buka lagi."
+    };
+    let licenseInfo = null;
+    let licenseResolve = null;
     const TEXT_TIMEOUT_MS = 90000;
     const IMAGE_TIMEOUT_MS = 150000;
     const TEST_TIMEOUT_MS = 20000;
@@ -1753,6 +1862,7 @@
     // INISIALISASI & LOCALSTORAGE
     // =========================================================================
     window.onload = async function () {
+      await ensureLicense();
       loadApiSettings();
       loadFromStorage();
       try {
@@ -1775,6 +1885,191 @@
       updateBackupReminder();
       if (location.hash === "#privasi") openLegalModal();
     };
+
+    // =========================================================================
+    // LISENSI ATAS NAMA PEMBELI (diperiksa di browser, tanpa server)
+    // =========================================================================
+    function base64UrlToBytes(text) {
+      const base64 = text.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(text.length / 4) * 4, "=");
+      return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    }
+
+    function extractLicenseCode(raw) {
+      let text = String(raw || "").trim();
+      const hashIndex = text.indexOf("#aktivasi=");
+      if (hashIndex >= 0) text = text.slice(hashIndex + 10);
+      try { text = decodeURIComponent(text); } catch {}
+      return text.replace(/\s+/g, "");
+    }
+
+    async function verifyLicenseCode(raw) {
+      const code = extractLicenseCode(raw);
+      if (!code) return { ok: false, reason: "empty" };
+      const parts = code.split(".");
+      if (parts.length !== 3 || parts[0] !== "ADS1" || !parts[1] || !parts[2]) return { ok: false, reason: "format" };
+      if (!window.crypto?.subtle) return { ok: false, reason: "browser" };
+      let data, signature;
+      try {
+        data = base64UrlToBytes(parts[1]);
+        signature = base64UrlToBytes(parts[2]);
+      } catch {
+        return { ok: false, reason: "format" };
+      }
+      let valid = false;
+      try {
+        const key = await crypto.subtle.importKey("jwk", LICENSE_PUBLIC_KEY, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+        valid = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, data);
+      } catch (err) {
+        console.warn("Pemeriksaan lisensi gagal:", err);
+        return { ok: false, reason: err?.name === "NotSupportedError" ? "browser" : "invalid" };
+      }
+      if (!valid) return { ok: false, reason: "invalid" };
+      let info;
+      try { info = JSON.parse(new TextDecoder().decode(data)); } catch { return { ok: false, reason: "invalid" }; }
+      if (info?.v !== 1 || !info.id || !info.n) return { ok: false, reason: "invalid" };
+      if (REVOKED_LICENSE_IDS.includes(info.id)) return { ok: false, reason: "revoked" };
+      return { ok: true, code, info: { id: String(info.id), name: String(info.n), date: String(info.d || "") } };
+    }
+
+    function storeLicense(code) {
+      try { localStorage.setItem(STORAGE_KEY_LICENSE, code); } catch (err) { console.warn("Lisensi tidak bisa disimpan:", err); }
+    }
+
+    function applyLicense(info) {
+      licenseInfo = info;
+      document.getElementById("license-owner-label").textContent = `Lisensi atas nama ${info.name} · `;
+    }
+
+    function setLicenseBackground(locked) {
+      document.querySelectorAll("body > :not(#license-gate):not(script)").forEach(el => { el.inert = locked; });
+    }
+
+    function showLicenseGate(reason, prefill = "") {
+      const gate = document.getElementById("license-gate");
+      document.documentElement.classList.remove("has-license");
+      setLicenseBackground(true);
+      document.getElementById("license-buy-link").href = CHECKOUT_URL || "../#harga";
+      const input = document.getElementById("license-input");
+      if (prefill) input.value = prefill;
+      showLicenseError(reason);
+      trapFocus(gate);
+      input.focus();
+    }
+
+    function hideLicenseGate() {
+      const gate = document.getElementById("license-gate");
+      document.documentElement.classList.add("has-license");
+      setLicenseBackground(false);
+      releaseFocus(gate);
+    }
+
+    function showLicenseError(reason) {
+      const errorEl = document.getElementById("license-error");
+      const message = reason && reason !== "none" ? LICENSE_MESSAGES[reason] || LICENSE_MESSAGES.invalid : "";
+      errorEl.textContent = message;
+      errorEl.classList.toggle("hidden", !message);
+      document.getElementById("license-input").setAttribute("aria-invalid", message ? "true" : "false");
+    }
+
+    // Selesai hanya setelah perangkat ini memegang lisensi yang sah
+    async function ensureLicense() {
+      if (location.hash.startsWith("#aktivasi=")) {
+        const fromLink = location.hash;
+        history.replaceState(null, "", location.pathname + location.search);
+        const result = await verifyLicenseCode(fromLink);
+        if (result.ok) {
+          storeLicense(result.code);
+          applyLicense(result.info);
+          hideLicenseGate();
+          setTimeout(() => showToast(`Lisensi aktif atas nama ${escapeHtml(result.info.name)}.`), 400);
+          return;
+        }
+        showLicenseGate(result.reason, extractLicenseCode(fromLink));
+        return new Promise(resolve => { licenseResolve = resolve; });
+      }
+      let stored = "";
+      try { stored = localStorage.getItem(STORAGE_KEY_LICENSE) || ""; } catch {}
+      if (stored) {
+        const result = await verifyLicenseCode(stored);
+        if (result.ok) {
+          applyLicense(result.info);
+          hideLicenseGate();
+          return;
+        }
+        showLicenseGate(result.reason === "revoked" ? "revoked" : "invalid");
+      } else {
+        showLicenseGate("none");
+      }
+      return new Promise(resolve => { licenseResolve = resolve; });
+    }
+
+    async function submitLicense() {
+      const button = document.getElementById("license-submit");
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = "Memeriksa kode...";
+      try {
+        const result = await verifyLicenseCode(document.getElementById("license-input").value);
+        if (!result.ok) {
+          showLicenseError(result.reason);
+          document.getElementById("license-input").focus();
+          return;
+        }
+        storeLicense(result.code);
+        applyLicense(result.info);
+        showLicenseError("none");
+        hideLicenseGate();
+        showToast(`Lisensi aktif atas nama ${escapeHtml(result.info.name)}. Selamat berkarya!`);
+        if (licenseResolve) { licenseResolve(); licenseResolve = null; }
+      } finally {
+        button.disabled = false;
+        button.textContent = "Aktifkan";
+      }
+    }
+
+    function formatLicenseDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function openBuyerModal() {
+      if (!licenseInfo) return;
+      const modal = document.getElementById("buyer-modal");
+      document.getElementById("buyer-name").textContent = licenseInfo.name;
+      document.getElementById("buyer-id").textContent = licenseInfo.id;
+      const date = formatLicenseDate(licenseInfo.date);
+      document.getElementById("buyer-date").textContent = date ? `Terbit ${date}` : "";
+      document.getElementById("buyer-community").classList.toggle("hidden", !BUYER_COMMUNITY_URL);
+      if (BUYER_COMMUNITY_URL) document.getElementById("buyer-community-link").href = BUYER_COMMUNITY_URL;
+      const removeBtn = document.getElementById("license-remove-btn");
+      delete removeBtn.dataset.armed;
+      removeBtn.textContent = "Lepas lisensi dari perangkat ini";
+      modal.classList.remove("hidden");
+      trapFocus(modal);
+    }
+
+    function closeBuyerModal() {
+      const modal = document.getElementById("buyer-modal");
+      modal.classList.add("hidden");
+      releaseFocus(modal);
+    }
+
+    function copyLicenseCode(buttonEl) {
+      let code = "";
+      try { code = localStorage.getItem(STORAGE_KEY_LICENSE) || ""; } catch {}
+      copyTextValue(code, buttonEl);
+    }
+
+    // Untuk komputer pinjaman atau warnet: proyek tetap ada, hanya kode lisensi yang dihapus
+    function removeLicenseFromDevice(buttonEl) {
+      if (!buttonEl.dataset.armed) {
+        buttonEl.dataset.armed = "1";
+        buttonEl.textContent = "Klik sekali lagi untuk melepas. Proyek di perangkat ini tidak terhapus.";
+        return;
+      }
+      try { localStorage.removeItem(STORAGE_KEY_LICENSE); } catch {}
+      location.reload();
+    }
 
     // Minta browser (terutama Safari/iOS) tidak menghapus proyek otomatis saat ruang menipis atau lama tidak dibuka
     async function requestPersistentStorage() {
@@ -2078,6 +2373,7 @@
       else if (topModal.id === "char-library-modal") toggleCharacterLibraryModal();
       else if (topModal.id === "projects-drawer") toggleProjectsDrawer();
       else if (topModal.id === "whats-new-modal") closeWhatsNewModal();
+      else if (topModal.id === "buyer-modal") closeBuyerModal();
     });
 
     function saveApiSettings() {
@@ -3947,6 +4243,7 @@ ${proj.script}`;
         "",
         "---",
         "Info teknis (terisi otomatis, tanpa API Key):",
+        `ID lisensi: ${licenseInfo?.id || "belum aktif"}`,
         `Versi aplikasi: ${APP_VERSION}`,
         `Browser/perangkat: ${describeDevice()}`,
         `Penyedia naskah: ${activeText} (pilihan: ${providerLabel})`,

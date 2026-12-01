@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { chromium } from 'playwright-core';
+import { pasangLisensiUji } from './lisensi.mjs';
 
 const shotDir = process.argv[2] || 'mockups/flow-step6';
 mkdirSync(shotDir, { recursive: true });
@@ -32,6 +33,7 @@ function readZipEntries(buffer) {
 
 try {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, acceptDownloads: true });
+  await pasangLisensiUji(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -135,6 +137,7 @@ try {
 
   // Desktop
   const desk = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  await pasangLisensiUji(desk);
   const dp = await desk.newPage();
   dp.on('pageerror', e => errors.push(e.message));
   await dp.goto(url, { waitUntil: 'domcontentloaded' });

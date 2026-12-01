@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { pasangLisensiUji } from './lisensi.mjs';
 
 const browser = await chromium.launch({
   headless: true,
@@ -11,6 +12,7 @@ const browser = await chromium.launch({
 try {
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: width < 768 ? 844 : 900 } });
+    await pasangLisensiUji(page);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });

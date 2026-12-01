@@ -14,3 +14,9 @@ mockups/
 .agents/skills/impeccable/
 .agents/skills/taste-skill/
 .agents/skills/ui-ux-pro-max/
+
+# Kunci pribadi lisensi dan catatan pembeli (JANGAN masuk repo)
+.secrets/
+
+# Foto produk hasil build (npm: node scripts/build-product-photos.mjs)
+dist-produk/

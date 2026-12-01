@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { buatKode, pasangLisensiUji } from './lisensi.mjs';
 
 const browser = await chromium.launch({
   headless: true,
@@ -10,6 +11,7 @@ const browser = await chromium.launch({
 });
 try {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, acceptDownloads: true });
+  await pasangLisensiUji(context);
   const page = await context.newPage();
   const errors = [];
   const remoteFonts = [];
@@ -254,6 +256,7 @@ try {
   assert.deepEqual(await page.evaluate(() => [getActiveProject().productImages.length, getActiveProject().sceneImages.length]), [1, 2], 'duplikat menyalin foto produk dan scene');
 
   const migrationContext = await browser.newContext();
+  await pasangLisensiUji(migrationContext);
   const migrationPage = await migrationContext.newPage();
   await migrationPage.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
   await migrationPage.waitForFunction(() => imageDb && projects.length === 1);
@@ -266,6 +269,50 @@ try {
   await migrationPage.waitForFunction(() => !localStorage.getItem('svr_projects_v1').includes('data:image'), null, { timeout: 5000 }).catch(() => {});
   assert.equal(await migrationPage.evaluate(() => localStorage.getItem('svr_projects_v1').includes('data:image')), false);
   await migrationContext.close();
+
+  // Lisensi: tanpa kode aplikasi terkunci, kode palsu ditolak, kode sah dan link aktivasi membuka aplikasi
+  const studioUrl = pathToFileURL(resolve('dist/studio/index.html')).href;
+  const lockContext = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const lockPage = await lockContext.newPage();
+  lockPage.on('pageerror', error => errors.push(error.message));
+  await lockPage.goto(studioUrl, { waitUntil: 'load' });
+  assert.equal(await lockPage.locator('#license-gate').isVisible(), true, 'layar aktivasi tampil tanpa lisensi');
+  assert.equal(await lockPage.evaluate(() => projects.length), 0, 'aplikasi belum dimuat sebelum aktivasi');
+  assert.equal(await lockPage.evaluate(() => document.querySelector('.studio-shell').inert), true, 'aplikasi di belakang layar aktivasi tidak bisa disentuh');
+  assert.equal(await lockPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'layar aktivasi tanpa scroll horizontal');
+  const asli = buatKode('Budi Santoso', { id: 'UJIBUDI1', tanggal: '2026-11-30' }).kode;
+  const [kepala, isi, tanda] = asli.split('.');
+  const isiPalsu = Buffer.from(JSON.stringify({ v: 1, id: 'UJIBUDI1', n: 'Orang Lain', d: '2026-11-30' })).toString('base64url');
+  await lockPage.fill('#license-input', [kepala, isiPalsu, tanda].join('.'));
+  await lockPage.click('#license-submit');
+  await lockPage.waitForFunction(() => !document.getElementById('license-error').classList.contains('hidden'));
+  assert.ok((await lockPage.textContent('#license-error')).includes('tidak dikenali'), 'kode yang namanya diubah ditolak');
+  await lockPage.fill('#license-input', asli.slice(0, 40));
+  await lockPage.click('#license-submit');
+  await lockPage.waitForFunction(() => document.getElementById('license-error').textContent.includes('belum lengkap'));
+  await lockPage.fill('#license-input', `  ${asli.slice(0, 60)}\n${asli.slice(60)}  `);
+  await lockPage.click('#license-submit');
+  await lockPage.waitForFunction(() => imageDb && projects.length === 1);
+  assert.equal(await lockPage.locator('#license-gate').isVisible(), false, 'kode sah (walau terpotong baris) membuka aplikasi');
+  assert.ok((await lockPage.textContent('#license-owner-label')).includes('Budi Santoso'), 'nama pemilik lisensi tampil');
+  await lockPage.evaluate(() => openBuyerModal());
+  assert.equal(await lockPage.textContent('#buyer-id'), 'UJIBUDI1', 'area pembeli menampilkan ID lisensi');
+  assert.equal(await lockPage.locator('#buyer-community').isVisible(), false, 'grup pembeli tersembunyi selama link kosong');
+  assert.equal(await lockPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'area pembeli tanpa scroll horizontal');
+  assert.ok(decodeURIComponent(await lockPage.evaluate(() => buildSupportMailto())).includes('ID lisensi: UJIBUDI1'), 'email bantuan memuat ID lisensi');
+  await lockPage.reload({ waitUntil: 'load' });
+  await lockPage.waitForFunction(() => imageDb && projects.length === 1);
+  assert.equal(await lockPage.locator('#license-gate').isVisible(), false, 'lisensi tetap aktif setelah muat ulang');
+  await lockContext.close();
+
+  const linkContext = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const linkPage = await linkContext.newPage();
+  linkPage.on('pageerror', error => errors.push(error.message));
+  await linkPage.goto(`${studioUrl}#aktivasi=${asli}`, { waitUntil: 'load' });
+  await linkPage.waitForFunction(() => imageDb && projects.length === 1);
+  assert.equal(await linkPage.evaluate(() => location.hash), '', 'kode dihapus dari alamat setelah aktivasi');
+  assert.equal(await linkPage.evaluate(key => localStorage.getItem(key), 'svr_license_v1'), asli, 'link aktivasi menyimpan lisensi');
+  await linkContext.close();
   assert.deepEqual(errors, []);
   console.log('Smoke test lulus: 375px, Langkah 1-6, IndexedDB, reload, perpustakaan, duplikasi, backup, migrasi, bantuan, privasi, pengingat backup, timeout.');
 } finally {
