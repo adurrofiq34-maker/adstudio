@@ -1,7 +1,8 @@
 // Kode lisensi adstudio atas nama pembeli.
 //
-// Kode ditandatangani dengan kunci pribadi (ECDSA P-256) yang HANYA ada di laptop penjual
-// (.secrets/lisensi-private.pem, tidak masuk git). Aplikasi hanya membawa kunci publik,
+// Kode ditandatangani dengan kunci pribadi (ECDSA P-256) di laptop penjual
+// (.secrets/lisensi-private.pem, tidak masuk git) dan salinannya di secret Cloudflare
+// LICENSE_PRIVATE_KEY untuk generator /admin/. Aplikasi hanya membawa kunci publik,
 // jadi bisa memeriksa keaslian kode tanpa server, tapi tidak bisa membuat kode baru.
 //
 // Pemakaian:

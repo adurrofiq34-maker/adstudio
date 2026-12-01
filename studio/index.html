@@ -1552,6 +1552,7 @@
       format: "Kodenya belum lengkap. Salin ulang seluruh kode dari pesan pembelian, mulai dari ADS1 sampai huruf terakhir.",
       invalid: "Kode lisensi tidak dikenali. Pastikan tidak ada huruf yang terpotong saat menyalin. Kalau masih gagal, email contact@stackdevv.com.",
       revoked: "Kode ini sudah tidak berlaku. Email contact@stackdevv.com dengan nomor pesanan Scalev untuk mendapatkan kode baru.",
+      expired: "Masa aktif kode lisensi ini sudah habis. Email contact@stackdevv.com dengan nomor pesanan Scalev untuk memperpanjang.",
       browser: "Browser ini belum bisa memeriksa kode lisensi. Perbarui Chrome atau Safari ke versi terbaru, lalu buka lagi."
     };
     let licenseInfo = null;
@@ -1894,6 +1895,11 @@
       return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
     }
 
+    function localDateString(date = new Date()) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
     function extractLicenseCode(raw) {
       let text = String(raw || "").trim();
       const hashIndex = text.indexOf("#aktivasi=");
@@ -1928,7 +1934,12 @@
       try { info = JSON.parse(new TextDecoder().decode(data)); } catch { return { ok: false, reason: "invalid" }; }
       if (info?.v !== 1 || !info.id || !info.n) return { ok: false, reason: "invalid" };
       if (REVOKED_LICENSE_IDS.includes(info.id)) return { ok: false, reason: "revoked" };
-      return { ok: true, code, info: { id: String(info.id), name: String(info.n), date: String(info.d || "") } };
+      // Kolom e opsional: tanggal terakhir lisensi berlaku (YYYY-MM-DD). Tanpa e berarti selamanya.
+      if (info.e !== undefined) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(info.e))) return { ok: false, reason: "invalid" };
+        if (localDateString() > info.e) return { ok: false, reason: "expired" };
+      }
+      return { ok: true, code, info: { id: String(info.id), name: String(info.n), date: String(info.d || ""), expires: info.e ? String(info.e) : "" } };
     }
 
     function storeLicense(code) {
@@ -1996,7 +2007,7 @@
           hideLicenseGate();
           return;
         }
-        showLicenseGate(result.reason === "revoked" ? "revoked" : "invalid");
+        showLicenseGate(["revoked", "expired"].includes(result.reason) ? result.reason : "invalid");
       } else {
         showLicenseGate("none");
       }
@@ -2038,7 +2049,8 @@
       document.getElementById("buyer-name").textContent = licenseInfo.name;
       document.getElementById("buyer-id").textContent = licenseInfo.id;
       const date = formatLicenseDate(licenseInfo.date);
-      document.getElementById("buyer-date").textContent = date ? `Terbit ${date}` : "";
+      const expires = formatLicenseDate(licenseInfo.expires);
+      document.getElementById("buyer-date").textContent = [date ? `Terbit ${date}` : "", expires ? `berlaku sampai ${expires}` : ""].filter(Boolean).join(", ");
       document.getElementById("buyer-community").classList.toggle("hidden", !BUYER_COMMUNITY_URL);
       if (BUYER_COMMUNITY_URL) document.getElementById("buyer-community-link").href = BUYER_COMMUNITY_URL;
       const removeBtn = document.getElementById("license-remove-btn");

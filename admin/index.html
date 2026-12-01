@@ -8,37 +8,366 @@
   <style>
     @font-face{font-family:Fraunces;src:url('../fonts/fraunces-latin.woff2') format('woff2');font-display:swap}
     @font-face{font-family:'Plus Jakarta Sans';src:url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');font-display:swap}
-    :root{font-family:'Plus Jakarta Sans',sans-serif;color:#181815;background:#F7F5EE}
-    *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;padding:24px;display:flex;align-items:center;justify-content:center}
-    main{width:min(100%,620px);padding:clamp(24px,5vw,42px);background:#FDFCF8;border:2px solid #181815;border-radius:20px;box-shadow:5px 5px 0 #181815}
-    h1{font:700 clamp(2rem,7vw,3rem)/1.08 Fraunces,serif;letter-spacing:-.03em;margin:0 0 16px}p{line-height:1.65;margin:0 0 18px}
-    .identity{display:inline-block;background:#BFE3F2;border:2px solid #181815;border-radius:999px;padding:9px 15px;overflow-wrap:anywhere;font-weight:700}
-    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border:2px solid #181815;border-radius:12px;color:#181815;text-decoration:none;font-weight:700;box-shadow:3px 3px 0 #181815}
-    a:first-child{background:#D3F94F}a:focus-visible{outline:3px solid #181815;outline-offset:5px}a:active{transform:translate(3px,3px);box-shadow:none}
-    .note{padding-top:22px;border-top:1px solid #181815;margin-top:28px;font-size:.9rem}
-    @media(prefers-reduced-motion:no-preference){a{transition:transform 200ms cubic-bezier(.22,1,.36,1)}}
+    :root{--paper:#F7F5EE;--card:#FDFCF8;--muted:#ECE8DC;--ink:#181815;--ink-muted:#5C5A52;--lime:#D3F94F;--sky:#BFE3F2;--peach:#F6D3C4;--danger:#B42318;--ease:cubic-bezier(.22,1,.36,1);font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);background:var(--paper)}
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    body{margin:0;min-height:100vh;padding:clamp(16px,4vw,40px) clamp(12px,4vw,24px)}
+    .shell{width:min(100%,780px);margin:0 auto;display:grid;gap:24px}
+    .card{background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:clamp(20px,4.5vw,36px);min-width:0}
+    h1,h2{font-family:Fraunces,serif;letter-spacing:-.03em;margin:0;line-height:1.1}
+    h1{font-size:clamp(1.9rem,6vw,2.6rem)}h2{font-size:clamp(1.45rem,4.5vw,1.85rem);margin-bottom:6px}
+    p{line-height:1.6;margin:0}
+    .lead{color:var(--ink-muted);font-size:.95rem}
+    .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+    .identity{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--sky);border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.875rem;overflow-wrap:anywhere}
+    .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:.9rem}
+    .links a{color:var(--ink);font-weight:600;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+    form{display:grid;gap:18px;margin-top:22px}
+    .row{display:grid;gap:18px;grid-template-columns:1fr}
+    @media(min-width:640px){.row{grid-template-columns:1fr 1fr}}
+    .field{display:grid;gap:6px;min-width:0}
+    label,legend{font-weight:700;font-size:.92rem}
+    .opt{font-weight:500;color:var(--ink-muted)}
+    .hint{font-size:.8rem;color:var(--ink-muted)}
+    input[type=text],input[type=email],textarea{width:100%;min-height:48px;padding:12px 14px;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px;outline:none}
+    input:focus-visible,textarea:focus-visible{outline:none;background:var(--card);border-color:var(--ink);box-shadow:4px 4px 0 var(--lime),4px 4px 0 2px var(--ink)}
+    input[aria-invalid=true]{border-color:var(--danger)}
+    fieldset{border:0;padding:0;margin:0;min-width:0}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+    .chip{position:relative}
+    .chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+    .chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);font-weight:600;font-size:.9rem;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+    .chip input:checked+span{background:var(--ink);color:var(--card)}
+    .chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;font:inherit;font-weight:700;font-size:.92rem;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-decoration:none}
+    .btn:active{transform:translate(3px,3px);box-shadow:none}
+    .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+    .btn:disabled{opacity:.6;cursor:progress}
+    .btn-main{min-height:52px;background:var(--lime);box-shadow:4px 4px 0 var(--ink);font-size:1rem}
+    .btn-main:active{transform:translate(4px,4px)}
+    .btn-ink{background:var(--ink);color:var(--card)}
+    .btn.done{background:var(--lime);color:var(--ink)}
+    .btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .error{background:var(--peach);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;font-size:.9rem;font-weight:600}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .pill{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--muted);font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+    .code{margin-top:18px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;line-height:1.5;word-break:break-all;resize:none;min-height:96px}
+    .message{margin-top:6px;font-size:.85rem;line-height:1.55;min-height:220px;resize:vertical}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+    @media(max-width:480px){.actions .btn,.btn-main{width:100%}}
+    .history-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+    .history{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+    .history li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper)}
+    .history strong{display:block;overflow-wrap:anywhere}
+    .history small{color:var(--ink-muted);font-size:.8rem;overflow-wrap:anywhere}
+    .history li>div{min-width:0;flex:1 1 220px}
+    .empty{margin-top:14px;color:var(--ink-muted);font-size:.9rem}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;font-size:.9rem;max-width:calc(100% - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(prefers-reduced-motion:no-preference){.btn,.chip span{transition:transform 200ms var(--ease)}.toast{transition:opacity 200ms var(--ease),transform 200ms var(--ease)}}
   </style>
 </head>
 <body>
-  <main>
-    <h1>Area admin adstudio</h1>
-    <p id="status" role="status">Memeriksa akses admin...</p>
-    <p id="identity" class="identity" hidden></p>
-    <div id="content" hidden>
-      <div class="actions"><a href="../studio/">Buka studio</a><a href="../">Lihat landing page</a></div>
-      <p class="note">Kode lisensi pembeli diterbitkan dari perangkat pemilik dengan skrip lokal. Kunci penandatanganan tidak tersedia di halaman ini.</p>
-    </div>
-  </main>
+  <div class="shell">
+    <header class="card">
+      <div class="top">
+        <h1>Area admin adstudio</h1>
+        <p id="identity" class="identity" hidden></p>
+      </div>
+      <p id="status" class="lead" role="status" style="margin-top:10px">Memeriksa akses admin...</p>
+      <nav class="links" aria-label="Tautan admin"><a href="../studio/">Buka studio</a><a href="../">Lihat landing page</a></nav>
+    </header>
+
+    <main id="content" hidden>
+      <section class="card" aria-labelledby="gen-title">
+        <h2 id="gen-title">Buat kode lisensi pembeli</h2>
+        <p class="lead">Kode ditandatangani di server. Nama pembeli ikut terkunci di dalam kode dan tampil di aplikasinya.</p>
+        <form id="license-form" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="nama">Nama pembeli</label>
+              <input id="nama" name="nama" type="text" required minlength="2" maxlength="60" autocomplete="off" placeholder="Misal Budi Santoso" aria-describedby="nama-hint">
+              <span id="nama-hint" class="hint">Tampil di aplikasi pembeli. 2 sampai 60 huruf.</span>
+            </div>
+            <div class="field">
+              <label for="email">Email pembeli <span class="opt">(opsional)</span></label>
+              <input id="email" name="email" type="email" maxlength="120" autocomplete="off" placeholder="nama@email.com" aria-describedby="email-hint">
+              <span id="email-hint" class="hint">Hanya untuk pesan dan riwayat. Tidak masuk ke kode.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="catatan">Catatan order <span class="opt">(opsional)</span></label>
+            <input id="catatan" name="catatan" type="text" maxlength="200" autocomplete="off" placeholder="Misal INV-12345 Scalev, bayar via QRIS" aria-describedby="catatan-hint">
+            <span id="catatan-hint" class="hint">Tersimpan di riwayat perangkat ini saja.</span>
+          </div>
+          <fieldset>
+            <legend>Masa aktif lisensi</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="durasi" value="selamanya" checked><span>Selamanya</span></label>
+              <label class="chip"><input type="radio" name="durasi" value="30"><span>30 hari</span></label>
+              <label class="chip"><input type="radio" name="durasi" value="90"><span>90 hari</span></label>
+              <label class="chip"><input type="radio" name="durasi" value="365"><span>1 tahun</span></label>
+            </div>
+          </fieldset>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div><button id="submit-btn" type="submit" class="btn btn-main">Buat kode lisensi</button></div>
+        </form>
+      </section>
+
+      <section id="result" class="card" aria-labelledby="result-title" hidden tabindex="-1" style="margin-top:24px">
+        <h2 id="result-title">Kode untuk pembeli</h2>
+        <div class="meta" id="result-meta"></div>
+        <label for="result-code" class="hint" style="display:block;margin-top:18px">Kode lisensi</label>
+        <textarea id="result-code" class="code" style="margin-top:6px" readonly rows="4" spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn-ink" data-copy="code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Salin kode</span></button>
+          <button type="button" class="btn" data-copy="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Salin link aktivasi</span></button>
+        </div>
+        <label for="result-message" class="hint" style="display:block;margin-top:24px">Pesan siap kirim (WhatsApp atau email). Boleh diedit sebelum disalin.</label>
+        <textarea id="result-message" class="message"></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn-ink" data-copy="message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/></svg><span>Salin pesan siap kirim</span></button>
+          <a id="mail-link" class="btn" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Buka di aplikasi email</span></a>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="history-title" style="margin-top:24px">
+        <div class="history-head">
+          <div>
+            <h2 id="history-title">Riwayat di perangkat ini</h2>
+            <p class="lead">Hanya tersimpan di browser ini. Unduh CSV secara berkala untuk arsip dan pencabutan kode.</p>
+          </div>
+          <button type="button" id="csv-btn" class="btn">Unduh CSV</button>
+        </div>
+        <ul id="history" class="history"></ul>
+        <p id="history-empty" class="empty">Belum ada kode yang dibuat dari perangkat ini.</p>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
+    const STUDIO_URL = 'https://adstudio.stackdevv.com/studio/';
+    const HISTORY_KEY = 'adstudio_admin_riwayat_v1';
+    const DURASI_LABEL = { selamanya: 'Selamanya', '30': '30 hari', '90': '90 hari', '365': '1 tahun' };
+    let current = null;
+    let adminEmail = '';
+
+    const $ = id => document.getElementById(id);
+
+    function formatTanggal(value) {
+      if (!value) return '';
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function buatPesan(data) {
+      const masaAktif = data.berlakuSampai
+        ? `Masa aktif: sampai ${formatTanggal(data.berlakuSampai)}.`
+        : 'Masa aktif: selamanya, cukup sekali bayar.';
+      return [
+        `Halo ${data.nama}, terima kasih sudah membeli adstudio.`,
+        '',
+        'Cara membuka aplikasinya:',
+        '',
+        '1. Klik link aktivasi ini, aplikasinya langsung terbuka:',
+        data.link,
+        '',
+        `Kalau link tidak bisa diklik, buka ${STUDIO_URL} lalu tempel kode lisensi ini:`,
+        data.kode,
+        '',
+        '2. Klik tombol Pengaturan API di pojok kanan atas, lalu isi API Key Gemini milikmu. Cara mendapatkannya ada di tombol Panduan API Key.',
+        '',
+        '3. Coba dulu dengan contoh Scripta yang sudah tersedia, lalu ganti dengan produkmu sendiri.',
+        '',
+        `Kode ini atas nama ${data.nama} dan bisa dipakai di HP dan laptop milikmu sendiri. Mohon tidak dibagikan ke orang lain.`,
+        masaAktif,
+        `ID lisensi: ${data.id}`,
+        '',
+        'Butuh bantuan? Balas pesan ini atau email contact@stackdevv.com.'
+      ].join('\n');
+    }
+
+    function tampilkanHasil(data) {
+      current = { ...data, pesan: buatPesan(data) };
+      $('result-title').textContent = `Kode untuk ${data.nama}`;
+      const meta = [
+        `ID ${data.id}`,
+        `Terbit ${formatTanggal(data.tanggal)}`,
+        data.berlakuSampai ? `Berlaku sampai ${formatTanggal(data.berlakuSampai)}` : 'Berlaku selamanya'
+      ];
+      if (data.catatan) meta.push(data.catatan);
+      $('result-meta').replaceChildren(...meta.map(text => Object.assign(document.createElement('span'), { className: 'pill', textContent: text })));
+      $('result-code').value = data.kode;
+      $('result-message').value = current.pesan;
+      const mail = $('mail-link');
+      mail.hidden = !data.email;
+      if (data.email) mail.href = `mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('Kode lisensi adstudio kamu')}&body=${encodeURIComponent(current.pesan)}`;
+      document.querySelectorAll('[data-copy]').forEach(resetTombolSalin);
+      $('result').hidden = false;
+      $('result').focus({ preventScroll: true });
+      $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    function resetTombolSalin(button) {
+      button.classList.remove('done');
+      const label = button.querySelector('span');
+      if (button.dataset.label) label.textContent = button.dataset.label;
+    }
+
+    async function salinTeks(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = Object.assign(document.createElement('textarea'), { value: text });
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+      }
+    }
+
+    function toast(text) {
+      const el = $('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function onSalin(event) {
+      const button = event.currentTarget;
+      if (!current) return;
+      const jenis = button.dataset.copy;
+      const text = jenis === 'code' ? current.kode : jenis === 'link' ? current.link : $('result-message').value;
+      const label = button.querySelector('span');
+      button.dataset.label ??= label.textContent;
+      if (await salinTeks(text)) {
+        document.querySelectorAll('[data-copy]').forEach(resetTombolSalin);
+        button.classList.add('done');
+        label.textContent = 'Tersalin';
+        toast(jenis === 'message' ? 'Pesan tersalin. Tempel di WhatsApp atau email.' : 'Tersalin ke papan klip.');
+      } else {
+        toast('Belum bisa menyalin otomatis. Blok teksnya lalu salin manual.');
+      }
+    }
+
+    function bacaRiwayat() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+    }
+
+    function simpanRiwayat(data) {
+      const list = bacaRiwayat();
+      list.unshift({ id: data.id, nama: data.nama, email: data.email, catatan: data.catatan, tanggal: data.tanggal, berlakuSampai: data.berlakuSampai, kode: data.kode, link: data.link, oleh: data.diterbitkanOleh || adminEmail, dibuat: new Date().toISOString() });
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 500))); } catch {}
+      renderRiwayat();
+    }
+
+    function renderRiwayat() {
+      const list = bacaRiwayat();
+      $('history-empty').hidden = list.length > 0;
+      $('csv-btn').disabled = list.length === 0;
+      $('history').replaceChildren(...list.slice(0, 20).map(item => {
+        const li = document.createElement('li');
+        const info = document.createElement('div');
+        const nama = Object.assign(document.createElement('strong'), { textContent: item.nama });
+        const detail = [`ID ${item.id}`, formatTanggal(item.tanggal), item.berlakuSampai ? `sampai ${formatTanggal(item.berlakuSampai)}` : 'selamanya', item.catatan].filter(Boolean).join(' · ');
+        info.append(nama, Object.assign(document.createElement('small'), { textContent: detail }));
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Tampilkan lagi' });
+        button.addEventListener('click', () => tampilkanHasil(item));
+        li.append(info, button);
+        return li;
+      }));
+    }
+
+    function unduhCsv() {
+      const list = bacaRiwayat();
+      if (!list.length) return;
+      const sel = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      const rows = [['id', 'nama', 'email', 'tanggal', 'berlaku_sampai', 'catatan', 'diterbitkan_oleh', 'kode']]
+        .concat(list.map(item => [item.id, item.nama, item.email, item.tanggal, item.berlakuSampai || 'selamanya', item.catatan, item.oleh, item.kode]));
+      const blob = new Blob(['﻿' + rows.map(row => row.map(sel).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: `lisensi-adstudio-${new Date().toISOString().slice(0, 10)}.csv` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function tampilkanError(text) {
+      const el = $('form-error');
+      el.textContent = text;
+      el.hidden = !text;
+    }
+
+    async function onSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const nama = form.nama.value.replace(/\s+/g, ' ').trim();
+      const email = form.email.value.trim();
+      form.nama.setAttribute('aria-invalid', 'false');
+      form.email.setAttribute('aria-invalid', 'false');
+      if (nama.length < 2) {
+        form.nama.setAttribute('aria-invalid', 'true');
+        form.nama.focus();
+        return tampilkanError('Isi nama pembeli dulu, minimal 2 huruf.');
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        form.email.setAttribute('aria-invalid', 'true');
+        form.email.focus();
+        return tampilkanError('Format email pembeli belum benar. Kosongkan saja kalau tidak ada.');
+      }
+      tampilkanError('');
+      const button = $('submit-btn');
+      button.disabled = true;
+      button.textContent = 'Membuat kode...';
+      try {
+        const response = await fetch('/admin/generate-license', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama, email, catatan: form.catatan.value, durasi: form.durasi.value })
+        });
+        let data = {};
+        try { data = await response.json(); } catch {}
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403 && !data.pesan) throw new Error('Sesi admin sudah berakhir. Muat ulang halaman lalu masuk lagi lewat Cloudflare Access.');
+          throw new Error(data.pesan || 'Kode belum bisa dibuat. Coba lagi sebentar lagi.');
+        }
+        simpanRiwayat(data);
+        tampilkanHasil(data);
+        form.reset();
+      } catch (err) {
+        const pesan = err instanceof TypeError
+          ? 'Server admin tidak bisa dihubungi. Periksa internet, atau muat ulang halaman kalau sesi Cloudflare Access sudah habis.'
+          : err.message;
+        tampilkanError(pesan);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Buat kode lisensi';
+      }
+    }
+
+    $('license-form').addEventListener('submit', onSubmit);
+    document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', onSalin));
+    $('csv-btn').addEventListener('click', unduhCsv);
+
     fetch('/admin/me', { credentials: 'same-origin', cache: 'no-store' })
       .then(response => { if (!response.ok) throw new Error('Akses ditolak'); return response.json(); })
       .then(({ email }) => {
-        document.getElementById('status').textContent = 'Akses admin aktif untuk:';
-        document.getElementById('identity').textContent = email;
-        document.getElementById('identity').hidden = false;
-        document.getElementById('content').hidden = false;
+        adminEmail = email;
+        $('status').textContent = 'Akses admin aktif. Kode lisensi dibuat dan ditandatangani di server.';
+        $('identity').textContent = email;
+        $('identity').hidden = false;
+        $('content').hidden = false;
+        renderRiwayat();
       })
-      .catch(() => { document.getElementById('status').textContent = 'Akses admin belum bisa diperiksa. Masuk kembali melalui Cloudflare Access atau hubungi pemilik situs.'; });
+      .catch(() => { $('status').textContent = 'Akses admin belum bisa diperiksa. Masuk kembali melalui Cloudflare Access atau hubungi pemilik situs.'; });
   </script>
 </body>
 </html>
