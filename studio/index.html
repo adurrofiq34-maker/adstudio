@@ -738,6 +738,7 @@
                 <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
                 <option value="30-an">30-an (30-39)</option>
                 <option value="40-an">40-an (40-49)</option>
+                <option value="50+">50+ (lansia)</option>
               </select>
             </div>
           </div>
@@ -1970,8 +1971,15 @@
       { id: "beauty-creator", label: "Kreator kecantikan", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Kuning langsat", hair: "Rambut panjang bergelombang cokelat gelap", outfit: "Atasan rajut lengan pendek warna putih tulang", bg: "Meja rias dengan ring light dan cermin bundar" },
       { id: "pekerja-kantor", label: "Pekerja kantoran", gender: "Laki-laki", age: "Akhir 20-an", style: "Profesional", skin: "Sawo matang hangat", hair: "Rambut pendek rapi disisir ke samping", outfit: "Kemeja biru muda dengan lengan digulung", bg: "Meja kerja kantor modern dengan laptop dan tanaman kecil" },
       { id: "cowok-genz", label: "Cowok Gen Z", gender: "Laki-laki", age: "Awal 20-an", style: "Gen Z", skin: "Kuning langsat", hair: "Rambut hitam model comma hair", outfit: "Kaos oversize hitam dan jaket denim", bg: "Kafe kekinian dengan dinding bata dan banyak tanaman" },
-      { id: "bapak-umkm", label: "Bapak pemilik usaha", gender: "Laki-laki", age: "40-an", style: "Kasual", skin: "Cokelat manis", hair: "Rambut pendek dengan sedikit uban", outfit: "Kaos polo hijau tua", bg: "Toko kecil yang rapi dan terang dengan rak produk" }
+      { id: "bapak-umkm", label: "Bapak pemilik usaha", gender: "Laki-laki", age: "40-an", style: "Kasual", skin: "Cokelat manis", hair: "Rambut pendek dengan sedikit uban", outfit: "Kaos polo hijau tua", bg: "Toko kecil yang rapi dan terang dengan rak produk" },
+      { id: "food-vlogger", label: "Food vlogger", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Sawo matang hangat", hair: "Rambut hitam panjang dikuncir rapi", outfit: "Kaus putih polos dengan apron kanvas cokelat", bg: "Dapur terbuka dengan meja kayu dan peralatan masak yang tertata" },
+      { id: "fitness-creator", label: "Fitness creator", gender: "Laki-laki", age: "30-an", style: "Kasual", skin: "Sawo matang hangat", hair: "Rambut hitam cepak rapi", outfit: "Kaus olahraga dry-fit abu-abu dan celana training hitam", bg: "Ruang latihan rumah yang terang dengan matras dan dumbel" },
+      { id: "ibu-lansia-kue", label: "Ibu penjual kue rumahan", gender: "Perempuan", age: "50+", style: "Ibu rumah tangga", skin: "Sawo matang hangat", hair: "Hijab bergo warna cokelat susu", outfit: "Gamis polos warna hijau zaitun", bg: "Dapur rumah sederhana dengan toples kue kering di meja" }
     ];
+
+    // Setiap Character Sheet dari kolom Langkah 2 ditutup dengan frasa ini. Sinkronisasi
+    // storyboard memakainya untuk menemukan blok karakter di awal prompt scene.
+    const CHARACTER_SHEET_END = "authentic candid look";
 
     const PRODUCT_PHOTO_SLOTS = [
       { id: "prod-1", label: "Foto utama" },
@@ -3136,7 +3144,8 @@ Describe only what is visible. Do not mention people, background, price, or bene
         "Awal 20-an": "in their early 20s",
         "Akhir 20-an": "in their late 20s",
         "30-an": "in their 30s",
-        "40-an": "in their 40s"
+        "40-an": "in their 40s",
+        "50+": "in their late 50s to 60s, graceful mature face with natural smile lines"
       };
       const styleMap = {
         "Kasual": "friendly casual",
@@ -3153,13 +3162,16 @@ Describe only what is visible. Do not mention people, background, price, or bene
 
       const gender = genderMap[document.getElementById("char-gender").value] || "woman";
       const age = ageMap[document.getElementById("char-age").value] || "in their late 20s";
-      const style = styleMap[document.getElementById("char-style").value] || "casual";
+      // Gaya "Gen Z" untuk karakter 50+ akan bertabrakan dengan usianya di prompt.
+      const isSenior = document.getElementById("char-age").value === "50+";
+      const styleValue = document.getElementById("char-style").value;
+      const style = isSenior && styleValue === "Gen Z" ? "youthful-spirited" : (styleMap[styleValue] || "casual");
       const skin = skinMap[document.getElementById("char-skin").value] || "warm brown skin";
       const ethnicity = document.getElementById("char-ethnicity").value.trim() || "Indonesian";
       const hair = document.getElementById("char-hair").value.trim() || "neat dark hair";
       const outfit = document.getElementById("char-outfit").value.trim() || "casual everyday outfit";
 
-      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, authentic candid look`;
+      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
     }
 
     function updateCharacterSheetPreview() {
@@ -3193,6 +3205,10 @@ Describe only what is visible. Do not mention people, background, price, or bene
       if (!preset) return;
       const fields = { "char-gender": "gender", "char-age": "age", "char-style": "style", "char-skin": "skin", "char-hair": "hair", "char-outfit": "outfit", "char-bg": "bg" };
       Object.entries(fields).forEach(([elId, key]) => { document.getElementById(elId).value = preset[key]; });
+      // Kembalikan kolom yang tidak dibawa preset ke nilai bawaannya, supaya tidak ada
+      // isian dari preset atau ketikan sebelumnya yang ikut terbawa ke sheet baru.
+      const ethnicity = document.getElementById("char-ethnicity");
+      ethnicity.value = ethnicity.defaultValue;
       updateCharacterSheetPreview();
       showToast(`Preset ${preset.label} dimuat. Character Sheet ikut diperbarui.`);
     }
@@ -3922,7 +3938,7 @@ ${proj.script}`;
             return {
               sceneNumber: idx + 1,
               duration: sceneTimeRange(idx, count),
-              visualPrompt: withNoTextGuard(visual.includes(hands) ? visual : `${visual}, ${hands}`),
+              visualPrompt: withNoTextGuard(replaceCharacterBlock(visual.includes(hands) ? visual : `${visual}, ${hands}`, (proj.character.sheet || "").trim())),
               handPosition: hands,
               dialogue: s.dialogue,
               onScreenText: s.onScreenText,
@@ -4121,10 +4137,27 @@ ${proj.script}`;
     // sheet yang tertulis di prompt scene; bila karakter diganti (preset, kolom
     // manual, perpustakaan), teks sheet lama ditukar dengan sheet aktif tanpa
     // memanggil AI ulang, jadi aksi adegan dan suntingan manual tetap utuh.
+    // AI sering menyalin Character Sheet dengan sedikit beda (koma, huruf besar), jadi
+    // pencarian teks persis gagal dan persona lama tertinggal. Blok karakter di awal
+    // prompt ("A ... authentic candid look") ditukar utuh dengan sheet aktif. Prompt
+    // yang tidak lagi diawali blok seperti itu (sudah diedit tangan) dibiarkan.
+    function replaceCharacterBlock(prompt, sheet) {
+      if (!prompt || !sheet || prompt.includes(sheet)) return prompt;
+      if (!/^an?\s/i.test(prompt)) return prompt;
+      const end = prompt.toLowerCase().indexOf(CHARACTER_SHEET_END);
+      if (end < 0) return prompt;
+      const block = prompt.slice(0, end + CHARACTER_SHEET_END.length);
+      if (!/\bwearing\b/i.test(block)) return prompt;
+      return sheet + prompt.slice(block.length);
+    }
+
     function syncStoryboardCharacter(proj) {
       const scenes = proj?.storyboard || [];
       const current = (proj?.character?.sheet || "").trim();
       if (!scenes.length || !current) return;
+      // Tanpa catatan sheet (proyek lama, impor backup) kita tidak tahu sheet mana yang
+      // tertulis, jadi prompt yang tidak memuat sheet aktif tetap diperiksa.
+      const unknown = !(proj.storyboardSheet || "").trim();
       let previous = (proj.storyboardSheet || "").trim();
       if (!previous) {
         // Proyek dari versi lama belum mencatat sheet storyboard.
@@ -4134,10 +4167,12 @@ ${proj.script}`;
       const stale = new Set(proj.storyboardStaleScenes || []);
       scenes.forEach((scene, index) => {
         const prompt = scene.visualPrompt || "";
+        const changedSheet = previous !== current || unknown;
         if (previous !== current && prompt.includes(previous)) {
           scene.visualPrompt = prompt.split(previous).join(current);
-        } else if (previous !== current && !prompt.includes(current)) {
-          stale.add(index);
+        } else if (changedSheet && !prompt.includes(current)) {
+          scene.visualPrompt = replaceCharacterBlock(prompt, current);
+          if (!scene.visualPrompt.includes(current)) stale.add(index);
         }
         if ((scene.visualPrompt || "").includes(current)) stale.delete(index);
       });
