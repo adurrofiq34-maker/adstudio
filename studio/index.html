@@ -314,6 +314,7 @@
     .film-time { padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 13px; font-weight: 700; white-space: nowrap; }
     .film-scene-content { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 16px; }
     .film-prompt { display: flex; flex-direction: column; gap: 10px; }
+    .film-activity { display: flex; flex-direction: column; gap: 6px; }
     .film-prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .film-label-strong { font-size: 15px; font-weight: 700; }
     .film-scene.is-copied .chip-btn { background: var(--accent-lime); }
@@ -1003,6 +1004,7 @@
           <p id="storyboard-intro" class="text-inkMuted text-base max-w-[65ch] mt-1.5">
             Empat adegan membentuk naskah 30 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
+          <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah. Prompt tiap scene juga bisa kamu edit langsung, misalnya untuk mengganti aktivitas atau lokasi.</p>
           <div id="storyboard-stale-note" role="status" class="hidden mt-3 max-w-[65ch] p-3.5 rounded-xl border-2 border-ink bg-paperCard text-sm text-ink flex flex-col sm:flex-row sm:items-center gap-3">
             <p id="storyboard-stale-text" class="flex-1"></p>
             <button type="button" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition shrink-0">Susun ulang scene</button>
@@ -1717,6 +1719,101 @@
       }
     ];
 
+    // Aktivitas atau lokasi per adegan. Blok karakter hanya berisi ciri fisik dan
+    // pakaian; lokasi masuk lewat kalimat aktivitas yang disisipkan tepat setelah
+    // Character Sheet di setiap prompt scene.
+    const DEFAULT_FAVORITE_SETTING = "cozy Indonesian home interior with natural window lighting";
+    const SCENE_ACTIVITIES = [
+      { id: "latar", label: "Ikuti latar favorit", clause: setting => `set in ${setting}` },
+      { id: "duduk", label: "Duduk di meja", clause: setting => `sitting at a desk, set in ${setting}` },
+      { id: "jalan-santai", label: "Jalan santai", clause: () => "walking casually along a quiet tree-lined sidewalk in daylight, handheld follow camera" },
+      { id: "makan", label: "Makan", clause: () => "sitting at a small dining table enjoying a meal, pausing between bites to talk" },
+      { id: "lari-pagi", label: "Lari pagi", clause: () => "jogging slowly through a city park in soft early morning light" },
+      { id: "gym", label: "Gym", clause: () => "taking a short break between sets in a bright, clean gym" },
+      { id: "masak", label: "Masak", clause: () => "cooking at a home kitchen counter, stirring a pan" },
+      { id: "jalan-jalan", label: "Jalan-jalan", clause: () => "strolling through a lively local street market while exploring" }
+    ];
+
+    function favoriteSettingOf(character) {
+      return (character?.bg || "").trim() || DEFAULT_FAVORITE_SETTING;
+    }
+
+    function sceneActivityId(proj, index) {
+      const id = (proj?.sceneActivities || [])[index];
+      return SCENE_ACTIVITIES.some(activity => activity.id === id) ? id : "latar";
+    }
+
+    function sceneActivityClause(proj, index) {
+      const activity = SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, index));
+      return activity.clause(favoriteSettingOf(proj?.character));
+    }
+
+    // Pasang kalimat aktivitas ke prompt scene. Kalimat lama (activityText) ditukar;
+    // bila tidak ketemu (prompt diedit manual), kalimat baru disisipkan setelah
+    // Character Sheet atau di awal prompt. Mengembalikan true bila kalimat lama hilang.
+    // passive (sinkron otomatis): prompt yang tidak memuat kalimat aktivitas lama
+    // maupun Character Sheet dianggap tulisan pengguna, jadi dibiarkan apa adanya.
+    function applySceneActivity(proj, index, passive = false) {
+      const scene = (proj?.storyboard || [])[index];
+      if (!scene) return false;
+      const clause = sceneActivityClause(proj, index);
+      const prompt = scene.visualPrompt || "";
+      const previous = scene.activityText || "";
+      const sheetNow = (proj.character?.sheet || "").trim();
+      if (passive && !prompt.includes(clause) && !(previous && prompt.includes(previous)) && !(sheetNow && prompt.includes(sheetNow))) return false;
+      let lost = false;
+      if (prompt.includes(clause)) {
+        // Kalimat aktivitas sudah terpasang.
+      } else if (previous && prompt.includes(previous)) {
+        scene.visualPrompt = prompt.split(previous).join(clause);
+      } else {
+        lost = Boolean(previous);
+        const sheet = (proj.character?.sheet || "").trim();
+        scene.visualPrompt = sheet && prompt.includes(sheet)
+          ? prompt.replace(sheet, `${sheet}, ${clause}`)
+          : `${clause}, ${prompt}`;
+      }
+      scene.activityText = clause;
+      return lost;
+    }
+
+    function syncSceneActivities(proj) {
+      let changed = false;
+      (proj?.storyboard || []).forEach((scene, index) => {
+        const before = `${scene.visualPrompt}|${scene.activityText}`;
+        applySceneActivity(proj, index, true);
+        if (before !== `${scene.visualPrompt}|${scene.activityText}`) changed = true;
+      });
+      return changed;
+    }
+
+    function setSceneActivity(index, activityId) {
+      const proj = getActiveProject();
+      if (!proj || !SCENE_ACTIVITIES.some(activity => activity.id === activityId)) return;
+      const activities = [0, 1, 2, 3].map(i => sceneActivityId(proj, i));
+      activities[index] = activityId;
+      proj.sceneActivities = activities;
+      const lost = applySceneActivity(proj, index);
+      saveToStorage();
+      renderStoryboard();
+      document.querySelector(`[data-activity-select="${index}"]`)?.focus();
+      if (lost) showToast(`Prompt scene ${index + 1} sudah kamu edit, jadi aktivitas baru ditambahkan di awal. Cek lagi supaya tidak bertabrakan dengan aktivitas lama.`);
+    }
+
+    // Sheet lama menanam lokasi ("set in ..." atau "sitting at a wooden desk").
+    // Sekarang lokasi datang dari aktivitas per scene, jadi bagian itu dibuang.
+    function migrateCharacterSheet(character) {
+      if (!character || typeof character.sheet !== "string") return;
+      if (character.sheet.trim() === SCRIPTA_LEGACY_SHEET) {
+        character.sheet = SCRIPTA_DEFAULT_SHEET;
+        return;
+      }
+      const legacySetting = `, set in ${favoriteSettingOf(character)}, natural lighting, photorealistic`;
+      if (character.sheet.includes(legacySetting)) {
+        character.sheet = character.sheet.replace(legacySetting, ", natural lighting, photorealistic");
+      }
+    }
+
     // Durasi video: jumlah adegan 8 detik yang dirender di Google Flow
     const DURATION_OPTIONS = [
       { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", desc: "2 adegan. Hemat kredit Flow, cocok untuk uji hook" },
@@ -1803,10 +1900,15 @@
     // =========================================================================
     // DATA DEFAULT (CONTOH PRODUK SCRIPTA)
     // =========================================================================
-    const SCRIPTA_DEFAULT_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
+    const SCRIPTA_LEGACY_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
+    const SCRIPTA_DEFAULT_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, natural lighting, photorealistic, 9:16 vertical video aesthetic";
+    // Contoh Scripta sengaja memakai aktivitas berbeda supaya fitur variasi langsung terlihat.
+    const SCRIPTA_SCENE_ACTIVITIES = ["duduk", "jalan-santai", "latar", "latar"];
 
     function createDefaultScriptaProject() {
       const defaultSheet = SCRIPTA_DEFAULT_SHEET;
+      const scriptaSetting = "Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami";
+      const activity = index => SCENE_ACTIVITIES.find(item => item.id === SCRIPTA_SCENE_ACTIVITIES[index]).clause(scriptaSetting);
 
       return {
         id: "proj_" + Date.now(),
@@ -1827,18 +1929,20 @@
           ethnicity: "Indonesian, natural Southeast Asian features",
           hair: "Rambut hitam sebahu tergerai rapi",
           outfit: "Sweater rajut tipis warna krem kasual",
-          bg: "Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami",
+          bg: scriptaSetting,
           sheet: defaultSheet,
           images: [] // Array berisi { id, label, dataUrl }
         },
         formatId: "ugc-review",
         storyboardSheet: defaultSheet,
+        sceneActivities: [...SCRIPTA_SCENE_ACTIVITIES],
         script: `Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.\n\nSemenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri. Nggak perlu pusing mulai dari nol lagi.\n\nHarganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian. Kalau kamu juga sering buntu ide konten, coba komen kata "SCRIPTA" di bawah atau langsung cek link di bio ya!`,
         storyboard: [
           {
             sceneNumber: 1,
             duration: "00:00 - 00:08",
-            visualPrompt: `${defaultSheet}, close-up shot looking slightly frustrated while staring at a blank laptop screen at a wooden desk, leaning chin on hand, relatable creator moment, natural window lighting, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(0)}, close-up shot looking slightly frustrated while staring at a blank laptop screen, leaning chin on hand, relatable creator moment, natural window lighting, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            activityText: activity(0),
             dialogue: "Jujur ya, dulu aku sering banget bengong depan layar HP sampai dua jam cuma buat mikirin besok mau posting konten apa. Ide mentok, naskah nggak jadi-jadi.",
             onScreenText: "2 jam bengong mikirin ide konten?",
             cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur."
@@ -1846,7 +1950,8 @@
           {
             sceneNumber: 2,
             duration: "00:08 - 00:16",
-            visualPrompt: `${defaultSheet}, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, showing clean structured notes, warm room tone, handheld UGC camera feel, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(1)}, medium shot shifting expression to relieved and excited while tapping on a smartphone screen, showing clean structured notes, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            activityText: activity(1),
             dialogue: "Semenjak pakai Scripta, alurnya berubah total. Kita tinggal isi Blueprint pribadi sekali, terus naskah video maupun carousel langsung disusun sesuai gaya bahasa kita sendiri.",
             onScreenText: "Isi Blueprint sekali -> Naskah langsung jadi",
             cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri."
@@ -1854,7 +1959,8 @@
           {
             sceneNumber: 3,
             duration: "00:16 - 00:24",
-            visualPrompt: `${defaultSheet}, medium close-up talking enthusiastically to the camera while gesturing naturally with one hand, warm cozy workspace background, crisp focus on face, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(2)}, medium close-up talking enthusiastically to the camera while gesturing naturally with one hand, crisp focus on face, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            activityText: activity(2),
             dialogue: "Nggak perlu pusing mulai dari nol lagi. Harganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.",
             onScreenText: "Cuma Rp 39.000/bulan, anti buntu ide",
             cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman."
@@ -1862,7 +1968,8 @@
           {
             sceneNumber: 4,
             duration: "00:24 - 00:30",
-            visualPrompt: `${defaultSheet}, warm friendly close-up smiling brightly at the camera and pointing gently downward toward the bottom of the frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(3)}, warm friendly close-up smiling brightly at the camera and pointing gently downward toward the bottom of the frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            activityText: activity(3),
             dialogue: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
             cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip."
@@ -2357,6 +2464,8 @@
         if (rawCharLib) {
           characterLibrary = JSON.parse(rawCharLib);
         }
+        projects.forEach(proj => migrateCharacterSheet(proj?.character));
+        (Array.isArray(characterLibrary) ? characterLibrary : []).forEach(entry => migrateCharacterSheet(entry?.character));
       } catch (err) {
         console.error("Gagal memuat localStorage:", err);
         const defaultProj = createDefaultScriptaProject();
@@ -2907,9 +3016,8 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const ethnicity = document.getElementById("char-ethnicity").value.trim() || "Indonesian";
       const hair = document.getElementById("char-hair").value.trim() || "neat dark hair";
       const outfit = document.getElementById("char-outfit").value.trim() || "casual everyday outfit";
-      const bg = document.getElementById("char-bg").value.trim() || "cozy Indonesian home interior with natural window lighting";
 
-      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, set in ${bg}, natural lighting, photorealistic, shot on 35mm lens, authentic candid look`;
+      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, authentic candid look`;
     }
 
     function updateCharacterSheetPreview() {
@@ -2958,9 +3066,10 @@ Describe only what is visible. Do not mention people, background, price, or bene
     // Pose 01 membuat karakter; pose 02-04 dikirim di percakapan yang sama agar wajah konsisten.
     function buildManualPosePrompts() {
       const sheet = (getActiveProject()?.character.sheet || "").trim() || buildEnglishCharacterSheetFromInputs();
+      const setting = favoriteSettingOf(getActiveProject()?.character);
       return POSE_DEFINITIONS.map((pose, i) => i === 0
-        ? `Create a photorealistic photo of this character: ${sheet}. Shot: ${pose.promptSuffix}. Vertical 3:4 portrait, natural skin texture, no text, no watermark.`
-        : `Using the exact same person from the first image (same face, skin tone, hair and outfit), create a new photorealistic photo. Shot: ${pose.promptSuffix}. Character reference: ${sheet}. Vertical 3:4 portrait, no text, no watermark.`);
+        ? `Create a photorealistic photo of this character: ${sheet}. Setting: ${setting}. Shot: ${pose.promptSuffix}. Vertical 3:4 portrait, natural skin texture, no text, no watermark.`
+        : `Using the exact same person from the first image (same face, skin tone, hair and outfit), create a new photorealistic photo. Shot: ${pose.promptSuffix}. Character reference: ${sheet}. Setting: ${setting}. Vertical 3:4 portrait, no text, no watermark.`);
     }
 
     function renderManualPrompts() {
@@ -3227,7 +3336,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
           const parts = [];
           if (baseCharacterImageBase64) {
             parts.push({
-              text: `Keep the exact same person, face, skin tone, hairstyle, and clothing from the reference image. Generate a new camera angle/pose: ${pose.promptSuffix}. Character details: ${sheet}. Photorealistic candid photography, no text or watermark.`
+              text: `Keep the exact same person, face, skin tone, hairstyle, and clothing from the reference image. Generate a new camera angle/pose: ${pose.promptSuffix}. Character details: ${sheet}. Setting: ${favoriteSettingOf(proj.character)}. Photorealistic candid photography, no text or watermark.`
             });
             parts.push({
               inlineData: {
@@ -3237,7 +3346,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
             });
           } else {
             parts.push({
-              text: `${sheet}, ${pose.promptSuffix}, photorealistic candid photography, natural skin texture, no text, no watermark.`
+              text: `${sheet}, set in ${favoriteSettingOf(proj.character)}, ${pose.promptSuffix}, photorealistic candid photography, natural skin texture, no text, no watermark.`
             });
           }
 
@@ -3602,7 +3711,7 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
-1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Selalu awali atau sertakan deskripsi karakter persis seperti Character Sheet yang diberikan, lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16".${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16".${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).`;
@@ -3611,6 +3720,8 @@ Aturan wajib:
 Format Konten: ${formatObj.title} (${formatObj.desc})
 Produk: ${proj.product.name}
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
+Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
+${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
 Naskah lengkap:
 ${proj.script}`;
 
@@ -3631,6 +3742,7 @@ ${proj.script}`;
             onScreenText: s.onScreenText,
             cameraNotes: s.cameraNotes
           }));
+          syncSceneActivities(proj);
           ensureFlowState(proj).scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
           markStoryboardFresh(proj);
           saveToStorage();
@@ -3649,7 +3761,8 @@ ${proj.script}`;
           proj.storyboard = Array.from({ length: count }, (_, idx) => ({
             sceneNumber: idx + 1,
             duration: sceneTimeRange(idx, count),
-            visualPrompt: `${proj.character.sheet}, ${POSE_DEFINITIONS[poseOrder[idx]].promptSuffix}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
+            visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${POSE_DEFINITIONS[poseOrder[idx]].promptSuffix}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
+            activityText: sceneActivityClause(proj, idx),
             dialogue: paragraphs.slice(idx * perScene, (idx + 1) * perScene).join(" ") || proj.script,
             onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
             cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
@@ -3739,6 +3852,13 @@ ${proj.script}`;
                   <span class="film-label-strong">Prompt visual untuk Google Flow</span>
                   <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn btn-transition">${scene.copied ? "Salin lagi" : "Salin prompt"}</button>
                 </div>
+                <label class="film-activity">
+                  <span class="film-label">Aktivitas atau lokasi adegan</span>
+                  <select data-activity-select="${index}" onchange="setSceneActivity(${index}, this.value)" aria-label="Aktivitas atau lokasi scene ${index + 1}"
+                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                    ${SCENE_ACTIVITIES.map(activity => `<option value="${activity.id}" ${activity.id === sceneActivityId(proj, index) ? "selected" : ""}>${escapeHtml(activity.label)}</option>`).join("")}
+                  </select>
+                </label>
                 <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                   aria-label="Prompt visual scene ${index + 1}"
                   class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
@@ -3792,9 +3912,8 @@ ${proj.script}`;
       let previous = (proj.storyboardSheet || "").trim();
       if (!previous) {
         // Proyek dari versi lama belum mencatat sheet storyboard.
-        previous = scenes.some(scene => (scene.visualPrompt || "").includes(SCRIPTA_DEFAULT_SHEET))
-          ? SCRIPTA_DEFAULT_SHEET
-          : current;
+        previous = [SCRIPTA_LEGACY_SHEET, SCRIPTA_DEFAULT_SHEET]
+          .find(sheet => scenes.some(scene => (scene.visualPrompt || "").includes(sheet))) || current;
       }
       const stale = new Set(proj.storyboardStaleScenes || []);
       scenes.forEach((scene, index) => {
@@ -3807,7 +3926,8 @@ ${proj.script}`;
         if ((scene.visualPrompt || "").includes(current)) stale.delete(index);
       });
       const nextStale = [...stale].filter(index => index < scenes.length).sort((a, b) => a - b);
-      const changed = proj.storyboardSheet !== current || JSON.stringify(nextStale) !== JSON.stringify(proj.storyboardStaleScenes || []);
+      const activitiesChanged = syncSceneActivities(proj);
+      const changed = activitiesChanged || proj.storyboardSheet !== current || JSON.stringify(nextStale) !== JSON.stringify(proj.storyboardStaleScenes || []);
       proj.storyboardSheet = current;
       proj.storyboardStaleScenes = nextStale;
       if (changed) saveToStorage();
@@ -4113,6 +4233,7 @@ ${proj.script}`;
       const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
       character.mode = raw.mode === "manual" ? "manual" : "gemini";
       character.images = readBackupImages(raw.images, POSE_DEFINITIONS);
+      migrateCharacterSheet(character);
       return character;
     }
 
@@ -4146,7 +4267,8 @@ ${proj.script}`;
           visualPrompt: safeBackupText(scene.visualPrompt),
           dialogue: safeBackupText(scene.dialogue),
           onScreenText: safeBackupText(scene.onScreenText),
-          cameraNotes: safeBackupText(scene.cameraNotes)
+          cameraNotes: safeBackupText(scene.cameraNotes),
+          activityText: safeBackupText(scene.activityText)
         };
       });
       return {
@@ -4161,6 +4283,9 @@ ${proj.script}`;
         script: safeBackupText(raw.script),
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
+        sceneActivities: Array.isArray(raw.sceneActivities)
+          ? raw.sceneActivities.slice(0, 4).map(id => SCENE_ACTIVITIES.some(activity => activity.id === id) ? id : "latar")
+          : undefined,
         storyboardStaleScenes: Array.isArray(raw.storyboardStaleScenes)
           ? raw.storyboardStaleScenes.filter(index => Number.isInteger(index) && index >= 0 && index < storyboard.length)
           : [],

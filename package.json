@@ -7,7 +7,7 @@
     "guide": "node scripts/build-guide-v2.mjs",
     "guide:shots": "node scripts/build.mjs && node scripts/capture-guide-shots.mjs",
     "zip": "node scripts/zip.mjs",
-    "test": "node scripts/smoke.mjs && node scripts/smoke-landing.mjs && node scripts/test-admin.mjs && node scripts/test-license-generator.mjs && node scripts/test-revoke.mjs && node scripts/test-preset-storyboard.mjs"
+    "test": "node scripts/smoke.mjs && node scripts/smoke-landing.mjs && node scripts/test-admin.mjs && node scripts/test-license-generator.mjs && node scripts/test-revoke.mjs && node scripts/test-preset-storyboard.mjs && node scripts/test-scene-activity.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",
