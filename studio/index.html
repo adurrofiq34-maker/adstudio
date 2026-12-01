@@ -1544,6 +1544,11 @@
     const LICENSE_PUBLIC_KEY = { kty: "EC", crv: "P-256", x: "jQJ8h0NnnFcv_AQUn4fKSxpRXNP2UO0J9xpSnzpw87c", y: "B_7DUZwDxJFebE6nzueUSrpfQQXOutuCnZyU0_LIiwQ" };
     // ID lisensi yang ketahuan disebar. Tambahkan ID di sini lalu rilis ulang untuk menonaktifkannya.
     const REVOKED_LICENSE_IDS = [];
+    // Pencabutan dari /admin/ dibaca dari server. Gagal terhubung berarti tetap terbuka (fail-open),
+    // tapi ID yang pernah dinyatakan dicabut diingat di perangkat ini supaya tetap terkunci saat offline.
+    const LICENSE_STATUS_URL = "/api/lisensi/status";
+    const LICENSE_STATUS_TIMEOUT_MS = 5000;
+    const STORAGE_KEY_LICENSE_REVOKED = "svr_license_revoked_v1";
     const CHECKOUT_URL = "https://stackdevv.myscalev.com/p/studio-video-realistis";
     // Link grup WhatsApp/Telegram khusus pembeli. Biarkan kosong untuk menyembunyikan bagian grup.
     const BUYER_COMMUNITY_URL = "";
@@ -1934,12 +1939,69 @@
       try { info = JSON.parse(new TextDecoder().decode(data)); } catch { return { ok: false, reason: "invalid" }; }
       if (info?.v !== 1 || !info.id || !info.n) return { ok: false, reason: "invalid" };
       if (REVOKED_LICENSE_IDS.includes(info.id)) return { ok: false, reason: "revoked" };
+      if (readRevokedLicenseIds().includes(String(info.id))) return { ok: false, reason: "revoked", id: String(info.id), cachedRevoked: true };
       // Kolom e opsional: tanggal terakhir lisensi berlaku (YYYY-MM-DD). Tanpa e berarti selamanya.
       if (info.e !== undefined) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(info.e))) return { ok: false, reason: "invalid" };
         if (localDateString() > info.e) return { ok: false, reason: "expired" };
       }
       return { ok: true, code, info: { id: String(info.id), name: String(info.n), date: String(info.d || ""), expires: info.e ? String(info.e) : "" } };
+    }
+
+    function readRevokedLicenseIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LICENSE_REVOKED) || "[]");
+        return Array.isArray(list) ? list.map(String) : [];
+      } catch { return []; }
+    }
+
+    function rememberLicenseStatus(id, status) {
+      const list = readRevokedLicenseIds().filter(item => item !== id);
+      if (status === "dicabut") list.push(id);
+      try { localStorage.setItem(STORAGE_KEY_LICENSE_REVOKED, JSON.stringify(list.slice(-50))); } catch {}
+    }
+
+    // "aktif", "dicabut", atau "tidak-diketahui" (offline, dibuka dari file, server error, atau terlalu lama)
+    async function fetchLicenseStatus(id) {
+      if (!/^https?:$/.test(location.protocol) || !id) return "tidak-diketahui";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), LICENSE_STATUS_TIMEOUT_MS);
+      try {
+        const response = await fetch(`${LICENSE_STATUS_URL}?id=${encodeURIComponent(id)}`, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) return "tidak-diketahui";
+        const data = await response.json();
+        if (data?.status === "aktif" || data?.status === "dicabut") {
+          rememberLicenseStatus(id, data.status);
+          return data.status;
+        }
+        return "tidak-diketahui";
+      } catch {
+        return "tidak-diketahui";
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Pemeriksaan lengkap saat aktivasi: tanda tangan di perangkat, lalu status pencabutan di server
+    async function verifyLicenseOnline(raw) {
+      const result = await verifyLicenseCode(raw);
+      if (!result.ok) {
+        // Kode yang dulu dicabut lalu dipulihkan dari /admin/ boleh aktif lagi
+        if (result.cachedRevoked && await fetchLicenseStatus(result.id) === "aktif") return verifyLicenseCode(raw);
+        return result;
+      }
+      if (await fetchLicenseStatus(result.info.id) === "dicabut") return { ok: false, reason: "revoked" };
+      return result;
+    }
+
+    // Lisensi tersimpan dibuka tanpa menunggu server; kalau ternyata dicabut, layar aktivasi muncul
+    async function refreshLicenseStatus(info) {
+      if (await fetchLicenseStatus(info.id) !== "dicabut") return;
+      if (licenseInfo?.id !== info.id) return;
+      licenseInfo = null;
+      document.getElementById("license-owner-label").textContent = "";
+      if (!document.getElementById("buyer-modal").classList.contains("hidden")) closeBuyerModal();
+      showLicenseGate("revoked");
     }
 
     function storeLicense(code) {
@@ -1987,7 +2049,7 @@
       if (location.hash.startsWith("#aktivasi=")) {
         const fromLink = location.hash;
         history.replaceState(null, "", location.pathname + location.search);
-        const result = await verifyLicenseCode(fromLink);
+        const result = await verifyLicenseOnline(fromLink);
         if (result.ok) {
           storeLicense(result.code);
           applyLicense(result.info);
@@ -2001,10 +2063,13 @@
       let stored = "";
       try { stored = localStorage.getItem(STORAGE_KEY_LICENSE) || ""; } catch {}
       if (stored) {
-        const result = await verifyLicenseCode(stored);
+        let result = await verifyLicenseCode(stored);
+        // Pernah dicabut di perangkat ini: tanya server dulu, siapa tahu sudah dipulihkan
+        if (!result.ok && result.cachedRevoked) result = await verifyLicenseOnline(stored);
         if (result.ok) {
           applyLicense(result.info);
           hideLicenseGate();
+          refreshLicenseStatus(result.info);
           return;
         }
         showLicenseGate(["revoked", "expired"].includes(result.reason) ? result.reason : "invalid");
@@ -2020,7 +2085,7 @@
       button.disabled = true;
       button.textContent = "Memeriksa kode...";
       try {
-        const result = await verifyLicenseCode(document.getElementById("license-input").value);
+        const result = await verifyLicenseOnline(document.getElementById("license-input").value);
         if (!result.ok) {
           showLicenseError(result.reason);
           document.getElementById("license-input").focus();

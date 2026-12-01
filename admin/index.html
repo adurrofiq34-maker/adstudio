@@ -61,6 +61,15 @@
     .history small{color:var(--ink-muted);font-size:.8rem;overflow-wrap:anywhere}
     .history li>div{min-width:0;flex:1 1 220px}
     .empty{margin-top:14px;color:var(--ink-muted);font-size:.9rem}
+    .search{margin-top:18px}
+    .row-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .pill-revoked{background:var(--peach)}
+    .history .pill{min-height:26px;padding:2px 10px;font-size:.75rem;margin-top:6px}
+    .btn-small{min-height:44px;padding:8px 14px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+    .btn-small:active{transform:translate(2px,2px)}
+    .btn.armed{background:var(--peach)}
+    .revoke-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;word-break:break-all;resize:vertical;min-height:72px}
+    .subhead{font-family:Fraunces,serif;letter-spacing:-.03em;font-size:1.2rem;margin:30px 0 0;padding-top:22px;border-top:2px dashed var(--ink)}
     .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;font-size:.9rem;max-width:calc(100% - 32px);text-align:center}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     @media(prefers-reduced-motion:no-preference){.btn,.chip span{transition:transform 200ms var(--ease)}.toast{transition:opacity 200ms var(--ease),transform 200ms var(--ease)}}
@@ -138,8 +147,42 @@
           </div>
           <button type="button" id="csv-btn" class="btn">Unduh CSV</button>
         </div>
+        <div class="field search">
+          <label for="history-search">Cari di riwayat</label>
+          <input id="history-search" type="text" autocomplete="off" placeholder="Nama, ID, email, atau nomor order" aria-describedby="history-count">
+          <span id="history-count" class="hint" aria-live="polite"></span>
+        </div>
         <ul id="history" class="history"></ul>
         <p id="history-empty" class="empty">Belum ada kode yang dibuat dari perangkat ini.</p>
+      </section>
+
+      <section id="revoke" class="card" aria-labelledby="revoke-title" tabindex="-1" style="margin-top:24px">
+        <h2 id="revoke-title">Cabut kode lisensi</h2>
+        <p class="lead">Kode yang dicabut ditolak saat pembeli membuka studio berikutnya, di semua perangkatnya. Proyek dan API Key pembeli tidak ikut terhapus, dan kode bisa dipulihkan kapan saja.</p>
+        <form id="revoke-form" novalidate>
+          <div class="field">
+            <label for="revoke-input">Kode, link aktivasi, atau ID lisensi</label>
+            <textarea id="revoke-input" class="revoke-code" rows="2" spellcheck="false" autocomplete="off" placeholder="Misal VMN7HK60 atau ADS1.eyJ2..." aria-describedby="revoke-hint"></textarea>
+            <span id="revoke-hint" class="hint">ID ada di riwayat, CSV, pesan ke pembeli, atau area pembeli di studio.</span>
+          </div>
+          <div class="meta" id="revoke-meta" hidden></div>
+          <fieldset>
+            <legend>Alasan pencabutan</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="alasan" value="dibagikan" checked><span>Dibagikan ke orang lain</span></label>
+              <label class="chip"><input type="radio" name="alasan" value="refund"><span>Refund atau batal beli</span></label>
+              <label class="chip"><input type="radio" name="alasan" value="salah-nama"><span>Salah nama</span></label>
+              <label class="chip"><input type="radio" name="alasan" value="lainnya"><span>Lainnya</span></label>
+            </div>
+          </fieldset>
+          <p id="revoke-error" class="error" role="alert" hidden></p>
+          <div><button id="revoke-btn" type="submit" class="btn btn-ink">Cabut kode</button></div>
+        </form>
+
+        <h3 class="subhead">Kode yang sudah dicabut</h3>
+        <p class="lead" style="margin-top:6px">Diambil dari server, sama di semua perangkat admin.</p>
+        <ul id="revoked-list" class="history"></ul>
+        <p id="revoked-empty" class="empty">Belum ada kode yang dicabut.</p>
       </section>
     </main>
   </div>
@@ -149,8 +192,13 @@
     const STUDIO_URL = 'https://adstudio.stackdevv.com/studio/';
     const HISTORY_KEY = 'adstudio_admin_riwayat_v1';
     const DURASI_LABEL = { selamanya: 'Selamanya', '30': '30 hari', '90': '90 hari', '365': '1 tahun' };
+    const ALASAN_LABEL = { dibagikan: 'Dibagikan ke orang lain', refund: 'Refund atau batal beli', 'salah-nama': 'Salah nama', lainnya: 'Lainnya' };
+    const ID_PATTERN = /^[0-9A-HJKMNP-TV-Z]{8}$/;
     let current = null;
     let adminEmail = '';
+    let revokedMap = new Map();
+    let revokedLoaded = false;
+    let revokeTarget = null;
 
     const $ = id => document.getElementById(id);
 
@@ -266,20 +314,38 @@
       renderRiwayat();
     }
 
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+
+    function pilStatus(id) {
+      const dicabut = revokedMap.get(id);
+      if (dicabut) return el('span', { className: 'pill pill-revoked', textContent: `Dicabut${dicabut.waktu ? ' ' + formatWaktu(dicabut.waktu) : ''}` });
+      return el('span', { className: 'pill', textContent: revokedLoaded ? 'Aktif' : 'Status belum dimuat' });
+    }
+
     function renderRiwayat() {
       const list = bacaRiwayat();
+      const query = $('history-search').value.trim().toLowerCase();
+      const cocok = query
+        ? list.filter(item => [item.id, item.nama, item.email, item.catatan].some(value => String(value || '').toLowerCase().includes(query)))
+        : list.slice(0, 20);
       $('history-empty').hidden = list.length > 0;
+      $('history-search').closest('.field').hidden = list.length === 0;
       $('csv-btn').disabled = list.length === 0;
-      $('history').replaceChildren(...list.slice(0, 20).map(item => {
-        const li = document.createElement('li');
-        const info = document.createElement('div');
-        const nama = Object.assign(document.createElement('strong'), { textContent: item.nama });
+      $('history-count').textContent = query
+        ? (cocok.length ? `${cocok.length} kode cocok.` : 'Tidak ada yang cocok. Coba tempel kodenya di bagian Cabut kode lisensi.')
+        : list.length > 20 ? `Menampilkan 20 terbaru dari ${list.length}. Ketik untuk mencari semuanya.` : '';
+      $('history').replaceChildren(...cocok.map(item => {
         const detail = [`ID ${item.id}`, formatTanggal(item.tanggal), item.berlakuSampai ? `sampai ${formatTanggal(item.berlakuSampai)}` : 'selamanya', item.catatan].filter(Boolean).join(' · ');
-        info.append(nama, Object.assign(document.createElement('small'), { textContent: detail }));
-        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Tampilkan lagi' });
-        button.addEventListener('click', () => tampilkanHasil(item));
-        li.append(info, button);
-        return li;
+        const info = el('div', {}, el('strong', { textContent: item.nama }), el('small', { textContent: detail }), el('div', {}, pilStatus(item.id)));
+        const lihat = el('button', { type: 'button', className: 'btn btn-small', textContent: 'Tampilkan lagi' });
+        lihat.addEventListener('click', () => tampilkanHasil(item));
+        const aksi = revokedMap.has(item.id) ? tombolPulihkan(item.id) : el('button', { type: 'button', className: 'btn btn-small', textContent: 'Cabut' });
+        if (!revokedMap.has(item.id)) aksi.addEventListener('click', () => siapkanCabut(item.kode || item.id));
+        return el('li', {}, info, el('div', { className: 'row-actions' }, lihat, aksi));
       }));
     }
 
@@ -287,8 +353,12 @@
       const list = bacaRiwayat();
       if (!list.length) return;
       const sel = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-      const rows = [['id', 'nama', 'email', 'tanggal', 'berlaku_sampai', 'catatan', 'diterbitkan_oleh', 'kode']]
-        .concat(list.map(item => [item.id, item.nama, item.email, item.tanggal, item.berlakuSampai || 'selamanya', item.catatan, item.oleh, item.kode]));
+      const rows = [['id', 'nama', 'email', 'tanggal', 'berlaku_sampai', 'catatan', 'diterbitkan_oleh', 'status', 'dicabut_pada', 'kode']]
+        .concat(list.map(item => {
+          const dicabut = revokedMap.get(item.id);
+          const status = dicabut ? 'dicabut' : revokedLoaded ? 'aktif' : 'belum dicek';
+          return [item.id, item.nama, item.email, item.tanggal, item.berlakuSampai || 'selamanya', item.catatan, item.oleh, status, dicabut?.waktu || '', item.kode];
+        }));
       const blob = new Blob(['﻿' + rows.map(row => row.map(sel).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement('a'), { href: url, download: `lisensi-adstudio-${new Date().toISOString().slice(0, 10)}.csv` });
@@ -296,6 +366,191 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function formatWaktu(iso) {
+      const date = new Date(iso);
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    async function panggilAdmin(url, options = {}) {
+      let response;
+      try {
+        response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
+      } catch {
+        throw new Error('Server admin tidak bisa dihubungi. Periksa internet, atau muat ulang halaman kalau sesi Cloudflare Access sudah habis.');
+      }
+      let data = {};
+      try { data = await response.json(); } catch {}
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403 && !data.pesan) throw new Error('Sesi admin sudah berakhir. Muat ulang halaman lalu masuk lagi lewat Cloudflare Access.');
+        throw new Error(data.pesan || 'Permintaan belum berhasil. Coba lagi sebentar lagi.');
+      }
+      return data;
+    }
+
+    // Ambil ID (dan nama, tanggal) dari kode lengkap, link aktivasi, atau ID saja
+    function bacaTarget(raw) {
+      let text = String(raw || '').trim();
+      const hash = text.indexOf('#aktivasi=');
+      if (hash >= 0) text = text.slice(hash + 10);
+      try { text = decodeURIComponent(text); } catch {}
+      text = text.replace(/\s+/g, '');
+      if (!text) return null;
+      if (ID_PATTERN.test(text.toUpperCase())) {
+        const id = text.toUpperCase();
+        const item = bacaRiwayat().find(entry => entry.id === id);
+        return { id, nama: item?.nama || '', tanggal: item?.tanggal || '', berlakuSampai: item?.berlakuSampai || '' };
+      }
+      const parts = text.split('.');
+      if (parts.length !== 3 || parts[0] !== 'ADS1') return { salah: 'Kode belum dikenali. Tempel kode lengkap mulai dari ADS1, link aktivasi, atau ID 8 huruf.' };
+      try {
+        const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const bytes = Uint8Array.from(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, '=')), c => c.charCodeAt(0));
+        const info = JSON.parse(new TextDecoder().decode(bytes));
+        const id = String(info.id || '');
+        if (!ID_PATTERN.test(id)) throw new Error('id');
+        return { id, nama: String(info.n || ''), tanggal: String(info.d || ''), berlakuSampai: info.e ? String(info.e) : '' };
+      } catch {
+        return { salah: 'Isi kodenya tidak terbaca. Salin ulang seluruh kode dari riwayat atau pesan ke pembeli.' };
+      }
+    }
+
+    function tampilkanRevokeError(text) {
+      $('revoke-error').textContent = text;
+      $('revoke-error').hidden = !text;
+    }
+
+    function resetTombolCabut() {
+      const button = $('revoke-btn');
+      delete button.dataset.armed;
+      button.classList.remove('armed');
+      button.textContent = 'Cabut kode';
+    }
+
+    function perbaruiTarget() {
+      const raw = $('revoke-input').value;
+      const target = bacaTarget(raw);
+      resetTombolCabut();
+      tampilkanRevokeError('');
+      revokeTarget = target && !target.salah ? target : null;
+      $('revoke-input').setAttribute('aria-invalid', target?.salah ? 'true' : 'false');
+      const meta = $('revoke-meta');
+      meta.hidden = !revokeTarget;
+      if (!revokeTarget) return;
+      const pil = [`ID ${revokeTarget.id}`];
+      pil.push(revokeTarget.nama || 'Nama tidak ada di riwayat perangkat ini');
+      if (revokeTarget.tanggal) pil.push(`Terbit ${formatTanggal(revokeTarget.tanggal)}`);
+      meta.replaceChildren(...pil.map(text => el('span', { className: 'pill', textContent: text })), pilStatus(revokeTarget.id));
+    }
+
+    function siapkanCabut(kodeAtauId) {
+      $('revoke-input').value = kodeAtauId;
+      perbaruiTarget();
+      $('revoke').focus({ preventScroll: true });
+      $('revoke').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    async function onCabut(event) {
+      event.preventDefault();
+      const button = $('revoke-btn');
+      if (!revokeTarget) {
+        const target = bacaTarget($('revoke-input').value);
+        tampilkanRevokeError(target?.salah || 'Tempel kode, link aktivasi, atau ID lisensi yang mau dicabut.');
+        $('revoke-input').focus();
+        return;
+      }
+      if (revokedMap.has(revokeTarget.id)) return tampilkanRevokeError(`Kode ${revokeTarget.id} sudah dicabut. Pulihkan dari daftar di bawah kalau ingin mengaktifkannya lagi.`);
+      if (!button.dataset.armed) {
+        button.dataset.armed = '1';
+        button.classList.add('armed');
+        button.textContent = `Yakin cabut ${revokeTarget.id}? Klik lagi`;
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Mencabut kode...';
+      try {
+        const alasan = $('revoke-form').alasan.value;
+        const data = await panggilAdmin('/admin/revoke', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: revokeTarget.id, aksi: 'cabut', alasan, nama: revokeTarget.nama })
+        });
+        revokedMap.set(data.id, data);
+        toast(`Kode ${data.id} dicabut. Pembeli akan melihat layar aktivasi saat membuka studio.`);
+        $('revoke-input').value = '';
+        $('revoke-form').alasan.value = 'dibagikan';
+        revokeTarget = null;
+        $('revoke-meta').hidden = true;
+        renderSemua();
+      } catch (err) {
+        tampilkanRevokeError(err.message);
+      } finally {
+        button.disabled = false;
+        resetTombolCabut();
+      }
+    }
+
+    function tombolPulihkan(id) {
+      const button = el('button', { type: 'button', className: 'btn btn-small', textContent: 'Pulihkan' });
+      button.addEventListener('click', async () => {
+        if (!button.dataset.armed) {
+          button.dataset.armed = '1';
+          button.classList.add('armed');
+          button.textContent = 'Yakin pulihkan?';
+          return;
+        }
+        button.disabled = true;
+        button.textContent = 'Memulihkan...';
+        try {
+          await panggilAdmin('/admin/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, aksi: 'pulihkan' })
+          });
+          revokedMap.delete(id);
+          toast(`Kode ${id} aktif lagi.`);
+          renderSemua();
+        } catch (err) {
+          button.disabled = false;
+          button.classList.remove('armed');
+          delete button.dataset.armed;
+          button.textContent = 'Pulihkan';
+          tampilkanRevokeError(err.message);
+        }
+      });
+      return button;
+    }
+
+    function renderDicabut() {
+      const list = [...revokedMap.values()].sort((a, b) => String(b.waktu || '').localeCompare(String(a.waktu || '')));
+      $('revoked-empty').hidden = list.length > 0;
+      if (!revokedLoaded) $('revoked-empty').textContent = 'Daftar belum bisa dimuat.';
+      else $('revoked-empty').textContent = 'Belum ada kode yang dicabut.';
+      $('revoked-list').replaceChildren(...list.map(item => {
+        const nama = item.nama || bacaRiwayat().find(entry => entry.id === item.id)?.nama || `Kode ${item.id}`;
+        const detail = [`ID ${item.id}`, item.waktu ? `dicabut ${formatWaktu(item.waktu)}` : '', ALASAN_LABEL[item.alasan] || '', item.oleh].filter(Boolean).join(' · ');
+        return el('li', {}, el('div', {}, el('strong', { textContent: nama }), el('small', { textContent: detail })), el('div', { className: 'row-actions' }, tombolPulihkan(item.id)));
+      }));
+    }
+
+    function renderSemua() {
+      renderRiwayat();
+      renderDicabut();
+      if (revokeTarget) perbaruiTarget();
+    }
+
+    async function muatDicabut() {
+      try {
+        const data = await panggilAdmin('/admin/revoke');
+        revokedMap = new Map((data.dicabut || []).map(item => [item.id, item]));
+        revokedLoaded = true;
+        tampilkanRevokeError('');
+      } catch (err) {
+        revokedLoaded = false;
+        tampilkanRevokeError(err.message);
+      }
+      renderSemua();
     }
 
     function tampilkanError(text) {
@@ -356,6 +611,10 @@
     $('license-form').addEventListener('submit', onSubmit);
     document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', onSalin));
     $('csv-btn').addEventListener('click', unduhCsv);
+    $('history-search').addEventListener('input', renderRiwayat);
+    $('revoke-form').addEventListener('submit', onCabut);
+    $('revoke-input').addEventListener('input', perbaruiTarget);
+    $('revoke-form').addEventListener('change', event => { if (event.target.name === 'alasan') resetTombolCabut(); });
 
     fetch('/admin/me', { credentials: 'same-origin', cache: 'no-store' })
       .then(response => { if (!response.ok) throw new Error('Akses ditolak'); return response.json(); })
@@ -365,7 +624,8 @@
         $('identity').textContent = email;
         $('identity').hidden = false;
         $('content').hidden = false;
-        renderRiwayat();
+        renderSemua();
+        muatDicabut();
       })
       .catch(() => { $('status').textContent = 'Akses admin belum bisa diperiksa. Masuk kembali melalui Cloudflare Access atau hubungi pemilik situs.'; });
   </script>
