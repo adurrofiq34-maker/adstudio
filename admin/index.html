@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Area admin | adstudio</title>
+  <style>
+    @font-face{font-family:Fraunces;src:url('../fonts/fraunces-latin.woff2') format('woff2');font-display:swap}
+    @font-face{font-family:'Plus Jakarta Sans';src:url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');font-display:swap}
+    :root{font-family:'Plus Jakarta Sans',sans-serif;color:#181815;background:#F7F5EE}
+    *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;padding:24px;display:flex;align-items:center;justify-content:center}
+    main{width:min(100%,620px);padding:clamp(24px,5vw,42px);background:#FDFCF8;border:2px solid #181815;border-radius:20px;box-shadow:5px 5px 0 #181815}
+    h1{font:700 clamp(2rem,7vw,3rem)/1.08 Fraunces,serif;letter-spacing:-.03em;margin:0 0 16px}p{line-height:1.65;margin:0 0 18px}
+    .identity{display:inline-block;background:#BFE3F2;border:2px solid #181815;border-radius:999px;padding:9px 15px;overflow-wrap:anywhere;font-weight:700}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border:2px solid #181815;border-radius:12px;color:#181815;text-decoration:none;font-weight:700;box-shadow:3px 3px 0 #181815}
+    a:first-child{background:#D3F94F}a:focus-visible{outline:3px solid #181815;outline-offset:5px}a:active{transform:translate(3px,3px);box-shadow:none}
+    .note{padding-top:22px;border-top:1px solid #181815;margin-top:28px;font-size:.9rem}
+    @media(prefers-reduced-motion:no-preference){a{transition:transform 200ms cubic-bezier(.22,1,.36,1)}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Area admin adstudio</h1>
+    <p id="status" role="status">Memeriksa akses admin...</p>
+    <p id="identity" class="identity" hidden></p>
+    <div id="content" hidden>
+      <div class="actions"><a href="../studio/">Buka studio</a><a href="../">Lihat landing page</a></div>
+      <p class="note">Kode lisensi pembeli diterbitkan dari perangkat pemilik dengan skrip lokal. Kunci penandatanganan tidak tersedia di halaman ini.</p>
+    </div>
+  </main>
+  <script>
+    fetch('/admin/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(response => { if (!response.ok) throw new Error('Akses ditolak'); return response.json(); })
+      .then(({ email }) => {
+        document.getElementById('status').textContent = 'Akses admin aktif untuk:';
+        document.getElementById('identity').textContent = email;
+        document.getElementById('identity').hidden = false;
+        document.getElementById('content').hidden = false;
+      })
+      .catch(() => { document.getElementById('status').textContent = 'Akses admin belum bisa diperiksa. Masuk kembali melalui Cloudflare Access atau hubungi pemilik situs.'; });
+  </script>
+</body>
+</html>

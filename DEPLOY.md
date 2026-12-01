@@ -1,11 +1,11 @@
 # Deploy ke Cloudflare Pages
 
 1. Jalankan `npm ci`, `npm run build`, lalu `npm test` dari folder proyek. Build menyusun satu situs di `dist/`: landing page di `/` dan aplikasi di `/studio/`.
-2. Jalankan `npm run zip`. Hasilnya `release/adstudio-v<versi>.zip`, berisi seluruh situs termasuk fonta lokal.
-3. Di Cloudflare Dashboard buka **Workers & Pages > adstudio > Create deployment**, unggah ZIP itu ke Production. Alamat aplikasi untuk pembeli: `https://adstudio.stackdevv.com/studio/`.
-4. Buka proyek Pages, pilih **Custom domains > Set up a domain**, lalu masukkan subdomain, misalnya `studio.namadomain.com`. Bila domain dikelola di Cloudflare, konfirmasi DNS yang disiapkan. Bila DNS ada di penyedia lain, buat CNAME subdomain tersebut menuju `<nama-proyek>.pages.dev` sesuai instruksi Cloudflare.
-5. Buka subdomain melalui HTTPS di HP dan laptop. Periksa Langkah 1–6, Pengaturan API, unggah foto manual, muat ulang halaman, lalu ekspor dan impor backup.
+2. Buat aplikasi **Cloudflare Access > Self-hosted** untuk `adstudio.stackdevv.com/admin/*` (sertakan `/admin` jika dipakai). Kebijakan **Allow** hanya berisi `rofiqm1993@gmail.com` dan `adurrofiq34@gmail.com`, dengan metode login email satu kali atau penyedia identitas yang memverifikasi kepemilikan email. Jangan gunakan kebijakan `Everyone`.
+3. Di **Workers & Pages > adstudio > Settings > Variables and Secrets**, isi `ACCESS_TEAM_DOMAIN` dengan nama domain tim Access, misalnya `nama-tim.cloudflareaccess.com`, dan `ACCESS_AUD` dengan Application Audience (AUD) Tag dari aplikasi Access. Isi untuk Production dan Preview jika keduanya dipakai. Nilai ini dibaca hanya oleh Pages Function.
+4. Deploy dari akar repositori dengan `npx wrangler pages deploy dist --project-name adstudio`. Jalankan dari folder yang mengandung `functions/`; Wrangler mengunggah fungsi pemeriksaan admin bersama aset. **Jangan gunakan ZIP atau drag and drop dashboard untuk rilis admin**, karena cara itu tidak mengompilasi Pages Functions.
+5. Buka `/admin/` di browser privat. Cloudflare Access harus meminta login; hanya kedua email di atas yang boleh masuk. Halaman harus menampilkan email yang dipakai. Pastikan email lain ditolak. Uji `/studio/` dengan kode lisensi dan contoh Scripta dari Langkah 1–6.
 
 Data proyek dan API Key tersimpan hanya di browser dan origin yang sama. Sebelum berpindah dari alamat `pages.dev` ke subdomain atau berganti perangkat, ekspor backup dari alamat lama dan impor di alamat baru. API Key perlu diisi lagi pada alamat baru. Hapus data situs/browser dapat menghapus `localStorage` serta IndexedDB, jadi simpan backup JSON secara terpisah.
 
-Alamat Pages dan subdomain dapat dibuka siapa pun yang mengetahui URL. Penjualan dan pembatasan akses pembeli memerlukan mekanisme terpisah.
+Halaman admin tidak menerbitkan lisensi. Penerbitan tetap dilakukan dengan `node scripts/lisensi.mjs buat "Nama Pembeli"` pada perangkat yang menyimpan `.secrets/lisensi-private.pem`. Kunci pribadi tidak diunggah ke Pages, tidak disimpan di browser, dan tidak masuk backup pembeli. Pages Function memeriksa tanda tangan JWT Cloudflare Access, issuer, audience, masa berlaku, dan daftar dua email di sisi server. Akses pembeli di `/studio/` memakai kode lisensi yang berbeda dari login admin.
