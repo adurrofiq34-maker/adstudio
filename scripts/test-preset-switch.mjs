@@ -26,7 +26,8 @@ try {
   await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 1);
 
-  const presets = await page.evaluate(() => CHARACTER_PRESETS);
+  // Nilai kolom preset masuk ke prompt dalam padanan bahasa Inggrisnya (P5).
+  const presets = await page.evaluate(() => CHARACTER_PRESETS.map(p => ({ ...p, hair: CHARACTER_TEXT_EN[p.hair], outfit: CHARACTER_TEXT_EN[p.outfit] })));
   const byId = Object.fromEntries(presets.map(p => [p.id, p]));
 
   // 1. Preset baru ada, setiap kolomnya terisi dan nilai dropdown-nya benar-benar ada.
@@ -59,7 +60,7 @@ try {
   assert.equal(senior.label, '50+ (lansia)', 'opsi 50+ (lansia) tampil');
   assert.ok(senior.presetSheet.includes('in their late 50s to 60s, graceful mature face with natural smile lines'), 'usia 50+ terpetakan');
   assert.ok(!senior.presetSheet.includes('late 20s'), 'usia 50+ tidak jatuh ke late 20s');
-  assert.ok(senior.presetSheet.includes('Hijab bergo warna cokelat susu'), 'preset lansia mengisi hijab');
+  assert.ok(senior.presetSheet.includes('a milk-brown bergo hijab'), 'preset lansia mengisi hijab');
   assert.ok(!senior.genZSheet.includes('Gen Z') && senior.genZSheet.includes('youthful-spirited'), '50+ dengan gaya Gen Z memakai frasa netral');
 
   // Frasa khas preset lain yang tidak boleh tertinggal di sheet dan prompt scene.

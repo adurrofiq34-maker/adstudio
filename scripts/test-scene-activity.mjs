@@ -44,7 +44,7 @@ try {
   assert.ok(s.prompts[1].includes(WALK), 'scene 2 contoh jalan santai');
   assert.ok(!(await page.evaluate(() => buildEnglishCharacterSheetFromInputs())).includes('set in'), 'pembangun sheet tanpa latar');
   const posePrompts = await page.evaluate(() => buildManualPosePrompts());
-  assert.ok(posePrompts.every(p => p.includes('Setting: Meja kerja kayu')), 'foto pose tetap membawa latar favorit');
+  assert.ok(posePrompts.every(p => p.includes('Setting: a warm wooden work desk')), 'foto pose tetap membawa latar favorit');
 
   // 2. Pilih Jalan santai untuk Scene 1 lewat menu di Langkah 5.
   await page.evaluate(() => goToStep(5));
@@ -64,7 +64,7 @@ try {
   s = await state();
   assert.deepEqual(s.activities, ['jalan-santai', 'jalan-santai', 'gym', 'masak']);
   assert.ok(s.prompts[2].includes(GYM) && s.prompts[3].includes('cooking at a home kitchen counter'), 'scene 3 dan 4 punya aktivitas sendiri');
-  assert.ok(!s.prompts[2].includes('set in Meja kerja'), 'kalimat latar lama ditukar, bukan ditumpuk');
+  assert.ok(!s.prompts[2].includes('set in a warm wooden work desk'), 'kalimat latar lama ditukar, bukan ditumpuk');
 
   // 4. Langkah 6 dan Prompt Formula mencerminkan pilihan.
   await page.evaluate(() => goToStep(6));
@@ -93,7 +93,7 @@ try {
   });
   s = await state();
   assert.ok(s.prompts[1].includes('set in Teras rumah dengan tanaman hijau'), 'scene latar mengikuti latar favorit baru');
-  assert.ok(!s.prompts[1].includes('set in Meja kerja'), 'latar lama hilang dari scene latar');
+  assert.ok(!s.prompts[1].includes('set in a warm wooden work desk'), 'latar lama hilang dari scene latar');
   assert.ok(s.prompts[0].includes(WALK) && !s.prompts[0].includes('Teras rumah'), 'scene jalan santai tidak ikut latar');
   assert.ok(!s.sheet.includes('Teras rumah'), 'latar tidak masuk blok karakter');
 
@@ -157,7 +157,7 @@ try {
   assert.equal(s.sheet, await page.evaluate(() => SCRIPTA_DEFAULT_SHEET), 'sheet Scripta lama dimigrasi');
   s.prompts.forEach((p, i) => {
     assert.ok(!p.includes(DESK), `proyek lama scene ${i + 1} tanpa "${DESK}"`);
-    assert.ok(p.includes('set in Meja kerja kayu'), `proyek lama scene ${i + 1} tetap punya latar`);
+    assert.ok(p.includes('set in a warm wooden work desk'), `proyek lama scene ${i + 1} tetap punya latar`);
   });
 
   const builderSheet = await page.evaluate(() => {

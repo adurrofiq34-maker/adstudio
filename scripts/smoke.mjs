@@ -195,7 +195,7 @@ try {
 
   await page.evaluate(() => { goToStep(2); applyCharacterPreset('ibu-muda'); });
   assert.equal(await page.locator('#char-hair').inputValue(), 'Hijab instan warna krem', 'preset mengisi kolom');
-  assert.ok((await page.locator('#character-sheet-text').inputValue()).includes('Hijab instan warna krem'), 'preset memperbarui character sheet');
+  assert.ok((await page.locator('#character-sheet-text').inputValue()).includes('a cream slip-on hijab'), 'preset memperbarui character sheet dalam bahasa Inggris');
 
   await page.evaluate(() => goToStep(3));
   assert.equal(await page.locator('#formats-container .format-card').count(), 18, '18 format konten');
@@ -209,7 +209,7 @@ try {
 
   await page.evaluate(() => { goToStep(5); return generateStoryboardFromScript(true); });
   const shortBoard = await page.evaluate(() => getActiveProject().storyboard.map(s => s.duration));
-  assert.deepEqual(shortBoard, ['00:00 - 00:08', '00:08 - 00:14'], 'storyboard contoh 2 adegan');
+  assert.deepEqual(shortBoard, ['00:00 - 00:08', '00:08 - 00:16'], 'storyboard contoh 2 adegan');
   assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 2);
   assert.equal(await page.locator('#storyboard-scene-tabs .scene-tab').count(), 2, 'tab adegan HP mengikuti jumlah adegan');
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[0].visualPrompt.includes('first-person POV')), 'arahan format masuk prompt');

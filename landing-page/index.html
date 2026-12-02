@@ -200,6 +200,11 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .credit{margin-top:16px;background:var(--muted);border-radius:12px;padding:12px 16px;font-size:.875rem;text-align:center}
 .pkg .btn{width:100%;margin-top:18px}
 .pkg-note{margin-top:12px;font-size:.8125rem;color:var(--sub);text-align:center}
+.guarantee{display:flex;gap:12px;margin-top:16px;background:var(--muted);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;text-align:left}
+.guarantee .ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--sky)}
+.guarantee .ico svg{width:18px;height:18px}
+.guarantee strong{display:block;font:700 1.0625rem/1.25 Fraunces,serif;letter-spacing:-.02em}
+.guarantee p{margin-top:4px;font-size:.8125rem;line-height:1.55;color:var(--sub)}
 
 /* FAQ */
 .faq-list{border-top:2px solid var(--ln)}
@@ -577,7 +582,7 @@ footer{padding:32px 0}
 <div class="sec-head"><h2 class="h2" id="incl-title">Yang bikin prosesnya<br>lebih cepat, sudah termasuk.</h2></div>
 <ul class="cards incl">
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></span><div><strong>Panduan PDF</strong><p>Cara memakai adstudio dari Langkah 1 sampai render di Google Flow.</p></div><em>Termasuk</em></li>
-<li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-key"/></svg></span><div><strong>Panduan kunci API</strong><p>Langkah singkat mendapatkan kunci Gemini di Google AI Studio, gratis atau berbayar.</p></div><em>Termasuk</em></li>
+<li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-key"/></svg></span><div><strong>Panduan kunci API</strong><p>Langkah mendapatkan kunci Gemini di Google AI Studio dan mengaktifkan billing untuk fitur gambar.</p></div><em>Termasuk</em></li>
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-flask"/></svg></span><div><strong>Contoh proyek Scripta</strong><p>Proyek lengkap untuk belajar alurnya sebelum mengisi produkmu sendiri.</p></div><em>Termasuk</em></li>
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-drive"/></svg></span><div><strong>Backup proyek</strong><p>Ekspor dan impor proyek dalam file JSON saat ganti HP atau laptop.</p></div><em>Termasuk</em></li>
 </ul>
@@ -598,7 +603,8 @@ footer{padding:32px 0}
 <div class="pkg-price"><small>Semuanya dalam satu paket</small><span class="price">Rp 99.000</span><strong>Sekali bayar, tanpa langganan bulanan</strong></div>
 <p class="credit">Coba hitung berapa kredit yang sudah habis buat render gagal. Alur ini dibuat supaya angka itu turun.</p>
 <a class="btn btn-lime" href="#harga" data-checkout>Beli akses Rp 99.000 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-<p class="pkg-note">Biaya Gemini dan render Google Flow mengikuti akun milikmu. Kuota teks Gemini ada yang gratis.</p>
+<div class="guarantee" id="garansi"><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span><div><strong>Garansi 7 hari</strong><p>Kalau dalam 7 hari sejak pembayaran adstudio tidak bisa dipakai di perangkatmu atau tidak berjalan seperti yang dijelaskan di halaman ini, email contact@stackdevv.com dengan nomor pesanan Scalev dan ceritakan kendalanya. Kami bantu dulu sampai beres. Kalau tetap tidak bisa diselesaikan, pembayaran Rp 99.000 kami kembalikan penuh paling lambat 3 hari kerja dan kode lisensimu dinonaktifkan. Garansi berlaku satu kali per pembeli. Biaya di akun Google milikmu (Gemini atau Flow) tidak termasuk.</p></div></div>
+<p class="pkg-note">Belum termasuk biaya di akun Google milikmu: teks Gemini ada kuota gratis, gambar karakter butuh billing aktif (sekitar US$0,067 per gambar), dan render Google Flow memakai kredit akunmu.</p>
 </div>
 </div>
 </section>
@@ -614,10 +620,11 @@ footer{padding:32px 0}
 <details><summary>5. Apakah harus jago bikin prompt?</summary><p>Nggak. adstudio yang menyusun prompt bahasa Inggris per adegan dari data produk dan format yang kamu pilih. Kamu tinggal menyalin dan menempelkannya.</p></details>
 <details><summary>6. Bisa dipakai affiliator yang tidak memegang produknya?</summary><p>Bisa. Unggah sampai 3 foto produk, misalnya dari halaman toko seller, sebagai acuan kemasan di gambar scene dan di Google Flow. Hasil AI tetap perlu kamu periksa, karena detail kecil seperti tulisan di label bisa meleset. Pastikan kamu boleh memakai foto tersebut dan jangan mengaku sudah memakai produknya bila belum.</p></details>
 <details><summary>7. Bisa dicoba sebelum bayar?</summary><p>Aplikasinya hanya terbuka untuk pembeli. Sebelum membeli, lihat contoh video asli dan alur 6 langkah di halaman ini. Setelah membayar, kamu menerima kode lisensi atas namamu, dan di dalam aplikasi sudah ada contoh Scripta untuk latihan pertama.</p></details>
-<details><summary>8. Apakah ada biaya tambahan setelah membeli?</summary><p>Harga Rp 99.000 adalah akses aplikasinya. Pemakaian API teks, gambar, dan render di Google Flow mengikuti biaya atau kuota akunmu masing-masing.</p></details>
+<details><summary>8. Apakah ada biaya tambahan setelah membeli?</summary><p>Harga Rp 99.000 adalah akses aplikasinya. Pemakaian API teks, gambar, dan render di Google Flow mengikuti biaya atau kuota akunmu masing-masing. Rincian biaya Gemini ada di pertanyaan nomor 10.</p></details>
 <details><summary>9. Hasilnya boleh dipakai buat jualan atau klien?</summary><p>Boleh. Bahan dan video yang kamu buat bisa dipakai untuk jualan, personal brand, maupun klien. Pastikan kamu berhak memakai foto produknya, dan ikuti aturan label konten AI di platform tempat kamu mengunggah.</p></details>
-<details><summary>10. Haruskah punya kunci API Gemini?</summary><p>Disarankan, karena satu kunci Gemini sudah cukup untuk semua fitur: naskah, storyboard, Product Sheet dari foto, gambar karakter, dan gambar scene. Tanpa kunci Gemini, kamu bisa menyalin prompt gambar, membuatnya di aplikasi Gemini, lalu mengunggah hasilnya, dan memakai DeepSeek untuk teks. Kunci API bisa disimpan, diuji, atau dihapus melalui Pengaturan API di aplikasi.</p></details>
+<details><summary>10. Perlu kunci API Gemini? Berapa biayanya?</summary><p>Perlu, kalau kamu mau adstudio yang menulis naskah dan membuat gambar. Naskah, storyboard, dan Product Sheet bisa memakai kuota gratis Gemini, dengan batas pemakaian harian dari Google. Buat Karakter dan gambar scene memakai model gambar Gemini yang tidak punya kuota gratis, jadi kamu wajib mengaktifkan penagihan (billing) di Google AI Studio. Menurut halaman harga Google per 2 Desember 2026, satu gambar ukuran standar sekitar US$0,067, jadi 4 pose karakter sekitar US$0,27. Tagihan itu masuk ke akun Google milikmu, bukan ke kami, dan harganya bisa berubah sewaktu-waktu. Tanpa billing, kamu tetap bisa menyalin prompt gambar, membuatnya di aplikasi Gemini, lalu mengunggah hasilnya. Kunci API bisa disimpan, diuji, atau dihapus melalui Pengaturan API di aplikasi.</p></details>
 <details><summary>11. Bagaimana jika pindah HP atau laptop?</summary><p>Satu kode lisensi bisa dipakai di HP dan laptop milikmu sendiri. Tempel kode yang sama di perangkat baru, lalu impor backup JSON yang kamu ekspor dari panel Proyek Tersimpan. Data proyek disimpan di perangkat, jadi unduh backup sebelum membersihkan data browser.</p></details>
+<details><summary>12. Kalau ternyata tidak cocok, bisa minta uang kembali?</summary><p>Bisa, lewat garansi 7 hari. Kalau dalam 7 hari sejak pembayaran adstudio tidak bisa dipakai di perangkatmu atau tidak berjalan seperti yang dijelaskan di halaman ini, email contact@stackdevv.com dengan nomor pesanan Scalev dan ceritakan kendalanya. Kami bantu dulu. Kalau tetap tidak bisa diselesaikan, uangmu kembali penuh paling lambat 3 hari kerja dan kode lisensi dinonaktifkan. Garansi berlaku satu kali per pembeli dan tidak mencakup biaya Gemini atau Flow di akun Google milikmu.</p></details>
 </div>
 </div>
 </section>

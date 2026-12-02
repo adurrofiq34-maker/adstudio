@@ -860,6 +860,7 @@
             </div>
             <textarea id="character-sheet-text" rows="3" oninput="syncCharacterSheetManual(this.value)"
               class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed"></textarea>
+            <p id="character-language-note" class="hidden text-xs text-inkMuted mt-2" aria-live="polite"></p>
           </div>
 
           <!-- Grid 4 Variasi Pose -->
@@ -1768,8 +1769,71 @@
       { id: "jalan-jalan", label: "Jalan-jalan", clause: () => "strolling through a lively local street market while exploring", background: () => "the same lively local street market" }
     ];
 
-    function favoriteSettingOf(character) {
+    // Padanan bahasa Inggris untuk isi kolom preset dan contoh Scripta, supaya prompt
+    // Inggris tidak bercampur Bahasa Indonesia meski tanpa API Key.
+    const CHARACTER_TEXT_EN = {
+      "Rambut hitam sebahu tergerai rapi": "neat shoulder-length black hair worn down",
+      "Sweater rajut tipis warna krem kasual": "a casual thin cream knit sweater",
+      "Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami": "a warm wooden work desk by a bedroom window with natural morning light",
+      "Hijab pashmina warna dusty pink": "a dusty pink pashmina hijab",
+      "Kemeja oversize putih dan celana kulot krem": "an oversized white shirt and cream culottes",
+      "Kamar kos rapi dengan meja belajar dan lampu hangat": "a tidy rented room with a study desk and warm lamp light",
+      "Hijab instan warna krem": "a cream slip-on hijab",
+      "Gamis rumahan motif bunga kecil": "a casual long home dress with a small floral print",
+      "Dapur rumah minimalis yang bersih dengan cahaya siang": "a clean minimalist home kitchen in daylight",
+      "Rambut panjang bergelombang cokelat gelap": "long wavy dark brown hair",
+      "Atasan rajut lengan pendek warna putih tulang": "an off-white short-sleeve knit top",
+      "Meja rias dengan ring light dan cermin bundar": "a vanity table with a ring light and a round mirror",
+      "Rambut pendek rapi disisir ke samping": "short neat side-parted hair",
+      "Kemeja biru muda dengan lengan digulung": "a light blue shirt with rolled-up sleeves",
+      "Meja kerja kantor modern dengan laptop dan tanaman kecil": "a modern office desk with a laptop and a small plant",
+      "Rambut hitam model comma hair": "black hair in a comma hairstyle",
+      "Kaos oversize hitam dan jaket denim": "an oversized black T-shirt and a denim jacket",
+      "Kafe kekinian dengan dinding bata dan banyak tanaman": "a trendy cafe with brick walls and lots of plants",
+      "Rambut pendek dengan sedikit uban": "short hair with a few gray strands",
+      "Kaos polo hijau tua": "a dark green polo shirt",
+      "Toko kecil yang rapi dan terang dengan rak produk": "a small, tidy, bright shop with product shelves",
+      "Rambut hitam panjang dikuncir rapi": "long black hair in a neat ponytail",
+      "Kaus putih polos dengan apron kanvas cokelat": "a plain white T-shirt with a brown canvas apron",
+      "Dapur terbuka dengan meja kayu dan peralatan masak yang tertata": "an open kitchen with a wooden counter and neatly arranged cookware",
+      "Rambut hitam cepak rapi": "neat short-cropped black hair",
+      "Kaus olahraga dry-fit abu-abu dan celana training hitam": "a gray dry-fit sports T-shirt and black training pants",
+      "Ruang latihan rumah yang terang dengan matras dan dumbel": "a bright home workout room with a mat and dumbbells",
+      "Hijab bergo warna cokelat susu": "a milk-brown bergo hijab",
+      "Gamis polos warna hijau zaitun": "a plain olive green long modest dress",
+      "Dapur rumah sederhana dengan toples kue kering di meja": "a simple home kitchen with jars of cookies on the table"
+    };
+
+    function characterTextEn(character, text) {
+      const raw = String(text || "").trim();
+      return CHARACTER_TEXT_EN[raw] || character?.translations?.[raw] || raw;
+    }
+
+    // Penanda kasar teks berbahasa Indonesia, cukup untuk memutuskan perlu diterjemahkan.
+    const INDONESIAN_WORDS = /\b(dan|dengan|yang|di|ke|warna|rambut|panjang|pendek|hitam|putih|merah|biru|hijau|kuning|abu-abu|cokelat|coklat|krem|tua|muda|polos|rapi|motif|bunga|kemeja|kaos|kaus|celana|rok|baju|jaket|atasan|lengan|gamis|kerudung|jilbab|kacamata|meja|kursi|dapur|kamar|rumah|kantor|toko|kafe|taman|jalan|jendela|cahaya|lampu|pagi|siang|sore|malam|hangat|terang|kecil|besar|sederhana|tergerai|dikuncir|bergelombang|lurus|keriting|uban|sebahu)\b/i;
+    function looksIndonesian(text) {
+      return INDONESIAN_WORDS.test(String(text || ""));
+    }
+
+    const CHARACTER_TEXT_FIELDS = [
+      { key: "hair", label: "rambut atau hijab" },
+      { key: "outfit", label: "pakaian" },
+      { key: "bg", label: "latar favorit" }
+    ];
+
+    function untranslatedCharacterFields(character) {
+      return CHARACTER_TEXT_FIELDS
+        .map(field => ({ ...field, raw: String(character?.[field.key] || "").trim() }))
+        .filter(field => field.raw && characterTextEn(character, field.raw) === field.raw && looksIndonesian(field.raw));
+    }
+
+    function favoriteSettingRaw(character) {
       return (character?.bg || "").trim() || DEFAULT_FAVORITE_SETTING;
+    }
+
+    function favoriteSettingOf(character) {
+      const raw = (character?.bg || "").trim();
+      return raw ? characterTextEn(character, raw) : DEFAULT_FAVORITE_SETTING;
     }
 
     function sceneActivityId(proj, index) {
@@ -1938,16 +2002,20 @@
         character.sheet = SCRIPTA_DEFAULT_SHEET;
         return;
       }
-      const legacySetting = `, set in ${favoriteSettingOf(character)}, natural lighting, photorealistic`;
+      const legacySetting = `, set in ${favoriteSettingRaw(character)}, natural lighting, photorealistic`;
       if (character.sheet.includes(legacySetting)) {
         character.sheet = character.sheet.replace(legacySetting, ", natural lighting, photorealistic");
+      }
+      // Sheet otomatis versi lama memuat isi kolom Bahasa Indonesia apa adanya.
+      if (character.sheet.trim() === buildCharacterSheet(character, false)) {
+        character.sheet = buildCharacterSheet(character, true);
       }
     }
 
     // Durasi video: jumlah adegan 8 detik yang dirender di Google Flow
     const DURATION_OPTIONS = [
-      { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", desc: "2 adegan. Hemat kredit Flow, cocok untuk uji hook" },
-      { sec: 30, scenes: 4, words: "70 sampai 85", target: 75, label: "30 detik", desc: "4 adegan. Cukup untuk hook, isi, dan ajakan" }
+      { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", desc: "2 adegan × 8 detik (total klip 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
+      { sec: 30, scenes: 4, words: "70 sampai 85", target: 75, label: "30 detik", desc: "4 adegan × 8 detik (total klip 32 detik). Cukup untuk hook, isi, dan ajakan" }
     ];
 
     function durationFor(proj) {
@@ -1960,8 +2028,19 @@
 
     function sceneTimeRange(index, total) {
       const fmt = s => `00:${String(s).padStart(2, "0")}`;
-      const end = index === total - 1 ? total * 8 - 2 : (index + 1) * 8;
-      return `${fmt(index * 8)} - ${fmt(end)}`;
+      return `${fmt(index * 8)} - ${fmt((index + 1) * 8)}`;
+    }
+
+    // Satu klip Flow selalu 8 detik. Storyboard lama memotong scene terakhir jadi
+    // 6 detik ("00:24 - 00:30"); rentang waktu disamakan lagi dari nomor scene.
+    function normalizeSceneDurations(proj) {
+      const scenes = proj?.storyboard || [];
+      let changed = false;
+      scenes.forEach((scene, index) => {
+        const range = sceneTimeRange(index, scenes.length);
+        if (scene && scene.duration !== range) { scene.duration = range; changed = true; }
+      });
+      return changed;
     }
 
     // Preset ciri karakter (teks saja, tanpa gambar) untuk mengisi formulir Langkah 2 dengan cepat
@@ -2045,7 +2124,7 @@
     function createDefaultScriptaProject() {
       const defaultSheet = SCRIPTA_DEFAULT_SHEET;
       const scriptaSetting = "Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami";
-      const activity = index => SCENE_ACTIVITIES.find(item => item.id === SCRIPTA_SCENE_ACTIVITIES[index]).clause(scriptaSetting);
+      const activity = index => SCENE_ACTIVITIES.find(item => item.id === SCRIPTA_SCENE_ACTIVITIES[index]).clause(characterTextEn({}, scriptaSetting));
 
       return {
         id: "proj_" + Date.now(),
@@ -2075,7 +2154,7 @@
         formatId: "ugc-review",
         storyboardSheet: defaultSheet,
         sceneActivities: [...SCRIPTA_SCENE_ACTIVITIES],
-        script: `Jujur ya, dulu aku bisa bengong dua jam depan layar cuma mikirin besok mau posting apa.\n\nSemenjak pakai Scripta, cukup isi Blueprint pribadi sekali, naskah video dan carousel langsung jadi sesuai gaya bahasaku.\n\nHarganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.\n\nKalau kamu juga sering buntu ide konten, coba komen kata "SCRIPTA" di bawah atau langsung cek link di bio ya!`,
+        script: `Jujur ya, dulu aku bisa bengong dua jam depan layar cuma mikirin besok mau posting apa.\n\nSemenjak pakai Scripta, cukup isi Blueprint pribadi sekali, naskah video dan carousel langsung jadi sesuai gaya bahasaku.\n\nHarganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.\n\nKalau kamu sering buntu ide konten, komen SCRIPTA di bawah atau cek link di bio ya!`,
         storyboard: [
           {
             sceneNumber: 1,
@@ -2106,10 +2185,10 @@
           },
           {
             sceneNumber: 4,
-            duration: "00:24 - 00:30",
+            duration: "00:24 - 00:32",
             visualPrompt: `${defaultSheet}, ${activity(3)}, warm friendly close-up smiling brightly at the camera, right index finger pointing gently downward toward the bottom of the frame, left hand relaxed out of frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             activityText: activity(3),
-            dialogue: "Kalau kamu juga sering buntu ide konten, coba komen kata SCRIPTA di bawah atau langsung cek link di bio ya!",
+            dialogue: "Kalau kamu sering buntu ide konten, komen SCRIPTA di bawah atau cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
             cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip."
           }
@@ -2603,7 +2682,7 @@
         if (rawCharLib) {
           characterLibrary = JSON.parse(rawCharLib);
         }
-        projects.forEach(proj => migrateCharacterSheet(proj?.character));
+        projects.forEach(proj => { migrateCharacterSheet(proj?.character); normalizeSceneDurations(proj); });
         (Array.isArray(characterLibrary) ? characterLibrary : []).forEach(entry => migrateCharacterSheet(entry?.character));
       } catch (err) {
         console.error("Gagal memuat localStorage:", err);
@@ -2744,7 +2823,7 @@
     async function testApiConnection(provider) {
       const key = document.getElementById(`${provider}-api-key`).value.trim();
       const status = document.getElementById(`${provider}-test-status`);
-      if (!key) { status.textContent = API_MESSAGES.key; return; }
+      if (!key) { showStatusWithGuide(status, API_MESSAGES.key); return; }
       saveApiSettings();
       status.textContent = "Menguji koneksi...";
       try {
@@ -2768,7 +2847,7 @@
         updateApiStatus();
       } catch (err) {
         testedProviders[provider] = false;
-        status.textContent = apiErrorMessage(err);
+        showStatusWithGuide(status, apiErrorMessage(err));
         updateApiStatus();
       }
     }
@@ -2954,6 +3033,7 @@
       document.getElementById("char-outfit").value = proj.character.outfit || "";
       document.getElementById("char-bg").value = proj.character.bg || "";
       document.getElementById("character-sheet-text").value = proj.character.sheet || "";
+      renderCharacterLanguageNote();
       const mode = proj.character.mode || "gemini";
       document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
       document.getElementById("reference-upload-wrap").classList.toggle("hidden", mode === "manual");
@@ -3138,40 +3218,58 @@ Describe only what is visible. Do not mention people, background, price, or bene
     // =========================================================================
     // LANGKAH 2: KARAKTER & GEMINI IMAGE GENERATION (NANO BANANA)
     // =========================================================================
-    function buildEnglishCharacterSheetFromInputs() {
-      const genderMap = { "Perempuan": "woman", "Laki-laki": "man" };
-      const ageMap = {
-        "Awal 20-an": "in their early 20s",
-        "Akhir 20-an": "in their late 20s",
-        "30-an": "in their 30s",
-        "40-an": "in their 40s",
-        "50+": "in their late 50s to 60s, graceful mature face with natural smile lines"
-      };
-      const styleMap = {
-        "Kasual": "friendly casual",
-        "Profesional": "smart professional",
-        "Gen Z": "trendy expressive Gen Z",
-        "Ibu rumah tangga": "warm relatable homemaker"
-      };
-      const skinMap = {
-        "Sawo matang hangat": "warm tan brown skin",
-        "Kuning langsat": "fair warm olive skin",
-        "Cokelat manis": "rich medium-dark brown skin",
-        "Putih cerah natural": "natural light skin"
-      };
+    const CHARACTER_GENDER_EN = { "Perempuan": "woman", "Laki-laki": "man" };
+    const CHARACTER_AGE_EN = {
+      "Awal 20-an": "in their early 20s",
+      "Akhir 20-an": "in their late 20s",
+      "30-an": "in their 30s",
+      "40-an": "in their 40s",
+      "50+": "in their late 50s to 60s, graceful mature face with natural smile lines"
+    };
+    const CHARACTER_STYLE_EN = {
+      "Kasual": "friendly casual",
+      "Profesional": "smart professional",
+      "Gen Z": "trendy expressive Gen Z",
+      "Ibu rumah tangga": "warm relatable homemaker"
+    };
+    const CHARACTER_SKIN_EN = {
+      "Sawo matang hangat": "warm tan brown skin",
+      "Kuning langsat": "fair warm olive skin",
+      "Cokelat manis": "rich medium-dark brown skin",
+      "Putih cerah natural": "natural light skin"
+    };
 
-      const gender = genderMap[document.getElementById("char-gender").value] || "woman";
-      const age = ageMap[document.getElementById("char-age").value] || "in their late 20s";
+    // Character Sheet dibangun dari ciri karakter dalam bahasa Inggris. Kolom ketikan
+    // (rambut, pakaian, latar) diterjemahkan lewat kamus preset atau hasil terjemahan AI
+    // yang disimpan; tanpa keduanya teks dipakai apa adanya.
+    function buildCharacterSheet(character, translate = true) {
+      const c = character || {};
+      const text = (value, fallback) => {
+        const raw = String(value || "").trim();
+        return raw ? (translate ? characterTextEn(c, raw) : raw) : fallback;
+      };
+      const gender = CHARACTER_GENDER_EN[c.gender] || "woman";
+      const age = CHARACTER_AGE_EN[c.age] || "in their late 20s";
       // Gaya "Gen Z" untuk karakter 50+ akan bertabrakan dengan usianya di prompt.
-      const isSenior = document.getElementById("char-age").value === "50+";
-      const styleValue = document.getElementById("char-style").value;
-      const style = isSenior && styleValue === "Gen Z" ? "youthful-spirited" : (styleMap[styleValue] || "casual");
-      const skin = skinMap[document.getElementById("char-skin").value] || "warm brown skin";
-      const ethnicity = document.getElementById("char-ethnicity").value.trim() || "Indonesian";
-      const hair = document.getElementById("char-hair").value.trim() || "neat dark hair";
-      const outfit = document.getElementById("char-outfit").value.trim() || "casual everyday outfit";
-
+      const style = c.age === "50+" && c.style === "Gen Z" ? "youthful-spirited" : (CHARACTER_STYLE_EN[c.style] || "casual");
+      const skin = CHARACTER_SKIN_EN[c.skin] || "warm brown skin";
+      const ethnicity = String(c.ethnicity || "").trim() || "Indonesian";
+      const hair = text(c.hair, "neat dark hair");
+      const outfit = text(c.outfit, "casual everyday outfit");
       return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
+    }
+
+    function characterInputsFromForm() {
+      const value = id => document.getElementById(id).value;
+      return {
+        gender: value("char-gender"), age: value("char-age"), style: value("char-style"), skin: value("char-skin"),
+        ethnicity: value("char-ethnicity"), hair: value("char-hair"), outfit: value("char-outfit"), bg: value("char-bg"),
+        translations: getActiveProject()?.character?.translations || {}
+      };
+    }
+
+    function buildEnglishCharacterSheetFromInputs() {
+      return buildCharacterSheet(characterInputsFromForm());
     }
 
     function updateCharacterSheetPreview() {
@@ -3190,6 +3288,79 @@ Describe only what is visible. Do not mention people, background, price, or bene
       document.getElementById("character-sheet-text").value = sheet;
       saveToStorage();
       renderManualPrompts();
+      scheduleCharacterTranslation();
+    }
+
+    // Kolom ketikan berbahasa Indonesia diterjemahkan AI (kuota teks gratis Gemini atau
+    // DeepSeek) setelah pengguna berhenti mengetik. Hasilnya disimpan per teks sumber.
+    let characterTranslateTimer = null;
+    let characterTranslating = false;
+    let characterTranslateFailed = false;
+
+    function hasTextApiKey() {
+      return Boolean(apiSettings.gemini || apiSettings.deepseek);
+    }
+
+    function scheduleCharacterTranslation() {
+      clearTimeout(characterTranslateTimer);
+      characterTranslateFailed = false;
+      renderCharacterLanguageNote();
+      if (!hasTextApiKey() || !untranslatedCharacterFields(getActiveProject()?.character).length) return;
+      characterTranslateTimer = setTimeout(translateCharacterFields, 900);
+    }
+
+    async function translateCharacterFields() {
+      const proj = getActiveProject();
+      const pending = untranslatedCharacterFields(proj?.character);
+      if (!pending.length || !hasTextApiKey() || characterTranslating) return;
+      characterTranslating = true;
+      renderCharacterLanguageNote();
+      const source = Object.fromEntries(pending.map(field => [field.key, field.raw]));
+      const systemPrompt = "You translate short Indonesian descriptions of a person's hair or headwear, outfit, and setting into natural English for an AI image prompt. Keep every color, material, pattern, and detail exactly. Keep words that are already English. Reply with JSON only.";
+      const userQuery = `Translate each value into English. Reply with a JSON object that has exactly the same keys.
+${JSON.stringify(source)}`;
+      try {
+        const parsed = JSON.parse(await requestText(systemPrompt, userQuery, true));
+        if (getActiveProject() !== proj) return;
+        const autoSheet = buildCharacterSheet(proj.character);
+        const translations = { ...(proj.character.translations || {}) };
+        pending.forEach(field => {
+          const english = String(parsed?.[field.key] || "").trim().replace(/[.\s]+$/, "");
+          if (english && english.length <= 300 && english !== field.raw) translations[field.raw] = english;
+        });
+        // Simpan maksimal 40 terjemahan terakhir.
+        proj.character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
+        // Sheet yang sudah diedit tangan tidak ditimpa.
+        if ((proj.character.sheet || "").trim() === autoSheet) {
+          proj.character.sheet = buildCharacterSheet(proj.character);
+          document.getElementById("character-sheet-text").value = proj.character.sheet;
+        }
+        saveToStorage();
+        renderManualPrompts();
+      } catch (err) {
+        console.error("Gagal menerjemahkan kolom karakter:", err);
+        characterTranslateFailed = true;
+      } finally {
+        characterTranslating = false;
+        renderCharacterLanguageNote();
+      }
+    }
+
+    function renderCharacterLanguageNote() {
+      const note = document.getElementById("character-language-note");
+      if (!note) return;
+      const pending = untranslatedCharacterFields(getActiveProject()?.character);
+      note.classList.toggle("hidden", pending.length === 0);
+      if (!pending.length) { note.textContent = ""; return; }
+      const names = pending.map(field => field.label);
+      const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} dan ${names[names.length - 1]}`;
+      note.textContent = characterTranslating
+        ? `Menerjemahkan kolom ${list} ke bahasa Inggris...`
+        : hasTextApiKey() && !characterTranslateFailed
+          ? `Kolom ${list} akan diterjemahkan ke bahasa Inggris sebentar lagi.`
+          : hasTextApiKey()
+            ? `Kolom ${list} belum berhasil diterjemahkan. Ketik ulang kolomnya untuk mencoba lagi, atau tulis dalam bahasa Inggris.`
+            : `Kolom ${list} masih berbahasa Indonesia, jadi ikut masuk apa adanya ke prompt Inggris. Tulis dalam bahasa Inggris, atau simpan API Key di Pengaturan API supaya diterjemahkan otomatis.`;
     }
 
     function renderCharacterPresets() {
@@ -4154,6 +4325,8 @@ ${proj.script}`;
     function syncStoryboardCharacter(proj) {
       const scenes = proj?.storyboard || [];
       const current = (proj?.character?.sheet || "").trim();
+      const durationsChanged = normalizeSceneDurations(proj);
+      if (durationsChanged) saveToStorage();
       if (!scenes.length || !current) return;
       // Tanpa catatan sheet (proyek lama, impor backup) kita tidak tahu sheet mana yang
       // tertulis, jadi prompt yang tidak memuat sheet aktif tetap diperiksa.
@@ -5257,6 +5430,15 @@ ${proj.script}`;
       })[char]);
     }
 
+    // Pesan gagal yang bisa dibereskan lewat panduan API Key ikut membawa tombolnya.
+    function apiGuideHelps(message) {
+      return [API_MESSAGES.key, API_MESSAGES.quota, API_MESSAGES.freeTier, API_MESSAGES.imageFreeTier].includes(message);
+    }
+
+    function showStatusWithGuide(status, message) {
+      status.innerHTML = `${escapeHtml(message)} <button type="button" onclick="openApiGuide()" class="inline-flex min-h-[44px] items-center font-semibold text-ink underline underline-offset-4" data-guide-link>Buka panduan API Key</button>`;
+    }
+
     function showToast(message) {
       const container = document.getElementById("toast-container");
       // Jaga maksimal 2 toast supaya tidak menutupi kartu di layar HP.
@@ -5264,13 +5446,23 @@ ${proj.script}`;
       const toast = document.createElement("div");
       toast.className = "pointer-events-auto bg-ink text-paperCard px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 border border-borderWarm/20";
       toast.innerHTML = `<span>${message}</span>`;
+      const withGuide = apiGuideHelps(message);
+      if (withGuide) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.guideLink = "";
+        button.className = "shrink-0 min-h-[44px] px-3 rounded-full border border-paperCard text-xs font-semibold whitespace-nowrap";
+        button.textContent = "Buka panduan";
+        button.addEventListener("click", () => { toast.remove(); openApiGuide(); });
+        toast.appendChild(button);
+      }
       container.appendChild(toast);
 
       setTimeout(() => {
         toast.style.opacity = "0";
         toast.style.transition = "opacity 200ms ease-out";
         setTimeout(() => toast.remove(), 220);
-      }, 2800);
+      }, withGuide ? 6000 : 2800);
     }
   </script>
 </body>

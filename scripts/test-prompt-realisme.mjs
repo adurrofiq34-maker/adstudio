@@ -48,7 +48,7 @@ try {
     });
   }
   assert.ok(o.copy[1].includes('the same quiet tree-lined sidewalk'), 'scene jalan santai terkunci di trotoar yang sama');
-  assert.ok(o.copy[2].includes('background locked to Meja kerja kayu'), 'scene latar favorit terkunci di latar favorit');
+  assert.ok(o.copy[2].includes('background locked to a warm wooden work desk'), 'scene latar favorit terkunci di latar favorit');
   o.stored.forEach((p, i) => assert.ok(!p.includes(HANDS), `scene ${i + 1}: kunci tidak ditanam di prompt tersimpan`));
   assert.ok(o.copy.every(p => p.endsWith('no on-screen text, no subtitles, no watermark')), 'penjaga teks layar tetap di akhir');
   // Posisi tangan eksplisit di setiap scene contoh.

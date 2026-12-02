@@ -62,7 +62,7 @@ try {
     const links = await page.locator('[data-checkout]').evaluateAll(elements => elements.map(element => element.href));
     assert.ok(links.length > 0 && links.every(href => href === checkout), `tautan checkout di ${viewport.width}px`);
     assert.equal(await page.locator('.fmts li').count(), 18, '18 format konten tampil');
-    assert.equal(await page.locator('.faq details').count(), 11, 'sebelas pertanyaan FAQ');
+    assert.equal(await page.locator('.faq details').count(), 12, 'dua belas pertanyaan FAQ');
     assert.ok((await page.locator('.faq summary').allTextContents()).some(t => t.includes('15 atau 30 detik')), 'FAQ durasi tersedia');
 
     if (viewport.width === 375) {
@@ -79,7 +79,7 @@ try {
     assert.deepEqual(errors, [], `tidak ada pageerror di ${viewport.width}px`);
     await page.close();
   }
-  console.log('Landing smoke lulus: 375px dan 1440px tanpa scroll horizontal/pageerror, istilah karakter, galeri 9:16 dengan video asli, 18 format, 11 FAQ, bilah harga, tautan checkout.');
+  console.log('Landing smoke lulus: 375px dan 1440px tanpa scroll horizontal/pageerror, istilah karakter, galeri 9:16 dengan video asli, 18 format, 12 FAQ, bilah harga, tautan checkout.');
 } finally {
   await browser.close();
 }

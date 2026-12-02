@@ -34,9 +34,9 @@ try {
   }, presetId);
 
   const cases = [
-    ['mahasiswi-hijab', ['Hijab pashmina warna dusty pink', 'Kemeja oversize putih dan celana kulot krem']],
-    ['ibu-muda', ['Hijab instan warna krem', 'Gamis rumahan motif bunga kecil']],
-    ['pekerja-kantor', ['Rambut pendek rapi disisir ke samping', 'Kemeja biru muda dengan lengan digulung', ' man ']]
+    ['mahasiswi-hijab', ['a dusty pink pashmina hijab', 'an oversized white shirt and cream culottes']],
+    ['ibu-muda', ['a cream slip-on hijab', 'a casual long home dress with a small floral print']],
+    ['pekerja-kantor', ['short neat side-parted hair', 'a light blue shirt with rolled-up sleeves', ' man ']]
   ];
   for (const [presetId, ciri] of cases) {
     const { sheet, prompts } = await viaPreset(presetId);
