@@ -198,8 +198,8 @@ try {
   assert.ok((await page.locator('#character-sheet-text').inputValue()).includes('a cream slip-on hijab'), 'preset memperbarui character sheet dalam bahasa Inggris');
 
   await page.evaluate(() => goToStep(3));
-  assert.equal(await page.locator('#formats-container .format-card').count(), 18, '18 format konten');
-  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '18', 'nomor format dua digit');
+  assert.equal(await page.locator('#formats-container .format-card').count(), 23, '23 format konten');
+  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '23', 'nomor format dua digit');
   await page.locator('.duration-card', { hasText: '15 detik' }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 2, 'durasi 15 detik = 2 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));

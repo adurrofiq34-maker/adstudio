@@ -1570,6 +1570,49 @@
     </div>
   </div>
 
+  <!-- Perpustakaan cuplikan prompt (P6-3) -->
+  <div id="snippet-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="snippet-title">
+    <div class="fixed inset-0 bg-ink/30" onclick="closeSnippetLibrary()"></div>
+    <div class="relative bg-paperCard border border-borderWarm rounded-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="p-5 border-b border-borderWarm flex items-center justify-between gap-3">
+        <div>
+          <h2 id="snippet-title" class="text-2xl font-bold">Perpustakaan cuplikan prompt</h2>
+          <p id="snippet-target-note" class="text-xs text-inkMuted">Cuplikan ditambahkan di akhir prompt scene dan ikut ke prompt Google Flow.</p>
+        </div>
+        <button type="button" onclick="closeSnippetLibrary()" class="min-h-[44px] min-w-[44px] rounded-full border border-borderWarm flex items-center justify-center hover:bg-paperMuted shrink-0" aria-label="Tutup perpustakaan cuplikan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="snippet-list" class="p-5 overflow-y-auto space-y-5">
+        <!-- Diisi oleh JS -->
+      </div>
+      <details id="snippet-form-wrap" class="border-t border-borderWarm bg-paper">
+      <summary id="snippet-form-title" class="min-h-[52px] px-5 flex items-center text-base font-bold cursor-pointer">Tambah cuplikan sendiri</summary>
+      <form id="snippet-form" class="px-5 pb-5 space-y-3" onsubmit="event.preventDefault(); submitSnippetForm();">
+        <input type="hidden" id="snippet-edit-id" value="">
+        <label class="block space-y-1">
+          <span class="text-sm font-semibold">Nama cuplikan</span>
+          <input id="snippet-label" type="text" maxlength="40" required placeholder="Contoh: Senyum lalu menunjuk produk"
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm">
+        </label>
+        <label class="block space-y-1">
+          <span class="text-sm font-semibold">Isi prompt (bahasa Inggris)</span>
+          <textarea id="snippet-text" rows="2" maxlength="500" required placeholder="smiles, then points at the product with the right index finger"
+            class="w-full p-3 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm"></textarea>
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" id="snippet-submit" class="min-h-[44px] px-5 py-2 rounded-full bg-ink text-paperCard text-sm font-semibold">Simpan cuplikan</button>
+          <button type="button" id="snippet-cancel-edit" onclick="resetSnippetForm()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-borderWarm text-sm">Batal ubah</button>
+        </div>
+      </form>
+      </details>
+    </div>
+  </div>
+
+
   <!-- Script Aplikasi Utama -->
   <script>
     // =========================================================================
@@ -1621,6 +1664,7 @@
     const STORAGE_KEY_PROJECTS = "svr_projects_v1";
     const STORAGE_KEY_ACTIVE_ID = "svr_active_project_id_v1";
     const STORAGE_KEY_CHAR_LIB = "svr_character_library_v1";
+    const STORAGE_KEY_SNIPPETS = "svr_prompt_snippets_v1";
     const IMAGE_DB_NAME = "svr_character_images_v1";
     let imageDb;
 
@@ -1751,8 +1795,70 @@
         desc: "Karakter menjawab pertanyaan penonton sambil menunjukkan produk",
         span: "md:col-span-5",
         direction: "reply-to-comment video style, the character reacts to a viewer question and answers it casually while showing the product, leave empty space at the top of the frame for a comment bubble added later in editing"
+      },
+      // Lima format P6-1. recommendedSec hanya saran di kartu, durasi tetap dipilih
+      // pengguna. scriptHint masuk ke prompt penulis naskah Langkah 4.
+      {
+        id: "ai-viral",
+        title: "AI viral",
+        desc: "Pembuka yang bikin berhenti scroll di 2 detik pertama, tempo cepat, langsung ke inti",
+        span: "md:col-span-7",
+        recommendedSec: 15,
+        direction: "viral short-form style, a striking pattern-interrupt opening in the first two seconds with the character leaning close to the camera, energetic expressive delivery, quick punchy framing changes",
+        scriptHint: "Kalimat pertama harus bikin penonton berhenti scroll (pertanyaan mengejutkan atau pernyataan yang berlawanan dengan anggapan umum), tetap jujur dan sesuai data produk. Kalimat pendek dan bertenaga, tanpa basa-basi."
+      },
+      {
+        id: "story-viral",
+        title: "Story viral",
+        desc: "Cerita pendek orang pertama dengan belokan di tengah, produk muncul sebagai jalan keluar",
+        span: "md:col-span-5",
+        recommendedSec: 30,
+        direction: "first-person storytime style, the character tells a personal story to the camera like confiding in a friend, emotional facial expressions that shift with the story, intimate handheld framing",
+        scriptHint: "Tulis sebagai cerita orang pertama (\"aku\") dengan alur: situasi awal, masalah yang makin terasa, belokan cerita, lalu produk sebagai jalan keluar. Jangan mengaku sudah memakai produk bila data produk tidak menyebutnya; boleh bercerita tentang masalahnya."
+      },
+      {
+        id: "day-in-life",
+        title: "A day in life",
+        desc: "Sehari bersama karakter dari pagi sampai sore, produk hadir di rutinitasnya. Aktivitas tiap adegan terisi otomatis",
+        span: "md:col-span-6",
+        recommendedSec: 30,
+        sceneActivities: ["lari-pagi", "duduk", "makan", "jalan-santai"],
+        direction: "day-in-the-life vlog style, each scene is a different moment of the same day, the product appears naturally within the routine, casual handheld vlog camera",
+        scriptHint: "Ikuti urutan waktu satu hari (pagi, siang, sore). Setiap paragraf adalah satu momen berbeda dan produk muncul alami di rutinitas itu, bukan dipaksakan."
+      },
+      {
+        id: "premium-tvc",
+        title: "Premium TVC",
+        desc: "Iklan TV rapi empat babak: masalah, produk, bukti, lalu penutup produk yang megah",
+        span: "md:col-span-6",
+        recommendedSec: 30,
+        direction: "premium TV commercial, polished cinematic look, controlled soft key lighting, slow smooth dolly camera moves, shallow depth of field, the final scene is an elegant product hero shot with the character",
+        scriptHint: "Susun empat babak: masalah, perkenalan produk, bukti atau manfaat konkret, penutup dengan nama produk dan ajakan. Bahasa tetap lisan tapi lebih rapi dan tenang, seperti iklan TV yang berkelas."
+      },
+      {
+        id: "animasi",
+        title: "Animasi",
+        desc: "Karakter dan produk tampil sebagai animasi 3D yang lucu dan hangat. Kunci kulit realistis dimatikan",
+        span: "md:col-span-12",
+        recommendedSec: 15,
+        stylized: true,
+        direction: "stylized 3D animated short, the character is rendered as a friendly 3D animated character with expressive eyes and soft rounded shapes, warm colorful lighting, smooth animated motion, consistent animated look in every scene, no live-action footage",
+        scriptHint: "Nada ceria dan ringan seperti tokoh animasi, kalimat sederhana yang mudah diingat."
       }
     ];
+
+    function formatOf(proj) {
+      return FORMAT_MODES.find(f => f.id === proj?.formatId) || FORMAT_MODES[0];
+    }
+
+    // Format animasi: Character Sheet tetap disimpan apa adanya (sinkron P1 butuh
+    // teks persis), tapi saat prompt keluar kata fotorealistis ditukar gaya animasi.
+    const PHOTO_STYLE_TEXT = "natural lighting, photorealistic, shot on 35mm lens";
+    const ANIMATED_STYLE_TEXT = "soft warm lighting, stylized 3D animation render";
+    function applyFormatStyle(proj, text) {
+      const value = String(text || "");
+      return formatOf(proj).stylized ? value.split(PHOTO_STYLE_TEXT).join(ANIMATED_STYLE_TEXT) : value;
+    }
 
     // Aktivitas atau lokasi per adegan. Blok karakter hanya berisi ciri fisik dan
     // pakaian; lokasi masuk lewat kalimat aktivitas yang disisipkan tepat setelah
@@ -1886,7 +1992,9 @@
     // Kalimat realisme yang belum tertulis di teks visual scene.
     function realismClauses(proj, index, visual) {
       const text = String(visual || "");
-      const clauses = [HAND_GUARD, SKIN_GUARD, backgroundLockClause(proj, index)];
+      const clauses = formatOf(proj).stylized
+        ? [HAND_GUARD, backgroundLockClause(proj, index)]
+        : [HAND_GUARD, SKIN_GUARD, backgroundLockClause(proj, index)];
       if (PHONE_MENTION.test(text)) clauses.push(phoneClause(proj));
       return clauses.filter(clause => !text.includes(clause));
     }
@@ -1894,7 +2002,7 @@
     // Prompt visual scene lengkap dengan kunci realisme, tanpa penjaga teks layar.
     function realisticVisual(proj, index) {
       const scene = (proj?.storyboard || [])[index];
-      const visual = stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
+      const visual = applyFormatStyle(proj, stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, ""));
       if (!visual) return "";
       const tail = realismClauses(proj, index, visual);
       return tail.length ? `${visual}, ${tail.join(", ")}` : visual;
@@ -2592,6 +2700,7 @@
           for (const [type, collection] of [["project", projects], ["library", characterLibrary]]) {
             collection.forEach(item => {
               item.character.images = fill(item.character.images, imageOwner(type, item.id));
+              item.character.refImages = fill(item.character.refImages, referenceOwner(type, item.id));
             });
           }
           projects.forEach(proj => {
@@ -2609,9 +2718,14 @@
     const PROJECT_IMAGE_FIELDS = [["product", "productImages"], ["scene", "sceneImages"]];
     const stripImageData = list => (list || []).map(({ id, label }) => ({ id, label }));
 
+    // Foto referensi wajah (P6-2) milik karakter, disimpan terpisah dari 4 foto pose
+    // supaya tidak ikut terhitung sebagai pose di Langkah 2 dan unduhan Flow.
+    const REFERENCE_SLOTS = [{ id: "reference", label: "Foto referensi wajah" }];
+    function referenceOwner(type, id) { return imageOwner(`${type}-ref`, id); }
+
     function withoutImageData(items) {
       return items.map(item => {
-        const copy = { ...item, character: { ...item.character, images: stripImageData(item.character.images) } };
+        const copy = { ...item, character: { ...item.character, images: stripImageData(item.character.images), refImages: (item.character.refImages || []).map(({ id, label, name }) => ({ id, label, name })) } };
         PROJECT_IMAGE_FIELDS.forEach(([, field]) => { if (Array.isArray(item[field])) copy[field] = stripImageData(item[field]); });
         return copy;
       });
@@ -2620,13 +2734,14 @@
     // Salin atau hapus seluruh foto proyek (karakter, produk, scene) ke pemilik baru
     async function writeProjectImages(proj) {
       await replaceOwnerImages(imageOwner("project", proj.id), proj.character.images || []);
+      await replaceOwnerImages(referenceOwner("project", proj.id), proj.character.refImages || []);
       for (const [type, field] of PROJECT_IMAGE_FIELDS) {
         await replaceOwnerImages(imageOwner(type, proj.id), proj[field] || []);
       }
     }
 
     async function clearProjectImages(projId) {
-      for (const type of ["project", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
+      for (const type of ["project", "project-ref", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
         await replaceOwnerImages(imageOwner(type, projId), []);
       }
     }
@@ -2664,6 +2779,8 @@
         const rawProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
         const rawActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_ID);
         const rawCharLib = localStorage.getItem(STORAGE_KEY_CHAR_LIB);
+        try { promptSnippets = readSnippetList(JSON.parse(localStorage.getItem(STORAGE_KEY_SNIPPETS) || "[]")); }
+        catch (err) { console.warn("Cuplikan prompt tidak terbaca:", err); promptSnippets = []; }
 
         if (rawProjects) {
           projects = JSON.parse(rawProjects);
@@ -2782,6 +2899,7 @@
       else if (topModal.id === "api-guide-modal") closeApiGuide();
       else if (topModal.id === "api-settings-modal") closeApiSettings();
       else if (topModal.id === "char-library-modal") toggleCharacterLibraryModal();
+      else if (topModal.id === "snippet-modal") closeSnippetLibrary();
       else if (topModal.id === "projects-drawer") toggleProjectsDrawer();
       else if (topModal.id === "whats-new-modal") closeWhatsNewModal();
       else if (topModal.id === "buyer-modal") closeBuyerModal();
@@ -3049,6 +3167,7 @@
       renderProductPhotos();
       renderManualPrompts();
       renderCharacterPoses();
+      renderReferenceImage();
       if (currentStep === 6) renderFlowWorkbench();
       renderFormats();
       renderDurationOptions();
@@ -3434,23 +3553,37 @@ ${JSON.stringify(source)}`;
         event.target.value = "";
         return;
       }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        referenceImageBase64 = e.target.result.split(",")[1];
-        referenceImageMimeType = file.type;
-        document.getElementById("ref-file-name").textContent = file.name;
-        document.getElementById("clear-ref-btn").classList.remove("hidden");
-        showToast("Foto referensi wajah siap digunakan.");
-      };
-      reader.readAsDataURL(file);
+      const proj = getActiveProject();
+      compressImageSource(file, 1024, 0.85).then(async dataUrl => {
+        const refImages = [{ ...REFERENCE_SLOTS[0], name: file.name, dataUrl }];
+        await replaceOwnerImages(referenceOwner("project", proj.id), refImages);
+        proj.character.refImages = refImages;
+        saveToStorage();
+        renderReferenceImage();
+        showToast("Foto referensi wajah tersimpan di proyek ini.");
+      }).catch(err => {
+        console.error("Gagal menyimpan foto referensi:", err);
+        showToast("Foto referensi belum tersimpan. Periksa ruang penyimpanan browser.");
+      }).finally(() => { event.target.value = ""; });
     }
 
-    function clearReferenceImage() {
-      referenceImageBase64 = null;
-      referenceImageMimeType = "image/png";
+    // Foto referensi milik proyek aktif; variabel global dipakai Buat Karakter.
+    function renderReferenceImage() {
+      const ref = (getActiveProject()?.character?.refImages || []).find(img => img.dataUrl);
+      referenceImageBase64 = ref ? ref.dataUrl.split(",")[1] : null;
+      referenceImageMimeType = ref ? (ref.dataUrl.match(/^data:([^;]+);/) || [])[1] || "image/jpeg" : "image/png";
+      document.getElementById("ref-file-name").textContent = ref ? (ref.name || "Foto referensi tersimpan") : "Belum ada foto dipilih";
+      document.getElementById("clear-ref-btn").classList.toggle("hidden", !ref);
+    }
+
+    async function clearReferenceImage() {
+      const proj = getActiveProject();
+      try { await replaceOwnerImages(referenceOwner("project", proj.id), []); }
+      catch (err) { showToast("Foto referensi belum bisa dihapus. Coba lagi."); return; }
+      proj.character.refImages = [];
+      saveToStorage();
       document.getElementById("char-ref-upload").value = "";
-      document.getElementById("ref-file-name").textContent = "Belum ada foto dipilih";
-      document.getElementById("clear-ref-btn").classList.add("hidden");
+      renderReferenceImage();
     }
 
     function renderCharacterPoses() {
@@ -3754,30 +3887,41 @@ ${JSON.stringify(source)}`;
     }
 
     // Perpustakaan Karakter
+    // Perpustakaan karakter (P6-2): karakter simpanan pengguna (perangkat + backup)
+    // ditambah karakter starter dari preset. Starter tidak disimpan ke perangkat,
+    // jadi tidak bisa terhapus dan tidak menggandakan diri saat impor backup.
+    function libraryEntryName(entry) {
+      return String(entry?.name || "").trim() || entry?.summary || "Karakter tanpa nama";
+    }
+
     async function saveCurrentCharacterToLibrary() {
       const proj = getActiveProject();
+      const preset = CHARACTER_PRESETS.find(item => item.hair === proj.character.hair && item.outfit === proj.character.outfit);
       const entry = {
         id: "char_" + Date.now(),
+        name: preset ? `${preset.label} (milikku)` : `Karakter ${characterLibrary.length + 1}`,
         createdAt: new Date().toLocaleDateString("id-ID"),
         summary: `${proj.character.gender}, ${proj.character.age} (${proj.character.style})`,
         character: JSON.parse(JSON.stringify(proj.character))
       };
       try {
         await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images || []);
+        await replaceOwnerImages(referenceOwner("library", entry.id), entry.character.refImages || []);
         characterLibrary.unshift(entry);
         persistMetadata();
       } catch (e) {
         characterLibrary = characterLibrary.filter(item => item.id !== entry.id);
         await replaceOwnerImages(imageOwner("library", entry.id), []).catch(() => {});
+        await replaceOwnerImages(referenceOwner("library", entry.id), []).catch(() => {});
         showToast("Karakter belum tersimpan. Periksa ruang penyimpanan browser.");
         return;
       }
       updateCharacterLibCount();
-      showToast("Karakter disimpan ke perpustakaan.");
+      showToast("Karakter disimpan ke perpustakaan. Ganti namanya di Perpustakaan karakter.");
     }
 
     function updateCharacterLibCount() {
-      document.getElementById("char-lib-count").textContent = characterLibrary.length;
+      document.getElementById("char-lib-count").textContent = characterLibrary.length + CHARACTER_PRESETS.length;
     }
 
     function toggleCharacterLibraryModal() {
@@ -3791,28 +3935,75 @@ ${JSON.stringify(source)}`;
       }
     }
 
+    function closeCharacterLibraryModal() {
+      if (!document.getElementById("char-library-modal").classList.contains("hidden")) toggleCharacterLibraryModal();
+    }
+
     function renderCharacterLibraryList() {
       const container = document.getElementById("char-library-list");
-      if (characterLibrary.length === 0) {
-        container.innerHTML = `<p class="text-sm text-inkMuted py-6 text-center">Belum ada karakter tersimpan di perpustakaan.</p>`;
-        return;
-      }
-      container.innerHTML = characterLibrary.map(item => `
-        <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="font-bold text-sm">${escapeHtml(item.summary)}</div>
+      const saved = characterLibrary.length === 0
+        ? `<p class="text-sm text-inkMuted py-3">Belum ada karakter simpananmu. Klik Simpan ke perpustakaan di Langkah 2 untuk menyimpan karakter beserta foto pose dan foto referensinya.</p>`
+        : characterLibrary.map(item => {
+          const poses = (item.character.images || []).filter(img => img.dataUrl).length;
+          const hasRef = (item.character.refImages || []).some(img => img.dataUrl);
+          return `
+        <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-library-entry="${item.id}">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <input type="text" value="${escapeHtml(libraryEntryName(item))}" maxlength="60" onchange="renameLibraryCharacter('${item.id}', this.value)"
+              aria-label="Nama karakter" class="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm font-bold">
+            <div class="text-xs text-inkMuted">${escapeHtml(item.summary)} · ${poses} foto pose${hasRef ? " · foto referensi" : ""}</div>
             <p class="text-xs text-inkMuted line-clamp-2 font-mono">${escapeHtml(item.character.sheet)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="applyCharacterFromLibrary('${item.id}')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
-              Pakai Karakter
+            <button type="button" onclick="applyCharacterFromLibrary('${item.id}')" class="min-h-[44px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
+              Pakai karakter
             </button>
-            <button type="button" onclick="deleteCharacterFromLibrary('${item.id}')" class="min-h-[40px] px-3 py-1.5 rounded-full border border-borderWarm text-xs text-red-700 hover:bg-red-50">
+            <button type="button" onclick="deleteCharacterFromLibrary('${item.id}')" class="min-h-[44px] px-3 py-1.5 rounded-full border border-borderWarm text-xs text-red-700 hover:bg-red-50">
               Hapus
             </button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+        }).join("");
+      const starters = CHARACTER_PRESETS.map(preset => `
+        <div class="p-3 rounded-xl bg-paper border border-borderWarm flex items-center justify-between gap-3" data-starter="${preset.id}">
+          <div class="min-w-0">
+            <div class="font-bold text-sm">${escapeHtml(preset.label)}</div>
+            <div class="text-xs text-inkMuted">${escapeHtml(preset.gender)}, ${escapeHtml(preset.age)} · ${escapeHtml(preset.hair)}</div>
+          </div>
+          <button type="button" onclick="applyStarterCharacter('${preset.id}')" aria-label="Pakai karakter starter ${escapeHtml(preset.label)}" class="shrink-0 min-h-[44px] px-4 py-1.5 rounded-full bg-paperCard border border-ink text-xs font-bold">
+            Pakai
+          </button>
+        </div>`).join("");
+      container.innerHTML = `
+        <section class="space-y-3" aria-labelledby="char-lib-saved-title">
+          <h3 id="char-lib-saved-title" class="text-base font-bold">Karakter simpananmu (${characterLibrary.length})</h3>
+          ${saved}
+        </section>
+        <section class="space-y-3 pt-2" aria-labelledby="char-lib-starter-title">
+          <div>
+            <h3 id="char-lib-starter-title" class="text-base font-bold">Karakter starter (${CHARACTER_PRESETS.length})</h3>
+            <p class="text-xs text-inkMuted">Ciri fisik dan pakaian siap pakai, tanpa foto. Setelah dipakai, buat atau unggah 4 foto pose di Langkah 2.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${starters}</div>
+        </section>`;
+    }
+
+    function renameLibraryCharacter(charId, value) {
+      const entry = characterLibrary.find(c => c.id === charId);
+      if (!entry) return;
+      entry.name = String(value || "").trim().slice(0, 60);
+      try { persistMetadata(); }
+      catch (err) { showToast("Nama karakter belum tersimpan. Coba lagi."); }
+    }
+
+    function applyStarterCharacter(presetId) {
+      const proj = getActiveProject();
+      const hadPoses = (proj.character.images || []).some(img => img.dataUrl);
+      applyCharacterPreset(presetId);
+      syncStoryboardCharacter(proj);
+      closeCharacterLibraryModal();
+      if (currentStep !== 2) goToStep(2);
+      if (hadPoses) showToast("Karakter starter dimuat. Foto pose lama masih terpasang, jadi buat ulang atau unggah foto pose baru supaya wajahnya cocok.");
     }
 
     async function applyCharacterFromLibrary(charId) {
@@ -3820,13 +4011,18 @@ ${JSON.stringify(source)}`;
       if (!found) return;
       const proj = getActiveProject();
       const nextCharacter = JSON.parse(JSON.stringify(found.character));
-      try { await replaceOwnerImages(imageOwner("project", proj.id), nextCharacter.images || []); }
+      nextCharacter.refImages = nextCharacter.refImages || [];
+      try {
+        await replaceOwnerImages(imageOwner("project", proj.id), nextCharacter.images || []);
+        await replaceOwnerImages(referenceOwner("project", proj.id), nextCharacter.refImages);
+      }
       catch (err) { showToast("Foto karakter belum bisa disalin. Coba lagi."); return; }
       proj.character = nextCharacter;
+      syncStoryboardCharacter(proj);
       saveToStorage();
       loadActiveProjectIntoUI();
-      toggleCharacterLibraryModal();
-      showToast("Karakter dimuat ke proyek aktif.");
+      closeCharacterLibraryModal();
+      showToast(`${libraryEntryName(found)} dimuat ke proyek aktif.`);
     }
 
     async function deleteCharacterFromLibrary(charId) {
@@ -3839,8 +4035,183 @@ ${JSON.stringify(source)}`;
         return;
       }
       await replaceOwnerImages(imageOwner("library", charId), []).catch(console.error);
+      await replaceOwnerImages(referenceOwner("library", charId), []).catch(console.error);
       updateCharacterLibCount();
       renderCharacterLibraryList();
+    }
+
+    // =========================================================================
+    // PERPUSTAKAAN CUPLIKAN PROMPT (P6-3)
+    // Set starter tetap di kode (tidak bisa dihapus); cuplikan pengguna disimpan di
+    // perangkat dan ikut backup. Menyisipkan = menambah teks di akhir prompt scene,
+    // jadi otomatis ikut salin prompt, Prompt Formula, dan prompt Google Flow.
+    // =========================================================================
+    const SNIPPET_GROUPS = [
+      { id: "realisme", label: "Detail realisme" },
+      { id: "dialog", label: "Pola dialog" },
+      { id: "kamera", label: "Gerakan kamera" },
+      { id: "milikku", label: "Cuplikan milikku" }
+    ];
+    const STARTER_SNIPPETS = [
+      { id: "s-tangan", group: "realisme", label: "Tangan normal", text: HAND_GUARD },
+      { id: "s-kulit", group: "realisme", label: "Kulit asli, bukan plastik", text: SKIN_GUARD },
+      { id: "s-hp", group: "realisme", label: "Layar HP ke kamera", text: PHONE_SCREEN_GUARD },
+      { id: "s-tempo", group: "realisme", label: "Dialog selesai dalam klip", text: "speaks at a calm natural pace and finishes the full sentence before the clip ends, no repeated lines" },
+      { id: "s-teman", group: "dialog", label: "Ngobrol seperti ke teman", text: "speaks directly to the camera like talking to a close friend, natural pauses and small smiles" },
+      { id: "s-tanya", group: "dialog", label: "Bertanya ke penonton", text: "raises the eyebrows and asks the viewer a question, then pauses briefly for effect" },
+      { id: "s-rahasia", group: "dialog", label: "Bisik tips rahasia", text: "leans slightly toward the camera and lowers the voice as if sharing a secret tip" },
+      { id: "s-push", group: "kamera", label: "Dorong pelan ke wajah", text: "slow push-in camera move toward the face" },
+      { id: "s-handheld", group: "kamera", label: "Kamera genggam vlog", text: "subtle handheld camera movement with a natural vlog feel" },
+      { id: "s-orbit", group: "kamera", label: "Memutari karakter", text: "slow orbit camera move around the character and the product" },
+      { id: "s-tripod", group: "kamera", label: "Kamera diam (tripod)", text: "static tripod shot with steady framing" }
+    ];
+    let promptSnippets = [];
+    let snippetTargetScene = null;
+
+    function readSnippetList(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(item => item && typeof item.label === "string" && typeof item.text === "string" && item.text.trim())
+        .map(item => ({
+          id: typeof item.id === "string" ? item.id : newBackupId("snip"),
+          group: "milikku",
+          label: item.label.trim().slice(0, 40) || "Cuplikan",
+          text: item.text.trim().slice(0, 500)
+        }));
+    }
+
+    function persistSnippets() {
+      localStorage.setItem(STORAGE_KEY_SNIPPETS, JSON.stringify(promptSnippets));
+    }
+
+    function allSnippets() {
+      return [...STARTER_SNIPPETS, ...promptSnippets];
+    }
+
+    function openSnippetLibrary(sceneIndex = null) {
+      snippetTargetScene = Number.isInteger(sceneIndex) ? sceneIndex : null;
+      const note = document.getElementById("snippet-target-note");
+      note.textContent = snippetTargetScene === null
+        ? "Kelola cuplikan prompt. Sisipkan dari tombol di setiap scene Langkah 5."
+        : `Pilih cuplikan untuk scene ${snippetTargetScene + 1}. Teksnya ditambahkan di akhir prompt scene dan ikut ke prompt Google Flow.`;
+      resetSnippetForm();
+      renderSnippetList();
+      const modal = document.getElementById("snippet-modal");
+      modal.classList.remove("hidden");
+      trapFocus(modal);
+    }
+
+    function closeSnippetLibrary() {
+      const modal = document.getElementById("snippet-modal");
+      if (modal.classList.contains("hidden")) return;
+      modal.classList.add("hidden");
+      releaseFocus(modal);
+    }
+
+    function renderSnippetList() {
+      const container = document.getElementById("snippet-list");
+      const proj = getActiveProject();
+      const prompt = snippetTargetScene === null ? "" : (proj?.storyboard?.[snippetTargetScene]?.visualPrompt || "");
+      container.innerHTML = SNIPPET_GROUPS.map(group => {
+        const items = allSnippets().filter(item => item.group === group.id);
+        const body = items.length === 0
+          ? `<p class="text-sm text-inkMuted">Belum ada. Tambahkan lewat formulir di bawah.</p>`
+          : items.map(item => {
+            const inserted = prompt.includes(item.text);
+            const own = group.id === "milikku";
+            return `
+            <div class="p-3 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-2" data-snippet="${item.id}">
+              <div class="min-w-0">
+                <div class="font-bold text-sm">${escapeHtml(item.label)}</div>
+                <p class="text-xs text-inkMuted font-mono">${escapeHtml(item.text)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${snippetTargetScene === null ? "" : `<button type="button" onclick="insertSnippet('${item.id}')" ${inserted ? "disabled" : ""}
+                  class="min-h-[44px] px-4 py-1.5 rounded-full border border-ink text-xs font-bold ${inserted ? "bg-paperMuted text-inkMuted cursor-not-allowed" : "bg-limeAccent"}"
+                  aria-label="Sisipkan ${escapeHtml(item.label)}">${inserted ? "Sudah ada" : "Sisipkan"}</button>`}
+                ${own ? `<button type="button" onclick="editSnippet('${item.id}')" class="min-h-[44px] px-3 py-1.5 rounded-full border border-borderWarm text-xs" aria-label="Ubah ${escapeHtml(item.label)}">Ubah</button>
+                <button type="button" onclick="deleteSnippet('${item.id}')" class="min-h-[44px] px-3 py-1.5 rounded-full border border-borderWarm text-xs text-red-700 hover:bg-red-50" aria-label="Hapus ${escapeHtml(item.label)}">Hapus</button>` : ""}
+              </div>
+            </div>`;
+          }).join("");
+        return `<section class="space-y-2" aria-label="${escapeHtml(group.label)}"><h3 class="text-base font-bold">${escapeHtml(group.label)}</h3>${body}</section>`;
+      }).join("");
+    }
+
+    // Tambahkan cuplikan di akhir prompt visual scene (sebelum penjaga teks layar).
+    function appendSnippetToPrompt(prompt, text) {
+      const base = stripNoTextGuard(prompt).replace(/[.,\s]+$/, "");
+      if (base.includes(text)) return prompt;
+      const joined = base ? `${base}, ${text}` : text;
+      return prompt.includes(NO_TEXT_GUARD) ? withNoTextGuard(joined) : joined;
+    }
+
+    function insertSnippet(snippetId) {
+      const proj = getActiveProject();
+      const index = snippetTargetScene;
+      const item = allSnippets().find(entry => entry.id === snippetId);
+      const scene = proj?.storyboard?.[index];
+      if (!item || !scene) return;
+      updateSceneField(index, "visualPrompt", appendSnippetToPrompt(scene.visualPrompt || "", item.text));
+      closeSnippetLibrary();
+      renderStoryboard();
+      showToast(`Cuplikan "${item.label}" ditambahkan ke scene ${index + 1}.`);
+    }
+
+    function resetSnippetForm() {
+      document.getElementById("snippet-edit-id").value = "";
+      document.getElementById("snippet-label").value = "";
+      document.getElementById("snippet-text").value = "";
+      document.getElementById("snippet-form-title").textContent = "Tambah cuplikan sendiri";
+      document.getElementById("snippet-submit").textContent = "Simpan cuplikan";
+      document.getElementById("snippet-cancel-edit").classList.add("hidden");
+    }
+
+    function editSnippet(snippetId) {
+      const item = promptSnippets.find(entry => entry.id === snippetId);
+      if (!item) return;
+      document.getElementById("snippet-edit-id").value = item.id;
+      document.getElementById("snippet-label").value = item.label;
+      document.getElementById("snippet-text").value = item.text;
+      document.getElementById("snippet-form-title").textContent = "Ubah cuplikan";
+      document.getElementById("snippet-submit").textContent = "Simpan perubahan";
+      document.getElementById("snippet-cancel-edit").classList.remove("hidden");
+      document.getElementById("snippet-form-wrap").open = true;
+      document.getElementById("snippet-label").focus();
+    }
+
+    function submitSnippetForm() {
+      const label = document.getElementById("snippet-label").value.trim().slice(0, 40);
+      const text = document.getElementById("snippet-text").value.trim().replace(/[.,\s]+$/, "").slice(0, 500);
+      if (!label || !text) { showToast("Isi nama dan isi cuplikan dulu."); return; }
+      const editId = document.getElementById("snippet-edit-id").value;
+      const previous = promptSnippets;
+      promptSnippets = editId
+        ? promptSnippets.map(item => item.id === editId ? { ...item, label, text } : item)
+        : [{ id: "snip_" + Date.now(), group: "milikku", label, text }, ...promptSnippets];
+      try { persistSnippets(); }
+      catch (err) {
+        promptSnippets = previous;
+        showToast("Cuplikan belum tersimpan. Periksa ruang penyimpanan browser.");
+        return;
+      }
+      resetSnippetForm();
+      renderSnippetList();
+      showToast(looksIndonesian(text)
+        ? "Cuplikan tersimpan. Isinya terlihat berbahasa Indonesia; Google Flow paling paham bahasa Inggris."
+        : (editId ? "Cuplikan diperbarui." : "Cuplikan tersimpan di perangkat ini."));
+    }
+
+    function deleteSnippet(snippetId) {
+      const previous = promptSnippets;
+      promptSnippets = promptSnippets.filter(item => item.id !== snippetId);
+      try { persistSnippets(); }
+      catch (err) {
+        promptSnippets = previous;
+        showToast("Cuplikan belum bisa dihapus. Coba lagi.");
+        return;
+      }
+      if (document.getElementById("snippet-edit-id").value === snippetId) resetSnippetForm();
+      renderSnippetList();
     }
 
     // =========================================================================
@@ -3865,6 +4236,7 @@ ${JSON.stringify(source)}`;
             <div>
               <h2 class="text-xl font-bold text-ink">${mode.title}</h2>
               <p class="text-sm text-inkMuted mt-1">${mode.desc}</p>
+              ${mode.recommendedSec ? `<p class="text-xs font-semibold text-ink mt-2">Disarankan ${mode.recommendedSec} detik</p>` : ""}
             </div>
           </button>
         `;
@@ -3874,8 +4246,20 @@ ${JSON.stringify(source)}`;
     function selectFormat(formatId) {
       const proj = getActiveProject();
       proj.formatId = formatId;
+      const mode = formatOf(proj);
+      const notes = [];
+      // Format dengan pola aktivitas (A day in life) mengisi aktivitas tiap adegan (P2).
+      if (Array.isArray(mode.sceneActivities)) {
+        proj.sceneActivities = [...mode.sceneActivities];
+        (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index, true));
+        notes.push("Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 5.");
+      }
+      if (mode.recommendedSec && mode.recommendedSec !== durationFor(proj).sec) {
+        notes.push(`Format ini paling pas ${mode.recommendedSec} detik. Ganti durasinya di bawah bila mau.`);
+      }
       saveToStorage();
       renderFormats();
+      if (notes.length) showToast(notes.join(" "));
     }
 
     function renderDurationOptions() {
@@ -4000,7 +4384,8 @@ Aturan ketat:
 3. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
 4. JANGAN mengaku sudah membeli atau memakai produk bila tidak disebutkan, dan jangan membuat klaim hasil yang tidak ada di data produk.
 5. Tulis HANYA teks narasi/dialog yang diucapkan oleh karakter, pisahkan per paragraf pendek (${duration.scenes} paragraf untuk ${duration.scenes} scene). Tanpa judul, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].
-6. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.`;
+6. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.${formatObj.scriptHint ? `
+7. Gaya naskah format ${formatObj.title}: ${formatObj.scriptHint}` : ""}`;
 
       const userQuery = `Buatkan naskah video ${duration.label} dengan detail berikut:
 - Format video: ${formatObj.title} (${formatObj.desc})
@@ -4245,6 +4630,7 @@ ${proj.script}`;
                 <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                   aria-label="Prompt visual scene ${index + 1}"
                   class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
+                <button type="button" onclick="openSnippetLibrary(${index})" class="chip-btn btn-transition self-start" aria-label="Sisipkan cuplikan prompt ke scene ${index + 1}">Sisipkan cuplikan</button>
                 <details class="film-realism">
                   <summary>Kunci realisme yang ikut tersalin</summary>
                   <p data-realism-note="${index}">${escapeHtml(realismNoteText(proj, index))}</p>
@@ -4396,15 +4782,20 @@ ${proj.script}`;
       const scene = (proj.storyboard || [])[index];
       const refs = sceneReferenceImages(proj);
       const visual = realisticVisual(proj, index);
-      const lines = ["Create one photorealistic vertical 9:16 still frame for a short social media video ad."];
+      const stylized = formatOf(proj).stylized;
+      const lines = [stylized
+        ? "Create one stylized 3D animated vertical 9:16 still frame for a short social media video ad."
+        : "Create one photorealistic vertical 9:16 still frame for a short social media video ad."];
       lines.push(refs.character.length
-        ? "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit."
-        : `Character: ${proj.character.sheet}.`);
+        ? (stylized
+          ? "Turn the person from the character reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit."
+          : "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit.")
+        : `Character: ${applyFormatStyle(proj, proj.character.sheet)}.`);
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
       if (productSheetOf(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual}.`);
-      lines.push("Natural candid lighting, no text, no subtitles, no watermark.");
+      lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : "Natural candid lighting, no text, no subtitles, no watermark.");
       return lines.join(" ");
     }
 
@@ -4587,7 +4978,7 @@ ${proj.script}`;
         `Foto produk: ${(proj.productImages || []).filter(img => img.dataUrl).length} foto (unggah sebagai bahan di Flow)`,
         "",
         "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
-        proj.character.sheet,
+        applyFormatStyle(proj, proj.character.sheet),
         "",
         `Warna HP di video: ${phoneColorOf(proj.product).label}`,
         ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
@@ -4635,7 +5026,8 @@ ${proj.script}`;
         exportedAt: new Date().toISOString(),
         activeProjectId,
         projects,
-        characterLibrary
+        characterLibrary,
+        promptSnippets
       };
       try {
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -4665,6 +5057,8 @@ ${proj.script}`;
       const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
       character.mode = raw.mode === "manual" ? "manual" : "gemini";
       character.images = readBackupImages(raw.images, POSE_DEFINITIONS);
+      character.refImages = readBackupImages(raw.refImages, REFERENCE_SLOTS)
+        .map(image => ({ ...image, name: safeBackupText(raw.refImages.find(item => item?.id === image.id)?.name).slice(0, 120) }));
       migrateCharacterSheet(character);
       return character;
     }
@@ -4759,11 +5153,15 @@ ${proj.script}`;
           if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Perpustakaan tidak valid");
           return {
             id: newBackupId("char"),
+            name: safeBackupText(raw.name),
             createdAt: safeBackupText(raw.createdAt),
             summary: safeBackupText(raw.summary),
             character: readBackupCharacter(raw.character)
           };
         });
+        const importedSnippets = readSnippetList(backup.promptSnippets)
+          .filter(item => !promptSnippets.some(own => own.text === item.text))
+          .map(item => ({ ...item, id: newBackupId("snip") }));
         const nextProjects = [...importedProjects, ...projects];
         const nextLibrary = [...importedLibrary, ...characterLibrary];
         const nextActiveId = importedIds.get(backup.activeProjectId) || importedProjects[0].id;
@@ -4778,10 +5176,12 @@ ${proj.script}`;
           }
           for (const entry of importedLibrary) {
             await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images);
+            await replaceOwnerImages(referenceOwner("library", entry.id), entry.character.refImages);
           }
           localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(withoutImageData(nextProjects)));
           localStorage.setItem(STORAGE_KEY_ACTIVE_ID, nextActiveId);
           localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(withoutImageData(nextLibrary)));
+          if (importedSnippets.length) localStorage.setItem(STORAGE_KEY_SNIPPETS, JSON.stringify([...importedSnippets, ...promptSnippets]));
         } catch (storageError) {
           for (const [key, oldValue] of [
             [STORAGE_KEY_PROJECTS, previous.projects],
@@ -4796,6 +5196,7 @@ ${proj.script}`;
           }
           for (const entry of importedLibrary) {
             await replaceOwnerImages(imageOwner("library", entry.id), []).catch(console.error);
+            await replaceOwnerImages(referenceOwner("library", entry.id), []).catch(console.error);
           }
           showToast("Ruang penyimpanan browser tidak cukup untuk backup ini. Proyek lama tetap tersedia.");
           return;
@@ -4865,6 +5266,7 @@ ${proj.script}`;
       base.id = "proj_" + Date.now();
       base.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id };
       base.character.images = [];
+      base.character.refImages = [];
       base.productImages = [];
       base.sceneImages = [];
       base.script = "";
