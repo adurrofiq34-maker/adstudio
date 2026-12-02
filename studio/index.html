@@ -292,6 +292,14 @@
     .format-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; }
     .format-badge { padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; transform: rotate(3deg); }
     .format-radio { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
+    .format-radio.is-square { border-radius: 6px; }
+    .multi-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); cursor: pointer; font-weight: 700; }
+    .multi-toggle input { width: 22px; height: 22px; accent-color: #181815; flex-shrink: 0; }
+    .multi-panel { padding: 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: 5px 5px 0 #181815; }
+    .multi-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); font-size: 14px; }
+    .multi-status[data-state="done"] { background: var(--lime-soft); }
+    .multi-status[data-state="failed"] { background: #F6D3C4; }
+    .caption-count[data-over="true"] { color: #9A2B12; font-weight: 700; }
 
     /* Langkah 5: ringkasan, pemilih adegan, lembar naskah film */
     .story-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -913,7 +921,19 @@
         <div id="duration-options" class="duration-options" role="group" aria-label="Pilih durasi video"></div>
       </div>
 
-      <h2 class="text-lg font-bold">Format konten</h2>
+      <div class="space-y-3">
+        <h2 class="text-lg font-bold">Format konten</h2>
+        <label class="multi-toggle">
+          <input type="checkbox" id="multi-format-toggle" onchange="setMultiFormatMode(this.checked)">
+          <span>Buat beberapa format sekaligus (maksimal 3)</span>
+        </label>
+        <div id="multi-format-panel" class="multi-panel hidden space-y-3" aria-live="polite">
+          <p class="text-sm text-ink">Pilih sampai 3 format. Tiap format jadi proyek baru dengan produk, karakter, dan durasi yang sama, lengkap dengan naskah dan storyboard sendiri. Proyek ini tidak berubah.</p>
+          <p id="multi-format-summary" class="text-sm font-semibold text-ink"></p>
+          <button type="button" id="btn-multi-format" onclick="runMultiFormat()" class="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition">Buat naskah dan storyboard</button>
+          <ul id="multi-format-progress" class="space-y-2"></ul>
+        </div>
+      </div>
 
       <!-- Layout Variatif: Tidak Identik (Campuran kartu lebar & ringkas) -->
       <div id="formats-container" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
@@ -1256,6 +1276,34 @@
             <div id="flow-scenes" class="space-y-4"></div>
           </section>
 
+          <!-- ========== CAPTION DAN HASHTAG (P6-5) ========== -->
+          <section id="caption-panel" aria-labelledby="caption-title" class="multi-panel space-y-3">
+            <div>
+              <h2 id="caption-title" class="text-xl sm:text-2xl font-bold">Caption dan hashtag untuk posting</h2>
+              <p class="text-sm text-inkMuted mt-1">Disusun dari naskah, format, dan data produk, siap ditempel di Instagram. Teks di layar per scene tetap ada di kartu scene di atas.</p>
+            </div>
+            <p id="caption-stale-note" role="status" class="hidden text-sm text-ink p-3 rounded-xl border-2 border-ink bg-paper">Naskah, format, atau nama produk sudah berubah sejak caption ini dibuat. Klik Buat ulang caption supaya isinya cocok.</p>
+            <button type="button" id="btn-make-caption" onclick="generateCaption()" class="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Buat caption</button>
+            <label class="block space-y-1.5">
+              <span class="text-sm font-bold">Caption</span>
+              <textarea id="caption-text" rows="8" oninput="updateCaptionField('text', this.value)"
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm text-ink leading-relaxed"
+                placeholder="Klik Buat caption, atau tulis sendiri di sini."></textarea>
+            </label>
+            <label class="block space-y-1.5">
+              <span class="text-sm font-bold">Hashtag (maksimal 5, pisahkan dengan spasi)</span>
+              <input id="caption-hashtags" type="text" oninput="updateCaptionField('hashtags', this.value)"
+                class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm text-ink"
+                placeholder="#namaproduk #kategori">
+            </label>
+            <p id="caption-count" class="caption-count text-xs text-inkMuted" aria-live="polite"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-copy-caption" onclick="copyCaptionPart('text', this)" class="chip-btn btn-transition">Salin caption</button>
+              <button type="button" id="btn-copy-hashtags" onclick="copyCaptionPart('hashtags', this)" class="chip-btn btn-transition">Salin hashtag</button>
+              <button type="button" id="btn-copy-caption-all" onclick="copyCaptionPart('all', this)" class="chip-btn btn-transition">Salin semua</button>
+            </div>
+          </section>
+
           <!-- ========== PENUTUP: GABUNGKAN ========== -->
           <section class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <h2 class="text-lg font-bold">Gabungkan semua klip</h2>
@@ -1358,8 +1406,10 @@
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
         <li>Product Sheet di Langkah 1: satu kalimat ciri fisik produk yang dikunci di semua adegan. Tulis sendiri, atau klik Isi dari foto produk agar Gemini membacanya dari foto.</li>
-        <li>Empat format baru di Langkah 3: demo produk, review tempat, iklan studio, dan balas komentar. Totalnya sekarang 18 format.</li>
+        <li>Empat format baru di Langkah 3: demo produk, review tempat, iklan studio, dan balas komentar. Totalnya sekarang 23 format.</li>
         <li>Prompt visual untuk Google Flow kini selalu meminta video tanpa tulisan, tanpa subtitle, dan tanpa watermark. Teks di layar tetap kamu tempel sendiri di CapCut.</li>
+        <li>Buat beberapa format sekaligus di Langkah 3: pilih sampai 3 format, lalu tiap format jadi proyek baru lengkap dengan naskah dan storyboard, memakai produk dan karakter yang sama.</li>
+        <li>Caption dan hashtag siap posting di Langkah 6, maksimal 2.200 karakter, lengkap dengan tombol salin.</li>
       </ul>
     </div>
   </div>
@@ -1857,7 +1907,13 @@
     const ANIMATED_STYLE_TEXT = "soft warm lighting, stylized 3D animation render";
     function applyFormatStyle(proj, text) {
       const value = String(text || "");
-      return formatOf(proj).stylized ? value.split(PHOTO_STYLE_TEXT).join(ANIMATED_STYLE_TEXT) : value;
+      if (!formatOf(proj).stylized) return value;
+      // Sheet lain (misalnya bawaan Scripta) menulis "natural lighting, photorealistic"
+      // tanpa lensa 35mm, jadi sisa kata photorealistic ikut ditukar.
+      return value
+        .split(PHOTO_STYLE_TEXT).join(ANIMATED_STYLE_TEXT)
+        .split("natural lighting, photorealistic").join(ANIMATED_STYLE_TEXT)
+        .replace(/\bphotorealistic\b/gi, "stylized 3D animation render");
     }
 
     // Aktivitas atau lokasi per adegan. Blok karakter hanya berisi ciri fisik dan
@@ -2976,7 +3032,8 @@
       return apiSettings.gemini ? "gemini" : "deepseek";
     }
 
-    async function requestText(systemPrompt, userQuery, jsonMode = false) {
+    const JSON_HINT_SCENES = " Jawab hanya JSON valid berbentuk objek dengan properti scenes berisi jumlah scene persis seperti yang diminta. Tanpa markdown.";
+    async function requestText(systemPrompt, userQuery, jsonMode = false, jsonHint = JSON_HINT_SCENES) {
       const provider = selectedTextProvider();
       const key = apiSettings[provider];
       if (!key) throw { code: "missing-key" };
@@ -2985,7 +3042,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
           body: JSON.stringify({ model: "deepseek-chat", messages: [
-            { role: "system", content: systemPrompt + (jsonMode ? " Jawab hanya JSON valid berbentuk objek dengan properti scenes berisi jumlah scene persis seperti yang diminta. Tanpa markdown." : "") },
+            { role: "system", content: systemPrompt + (jsonMode ? jsonHint : "") },
             { role: "user", content: userQuery }
           ], ...(jsonMode ? { response_format: { type: "json_object" } } : {}) })
         });
@@ -3177,7 +3234,7 @@
       document.getElementById("project-count-mobile").textContent = projects.length;
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
-        activeLabel.textContent = proj.product.name || "Proyek baru";
+        activeLabel.textContent = projectTitle(proj) || "Proyek baru";
       }
     }
 
@@ -3199,7 +3256,7 @@
       };
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
-        activeLabel.textContent = proj.product.name || "Proyek baru";
+        activeLabel.textContent = projectTitle(proj) || "Proyek baru";
       }
       saveToStorage();
     }
@@ -4217,21 +4274,28 @@ ${JSON.stringify(source)}`;
     // =========================================================================
     // LANGKAH 3: FORMAT KONTEN
     // =========================================================================
+    // P6-4: mode pilih beberapa format. Pilihan hanya di memori, bukan bagian proyek.
+    const MULTI_FORMAT_MAX = 3;
+    let multiFormatMode = false;
+    let multiFormatPick = [];
+    let multiFormatBusy = false;
+
     function renderFormats() {
       const proj = getActiveProject();
       const container = document.getElementById("formats-container");
 
       container.innerHTML = FORMAT_MODES.map((mode, idx) => {
-        const isSelected = proj.formatId === mode.id;
+        const pickIndex = multiFormatPick.indexOf(mode.id);
+        const isSelected = multiFormatMode ? pickIndex > -1 : proj.formatId === mode.id;
+        const badge = multiFormatMode
+          ? (isSelected ? `<span class="format-badge">Pilihan ${pickIndex + 1}</span>` : `<span class="format-radio is-square" aria-hidden="true"></span>`)
+          : (isSelected ? `<span class="format-badge">Terpilih</span>` : `<span class="format-radio" aria-hidden="true"></span>`);
         return `
-          <button type="button" onclick="selectFormat('${mode.id}')"
-            class="format-card btn-transition" data-selected="${isSelected}" aria-pressed="${isSelected}">
+          <button type="button" onclick="${multiFormatMode ? `toggleMultiFormat('${mode.id}')` : `selectFormat('${mode.id}')`}"
+            class="format-card btn-transition" data-format-id="${mode.id}" data-selected="${isSelected}" aria-pressed="${isSelected}">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="format-num">${String(idx + 1).padStart(2, "0")}</span>
-              ${isSelected
-                ? `<span class="format-badge">Terpilih</span>`
-                : `<span class="format-radio" aria-hidden="true"></span>`
-              }
+              ${badge}
             </div>
             <div>
               <h2 class="text-xl font-bold text-ink">${mode.title}</h2>
@@ -4241,14 +4305,15 @@ ${JSON.stringify(source)}`;
           </button>
         `;
       }).join("");
+      renderMultiFormatPanel();
     }
 
-    function selectFormat(formatId) {
-      const proj = getActiveProject();
+    // Pasang format ke proyek mana pun. Format dengan pola aktivitas (A day in life)
+    // mengisi aktivitas tiap adegan (P2). Mengembalikan catatan untuk pengguna.
+    function applyFormatToProject(proj, formatId) {
       proj.formatId = formatId;
       const mode = formatOf(proj);
       const notes = [];
-      // Format dengan pola aktivitas (A day in life) mengisi aktivitas tiap adegan (P2).
       if (Array.isArray(mode.sceneActivities)) {
         proj.sceneActivities = [...mode.sceneActivities];
         (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index, true));
@@ -4257,9 +4322,160 @@ ${JSON.stringify(source)}`;
       if (mode.recommendedSec && mode.recommendedSec !== durationFor(proj).sec) {
         notes.push(`Format ini paling pas ${mode.recommendedSec} detik. Ganti durasinya di bawah bila mau.`);
       }
+      return notes;
+    }
+
+    function selectFormat(formatId) {
+      const notes = applyFormatToProject(getActiveProject(), formatId);
       saveToStorage();
       renderFormats();
       if (notes.length) showToast(notes.join(" "));
+    }
+
+    function setMultiFormatMode(on) {
+      if (multiFormatBusy) return;
+      multiFormatMode = Boolean(on);
+      const toggle = document.getElementById("multi-format-toggle");
+      if (toggle) toggle.checked = multiFormatMode;
+      renderFormats();
+    }
+
+    function toggleMultiFormat(formatId) {
+      if (multiFormatBusy) return;
+      if (multiFormatPick.includes(formatId)) {
+        multiFormatPick = multiFormatPick.filter(id => id !== formatId);
+      } else if (multiFormatPick.length >= MULTI_FORMAT_MAX) {
+        showToast(`Maksimal ${MULTI_FORMAT_MAX} format sekaligus. Batalkan salah satu pilihan dulu.`);
+        return;
+      } else {
+        multiFormatPick = [...multiFormatPick, formatId];
+      }
+      renderFormats();
+    }
+
+    function renderMultiFormatPanel() {
+      const panel = document.getElementById("multi-format-panel");
+      if (!panel) return;
+      panel.classList.toggle("hidden", !multiFormatMode);
+      const proj = getActiveProject();
+      const n = multiFormatPick.length;
+      const scenes = sceneCountFor(proj);
+      const hasKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
+      const titles = multiFormatPick.map(id => FORMAT_MODES.find(f => f.id === id)?.title).filter(Boolean);
+      document.getElementById("multi-format-summary").textContent = n === 0
+        ? "Belum ada format dipilih. Klik kartu format di bawah."
+        : `${n} dari ${MULTI_FORMAT_MAX} dipilih: ${titles.join(", ")}. ` + (hasKey
+          ? `Butuh ${n * 2} permintaan teks ke AI, dijalankan satu per satu. Render di Flow nanti sekitar ${FLOW_CREDIT_PER_SCENE * scenes * n} kredit untuk semua video.`
+          : "Belum ada API Key, jadi naskah proyek ini dipakai di tiap format dan storyboard contoh disusun otomatis.");
+      const btn = document.getElementById("btn-multi-format");
+      btn.disabled = n === 0 || multiFormatBusy;
+      btn.classList.toggle("opacity-60", btn.disabled);
+      btn.textContent = multiFormatBusy ? "Sedang membuat..." : (n > 1 ? `Buat ${n} naskah dan storyboard` : "Buat naskah dan storyboard");
+    }
+
+    function multiStatusHtml(item) {
+      const label = {
+        wait: "Menunggu giliran",
+        script: "Menulis naskah...",
+        storyboard: "Menyusun storyboard...",
+        done: "Selesai",
+        failed: item.message || API_MESSAGES.other
+      }[item.state];
+      return `<li class="multi-status" data-multi-status="${item.formatId}" data-state="${item.state}">
+        <span><strong>${escapeHtml(item.title)}</strong> <span class="text-inkMuted">${escapeHtml(label)}</span></span>
+        ${item.state === "done" ? `<button type="button" class="chip-btn btn-transition" onclick="openProjectAtStep('${item.projectId}', 5)">Buka</button>` : ""}
+      </li>`;
+    }
+
+    function renderMultiProgress(items) {
+      document.getElementById("multi-format-progress").innerHTML = items.map(multiStatusHtml).join("");
+    }
+
+    // Proyek hasil multi-format diberi nama format di belakang nama produk.
+    function projectTitle(proj) {
+      const name = proj?.product?.name || "";
+      return proj?.fromMultiFormat ? `${name || "Proyek"} · ${formatOf(proj).title}` : name;
+    }
+
+    function openProjectAtStep(id, step) {
+      if (!projects.some(p => p.id === id)) return;
+      activeProjectId = id;
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      goToStep(step);
+    }
+
+    // Salinan proyek untuk satu format. Produk, karakter, foto, dan durasi tetap;
+    // naskah, storyboard, gambar scene, progres Flow, dan caption dimulai ulang.
+    function projectForFormat(source, formatId) {
+      const copy = JSON.parse(JSON.stringify(source));
+      copy.id = newBackupId("proj");
+      copy.updatedAt = new Date().toISOString();
+      copy.sceneActivities = Array.isArray(source.sceneActivities) ? [...source.sceneActivities] : undefined;
+      copy.storyboard = [];
+      copy.sceneImages = [];
+      copy.storyboardStaleScenes = [];
+      delete copy.flow;
+      delete copy.caption;
+      applyFormatToProject(copy, formatId);
+      copy.fromMultiFormat = true;
+      return copy;
+    }
+
+    async function runMultiFormat() {
+      if (multiFormatBusy || multiFormatPick.length === 0) return;
+      const source = getActiveProject();
+      const hasKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
+      if (!hasKey && !String(source.script || "").trim()) {
+        showToast("Belum ada API Key dan naskah. Tulis naskah dulu di Langkah 4, atau pasang API Key lewat Pengaturan API.");
+        return;
+      }
+      multiFormatBusy = true;
+      const items = multiFormatPick.map(formatId => ({ formatId, title: FORMAT_MODES.find(f => f.id === formatId).title, state: "wait" }));
+      renderMultiFormatPanel();
+      renderMultiProgress(items);
+      const created = [];
+      let stopReason = "";
+      for (const item of items) {
+        if (stopReason) { item.state = "failed"; item.message = stopReason; renderMultiProgress(items); continue; }
+        const copy = projectForFormat(source, item.formatId);
+        try {
+          if (hasKey) {
+            item.state = "script"; renderMultiProgress(items);
+            copy.script = await writeScriptFor(copy, false);
+            item.state = "storyboard"; renderMultiProgress(items);
+            await buildStoryboardFor(copy);
+          } else {
+            copy.script = source.script;
+            fallbackStoryboardFor(copy);
+          }
+          try { await writeProjectImages(copy); }
+          catch (err) {
+            await clearProjectImages(copy.id).catch(console.error);
+            throw { storage: true };
+          }
+          created.push(copy);
+          item.projectId = copy.id;
+          item.state = "done";
+        } catch (err) {
+          console.error(`Gagal membuat format ${item.formatId}:`, err);
+          item.state = "failed";
+          item.message = err?.storage ? "Foto proyek belum bisa disalin. Periksa ruang penyimpanan browser." : apiErrorMessage(err);
+          // Kunci salah tidak akan berhasil di format berikutnya, jadi sisanya dihentikan.
+          if (err?.status === 401 || err?.status === 403 || err?.code === "missing-key") stopReason = API_MESSAGES.key;
+        }
+        renderMultiProgress(items);
+      }
+      // Proyek baru di urutan teratas, sesuai urutan pilihan.
+      projects.unshift(...created);
+      multiFormatBusy = false;
+      saveToStorage();
+      renderMultiFormatPanel();
+      renderMultiProgress(items);
+      const failed = items.length - created.length;
+      showToast(created.length
+        ? `${created.length} proyek baru dibuat${failed ? `, ${failed} gagal` : ""}. Klik Buka untuk melihat storyboard-nya.`
+        : "Belum ada proyek yang berhasil dibuat. Lihat keterangan di daftar.");
     }
 
     function renderDurationOptions() {
@@ -4360,17 +4576,9 @@ ${JSON.stringify(source)}`;
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
 
-    async function generateScript(isRewrite = false) {
-      const proj = getActiveProject();
-      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
-      const btnWrite = document.getElementById("btn-write-script");
-      const btnRewrite = document.getElementById("btn-rewrite-script");
-
-      btnWrite.disabled = true;
-      btnRewrite.disabled = true;
-      const originalLabel = btnWrite.innerHTML;
-      btnWrite.innerHTML = `<span>Menulis naskah...</span>`;
-
+    // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 4 dan multi-format P6-4).
+    function scriptPromptsFor(proj, isRewrite = false) {
+      const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const isShort = duration.sec === 15;
       const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia.
@@ -4395,19 +4603,34 @@ Aturan ketat:
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
 ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+      return { systemPrompt, userQuery };
+    }
+
+    async function writeScriptFor(proj, isRewrite = false) {
+      const { systemPrompt, userQuery } = scriptPromptsFor(proj, isRewrite);
+      const text = await requestText(systemPrompt, userQuery);
+      if (!text) throw { detail: "invalid-json" };
+      return text;
+    }
+
+    async function generateScript(isRewrite = false) {
+      const proj = getActiveProject();
+      const btnWrite = document.getElementById("btn-write-script");
+      const btnRewrite = document.getElementById("btn-rewrite-script");
+
+      btnWrite.disabled = true;
+      btnRewrite.disabled = true;
+      const originalLabel = btnWrite.innerHTML;
+      btnWrite.innerHTML = `<span>Menulis naskah...</span>`;
+      const duration = durationFor(proj);
 
       try {
-        const generatedText = await requestText(systemPrompt, userQuery);
-        if (generatedText) {
-          proj.script = generatedText;
-          // Reset storyboard agar tersinkronisasi saat pindah ke langkah 5
-          proj.storyboard = [];
-          saveToStorage();
-          updateScriptUI();
-          showToast(isRewrite ? "Variasi naskah baru selesai ditulis." : `Naskah ${duration.label} selesai ditulis.`);
-        } else {
-          throw new Error("Teks kosong");
-        }
+        proj.script = await writeScriptFor(proj, isRewrite);
+        // Reset storyboard agar tersinkronisasi saat pindah ke langkah 5
+        proj.storyboard = [];
+        saveToStorage();
+        updateScriptUI();
+        showToast(isRewrite ? "Variasi naskah baru selesai ditulis." : `Naskah ${duration.label} selesai ditulis.`);
       } catch (err) {
         console.error("Gagal menulis naskah:", err);
         showToast(apiErrorMessage(err));
@@ -4437,29 +4660,14 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
     // =========================================================================
     // LANGKAH 5: STORYBOARD (LEMBAR NASKAH FILM 4 SCENE)
     // =========================================================================
-    async function generateStoryboardFromScript(forceRegenerate = true) {
-      const proj = getActiveProject();
-      const btn = document.getElementById("btn-regenerate-storyboard");
-      const container = document.getElementById("storyboard-film-sheet");
-      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+    // Inti penyusun storyboard untuk proyek mana pun (Langkah 5 dan multi-format P6-4).
+    // Aturan P1 sampai P3 (blok karakter, aktivitas per scene, tangan) tetap di sini.
+    function storyboardPromptsFor(proj) {
+      const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const count = duration.scenes;
       const hasProductPhoto = (proj.productImages || []).some(img => img.dataUrl);
       const productSheet = productSheetOf(proj);
-
-      if (!proj.script.trim()) {
-        showToast("Isi naskah terlebih dahulu, lalu susun storyboard.");
-        return;
-      }
-      btn.disabled = true;
-      container.innerHTML = `
-        <div class="p-10 text-center space-y-3">
-          <div class="w-8 h-8 border-2 border-ink border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p class="font-display text-lg font-bold">Memecah naskah menjadi ${count} adegan film...</p>
-          <p class="text-xs text-inkMuted">Menyisipkan Character Sheet ke setiap prompt visual bahasa Inggris.</p>
-        </div>
-      `;
-
       const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
@@ -4478,54 +4686,84 @@ Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut)
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
 Naskah lengkap:
 ${proj.script}`;
+      return { systemPrompt, userQuery, count };
+    }
+
+    async function buildStoryboardFor(proj) {
+      const { systemPrompt, userQuery, count } = storyboardPromptsFor(proj);
+      if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
+      const rawJson = await requestText(systemPrompt, userQuery, true);
+      let parsedResult;
+      try { parsedResult = JSON.parse(rawJson); }
+      catch { throw { detail: "invalid-json" }; }
+      const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
+      if (!(Array.isArray(parsedScenes) && parsedScenes.length === count && parsedScenes.every(s => s.visualPrompt && s.dialogue && s.onScreenText && s.cameraNotes))) {
+        throw { detail: "invalid-json" };
+      }
+      proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => {
+        const hands = String(s.handPosition || "").trim().replace(/[.,\s]+$/, "") || defaultHandPosition(count, idx);
+        const visual = stripNoTextGuard(s.visualPrompt).replace(/[.,\s]+$/, "");
+        return {
+          sceneNumber: idx + 1,
+          duration: sceneTimeRange(idx, count),
+          visualPrompt: withNoTextGuard(replaceCharacterBlock(visual.includes(hands) ? visual : `${visual}, ${hands}`, (proj.character.sheet || "").trim())),
+          handPosition: hands,
+          dialogue: s.dialogue,
+          onScreenText: s.onScreenText,
+          cameraNotes: s.cameraNotes
+        };
+      });
+      syncSceneActivities(proj);
+      ensureFlowState(proj).scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
+      markStoryboardFresh(proj);
+    }
+
+    // Tanpa API Key: paragraf naskah dibagi merata ke setiap adegan.
+    function fallbackStoryboardFor(proj) {
+      const formatObj = formatOf(proj);
+      const count = sceneCountFor(proj);
+      const dialogues = splitScriptToScenes(proj.script, count);
+      proj.storyboard = Array.from({ length: count }, (_, idx) => ({
+        sceneNumber: idx + 1,
+        duration: sceneTimeRange(idx, count),
+        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx).promptSuffix}, ${defaultHandPosition(count, idx)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
+        activityText: sceneActivityClause(proj, idx),
+        handPosition: defaultHandPosition(count, idx),
+        dialogue: dialogues[idx] || proj.script,
+        onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
+        cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
+      }));
+      markStoryboardFresh(proj);
+    }
+
+    async function generateStoryboardFromScript(forceRegenerate = true) {
+      const proj = getActiveProject();
+      const btn = document.getElementById("btn-regenerate-storyboard");
+      const container = document.getElementById("storyboard-film-sheet");
+      const count = sceneCountFor(proj);
+
+      if (!proj.script.trim()) {
+        showToast("Isi naskah terlebih dahulu, lalu susun storyboard.");
+        return;
+      }
+      btn.disabled = true;
+      container.innerHTML = `
+        <div class="p-10 text-center space-y-3">
+          <div class="w-8 h-8 border-2 border-ink border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="font-display text-lg font-bold">Memecah naskah menjadi ${count} adegan film...</p>
+          <p class="text-xs text-inkMuted">Menyisipkan Character Sheet ke setiap prompt visual bahasa Inggris.</p>
+        </div>
+      `;
 
       try {
-        if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
-        const rawJson = await requestText(systemPrompt, userQuery, true);
-        let parsedResult;
-        try { parsedResult = JSON.parse(rawJson); }
-        catch { throw { detail: "invalid-json" }; }
-        const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
-
-        if (Array.isArray(parsedScenes) && parsedScenes.length === count && parsedScenes.every(s => s.visualPrompt && s.dialogue && s.onScreenText && s.cameraNotes)) {
-          proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => {
-            const hands = String(s.handPosition || "").trim().replace(/[.,\s]+$/, "") || defaultHandPosition(count, idx);
-            const visual = stripNoTextGuard(s.visualPrompt).replace(/[.,\s]+$/, "");
-            return {
-              sceneNumber: idx + 1,
-              duration: sceneTimeRange(idx, count),
-              visualPrompt: withNoTextGuard(replaceCharacterBlock(visual.includes(hands) ? visual : `${visual}, ${hands}`, (proj.character.sheet || "").trim())),
-              handPosition: hands,
-              dialogue: s.dialogue,
-              onScreenText: s.onScreenText,
-              cameraNotes: s.cameraNotes
-            };
-          });
-          syncSceneActivities(proj);
-          ensureFlowState(proj).scenes = [0, 1, 2, 3].map(() => ({ copied: false, done: false }));
-          markStoryboardFresh(proj);
-          saveToStorage();
-          renderStoryboard();
-          showToast(`Storyboard ${count} scene siap digunakan.`);
-        } else {
-          throw { detail: "invalid-json" };
-        }
+        await buildStoryboardFor(proj);
+        saveToStorage();
+        renderStoryboard();
+        showToast(`Storyboard ${count} scene siap digunakan.`);
       } catch (err) {
         console.error("Gagal membuat storyboard:", err);
         if (err?.code === "missing-key") {
-          // Bagi paragraf naskah merata ke setiap adegan
-          const dialogues = splitScriptToScenes(proj.script, count);
-          proj.storyboard = Array.from({ length: count }, (_, idx) => ({
-            sceneNumber: idx + 1,
-            duration: sceneTimeRange(idx, count),
-            visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx).promptSuffix}, ${defaultHandPosition(count, idx)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
-            activityText: sceneActivityClause(proj, idx),
-            handPosition: defaultHandPosition(count, idx),
-            dialogue: dialogues[idx] || proj.script,
-            onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
-            cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
-          }));
-          markStoryboardFresh(proj);
+          fallbackStoryboardFor(proj);
           saveToStorage();
           showToast("Belum ada API Key. Storyboard contoh disusun dari naskahmu; buka Pengaturan API untuk hasil AI.");
         } else {
@@ -5003,6 +5241,10 @@ ${proj.script}`;
         lines.push(`Catatan Kamera: ${s.cameraNotes}`);
       });
 
+      if (composeCaption(proj.caption)) {
+        lines.push("", "--- CAPTION INSTAGRAM (SIAP POSTING) ---", composeCaption(proj.caption));
+      }
+
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -5111,6 +5353,12 @@ ${proj.script}`;
         script: safeBackupText(raw.script),
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
+        fromMultiFormat: raw.fromMultiFormat === true,
+        caption: raw.caption && typeof raw.caption === "object" && !Array.isArray(raw.caption) ? {
+          text: safeBackupText(raw.caption.text).slice(0, CAPTION_MAX * 2),
+          hashtags: normalizeHashtags(Array.isArray(raw.caption.hashtags) ? raw.caption.hashtags.filter(tag => typeof tag === "string") : []),
+          basedOn: safeBackupText(raw.caption.basedOn).slice(0, 40)
+        } : undefined,
         sceneActivities: Array.isArray(raw.sceneActivities)
           ? raw.sceneActivities.slice(0, 4).map(id => SCENE_ACTIVITIES.some(activity => activity.id === id) ? id : "latar")
           : undefined,
@@ -5231,7 +5479,7 @@ ${proj.script}`;
       const container = document.getElementById("projects-list");
       container.innerHTML = projects.map(p => {
         const isCurrent = p.id === activeProjectId;
-        const title = escapeHtml(p.product.name || "Proyek Tanpa Nama");
+        const title = escapeHtml(projectTitle(p) || "Proyek Tanpa Nama");
         return `
           <div class="p-4 rounded-xl border ${isCurrent ? 'bg-paper border-2 border-ink' : 'bg-paper border-borderWarm'} space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -5513,7 +5761,204 @@ ${proj.script}`;
 
       renderFlowCharacterThumbs(proj);
       renderFlowScenes(proj);
+      renderCaptionPanel();
       updateMobileStickyBar();
+    }
+
+    // =========================================================================
+    // P6-5: CAPTION DAN HASHTAG SIAP POSTING
+    // =========================================================================
+    const CAPTION_MAX = 2200; // batas caption Instagram, termasuk hashtag
+    const HASHTAG_MAX = 5;
+    const JSON_HINT_CAPTION = " Jawab hanya JSON valid berbentuk objek dengan properti caption (teks) dan hashtags (array teks). Tanpa markdown.";
+    const FORMAT_HASHTAGS = {
+      "ugc-review": "#reviewjujur", "unboxing-pov": "#unboxing", "commercial-ad": "#iklan", "storytelling": "#ceritapendek",
+      "testimoni": "#pengalamanpakai", "daily-vlog": "#vlogharian", "short-drama": "#dramasingkat", "light-comedy": "#komedi",
+      "pov-hand": "#reviewproduk", "mirror-selfie": "#ootd", "asmr-product": "#asmr", "podcast": "#ngobrolsantai",
+      "talking-head": "#edukasi", "try-on": "#tryon", "product-demo": "#carapakai", "place-review": "#reviewtempat",
+      "studio-commercial": "#productshot", "reply-comment": "#jawabkomentar", "ai-viral": "#kontenai", "story-viral": "#storytime",
+      "day-in-life": "#dayinmylife", "premium-tvc": "#iklanproduk", "animasi": "#animasi3d"
+    };
+
+    // Penanda isi proyek saat caption dibuat, untuk catatan "perlu dibuat ulang".
+    function captionBasis(proj) {
+      const text = `${proj.formatId}|${proj.product?.name || ""}|${String(proj.script || "").trim()}`;
+      let hash = 5381;
+      for (let i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
+      return hash.toString(36);
+    }
+
+    function normalizeHashtags(list) {
+      const raw = Array.isArray(list) ? list : String(list || "").split(/[\s,]+/);
+      const seen = new Set();
+      const out = [];
+      raw.forEach(item => {
+        const word = String(item || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "");
+        const key = word.toLowerCase();
+        if (!word || seen.has(key)) return;
+        seen.add(key);
+        out.push(`#${word}`);
+      });
+      return out.slice(0, HASHTAG_MAX);
+    }
+
+    function cleanCaptionText(text) {
+      return String(text || "")
+        .replace(/\s*[\u2014\u2013]\s*/g, ", ")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    // Potong per kalimat supaya caption + hashtag tidak melewati 2.200 karakter.
+    function fitCaptionText(text, hashtags) {
+      const tagText = hashtags.join(" ");
+      const budget = CAPTION_MAX - (tagText ? tagText.length + 2 : 0);
+      if (text.length <= budget) return text;
+      const cut = text.slice(0, budget);
+      const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf("\n"));
+      if (sentenceEnd > budget * 0.5) return cut.slice(0, sentenceEnd + 1).trim();
+      const space = cut.lastIndexOf(" ");
+      return (space > 0 ? cut.slice(0, space) : cut).trim();
+    }
+
+    // Rapikan hasil AI atau isian: hashtag yang nyelip di teks dipindah ke daftar hashtag.
+    function sanitizeCaption(raw, proj) {
+      let text = cleanCaptionText(raw?.caption ?? raw?.text);
+      const inline = text.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || [];
+      text = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      const hashtags = normalizeHashtags([...(Array.isArray(raw?.hashtags) ? raw.hashtags : String(raw?.hashtags || "").split(/[\s,]+/)), ...inline.map(tag => tag.trim())]);
+      return { text: fitCaptionText(text, hashtags), hashtags, basedOn: captionBasis(proj) };
+    }
+
+    function composeCaption(caption) {
+      if (!caption) return "";
+      const tags = (caption.hashtags || []).join(" ");
+      return [String(caption.text || "").trim(), tags].filter(Boolean).join("\n\n");
+    }
+
+    // Tanpa API Key: caption disusun dari hook naskah, data produk, dan CTA naskah.
+    function fallbackCaptionFor(proj) {
+      const product = proj.product || {};
+      const paragraphs = String(proj.script || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const hook = paragraphs[0] || product.problem || "";
+      const cta = paragraphs.length > 1 ? paragraphs[paragraphs.length - 1] : "Cek link di bio ya.";
+      const lines = [
+        hook,
+        [product.name, product.benefit].filter(Boolean).join(": ") + (product.benefit ? "." : ""),
+        product.price ? `Harga: ${product.price}.` : "",
+        cta
+      ].map(line => line.trim()).filter((line, idx, all) => line && line !== "." && all.indexOf(line) === idx);
+      const nameTag = String(product.name || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+      return sanitizeCaption({
+        caption: lines.join("\n\n"),
+        hashtags: [nameTag, FORMAT_HASHTAGS[proj.formatId] || "#reviewproduk", "#rekomendasiproduk", "#reviewproduk", "#belanjaonline"]
+      }, proj);
+    }
+
+    function captionPromptsFor(proj) {
+      const formatObj = formatOf(proj);
+      const systemPrompt = `Kamu adalah penulis caption Instagram untuk kreator dan UMKM di Indonesia.
+Tulis satu caption Bahasa Indonesia lisan yang santai, natural, dan jujur untuk video berikut.
+Aturan ketat:
+1. Panjang caption tanpa hashtag 300 sampai 900 karakter, tidak boleh lebih dari 2.000 karakter.
+2. Kalimat pertama adalah hook yang selaras dengan kalimat pembuka naskah.
+3. Sebut nama produk dan manfaatnya sesuai data. Sebut harga hanya bila ada di data.
+4. Tutup dengan ajakan yang sama dengan ajakan di akhir naskah.
+5. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
+6. JANGAN gunakan kata klise seperti "revolusioner", "canggih", "solusi terbaik", "tak tertandingi", dan jangan membuat klaim yang tidak ada di data produk.
+7. JANGAN mengaku sebagai pelanggan sungguhan atau sudah memakai produk bila data tidak menyebutnya.
+8. Field "hashtags" berisi tepat ${HASHTAG_MAX} hashtag yang relevan dengan produk, kategori, dan target pembeli, tanpa spasi. Jangan taruh hashtag di dalam field "caption".`;
+      const userQuery = `Format video: ${formatObj.title} (${formatObj.desc})
+Nama produk: ${proj.product.name}
+Manfaat utama: ${proj.product.benefit}
+Harga: ${proj.product.price}
+Target pembeli: ${proj.product.audience}
+Masalah yang diselesaikan: ${proj.product.problem}
+Naskah video:
+${proj.script}`;
+      return { systemPrompt, userQuery };
+    }
+
+    async function writeCaptionFor(proj) {
+      if (!apiSettings.deepseek && !apiSettings.gemini) return fallbackCaptionFor(proj);
+      const { systemPrompt, userQuery } = captionPromptsFor(proj);
+      const raw = await requestText(systemPrompt, userQuery, true, JSON_HINT_CAPTION);
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { throw { detail: "invalid-json" }; }
+      if (!parsed || typeof parsed.caption !== "string" || !parsed.caption.trim()) throw { detail: "invalid-json" };
+      return sanitizeCaption(parsed, proj);
+    }
+
+    async function generateCaption() {
+      const proj = getActiveProject();
+      if (!(proj.storyboard || []).length) {
+        showToast("Susun storyboard dulu di Langkah 5, lalu buat caption.");
+        return;
+      }
+      const btn = document.getElementById("btn-make-caption");
+      btn.disabled = true;
+      btn.textContent = "Menulis caption...";
+      const usedKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
+      try {
+        proj.caption = await writeCaptionFor(proj);
+        saveToStorage();
+        showToast(usedKey ? "Caption dan hashtag siap. Periksa lagi sebelum diposting." : "Belum ada API Key. Caption contoh disusun dari naskahmu; buka Pengaturan API untuk hasil AI.");
+      } catch (err) {
+        console.error("Gagal membuat caption:", err);
+        showToast(apiErrorMessage(err));
+      } finally {
+        btn.disabled = false;
+        renderCaptionPanel();
+      }
+    }
+
+    function updateCaptionField(field, value) {
+      const proj = getActiveProject();
+      if (!proj.caption) proj.caption = { text: "", hashtags: [], basedOn: captionBasis(proj) };
+      if (field === "text") proj.caption.text = String(value || "").replace(/\s*\u2014\s*/g, ", ");
+      else proj.caption.hashtags = normalizeHashtags(value);
+      saveToStorage();
+      renderCaptionCount(proj);
+    }
+
+    function renderCaptionCount(proj) {
+      const el = document.getElementById("caption-count");
+      if (!el) return;
+      const total = composeCaption(proj.caption).length;
+      const over = total > CAPTION_MAX;
+      el.dataset.over = String(over);
+      el.textContent = `${total.toLocaleString("id-ID")} / ${CAPTION_MAX.toLocaleString("id-ID")} karakter, termasuk hashtag` +
+        (over ? ". Terlalu panjang untuk Instagram, pendekkan dulu." : "");
+    }
+
+    function renderCaptionPanel() {
+      const proj = getActiveProject();
+      const panel = document.getElementById("caption-panel");
+      if (!panel || !proj) return;
+      const caption = proj.caption;
+      const hasCaption = Boolean(caption && (String(caption.text || "").trim() || (caption.hashtags || []).length));
+      const textEl = document.getElementById("caption-text");
+      const tagEl = document.getElementById("caption-hashtags");
+      if (document.activeElement !== textEl) textEl.value = caption?.text || "";
+      if (document.activeElement !== tagEl) tagEl.value = (caption?.hashtags || []).join(" ");
+      document.getElementById("btn-make-caption").textContent = hasCaption ? "Buat ulang caption" : "Buat caption";
+      document.getElementById("caption-stale-note").classList.toggle("hidden", !hasCaption || caption.basedOn === captionBasis(proj));
+      ["btn-copy-caption", "btn-copy-hashtags", "btn-copy-caption-all"].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.disabled = !hasCaption;
+        btn.classList.toggle("opacity-60", !hasCaption);
+      });
+      renderCaptionCount(proj);
+    }
+
+    function copyCaptionPart(part, btn) {
+      const caption = getActiveProject().caption;
+      if (!caption) return;
+      const text = part === "text" ? String(caption.text || "").trim()
+        : part === "hashtags" ? (caption.hashtags || []).join(" ")
+        : composeCaption(caption);
+      if (text) copyTextValue(text, btn);
     }
 
     function renderFlowCharacterThumbs(proj) {

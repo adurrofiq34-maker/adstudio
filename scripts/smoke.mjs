@@ -88,7 +88,7 @@ try {
   assert.equal(await page.locator('#whats-new-dot').isVisible(), true, 'penanda versi baru tampil sebelum dibaca');
   await page.locator('#whats-new-link').click();
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
-  assert.equal(await page.locator('#whats-new-modal li').count(), 3, 'daftar pembaruan tampil');
+  assert.equal(await page.locator('#whats-new-modal li').count(), 5, 'daftar pembaruan tampil');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
   assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.5.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');

@@ -134,6 +134,17 @@
   .msg-row > div:first-child { border-right: 0.4mm solid var(--ink); font-style: italic; }
   .msg-head { background: var(--dim); font-weight: 700; }
   .msg-head > div { font-style: normal !important; }
+
+  /* Bab jual jasa: tabel harga dan contoh pesan */
+  .price { border: var(--line); border-radius: 4mm; overflow: hidden; background: var(--card); box-shadow: 1.3mm 1.3mm 0 var(--ink); }
+  .price-row { display: grid; grid-template-columns: 24mm 1fr 42mm; border-bottom: 0.4mm solid var(--ink); }
+  .price-row:last-child { border-bottom: 0; }
+  .price-row > div { padding: 2.4mm 3.4mm; }
+  .price-row > div + div { border-left: 0.4mm solid var(--ink); }
+  .price-row > div:last-child { font-weight: 700; }
+  .price-head { background: var(--dim); font-weight: 700; }
+  .quote { border: var(--line); border-radius: 4mm; background: var(--card); padding: 4mm 5mm; font-size: 9.2pt; box-shadow: 1.3mm 1.3mm 0 var(--ink); }
+  .quote p:last-child { margin-bottom: 0; }
 </style>
 </head>
 <body>
@@ -213,7 +224,8 @@
     <li><span class="n">03</span><span class="t">Enam langkah di aplikasi</span><span class="p">5</span></li>
     <li><span class="n">04</span><span class="t">Merender di Google Flow</span><span class="p">7</span></li>
     <li><span class="n">05</span><span class="t">Backup dan pakai di dua perangkat</span><span class="p">8</span></li>
-    <li><span class="n">06</span><span class="t">Kalau muncul pesan, dan cara minta bantuan</span><span class="p">9</span></li>
+    <li><span class="n">06</span><span class="t">Menjual jasa video iklan ke brand</span><span class="p">9</span></li>
+    <li><span class="n">07</span><span class="t">Kalau muncul pesan, dan cara minta bantuan</span><span class="p">11</span></li>
   </ol>
 
   <div class="foot"><span>adstudio, panduan mulai</span><b>02</b></div>
@@ -341,7 +353,7 @@
     <div class="step-num">03</div>
     <div class="step-body">
       <h3>Format</h3>
-      <p>Pilih durasi <strong>15 detik</strong> (2 adegan, hemat kredit Flow) atau <strong>30 detik</strong> (4 adegan). Lalu pilih satu dari 18 pendekatan cerita, misalnya ulasan kreator, buka paket, testimoni, atau ASMR produk. Semua untuk video vertikal 9:16.</p>
+      <p>Pilih durasi <strong>15 detik</strong> (2 adegan, hemat kredit Flow) atau <strong>30 detik</strong> (4 adegan). Lalu pilih satu dari 23 pendekatan cerita, misalnya ulasan kreator, buka paket, testimoni, atau ASMR produk. Semua untuk video vertikal 9:16.</p>
     </div>
   </div>
 
@@ -515,9 +527,95 @@
   <div class="foot"><span>adstudio, panduan mulai</span><b>08</b></div>
 </section>
 
-<!-- 9. Bab 6 -->
+<!-- 9. Bab 6a -->
 <section class="page">
-  <div class="bab"><span class="bab-no">06</span><span class="bab-label">Bantuan</span></div>
+  <div class="bab"><span class="bab-no">06</span><span class="bab-label">Jual jasa</span></div>
+  <h2>Menjual jasa video iklan ke brand</h2>
+  <p class="lead">adstudio bisa kamu pakai untuk mengerjakan video pesanan klien, misalnya toko online, UMKM, kafe, atau brand kecil. Yang kamu jual adalah waktu dan keahlianmu menyusun iklan, bukan aplikasinya.</p>
+
+  <div class="grid2" style="align-items:stretch">
+    <div class="card">
+      <h3>Yang kamu tawarkan</h3>
+      <ul class="dots small">
+        <li>Video iklan vertikal 9:16 berdurasi 15 atau 30 detik untuk TikTok, Reels, dan Shopee Video.</li>
+        <li>Karakter AI yang wajahnya sama di setiap video, jadi brand punya wajah tetap tanpa menyewa talent.</li>
+        <li>Pilihan gaya dari Langkah 3: ulasan kreator, demo produk, story, premium TVC, animasi, dan lainnya.</li>
+        <li>Caption dan hashtag siap posting.</li>
+      </ul>
+    </div>
+    <div class="card lime">
+      <h3>Yang diserahkan ke klien</h3>
+      <ul class="dots small">
+        <li>File video final MP4 9:16 yang sudah digabung, lengkap dengan teks layar.</li>
+        <li>Caption dan hashtag dalam bentuk teks.</li>
+        <li>Naskah final yang sudah disetujui.</li>
+        <li>4 foto karakter, bila paketnya memakai karakter tetap.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:8mm">Alur kerja dengan klien</h3>
+  <ol class="steps" style="margin-top:3mm">
+    <li>Minta brief: nama produk, manfaat, harga, target pembeli, masalah yang diselesaikan, dan foto produk. Isinya sama dengan kolom di Langkah 1.</li>
+    <li>Kirim naskah dan daftar adegan untuk disetujui <strong>sebelum merender</strong>. Revisi naskah tidak memakai kredit Flow, jadi kredit lebih hemat.</li>
+    <li>Butuh beberapa gaya untuk satu produk? Pakai <span class="key">Buat beberapa format sekaligus</span> di Langkah 3, sampai 3 format dengan karakter yang sama.</li>
+    <li>Render di Google Flow, gabungkan di CapCut, lalu kirim draf video ke klien.</li>
+    <li>Kerjakan revisi sesuai jatah paket, lalu serahkan file final.</li>
+    <li>Minta DP 50% sebelum render dan pelunasan sebelum file final dikirim.</li>
+  </ol>
+
+  <div class="note peach" style="margin-top:5mm">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5"/></svg>
+    <div><p class="note-title">Yang tidak ikut diserahkan</p><p class="small">Akses adstudio, kode lisensimu, dan API Key. Kode lisensi terikat atas namamu, jadi klien cukup menerima hasil videonya.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan mulai</span><b>09</b></div>
+</section>
+
+<!-- 10. Bab 6b -->
+<section class="page">
+  <div class="bab"><span class="bab-no">06</span><span class="bab-label">Jual jasa, lanjutan</span></div>
+
+  <h3>Contoh teks penawaran</h3>
+  <div class="quote" style="margin-top:2.6mm">
+    <p>Halo Kak [nama], saya [namamu], pembuat video iklan pendek untuk TikTok dan Reels. Saya lihat [nama toko] jual [produk]. Saya bisa bikinkan video 30 detik dengan karakter yang sama di setiap video, jadi feed toko Kakak terlihat konsisten.</p>
+    <p>Alurnya: Kakak kirim info produk, saya kirim naskah dulu untuk disetujui, baru videonya dibuat. Paket satu video mulai Rp&nbsp;[harga], sudah termasuk caption dan 1x revisi. Kalau berkenan, saya kirimkan contoh videonya dulu ya.</p>
+  </div>
+
+  <h3 style="margin-top:7mm">Patokan harga awal</h3>
+  <p class="small muted">Sesuaikan dengan pasar di daerahmu dan pengalamanmu.</p>
+  <div class="price">
+    <div class="price-row price-head"><div>Paket</div><div>Isi</div><div>Patokan</div></div>
+    <div class="price-row"><div>Coba</div><div>1 video 15 detik, 1 format, 1x revisi naskah, caption</div><div>Rp&nbsp;150.000 sampai 250.000</div></div>
+    <div class="price-row"><div>Standar</div><div>1 video 30 detik, karakter tetap, 2x revisi naskah, 1x render ulang per adegan, caption</div><div>Rp&nbsp;300.000 sampai 500.000</div></div>
+    <div class="price-row"><div>Seri</div><div>3 video 30 detik beda format dengan karakter yang sama, 3 caption</div><div>Rp&nbsp;750.000 sampai 1.200.000</div></div>
+    <div class="price-row"><div>Bulanan</div><div>8 video 30 detik per bulan, karakter tetap, caption</div><div>Rp&nbsp;1.800.000 sampai 3.000.000</div></div>
+  </div>
+  <p class="small" style="margin-top:3mm"><strong>Tambahan opsional:</strong> karakter eksklusif yang tidak dipakai untuk klien lain (+Rp&nbsp;100.000), render ulang adegan di luar jatah (Rp&nbsp;50.000 per adegan), versi 15 detik dari video 30 detik (+Rp&nbsp;75.000), pengerjaan kilat 24 jam (+25%).</p>
+
+  <div class="grid2" style="margin-top:5mm;align-items:start">
+    <div class="note sky">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div><p class="note-title">Hitung modalmu dulu</p><p class="small">Satu video 30 detik butuh sekitar 96 kredit Flow (per 28 November 2026, bisa berubah), ditambah biaya API dan waktumu. Pasang harga di atas modal itu.</p></div>
+    </div>
+    <div class="card">
+      <h3>Jujur dan aman</h3>
+      <ul class="dots small">
+        <li>Tandai video sebagai konten AI saat diunggah. TikTok dan Instagram punya label untuk ini.</li>
+        <li>Karakter AI bukan pelanggan sungguhan. Jangan sajikan format Testimoni seolah testimoni asli.</li>
+        <li>Jangan tulis klaim yang tidak ada di data produk, terutama produk kesehatan dan kecantikan.</li>
+        <li>Jangan membuat karakter yang meniru wajah orang nyata tanpa izin.</li>
+        <li>Periksa ketentuan Google Flow terbaru soal pemakaian komersial sebelum menerima pesanan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan mulai</span><b>10</b></div>
+</section>
+
+<!-- 11. Bab 7 -->
+<section class="page">
+  <div class="bab"><span class="bab-no">07</span><span class="bab-label">Bantuan</span></div>
   <h2>Kalau muncul pesan</h2>
   <p class="lead">Pesan di aplikasi sudah menyebutkan apa yang perlu dilakukan. Ini yang paling sering muncul, beserta artinya.</p>
 
@@ -558,7 +656,7 @@
     <div><p class="note-title">Rutin seminggu sekali</p><p class="small">Ekspor backup dan simpan di Google Drive. Aplikasi juga akan mengingatkanmu kalau sudah lama tidak backup.</p></div>
   </div>
 
-  <div class="foot"><span>adstudio, panduan mulai</span><b>09</b></div>
+  <div class="foot"><span>adstudio, panduan mulai</span><b>11</b></div>
 </section>
 
 </body>
