@@ -186,7 +186,7 @@ try {
 
   // v1.4: foto produk, preset karakter, 18 format, durasi 15 detik, gambar scene
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; goToStep(1); });
-  assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 3, '3 slot foto produk');
+  assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 4, '4 slot foto produk (depan, belakang, tutup, tulisan label)');
   await page.locator('#product-photo-0').setInputFiles({ name: 'produk.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.waitForFunction(() => getActiveProject().productImages?.length === 1);
   assert.equal(await page.locator('#product-photos-grid img').count(), 1, 'foto produk tampil');
