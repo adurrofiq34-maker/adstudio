@@ -357,6 +357,10 @@
     .film-dialog p.film-sound { margin-top: 8px; font-family: inherit; font-size: 13px; letter-spacing: 0; color: var(--text-muted); }
     .film-dialog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
     .film-dialog-head .film-label { margin-bottom: 0; }
+    .film-link { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); }
+    .film-link .film-label { margin-bottom: 0; }
+    .film-link-from { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .film-link-hint { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
     .film-realism { border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); font-size: 12px; }
     .film-realism summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; font-weight: 700; list-style: none; }
     .film-realism summary::-webkit-details-marker { display: none; }
@@ -2337,12 +2341,56 @@
       return clauses.filter(clause => !text.includes(clause));
     }
 
-    // Prompt visual scene lengkap dengan kunci realisme, tanpa penjaga teks layar.
-    function realisticVisual(proj, index) {
+    // =========================================================================
+    // SAMBUNGAN ANTAR ADEGAN: posisi akhir adegan (endFrame, bahasa Inggris) menjadi
+    // posisi awal adegan berikutnya. Seperti kunci realisme, kalimatnya ditempel saat
+    // prompt keluar, jadi suntingan posisi akhir langsung ikut ke adegan sesudahnya.
+    // Proyek lama tanpa endFrame tetap jalan, hanya belum tersambung.
+    // =========================================================================
+    const LOOK_LOCK = "same outfit and hairstyle as the other clips, consistent lighting, time of day, and color tone across the whole video";
+
+    function cleanEndFrame(text) {
+      return String(text || "").replace(/\s+/g, " ").trim().replace(/[.,;\s]+$/, "");
+    }
+
+    function sceneEndFrame(proj, index) {
+      return cleanEndFrame((proj?.storyboard || [])[index]?.endFrame);
+    }
+
+    // Posisi akhir cadangan: bergerak ke posisi tangan adegan berikutnya, supaya
+    // sambungannya cocok dengan pose yang memang dipakai adegan itu.
+    function defaultEndFrame(count, idx, proj = getActiveProject()) {
+      return idx < count - 1
+        ? `${defaultHandPosition(count, idx + 1, proj)}, looking into the camera`
+        : "a warm smile straight into the lens, holding still for a moment";
+    }
+
+    function continuityClauses(proj, index, visual) {
+      const scenes = proj?.storyboard || [];
+      if (scenes.length < 2) return [];
+      const text = String(visual || "");
+      const clauses = [];
+      const previousEnd = index > 0 ? sceneEndFrame(proj, index - 1) : "";
+      if (previousEnd) {
+        const moved = sceneBackground(proj, index) !== sceneBackground(proj, index - 1);
+        clauses.push(`the clip opens in the exact pose the previous clip ended on (${previousEnd})${moved ? ", now in this clip's own location as a match cut" : ""}, then moves naturally into the action`);
+      }
+      const end = sceneEndFrame(proj, index);
+      if (end) clauses.push(index < scenes.length - 1 ? `the clip ends on ${end}, ready to cut to the next clip` : `the video ends on ${end}`);
+      clauses.push(LOOK_LOCK);
+      return clauses.filter(clause => !text.includes(clause));
+    }
+
+    // Prompt visual scene lengkap dengan sambungan adegan dan kunci realisme, tanpa
+    // penjaga teks layar. Gambar scene (foto diam) memakai continuity: false.
+    function realisticVisual(proj, index, { continuity = true } = {}) {
       const scene = (proj?.storyboard || [])[index];
       const visual = applyFormatStyle(proj, stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, ""));
       if (!visual) return "";
-      const tail = realismClauses(proj, index, visual);
+      const links = continuity ? continuityClauses(proj, index, visual) : [];
+      // Teks sambungan ikut diperiksa supaya HP yang disebut di posisi akhir ikut dikunci warnanya.
+      const realism = realismClauses(proj, index, [visual, ...links].join(", "));
+      const tail = [...links, ...realism];
       return tail.length ? `${visual}, ${tail.join(", ")}` : visual;
     }
 
@@ -2765,6 +2813,7 @@
             dialogue: "Jujur ya, dulu aku bisa bengong dua jam depan layar cuma mikirin besok mau posting apa.",
             onScreenText: "2 jam bengong mikirin ide konten?",
             cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur.",
+            endFrame: "looking up from the laptop straight into the lens with a tired half-smile, right hand resting on the desk",
             toneId: "curhat"
           },
           {
@@ -2775,6 +2824,7 @@
             dialogue: "Semenjak pakai Scripta, cukup isi Blueprint pribadi sekali, naskah video dan carousel langsung jadi sesuai gaya bahasaku.",
             onScreenText: "Isi Blueprint sekali -> Naskah langsung jadi",
             cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri.",
+            endFrame: "lowering the phone to the side in the left hand, looking into the lens with an excited smile, right hand free",
             toneId: "antusias"
           },
           {
@@ -2785,6 +2835,7 @@
             dialogue: "Harganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.",
             onScreenText: "Cuma Rp 39.000/bulan, anti buntu ide",
             cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman.",
+            endFrame: "right hand coming down from the open-palm gesture, leaning slightly toward the camera with a confident smile",
             toneId: "tegas"
           },
           {
@@ -2795,6 +2846,7 @@
             dialogue: "Kalau kamu sering buntu ide konten, komen SCRIPTA di bawah atau cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
             cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip.",
+            endFrame: "right index finger pointing down toward the bottom of the frame, bright smile into the lens, holding still for a moment",
             toneId: "ajakan"
           }
         ]
@@ -5590,7 +5642,8 @@ Aturan wajib:
 5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the product at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame".
 6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.
 7. Field "toneId" berisi nada bicara scene itu, pilih SATU id dari daftar: ${SCENE_TONES.filter(t => t.id !== "ikut").map(t => `${t.id} (${t.label.toLowerCase()})`).join(", ")}. Sesuaikan dengan emosi dialognya dan buat arc emosi: scene pembuka bertenaga atau bikin penasaran, tengah bervariasi, scene terakhir biasanya ajakan atau hangat. Jangan pakai nada yang sama di semua scene.${voiceProfileOf(proj)?.id === "lembut" ? " Untuk suara lembut berbisik, utamakan berbisik dan hangat." : ""}
-8. Variasi visual: setiap scene memakai framing yang berbeda dari scene sebelumnya (close-up, medium, wide, over-the-shoulder, sudut rendah, POV) dan gerak tubuh yang berbeda (berjalan mendekat, mencondongkan badan ke kamera, menoleh, memakai produk, menunjuk penonton, tertawa, reaksi kaget). Jangan membuat semua scene duduk diam menghadap depan. Cukup satu gerakan kamera yang jelas per klip, dan ekspresi wajah harus cocok dengan nada bicaranya.${poseStyleOf(proj).direction ? `\n   Gaya pose karakter: ${poseStyleOf(proj).direction}.` : ""}`;
+8. Variasi visual: setiap scene memakai framing yang berbeda dari scene sebelumnya (close-up, medium, wide, over-the-shoulder, sudut rendah, POV) dan gerak tubuh yang berbeda (berjalan mendekat, mencondongkan badan ke kamera, menoleh, memakai produk, menunjuk penonton, tertawa, reaksi kaget). Jangan membuat semua scene duduk diam menghadap depan. Cukup satu gerakan kamera yang jelas per klip, dan ekspresi wajah harus cocok dengan nada bicaranya.${poseStyleOf(proj).direction ? `\n   Gaya pose karakter: ${poseStyleOf(proj).direction}.` : ""}
+9. Kesinambungan antar scene, seperti sutradara memotong klip: field "endFrame" berisi posisi akhir scene itu dalam Bahasa Inggris, 8 sampai 20 kata, pada detik terakhir klip: pose badan, posisi kedua tangan dan benda yang dipegang, arah pandang, dan ekspresi (contoh: "right hand lowering to the side, leaning toward the camera, looking into the lens with a relieved smile"). Scene berikutnya dibuka tepat dari posisi itu, jadi tulis aksi di visualPrompt scene berikutnya sebagai kelanjutan yang wajar, meski framing kameranya berganti. Benda yang dipegang tetap di tangan yang sama kecuali ada aksi meletakkan atau memindahkannya. Arah gerak dan arah pandang tidak berbalik tanpa alasan. Pencahayaan, jam, dan suasana warna sama di semua scene. endFrame scene terakhir adalah gambar penutup video. Jangan menulis isi endFrame di dalam visualPrompt.`;
 
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
@@ -5626,6 +5679,7 @@ ${proj.script}`;
           dialogue: s.dialogue,
           onScreenText: s.onScreenText,
           cameraNotes: s.cameraNotes,
+          endFrame: cleanEndFrame(s.endFrame) || defaultEndFrame(count, idx, proj),
           toneId: SCENE_TONES.some(tone => tone.id === s.toneId) ? s.toneId : defaultToneId(proj, count, idx)
         };
       });
@@ -5655,6 +5709,7 @@ ${proj.script}`;
         dialogue: dialogues[idx] || proj.script,
         onScreenText: fallbackOnScreenText(dialogues[idx] || proj.script),
         cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai.",
+        endFrame: defaultEndFrame(count, idx, proj),
         toneId: defaultToneId(proj, count, idx)
       }));
       markStoryboardFresh(proj);
@@ -5799,6 +5854,7 @@ ${proj.script}`;
                   <summary>Kunci realisme yang ikut tersalin</summary>
                   <p data-realism-note="${index}">${escapeHtml(realismNoteText(proj, index))}</p>
                 </details>
+                ${scenes.length > 1 ? renderSceneLink(proj, index) : ""}
                 ${renderSceneFrameBox(proj, index)}
               </div>
 
@@ -5837,6 +5893,31 @@ ${proj.script}`;
       renderStoryboardSummary();
     }
 
+    function continuityFromText(proj, index) {
+      if (index === 0) return "Adegan pembuka. Gerakan dimulai dari sini, jadi buat langsung menarik perhatian.";
+      const previousEnd = sceneEndFrame(proj, index - 1);
+      return previousEnd
+        ? `Dibuka dari akhir adegan 0${index}: ${previousEnd}`
+        : `Adegan 0${index} belum punya posisi akhir, jadi adegan ini belum tersambung.`;
+    }
+
+    function renderSceneLink(proj, index) {
+      const scenes = proj.storyboard || [];
+      const last = index === scenes.length - 1;
+      return `
+        <div class="film-link">
+          <span class="film-label-strong">Sambungan adegan</span>
+          <p class="film-link-from" data-continuity-from="${index}">${escapeHtml(continuityFromText(proj, index))}</p>
+          <label class="film-activity">
+            <span class="film-label">${last ? "Posisi akhir, jadi gambar penutup video" : `Posisi akhir, jadi awal adegan 0${index + 2}`}</span>
+            <textarea rows="2" oninput="updateSceneField(${index}, 'endFrame', this.value)"
+              aria-label="Posisi akhir scene ${index + 1}" placeholder="leaning toward the camera, both hands relaxed, looking into the lens with a relieved smile"
+              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scenes[index]?.endFrame || "")}</textarea>
+          </label>
+          <p class="film-link-hint">Tulis dalam bahasa Inggris: pose, posisi tangan, arah pandang, dan ekspresi di detik terakhir. Ikut tersalin otomatis di prompt adegan ini${last ? "" : " dan adegan berikutnya"}.</p>
+        </div>`;
+    }
+
     function realismNoteText(proj, index) {
       const visual = stripNoTextGuard((proj.storyboard || [])[index]?.visualPrompt);
       const clauses = realismClauses(proj, index, visual);
@@ -5857,6 +5938,10 @@ ${proj.script}`;
       const proj = getActiveProject();
       if (proj.storyboard[index]) {
         proj.storyboard[index][field] = value;
+        if (field === "endFrame") {
+          const next = document.querySelector(`[data-continuity-from="${index + 1}"]`);
+          if (next) next.textContent = continuityFromText(proj, index + 1);
+        }
         if (field === "visualPrompt") {
           const note = document.querySelector(`[data-realism-note="${index}"]`);
           if (note) note.textContent = realismNoteText(proj, index);
@@ -5961,7 +6046,10 @@ ${proj.script}`;
     function buildSceneImagePrompt(proj, index) {
       const scene = (proj.storyboard || [])[index];
       const refs = sceneReferenceImages(proj);
-      const visual = realisticVisual(proj, index);
+      // Foto diam: kalimat "klip dibuka/ditutup" diganti satu momen, yaitu posisi awal
+      // yang menyambung dari akhir adegan sebelumnya.
+      const visual = realisticVisual(proj, index, { continuity: false });
+      const openingPose = index > 0 ? sceneEndFrame(proj, index - 1) : "";
       const stylized = formatOf(proj).stylized;
       const lines = [stylized
         ? "Create one stylized 3D animated vertical 9:16 still frame for a short social media video ad."
@@ -5976,6 +6064,7 @@ ${proj.script}`;
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
       if (productSheetOf(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual}.`);
+      if (openingPose) lines.push(`Show the opening moment of this scene, in the same pose the previous scene ended on: ${openingPose}.`);
       lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : `Natural candid lighting, ${PHOTO_LOOK}, no text, no subtitles, no watermark.`);
       return lines.join(" ");
     }
@@ -6288,6 +6377,7 @@ ${proj.script}`;
           cameraNotes: safeBackupText(scene.cameraNotes),
           activityText: safeBackupText(scene.activityText),
           handPosition: safeBackupText(scene.handPosition),
+          endFrame: cleanEndFrame(safeBackupText(scene.endFrame)),
           ...(SCENE_TONES.some(tone => tone.id === scene.toneId) ? { toneId: scene.toneId } : {})
         };
       });
