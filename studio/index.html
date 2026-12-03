@@ -227,6 +227,22 @@
     .mode-tabs label:has(input:checked) { background: var(--accent-lime); border-color: var(--ink); color: var(--ink); }
     .mode-tabs label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
     .mode-tabs input { position: absolute; opacity: 0; pointer-events: none; }
+    .mode-tabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mode-tabs-3 label { font-size: 13px; padding: 6px 4px; }
+
+    /* Langkah 1: cerita lewat suara */
+    .story-panel { border-width: 2px; box-shadow: var(--sh-lg); }
+    .story-record { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); box-shadow: var(--sh-md); font-size: 15px; font-weight: 700; color: var(--ink); }
+    .story-record:hover { transform: translate(-1px, -1px); }
+    .story-record:active { transform: translate(3px, 3px); box-shadow: none; }
+    .story-record.is-recording { background: var(--blush); }
+    .story-record-dot { display: none; width: 10px; height: 10px; border-radius: 999px; background: var(--ink); }
+    .story-record.is-recording .story-record-dot { display: block; animation: storyPulse 1s var(--ease) infinite alternate; }
+    .story-record.is-recording .story-record-mic { display: none; }
+    .story-record-time { min-width: 3.2em; font-variant-numeric: tabular-nums; font-weight: 600; }
+    #btn-story-fill:disabled { opacity: 0.6; cursor: progress; }
+    @keyframes storyPulse { from { opacity: 1; } to { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .story-record.is-recording .story-record-dot { animation: none; } }
     #character-poses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (min-width: 1180px) { #character-poses-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .pose-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); }
@@ -241,6 +257,7 @@
     .pose-frame p { display: none; }
     .pose-download { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--accent-lime); font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .pose-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-top: 2px solid var(--ink); }
+    .pose-use { padding: 0 12px 10px; line-height: 1.4; }
 
     /* Langkah 1: slot foto produk */
     .product-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -590,17 +607,34 @@
             Mulai dari produkmu. Lalu susun karakter, naskah 30 detik, dan empat adegan untuk dipakai di Google Flow.
           </p>
 
-          <!-- Kartu Catatan Meja Kerja -->
-          <div class="p-5 rounded-card bg-paperMuted border border-borderWarm space-y-3.5">
-            <h2 class="font-display font-bold text-xl text-ink">Coba dulu dengan Scripta</h2>
+          <!-- Cerita lewat suara: rekam, sunting transkrip, lalu isi formulir otomatis -->
+          <div id="story-panel" class="story-panel p-5 rounded-card bg-paperCard border border-ink space-y-3.5">
+            <h2 class="font-display font-bold text-xl text-ink">Ceritakan lewat suara</h2>
             <p class="text-sm text-inkMuted max-w-[65ch]">
-              Formulir sudah terisi data produk <strong>Scripta</strong> agar kamu bisa mencoba seluruh alur. Kamu bisa menggantinya dengan produkmu kapan saja.
+              Ngobrol 30 sampai 60 detik seperti menjelaskan ke teman: nama produk dan cara bacanya, manfaatnya, harganya, siapa pembelinya, dan masalah apa yang diselesaikan. Formulir produk lalu terisi otomatis.
             </p>
-            <div class="pt-1 flex flex-wrap items-center gap-2.5">
-              <button type="button" onclick="fillExampleScripta()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paper btn-transition">
-                Muat contoh Scripta
+            <button type="button" id="btn-story-record" onclick="toggleStoryRecording()" aria-pressed="false" class="story-record btn-transition">
+              <span class="story-record-dot" aria-hidden="true"></span>
+              <svg class="story-record-mic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="17" x2="12" y2="22"></line></svg>
+              <span id="story-record-label">Mulai rekam</span>
+              <span id="story-record-time" class="story-record-time hidden" aria-hidden="true">0:00</span>
+            </button>
+            <div>
+              <label for="prod-story" class="block text-sm font-semibold mb-1.5">Ceritamu</label>
+              <textarea id="prod-story" rows="5" maxlength="4000"
+                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base leading-relaxed focus:border-ink transition"
+                placeholder="Hasil rekaman muncul di sini dan bisa kamu sunting. Boleh juga langsung diketik."></textarea>
+            </div>
+            <button type="button" id="btn-story-fill" onclick="fillProductFromStory()" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span>Isi formulir dari cerita</span>
+            </button>
+            <p id="story-status" class="text-xs text-inkMuted" aria-live="polite">Mengisi otomatis memakai API Key DeepSeek atau Gemini milikmu. Suara diubah jadi teks oleh layanan pengenal suara browser, rekamannya tidak disimpan.</p>
+            <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-borderWarm">
+              <button type="button" onclick="fillExampleScripta()" class="min-h-[44px] text-xs font-semibold text-ink underline underline-offset-4">
+                Lihat contoh Scripta
               </button>
-              <button type="button" onclick="clearProductForm()" class="min-h-[44px] px-3 py-2 rounded-full text-xs font-medium text-inkMuted hover:text-ink underline">
+              <button type="button" onclick="clearProductForm()" class="min-h-[44px] text-xs font-medium text-inkMuted hover:text-ink underline underline-offset-4">
                 Kosongkan formulir
               </button>
             </div>
@@ -659,13 +693,23 @@
                 placeholder="Keluhan sehari-hari sebelum memakai produk ini"></textarea>
             </div>
 
-            <fieldset class="space-y-2.5">
+            <fieldset>
+              <legend class="block text-sm font-semibold mb-1.5">Jenis produk</legend>
+              <div class="mode-tabs mode-tabs-3">
+                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="fisik" onchange="setProductKind('fisik')" checked> Barang dipegang</label>
+                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="aplikasi" onchange="setProductKind('aplikasi')"> Aplikasi di HP</label>
+                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="disebut" onchange="setProductKind('disebut')"> Cukup disebut</label>
+              </div>
+              <p id="prod-kind-note" class="text-xs text-inkMuted mt-1.5"></p>
+            </fieldset>
+
+            <fieldset id="product-visual-wrap" class="space-y-2.5">
               <legend class="block text-sm font-semibold mb-1">Foto produk (opsional, sampai 3 foto)</legend>
               <p class="text-xs text-inkMuted">Foto ini dipakai sebagai acuan agar kemasan, warna, dan label produk tetap sama di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller.</p>
               <div id="product-photos-grid" class="product-photos"></div>
             </fieldset>
 
-            <div class="space-y-2.5">
+            <div id="product-sheet-wrap" class="space-y-2.5">
               <div class="flex flex-wrap items-end justify-between gap-2.5">
                 <label for="prod-sheet" class="block text-sm font-semibold">Product Sheet (opsional)</label>
                 <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
@@ -678,7 +722,7 @@
                 placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
             </div>
 
-            <div>
+            <div id="phone-color-wrap" class="hidden">
               <label for="prod-phone-color" class="block text-sm font-semibold mb-1.5">Warna HP di video</label>
               <select id="prod-phone-color"
                 class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition">
@@ -2061,14 +2105,84 @@
       return PHONE_COLORS.find(color => color.id === product?.phoneColor) || PHONE_COLORS[0];
     }
 
+    // Jenis produk: "fisik" (barang yang dipegang) atau "aplikasi" (tampil di layar HP).
+    // Proyek lama belum punya pilihan ini, jadi ditebak dari Product Sheet-nya.
+    const PRODUCT_KINDS = ["fisik", "aplikasi", "disebut"];
+    const PRODUCT_KIND_NOTES = {
+      fisik: "Makanan, minuman, kosmetik, pakaian, dan barang lain yang bisa dipegang. Karakter memegang produknya di pose 03 dan di adegan yang menunjukkan produk.",
+      aplikasi: "Aplikasi, situs, atau produk digital. Karakter memegang HP dengan layar menghadap kamera.",
+      disebut: "Produk tidak tampil di video. Karakter cukup membicarakannya, cocok untuk jasa, kursus, layanan, atau acara. Foto produk dan Product Sheet tidak dipakai."
+    };
+    function productKindOf(product) {
+      if (PRODUCT_KINDS.includes(product?.kind)) return product.kind;
+      return /\b(apps?|aplikasi|software|website|smartphone)\b/i.test(String(product?.sheet || "")) ? "aplikasi" : "fisik";
+    }
+
+    function isAppProduct(proj) {
+      return productKindOf(proj?.product) === "aplikasi";
+    }
+
+    function isMentionOnly(proj) {
+      return productKindOf(proj?.product) === "disebut";
+    }
+
+    // Foto produk yang ikut ke prompt dan Flow. Produk "Cukup disebut" tidak tampil,
+    // jadi fotonya disimpan tapi tidak dipakai.
+    function productPhotosInUse(proj) {
+      if (isMentionOnly(proj)) return [];
+      return (proj?.productImages || []).filter(img => img.dataUrl);
+    }
+
+    function hasProductPhoto(proj) {
+      return productPhotosInUse(proj).length > 0;
+    }
+
+    // Cara menyebut produk yang dipegang karakter di prompt bahasa Inggris.
+    function heldProductPhrase(proj) {
+      if (hasProductPhoto(proj)) return "the exact product from the product reference photo";
+      const sheet = productSheetOf(proj);
+      if (sheet) return `the product (${sheet})`;
+      const name = String(proj?.product?.name || "").trim();
+      return name ? `the product "${name}"` : "the product being promoted";
+    }
+
+    // Pose 03 mengikuti produk proyek: barang dipegang dengan label menghadap kamera,
+    // atau HP yang menampilkan aplikasinya. Pose lain tidak berubah.
+    function resolvePose(pose, proj) {
+      if (!pose || pose.id !== "holding" || !proj) return pose;
+      if (isMentionOnly(proj)) {
+        return {
+          ...pose,
+          label: "03. Menjelaskan",
+          use: "Gerak tangan saat menjelaskan, bahan di Flow",
+          promptSuffix: "medium shot explaining something with expressive open-hand gestures, counting a point on the fingers, nothing held in the hands",
+          hands: "both hands empty, right hand counting on the fingers at chest height, left hand open at the side"
+        };
+      }
+      if (isAppProduct(proj)) {
+        const name = String(proj.product?.name || "").trim();
+        return {
+          ...pose,
+          promptSuffix: `medium shot holding a ${phoneColorOf(proj.product).en} smartphone naturally near chest level, screen facing the camera showing the ${name ? `"${name}" ` : ""}app`,
+          hands: "right hand holding the phone at chest height, left hand relaxed at the side"
+        };
+      }
+      return {
+        ...pose,
+        promptSuffix: `medium shot holding ${heldProductPhrase(proj)} naturally near chest level, showing it to the viewer with the front label facing the camera`,
+        hands: "right hand holding the product at chest height, left hand relaxed at the side"
+      };
+    }
+
     function backgroundLockClause(proj, index) {
       return `background locked to ${sceneBackground(proj, index)} for the whole clip, no location change`;
     }
 
+    // Layar menghadap kamera hanya untuk produk aplikasi; untuk barang fisik HP cukup dikunci warnanya.
     function phoneClause(proj) {
       const color = phoneColorOf(proj?.product).en;
       // Mirror selfie: HP menghadap cermin, jadi layarnya tidak bisa menghadap kamera.
-      return proj?.formatId === "mirror-selfie"
+      return proj?.formatId === "mirror-selfie" || !isAppProduct(proj)
         ? `the smartphone is a ${color} phone`
         : `the smartphone is a ${color} phone, ${PHONE_SCREEN_GUARD}`;
     }
@@ -2268,10 +2382,11 @@
     ];
 
     const POSE_DEFINITIONS = [
-      { id: "closeup", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame" },
-      { id: "medium", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side" },
-      { id: "holding", label: "03. Memegang / Memakai Produk", promptSuffix: "medium shot holding a smartphone or minimalist notebook naturally near chest level while showing something useful to the viewer", hands: "right hand holding it at chest height, left hand relaxed at the side" },
-      { id: "smiling", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame" }
+      { id: "closeup", use: "Acuan wajah untuk gambar scene dan Flow", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame" },
+      { id: "medium", use: "Acuan badan dan pakaian untuk gambar scene", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side" },
+      // Isi pose 03 di sini hanya cadangan; resolvePose() menggantinya sesuai produk proyek.
+      { id: "holding", use: "Cara memegang produk, bahan di Flow", label: "03. Memegang Produk", promptSuffix: "medium shot holding the product being promoted naturally near chest level, showing it to the viewer with the front label facing the camera", hands: "right hand holding the product at chest height, left hand relaxed at the side" },
+      { id: "smiling", use: "Ekspresi ramah untuk adegan ajakan, bahan di Flow", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame" }
     ];
 
     let projects = [];
@@ -2334,6 +2449,8 @@
           name: "Scripta",
           pronunciation: "SKRIP-ta",
           phoneColor: "hitam-matte",
+          kind: "aplikasi",
+          story: "Produkku namanya Scripta, dibacanya SKRIP-ta. Ini aplikasi buat nulis naskah konten video sama carousel. Cukup isi Blueprint pribadi sekali, naskahnya langsung jadi sesuai gaya bahasa kita. Harganya tiga puluh sembilan ribu sebulan. Cocok buat kreator pemula yang pengin konsisten posting tapi sering buntu ide, soalnya banyak yang bengong berjam-jam depan layar kosong nggak tahu mau posting apa.",
           benefit: "Menulis naskah konten video dan carousel dari Blueprint pribadi, tanpa buntu ide",
           price: "Rp 39.000 per bulan",
           audience: "Kreator pemula Indonesia yang mau konsisten posting tapi sering buntu ide dan naskah",
@@ -3233,7 +3350,9 @@
       document.getElementById("prod-problem").value = proj.product.problem || "";
       document.getElementById("prod-sheet").value = proj.product.sheet || "";
       document.getElementById("prod-pronunciation").value = proj.product.pronunciation || "";
+      document.getElementById("prod-story").value = proj.product.story || "";
       renderPhoneColorOptions();
+      renderProductKind();
 
       // Langkah 2
       document.getElementById("char-gender").value = proj.character.gender || "Perempuan";
@@ -3289,7 +3408,9 @@
         problem: document.getElementById("prod-problem").value.trim(),
         sheet: document.getElementById("prod-sheet").value.trim(),
         pronunciation: document.getElementById("prod-pronunciation").value.trim(),
-        phoneColor: phoneColorOf({ phoneColor: document.getElementById("prod-phone-color").value }).id
+        phoneColor: phoneColorOf({ phoneColor: document.getElementById("prod-phone-color").value }).id,
+        kind: productKindOf(proj.product),
+        story: document.getElementById("prod-story").value.trim()
       };
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
@@ -3299,9 +3420,32 @@
     }
 
     // Auto-save saat mengetik di langkah 1
-    ["prod-name", "prod-pronunciation", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet", "prod-phone-color"].forEach(id => {
+    ["prod-name", "prod-pronunciation", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet", "prod-phone-color", "prod-story"].forEach(id => {
       document.getElementById(id).addEventListener("input", syncProductFromInputs);
     });
+
+    function renderProductKind() {
+      const kind = productKindOf(getActiveProject()?.product);
+      const radio = document.querySelector(`input[name="prod-kind"][value="${kind}"]`);
+      if (radio) radio.checked = true;
+      document.getElementById("phone-color-wrap")?.classList.toggle("hidden", kind !== "aplikasi");
+      document.getElementById("product-visual-wrap")?.classList.toggle("hidden", kind === "disebut");
+      document.getElementById("product-sheet-wrap")?.classList.toggle("hidden", kind === "disebut");
+      const note = document.getElementById("prod-kind-note");
+      if (note) note.textContent = PRODUCT_KIND_NOTES[kind];
+    }
+
+    function setProductKind(kind) {
+      const proj = getActiveProject();
+      if (!proj || !PRODUCT_KINDS.includes(kind)) return;
+      const changed = productKindOf(proj.product) !== kind;
+      proj.product.kind = kind;
+      saveToStorage();
+      renderProductKind();
+      renderManualPrompts();
+      renderCharacterPoses();
+      if (changed && (proj.storyboard || []).length) showToast("Jenis produk diganti. Klik Susun ulang scene di Langkah 5 supaya adegannya ikut berubah.");
+    }
 
     function renderPhoneColorOptions() {
       const select = document.getElementById("prod-phone-color");
@@ -3319,9 +3463,247 @@
       showToast("Data contoh Scripta dimuat ke formulir.");
     }
 
+    // -------------------------------------------------------------------------
+    // Cerita lewat suara (P8): rekam -> transkrip yang bisa disunting -> AI mengisi formulir.
+    // Pengenal suara bawaan browser (gratis, tanpa API Key) dipakai lebih dulu. Browser
+    // tanpa fitur itu (misalnya Firefox) merekam audio lalu meminta Gemini menuliskannya.
+    // -------------------------------------------------------------------------
+    const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const STORY_MAX_SECONDS = 180;
+    const STORY_STATUS_DEFAULT = "Mengisi otomatis memakai API Key DeepSeek atau Gemini milikmu. Suara diubah jadi teks oleh layanan pengenal suara browser, rekamannya tidak disimpan.";
+    const story = { active: false, rec: null, recorder: null, stream: null, chunks: [], base: "", finals: "", timer: null, startedAt: 0, error: "" };
+
+    function storyStatus(text) {
+      document.getElementById("story-status").textContent = text;
+    }
+
+    function renderStoryRecording() {
+      const btn = document.getElementById("btn-story-record");
+      btn.classList.toggle("is-recording", story.active);
+      btn.setAttribute("aria-pressed", String(story.active));
+      document.getElementById("story-record-label").textContent = story.active ? "Selesai merekam" : "Mulai rekam";
+      document.getElementById("story-record-time").classList.toggle("hidden", !story.active);
+    }
+
+    function tickStoryTimer() {
+      const seconds = Math.floor((Date.now() - story.startedAt) / 1000);
+      document.getElementById("story-record-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      if (seconds >= STORY_MAX_SECONDS) stopStoryRecording();
+    }
+
+    function toggleStoryRecording() {
+      if (story.active) stopStoryRecording();
+      else startStoryRecording();
+    }
+
+    const SPEECH_ERRORS = {
+      "not-allowed": "Izin mikrofon ditolak. Klik ikon gembok di samping alamat situs, izinkan mikrofon, lalu klik Mulai rekam lagi.",
+      "service-not-allowed": "Izin mikrofon ditolak. Klik ikon gembok di samping alamat situs, izinkan mikrofon, lalu klik Mulai rekam lagi.",
+      "audio-capture": "Mikrofon tidak ditemukan. Pastikan mikrofon terpasang, atau ketik ceritamu langsung di kotak.",
+      "network": "Pengenal suara butuh koneksi internet. Periksa koneksi lalu coba lagi, atau ketik ceritamu langsung di kotak.",
+      "no-speech": "Suara belum terdengar. Dekatkan HP ke mulut lalu coba lagi."
+    };
+
+    function startStoryRecording() {
+      const box = document.getElementById("prod-story");
+      story.base = box.value.trim();
+      story.finals = "";
+      story.error = "";
+      if (SpeechRecognitionApi) {
+        const rec = new SpeechRecognitionApi();
+        rec.lang = "id-ID";
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = event => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const text = event.results[i][0].transcript.trim();
+            if (event.results[i].isFinal) story.finals += `${text} `;
+            else interim += `${text} `;
+          }
+          box.value = [story.base, `${story.finals}${interim}`.trim()].filter(Boolean).join(" ");
+        };
+        rec.onerror = event => { story.error = SPEECH_ERRORS[event.error] || ""; };
+        // Chrome berhenti sendiri setelah jeda hening; lanjutkan selama pengguna belum menekan Selesai.
+        rec.onend = () => {
+          if (story.active && !story.error) { try { rec.start(); return; } catch { /* lanjut ke selesai */ } }
+          finishStoryRecording();
+        };
+        story.rec = rec;
+        try { rec.start(); }
+        catch { storyStatus("Perekaman belum bisa dimulai. Muat ulang halaman lalu coba lagi."); return; }
+        beginStoryTimer();
+        storyStatus("Sedang merekam. Ceritakan produkmu, lalu klik Selesai merekam.");
+        return;
+      }
+      startStoryAudioFallback();
+    }
+
+    async function startStoryAudioFallback() {
+      if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
+        storyStatus("Browser ini belum bisa merekam suara. Ketik ceritamu di kotak, atau pakai tombol mikrofon di keyboard HP.");
+        return;
+      }
+      if (!apiSettings.gemini) {
+        storyStatus("Di browser ini rekaman suara diubah jadi teks lewat Gemini, jadi butuh Gemini API Key. Atau buka di Chrome, atau pakai tombol mikrofon di keyboard HP.");
+        return;
+      }
+      try {
+        story.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch {
+        storyStatus(SPEECH_ERRORS["not-allowed"]);
+        return;
+      }
+      const type = ["audio/ogg;codecs=opus", "audio/mp4", "audio/webm;codecs=opus"].find(t => MediaRecorder.isTypeSupported?.(t)) || "";
+      story.chunks = [];
+      story.recorder = new MediaRecorder(story.stream, type ? { mimeType: type } : undefined);
+      story.recorder.ondataavailable = event => { if (event.data.size) story.chunks.push(event.data); };
+      story.recorder.onstop = () => transcribeStoryAudio(new Blob(story.chunks, { type: story.recorder.mimeType || type || "audio/webm" }));
+      story.recorder.start();
+      beginStoryTimer();
+      storyStatus("Sedang merekam. Ceritakan produkmu, lalu klik Selesai merekam.");
+    }
+
+    function beginStoryTimer() {
+      story.active = true;
+      story.startedAt = Date.now();
+      clearInterval(story.timer);
+      story.timer = setInterval(tickStoryTimer, 500);
+      tickStoryTimer();
+      renderStoryRecording();
+    }
+
+    function stopStoryRecording() {
+      story.active = false;
+      clearInterval(story.timer);
+      renderStoryRecording();
+      if (story.rec) story.rec.stop();
+      else if (story.recorder && story.recorder.state !== "inactive") story.recorder.stop();
+    }
+
+    function finishStoryRecording() {
+      story.active = false;
+      story.rec = null;
+      clearInterval(story.timer);
+      renderStoryRecording();
+      syncProductFromInputs();
+      const words = document.getElementById("prod-story").value.trim().split(/\s+/).filter(Boolean).length;
+      storyStatus(story.error || (words
+        ? "Rekaman selesai. Periksa teksnya, sunting bila ada kata yang keliru, lalu klik Isi formulir dari cerita."
+        : SPEECH_ERRORS["no-speech"]));
+    }
+
+    async function transcribeStoryAudio(blob) {
+      story.stream?.getTracks().forEach(track => track.stop());
+      story.stream = null;
+      story.recorder = null;
+      storyStatus("Mengubah rekaman jadi teks...");
+      try {
+        const data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        const result = await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
+          body: JSON.stringify({ contents: [{ parts: [
+            { text: "Tuliskan transkrip rekaman ini persis seperti yang diucapkan, dalam Bahasa Indonesia. Jawab hanya dengan teks transkripnya." },
+            { inlineData: { mimeType: blob.type.split(";")[0] || "audio/ogg", data } }
+          ] }] })
+        });
+        const text = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+        if (!text) throw { detail: "invalid-json" };
+        const box = document.getElementById("prod-story");
+        box.value = [story.base, text].filter(Boolean).join(" ");
+        finishStoryRecording();
+      } catch (err) {
+        console.error("Gagal mentranskrip rekaman:", err);
+        storyStatus(apiErrorMessage(err));
+      }
+    }
+
+    // Isi kolom Langkah 1 dari cerita. Kolom yang tidak disebut di cerita dibiarkan apa adanya.
+    const STORY_FIELDS = [
+      { key: "name", el: "prod-name", label: "Nama produk", max: 80 },
+      { key: "pronunciation", el: "prod-pronunciation", label: "Cara baca", max: 60 },
+      { key: "benefit", el: "prod-benefit", label: "Manfaat utama", max: 300 },
+      { key: "price", el: "prod-price", label: "Harga", max: 80 },
+      { key: "audience", el: "prod-audience", label: "Target pembeli", max: 300 },
+      { key: "problem", el: "prod-problem", label: "Masalah", max: 300 },
+      { key: "sheet", el: "prod-sheet", label: "Product Sheet", max: 400 }
+    ];
+
+    function storyExtractPrompt() {
+      return `Kamu membantu penjual Indonesia mengisi formulir produk dari cerita lisannya (hasil pengenal suara, bisa ada salah ketik).
+Jawab hanya JSON valid (format json, tanpa markdown) berbentuk objek dengan properti persis ini, semua bertipe string:
+{"name": "", "pronunciation": "", "benefit": "", "price": "", "audience": "", "problem": "", "kind": "", "sheet": ""}
+Aturan:
+- Isi hanya dari yang benar-benar disebut di cerita. Bila tidak disebut, isi "" (jangan mengarang).
+- name: nama produk atau merek, ejaan resminya (perbaiki salah dengar, misalnya "nes kafe" jadi "Nescafe").
+- pronunciation: hanya bila nama memakai kata asing atau penjual menyebut cara bacanya. Tulis sesuai bunyi, suku kata dipisah tanda hubung, suku kata yang ditekan huruf besar (contoh: NES-ka-fe). Selain itu "".
+- benefit: satu kalimat hasil paling terasa bagi pembeli.
+- price: format "Rp 39.000" plus satuannya bila disebut (contoh: "Rp 39.000 per bulan"). Ubah angka yang diucapkan jadi angka.
+- audience: siapa yang paling butuh produk ini, satu kalimat.
+- problem: satu kalimat keluhan sehari-hari sebelum memakai produk.
+- kind: "fisik" untuk barang yang bisa dipegang (makanan, minuman, kosmetik, pakaian, alat), "aplikasi" untuk aplikasi, situs, atau produk digital, "disebut" untuk jasa, kursus, layanan, acara, atau produk yang tidak ditunjukkan. Bila ragu, "".
+- sheet: hanya untuk kind "fisik", ciri fisik yang disebut (bentuk kemasan, warna, ukuran, tulisan label) dalam Bahasa Indonesia. Selain itu "".
+Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebihan, tanpa tanda em dash.`;
+    }
+
+    async function fillProductFromStory() {
+      if (story.active) stopStoryRecording();
+      const text = document.getElementById("prod-story").value.trim();
+      if (text.split(/\s+/).filter(Boolean).length < 8) {
+        storyStatus("Ceritanya masih terlalu pendek. Sebut minimal nama produk, manfaat, dan harganya.");
+        return;
+      }
+      if (!hasTextApiKey()) {
+        storyStatus("Mengisi otomatis butuh API Key DeepSeek atau Gemini. Ceritamu sudah tersimpan. Atur kunci lewat Pengaturan API di pojok kanan atas, atau salin isinya ke kolom formulir produk.");
+        return;
+      }
+      const btn = document.getElementById("btn-story-fill");
+      const label = btn.querySelector("span");
+      const original = label.textContent;
+      btn.disabled = true;
+      label.textContent = "Mengisi formulir...";
+      try {
+        const raw = await requestText(storyExtractPrompt(), `Cerita penjual:\n${text}`, true, "");
+        let parsed;
+        try { parsed = JSON.parse(String(raw || "").replace(/^```(?:json)?\s*|\s*```$/g, "")); }
+        catch { throw { detail: "invalid-json" }; }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw { detail: "invalid-json" };
+        const kind = PRODUCT_KINDS.includes(parsed.kind) ? parsed.kind : productKindOf(getActiveProject().product);
+        const filled = [];
+        STORY_FIELDS.forEach(field => {
+          if (field.key === "sheet" && kind !== "fisik") return;
+          const value = typeof parsed[field.key] === "string" ? parsed[field.key].replace(/\s*—\s*/g, ", ").trim().slice(0, field.max) : "";
+          if (!value) return;
+          document.getElementById(field.el).value = value;
+          filled.push(field.label);
+        });
+        syncProductFromInputs();
+        if (PRODUCT_KINDS.includes(parsed.kind)) setProductKind(parsed.kind);
+        const missing = ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"]
+          .filter(id => !document.getElementById(id).value.trim())
+          .map(id => STORY_FIELDS.find(field => field.el === id).label.toLowerCase());
+        storyStatus(filled.length
+          ? `${filled.length} kolom terisi. ${missing.length ? `Belum disebut: ${missing.join(", ")}. Lengkapi sendiri atau rekam tambahan.` : "Periksa lagi isinya sebelum lanjut."}`
+          : "Belum ada kolom yang bisa diisi. Coba sebut nama produk, manfaat, dan harganya dengan jelas.");
+        showToast(filled.length ? "Formulir produk terisi dari ceritamu." : "Formulir belum terisi.");
+      } catch (err) {
+        console.error("Gagal mengisi formulir dari cerita:", err);
+        storyStatus(apiErrorMessage(err));
+      } finally {
+        btn.disabled = false;
+        label.textContent = original;
+      }
+    }
+
     function clearProductForm() {
       const proj = getActiveProject();
-      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id };
+      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id, kind: "fisik", story: "" };
       loadActiveProjectIntoUI();
       saveToStorage();
       showToast("Formulir produk dikosongkan.");
@@ -3331,6 +3713,7 @@
       const grid = document.getElementById("product-photos-grid");
       if (!grid) return;
       const images = getActiveProject()?.productImages || [];
+      renderManualPrompts();
       grid.innerHTML = PRODUCT_PHOTO_SLOTS.map((slot, index) => {
         const existing = images.find(img => img.id === slot.id && img.dataUrl);
         return `
@@ -3387,6 +3770,7 @@
     }
 
     function productSheetOf(proj) {
+      if (isMentionOnly(proj)) return "";
       return String(proj?.product?.sheet || "").trim().replace(/[.\s]+$/, "");
     }
 
@@ -3594,7 +3978,12 @@ ${JSON.stringify(source)}`;
       const ethnicity = document.getElementById("char-ethnicity");
       ethnicity.value = ethnicity.defaultValue;
       updateCharacterSheetPreview();
-      showToast(`Preset ${preset.label} dimuat. Character Sheet ikut diperbarui.`);
+      const proj = getActiveProject();
+      syncStoryboardCharacter(proj);
+      const hasPoses = (proj.character.images || []).some(img => img.dataUrl);
+      showToast(hasPoses
+        ? `Preset ${preset.label} dimuat. Foto pose lama masih terpasang, jadi buat ulang atau unggah foto pose baru supaya wajahnya cocok.`
+        : `Preset ${preset.label} dimuat. Character Sheet ikut diperbarui.`);
     }
 
     function syncCharacterSheetManual(val) {
@@ -3608,16 +3997,20 @@ ${JSON.stringify(source)}`;
     // Pose 01 membuat karakter; pose 02-04 dikirim di percakapan yang sama agar wajah konsisten.
     function buildManualPosePrompts() {
       const sheet = (getActiveProject()?.character.sheet || "").trim() || buildEnglishCharacterSheetFromInputs();
-      const setting = favoriteSettingOf(getActiveProject()?.character);
-      return POSE_DEFINITIONS.map((pose, i) => i === 0
+      const proj = getActiveProject();
+      const setting = favoriteSettingOf(proj?.character);
+      const productPhotoNote = hasProductPhoto(proj) && !isAppProduct(proj) ? " The attached product photo shows the exact product to hold: keep its packaging, colors, and label." : "";
+      return POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, i) => i === 0
         ? `Create a photorealistic photo of this character: ${sheet}. Setting: ${setting}. Shot: ${pose.promptSuffix}, ${pose.hands}. Vertical 3:4 portrait, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`
-        : `Using the exact same person from the first image (same face, skin tone, hair and outfit), create a new photorealistic photo. Shot: ${pose.promptSuffix}, ${pose.hands}. Character reference: ${sheet}. Setting: ${setting}. Vertical 3:4 portrait, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`);
+        : `Using the exact same person from the first image (same face, skin tone, hair and outfit), create a new photorealistic photo. Shot: ${pose.promptSuffix}, ${pose.hands}. Character reference: ${sheet}. Setting: ${setting}.${pose.id === "holding" ? productPhotoNote : ""} Vertical 3:4 portrait, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`);
     }
 
     function renderManualPrompts() {
       const list = document.getElementById("manual-prompt-list");
       if (!list) return;
       const prompts = buildManualPosePrompts();
+      const proj = getActiveProject();
+      const attachProduct = hasProductPhoto(proj) && !isAppProduct(proj);
       list.innerHTML = POSE_DEFINITIONS.map((pose, i) => `
         <div class="rounded-xl border border-borderWarm bg-paper p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -3625,6 +4018,7 @@ ${JSON.stringify(source)}`;
             <button type="button" onclick="copyManualPrompt(${i}, this)" class="shrink-0 whitespace-nowrap min-h-[44px] px-4 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">Salin prompt</button>
           </div>
           <p class="text-xs font-mono text-inkMuted leading-relaxed break-words line-clamp-3" title="Prompt lengkap ikut tersalin">${escapeHtml(prompts[i])}</p>
+          ${pose.id === "holding" && attachProduct ? `<p class="text-xs text-ink">Lampirkan foto produk dari Langkah 1 saat mengirim prompt ini, supaya yang dipegang benar-benar produkmu.</p>` : ""}
         </div>
       `).join("");
     }
@@ -3692,7 +4086,7 @@ ${JSON.stringify(source)}`;
         downloadAllBtn.classList.add("hidden");
       }
 
-      grid.innerHTML = POSE_DEFINITIONS.map((pose, index) => {
+      grid.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, index) => {
         const existing = images.find(img => img.id === pose.id);
         return `
           <div class="pose-card pose-tone-${index + 1}">
@@ -3716,6 +4110,7 @@ ${JSON.stringify(source)}`;
                 : `<span class="text-xs text-inkMuted">Belum ada</span>`
               }
             </div>
+            <p class="pose-use text-xs text-inkMuted">${escapeHtml(pose.use)}</p>
             ${proj.character.mode === "manual" ? `<div class="pose-manual">
               <label for="manual-pose-${index}" class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center">${existing ? "Ganti foto" : "Unggah foto"}</label>
               <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadManualPose(event, '${pose.id}')">
@@ -3885,8 +4280,9 @@ ${JSON.stringify(source)}`;
       try {
         const requestImage = requestGeminiImage;
 
+        const productRefs = isAppProduct(proj) ? [] : productPhotosInUse(proj).slice(0, 2);
         for (let i = 0; i < POSE_DEFINITIONS.length; i++) {
-          const pose = POSE_DEFINITIONS[i];
+          const pose = resolvePose(POSE_DEFINITIONS[i], proj);
           statusText.textContent = `Membuat gambar ${i + 1} dari 4: ${pose.label}...`;
 
           const parts = [];
@@ -3903,6 +4299,13 @@ ${JSON.stringify(source)}`;
           } else {
             parts.push({
               text: `${sheet}, set in ${favoriteSettingOf(proj.character)}, ${pose.promptSuffix}, ${pose.hands}, photorealistic candid photography, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`
+            });
+          }
+          // Pose 03: kirim foto produk supaya yang dipegang sama dengan kemasan aslinya
+          if (pose.id === "holding") {
+            productRefs.forEach(img => {
+              const inline = dataUrlToInlineData(img.dataUrl);
+              if (inline) parts.push({ text: "Product reference photo (the item the person holds, keep its packaging, colors, and label):" }, { inlineData: inline });
             });
           }
 
@@ -4015,7 +4418,7 @@ ${JSON.stringify(source)}`;
     }
 
     function updateCharacterLibCount() {
-      document.getElementById("char-lib-count").textContent = characterLibrary.length + CHARACTER_PRESETS.length;
+      document.getElementById("char-lib-count").textContent = characterLibrary.length;
     }
 
     function toggleCharacterLibraryModal() {
@@ -4036,7 +4439,7 @@ ${JSON.stringify(source)}`;
     function renderCharacterLibraryList() {
       const container = document.getElementById("char-library-list");
       const saved = characterLibrary.length === 0
-        ? `<p class="text-sm text-inkMuted py-3">Belum ada karakter simpananmu. Klik Simpan ke perpustakaan di Langkah 2 untuk menyimpan karakter beserta foto pose dan foto referensinya.</p>`
+        ? `<p class="text-sm text-inkMuted py-3">Belum ada karakter simpanan. Setelah 4 foto pose jadi, klik Simpan ke perpustakaan di Langkah 2 supaya wajah yang sama bisa dipakai lagi.</p>`
         : characterLibrary.map(item => {
           const poses = (item.character.images || []).filter(img => img.dataUrl).length;
           const hasRef = (item.character.refImages || []).some(img => img.dataUrl);
@@ -4058,27 +4461,11 @@ ${JSON.stringify(source)}`;
           </div>
         </div>`;
         }).join("");
-      const starters = CHARACTER_PRESETS.map(preset => `
-        <div class="p-3 rounded-xl bg-paper border border-borderWarm flex items-center justify-between gap-3" data-starter="${preset.id}">
-          <div class="min-w-0">
-            <div class="font-bold text-sm">${escapeHtml(preset.label)}</div>
-            <div class="text-xs text-inkMuted">${escapeHtml(preset.gender)}, ${escapeHtml(preset.age)} · ${escapeHtml(preset.hair)}</div>
-          </div>
-          <button type="button" onclick="applyStarterCharacter('${preset.id}')" aria-label="Pakai karakter starter ${escapeHtml(preset.label)}" class="shrink-0 min-h-[44px] px-4 py-1.5 rounded-full bg-paperCard border border-ink text-xs font-bold">
-            Pakai
-          </button>
-        </div>`).join("");
       container.innerHTML = `
         <section class="space-y-3" aria-labelledby="char-lib-saved-title">
           <h3 id="char-lib-saved-title" class="text-base font-bold">Karakter simpananmu (${characterLibrary.length})</h3>
+          <p class="text-xs text-inkMuted">Wajah yang sudah jadi beserta 4 foto posenya, untuk dipakai lagi di produk lain. Ciri fisik siap pakai tanpa foto ada di Mulai dari preset, Langkah 2.</p>
           ${saved}
-        </section>
-        <section class="space-y-3 pt-2" aria-labelledby="char-lib-starter-title">
-          <div>
-            <h3 id="char-lib-starter-title" class="text-base font-bold">Karakter starter (${CHARACTER_PRESETS.length})</h3>
-            <p class="text-xs text-inkMuted">Ciri fisik dan pakaian siap pakai, tanpa foto. Setelah dipakai, buat atau unggah 4 foto pose di Langkah 2.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${starters}</div>
         </section>`;
     }
 
@@ -4088,16 +4475,6 @@ ${JSON.stringify(source)}`;
       entry.name = String(value || "").trim().slice(0, 60);
       try { persistMetadata(); }
       catch (err) { showToast("Nama karakter belum tersimpan. Coba lagi."); }
-    }
-
-    function applyStarterCharacter(presetId) {
-      const proj = getActiveProject();
-      const hadPoses = (proj.character.images || []).some(img => img.dataUrl);
-      applyCharacterPreset(presetId);
-      syncStoryboardCharacter(proj);
-      closeCharacterLibraryModal();
-      if (currentStep !== 2) goToStep(2);
-      if (hadPoses) showToast("Karakter starter dimuat. Foto pose lama masih terpasang, jadi buat ulang atau unggah foto pose baru supaya wajahnya cocok.");
     }
 
     async function applyCharacterFromLibrary(charId) {
@@ -4709,21 +5086,26 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const count = duration.scenes;
-      const hasProductPhoto = (proj.productImages || []).some(img => img.dataUrl);
+      const productHasPhoto = hasProductPhoto(proj);
       const productSheet = productSheetOf(proj);
+      const productKindRule = isMentionOnly(proj)
+        ? `\n   Produk ini tidak tampil di video (jasa, layanan, atau cukup disebut). Jangan menampilkan, memegang, atau menunjuk produk, kemasan, maupun HP. Karakter cukup menyebut nama produk di dialog; tangan kosong atau bergerak saat menjelaskan.`
+        : isAppProduct(proj)
+          ? `\n   Produk ini aplikasi di HP. Saat produk ditunjukkan, karakter memegang HP dengan layar menghadap kamera.`
+          : `\n   Produk ini barang fisik. Saat karakter memegang atau memakai sesuatu, yang dipegang adalah produk itu, bukan HP. HP hanya boleh muncul bila gaya format memintanya.`;
       const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
-1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip.${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip.${productKindRule}${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).
-5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the phone at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame".
+5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the product at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame".
 6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.`;
 
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
-Produk: ${proj.product.name}
+Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
@@ -4744,7 +5126,7 @@ ${proj.script}`;
         throw { detail: "invalid-json" };
       }
       proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => {
-        const hands = String(s.handPosition || "").trim().replace(/[.,\s]+$/, "") || defaultHandPosition(count, idx);
+        const hands = String(s.handPosition || "").trim().replace(/[.,\s]+$/, "") || defaultHandPosition(count, idx, proj);
         const visual = stripNoTextGuard(s.visualPrompt).replace(/[.,\s]+$/, "");
         return {
           sceneNumber: idx + 1,
@@ -4761,6 +5143,13 @@ ${proj.script}`;
       markStoryboardFresh(proj);
     }
 
+    // Teks layar cadangan: 5 kata pertama dialog adegan itu, bukan label "Poin 1".
+    function fallbackOnScreenText(dialogue) {
+      const words = String(dialogue || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+      const head = words.slice(0, 5).join(" ").replace(/[.,!?;:\s]+$/, "");
+      return words.length > 5 ? `${head}...` : head;
+    }
+
     // Tanpa API Key: paragraf naskah dibagi merata ke setiap adegan.
     function fallbackStoryboardFor(proj) {
       const formatObj = formatOf(proj);
@@ -4769,11 +5158,11 @@ ${proj.script}`;
       proj.storyboard = Array.from({ length: count }, (_, idx) => ({
         sceneNumber: idx + 1,
         duration: sceneTimeRange(idx, count),
-        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx).promptSuffix}, ${defaultHandPosition(count, idx)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
+        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx, proj).promptSuffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
         activityText: sceneActivityClause(proj, idx),
-        handPosition: defaultHandPosition(count, idx),
+        handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || proj.script,
-        onScreenText: `Poin ${idx + 1}: ${proj.product.name}`,
+        onScreenText: fallbackOnScreenText(dialogues[idx] || proj.script),
         cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
       }));
       markStoryboardFresh(proj);
@@ -4819,14 +5208,14 @@ ${proj.script}`;
     }
 
     // Pose bawaan per scene: 2 scene memakai pose setengah badan dan tersenyum.
-    function scenePose(count, idx) {
+    function scenePose(count, idx, proj = getActiveProject()) {
       // Rangkaian 8 adegan memutar 4 pose dua kali.
       const poseOrder = count === 2 ? [1, 3] : [0, 1, 2, 3];
-      return POSE_DEFINITIONS[poseOrder[idx % poseOrder.length]] || POSE_DEFINITIONS[0];
+      return resolvePose(POSE_DEFINITIONS[poseOrder[idx % poseOrder.length]] || POSE_DEFINITIONS[0], proj);
     }
 
-    function defaultHandPosition(count, idx) {
-      return scenePose(count, idx).hands;
+    function defaultHandPosition(count, idx, proj = getActiveProject()) {
+      return scenePose(count, idx, proj).hands;
     }
 
     let activeSceneMobile = 0;
@@ -5058,7 +5447,7 @@ ${proj.script}`;
       const pick = ["closeup", "medium"].map(id => charImages.find(img => img.id === id)).filter(Boolean);
       return {
         character: (pick.length ? pick : charImages).slice(0, 2),
-        product: (proj.productImages || []).filter(img => img.dataUrl).slice(0, 2)
+        product: productPhotosInUse(proj).slice(0, 2)
       };
     }
 
@@ -5076,6 +5465,7 @@ ${proj.script}`;
           : "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit.")
         : `Character: ${applyFormatStyle(proj, proj.character.sheet)}.`);
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
+      else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
       if (productSheetOf(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual}.`);
@@ -5259,12 +5649,12 @@ ${proj.script}`;
         `Harga: ${proj.product.price}`,
         `Format: ${formatObj.title}`,
         `Durasi: ${durationFor(proj).label}`,
-        `Foto produk: ${(proj.productImages || []).filter(img => img.dataUrl).length} foto (unggah sebagai bahan di Flow)`,
+        isMentionOnly(proj) ? "Produk: tidak tampil, cukup disebut di dialog" : `Foto produk: ${productPhotosInUse(proj).length} foto (unggah sebagai bahan di Flow)`,
         "",
         "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
         applyFormatStyle(proj, proj.character.sheet),
         "",
-        `Warna HP di video: ${phoneColorOf(proj.product).label}`,
+        ...(isAppProduct(proj) ? [`Warna HP di video: ${phoneColorOf(proj.product).label}`] : []),
         ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
         "",
         ...(productSheetOf(proj) ? ["--- PRODUCT SHEET (CIRI FISIK PRODUK) ---", productSheetOf(proj), ""] : []),
@@ -5371,9 +5761,10 @@ ${proj.script}`;
       if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
           !raw.product || typeof raw.product !== "object" || Array.isArray(raw.product) ||
           !Array.isArray(raw.storyboard)) throw new Error("Proyek tidak valid");
-      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem", "sheet", "pronunciation"]
+      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem", "sheet", "pronunciation", "story"]
         .map(field => [field, safeBackupText(raw.product[field])]));
       product.phoneColor = phoneColorOf(raw.product).id;
+      product.kind = productKindOf(raw.product);
       const storyboard = raw.storyboard.slice(0, MAX_SCENES).map((scene, index) => {
         if (!scene || typeof scene !== "object" || Array.isArray(scene)) throw new Error("Scene tidak valid");
         return {
@@ -5558,7 +5949,7 @@ ${proj.script}`;
     function createNewProject() {
       const base = createDefaultScriptaProject();
       base.id = "proj_" + Date.now();
-      base.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id };
+      base.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id, kind: "fisik" };
       base.character.images = [];
       base.character.refImages = [];
       base.productImages = [];
@@ -5767,7 +6158,7 @@ ${proj.script}`;
       const parts = [];
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
-      if ((proj.productImages || []).some(img => img.dataUrl)) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
+      if (hasProductPhoto(proj)) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
       if (productSheetOf(proj)) prompt += ` Product details: ${productSheetOf(proj)}.`;
       if (dialogue) prompt += ` The character speaks to the camera in natural Indonesian, saying: "${dialogue}"`;
       const sound = pronunciationNote(proj, dialogue);
@@ -6016,7 +6407,7 @@ ${proj.script}`;
     function renderFlowCharacterThumbs(proj) {
       const wrap = document.getElementById("flow-character-thumbs");
       const images = (proj.character.images || []).filter(img => img.dataUrl);
-      const products = (proj.productImages || []).filter(img => img.dataUrl);
+      const products = productPhotosInUse(proj);
       const thumb = (img, alt, onclick, ratio) => `
         <div class="space-y-1.5 min-w-0">
           <div class="${ratio} rounded-lg overflow-hidden bg-paperMuted border border-borderWarm">
@@ -6070,7 +6461,7 @@ ${proj.script}`;
       }
 
       const nextIdx = flowSceneNextIndex(proj);
-      const hasProduct = (proj.productImages || []).some(img => img.dataUrl);
+      const hasProduct = hasProductPhoto(proj);
       const reminder = (flow.noCharMenu
         ? "Cek: Bahan · 9:16 · x1 · foto karakter sudah diunggah lewat +"
         : `Cek: Bahan · 9:16 · x1 · @${flow.charName} ada di prompt`) + (hasProduct ? " · foto produk diunggah lewat +" : "");
@@ -6290,7 +6681,7 @@ ${proj.script}`;
       const ext = img => (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
       const files = (proj.character.images || []).filter(img => img.dataUrl)
         .map((img, idx) => ({ dataUrl: img.dataUrl, name: flowImageFileName(proj, img, idx) }));
-      (proj.productImages || []).filter(img => img.dataUrl)
+      productPhotosInUse(proj)
         .forEach((img, idx) => files.push({ dataUrl: img.dataUrl, name: `produk-${String(idx + 1).padStart(2, "0")}.${ext(img)}` }));
       (proj.sceneImages || []).filter(img => img.dataUrl && Number(img.id.split("-")[1]) <= (proj.storyboard || []).length)
         .forEach(img => files.push({ dataUrl: img.dataUrl, name: `${charName}-${img.id}.${ext(img)}` }));
@@ -6317,7 +6708,7 @@ ${proj.script}`;
 
     function downloadFlowProductImage(idx) {
       const proj = getActiveProject();
-      const img = (proj.productImages || []).filter(i => i.dataUrl)[idx];
+      const img = productPhotosInUse(proj)[idx];
       if (!img) return;
       const ext = /^data:image\/png/.test(img.dataUrl) ? "png" : "jpg";
       downloadSingleImage(img.dataUrl, `produk-${String(idx + 1).padStart(2, "0")}.${ext}`);

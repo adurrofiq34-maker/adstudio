@@ -107,11 +107,13 @@ try {
 
   // ===== P6-2: perpustakaan karakter =====
   await page.evaluate(() => goToStep(2));
-  assert.equal(await page.locator('#char-lib-count').textContent(), '9', 'perpustakaan tidak lagi 0: 9 karakter starter');
+  // Preset hanya tampil sebagai chip di Langkah 2; perpustakaan berisi karakter simpanan saja.
+  assert.equal(await page.locator('#char-lib-count').textContent(), '0', 'perpustakaan hanya menghitung karakter simpanan');
   await page.getByRole('button', { name: /Perpustakaan karakter/ }).click();
-  assert.equal(await page.locator('#char-library-list [data-starter]').count(), 9, '9 karakter starter tampil');
+  assert.equal(await page.locator('#char-library-list [data-starter]').count(), 0, 'preset tidak digandakan di perpustakaan');
   assert.ok(await noHorizontalScroll(), 'modal perpustakaan tanpa scroll horizontal');
-  await page.getByRole('button', { name: 'Pakai karakter starter Food vlogger' }).click();
+  await page.evaluate(() => closeCharacterLibraryModal());
+  await page.locator('#character-presets').getByRole('button', { name: 'Food vlogger' }).click();
   const starter = await page.evaluate(() => ({ sheet: getActiveProject().character.sheet, prompts: getActiveProject().storyboard.map(s => s.visualPrompt) }));
   assert.ok(starter.sheet.includes('a brown canvas apron'), 'starter Food vlogger memuat pakaiannya');
   starter.prompts.forEach((p, i) => assert.ok(p.includes(starter.sheet), `starter: scene ${i + 1} ikut karakter starter`));
@@ -136,7 +138,7 @@ try {
   await page.evaluate(() => saveCurrentCharacterToLibrary());
   await page.evaluate(() => goToStep(2));
   await page.getByRole('button', { name: /Perpustakaan karakter/ }).click();
-  assert.equal(await page.locator('#char-lib-count').textContent(), '10', 'hitungan bertambah setelah simpan');
+  assert.equal(await page.locator('#char-lib-count').textContent(), '1', 'hitungan bertambah setelah simpan');
   const nameBox = page.getByRole('textbox', { name: 'Nama karakter' });
   assert.equal(await nameBox.inputValue(), 'Food vlogger (milikku)', 'nama awal dari preset');
   await nameBox.fill('Mbak Rina dapur');
@@ -246,7 +248,7 @@ try {
   await page.waitForFunction(() => characterLibrary.length === 2);
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P6a lolos: 24 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (9 starter, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 6, milikku, backup).');
+  console.log('Uji P6a lolos: 24 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (tanpa starter ganda, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 6, milikku, backup).');
 } finally {
   await browser.close();
 }
