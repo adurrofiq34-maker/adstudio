@@ -777,6 +777,14 @@
             <h3 class="text-sm font-semibold">Mulai dari preset (opsional)</h3>
             <div id="character-presets" class="preset-row"></div>
             <p class="text-xs text-inkMuted">Preset hanya mengisi kolom di bawah. Kamu tetap bisa mengubah setiap kolom.</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
+              <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                <span>Isi dari foto</span>
+              </button>
+            </div>
+            <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -838,6 +846,27 @@
             <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
               class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="char-face" class="block text-sm font-semibold text-ink mb-1.5">Ciri wajah</label>
+              <input type="text" id="char-face" oninput="updateCharacterSheetPreview()" value=""
+                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
+                placeholder="Contoh: wajah oval, mata agak sipit, tahi lalat di pipi kiri">
+            </div>
+            <div>
+              <label for="char-build" class="block text-sm font-semibold text-ink mb-1.5">Postur tubuh</label>
+              <select id="char-build" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                <option value="">Bebas</option>
+                <option value="Ramping">Ramping</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Berisi">Berisi</option>
+                <option value="Atletis">Atletis</option>
+                <option value="Plus size">Plus size</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-xs text-inkMuted -mt-1">Ciri wajah yang khas (tahi lalat, lesung pipi, bentuk alis) membantu wajah tetap sama di setiap adegan.</p>
 
           <div>
             <label for="char-hair" class="block text-sm font-semibold text-ink mb-1.5">Rambut atau hijab</label>
@@ -2117,7 +2146,16 @@
       "Ruang latihan rumah yang terang dengan matras dan dumbel": "a bright home workout room with a mat and dumbbells",
       "Hijab bergo warna cokelat susu": "a milk-brown bergo hijab",
       "Gamis polos warna hijau zaitun": "a plain olive green long modest dress",
-      "Dapur rumah sederhana dengan toples kue kering di meja": "a simple home kitchen with jars of cookies on the table"
+      "Dapur rumah sederhana dengan toples kue kering di meja": "a simple home kitchen with jars of cookies on the table",
+      "Wajah oval, mata bulat cerah, alis tipis rapi, lesung pipi kecil": "oval face, bright round eyes, neat thin eyebrows, small dimples",
+      "Wajah bulat lembut, mata teduh, pipi penuh, senyum ramah": "soft round face, gentle eyes, full cheeks, friendly smile",
+      "Wajah berbentuk hati, mata almond, alis tebal terbentuk, bibir penuh": "heart-shaped face, almond-shaped eyes, full groomed eyebrows, full lips",
+      "Wajah persegi, rahang tegas, alis tebal, bercukur bersih": "square face, defined jawline, thick eyebrows, clean-shaven",
+      "Wajah tirus, mata agak sipit, alis lurus, kumis tipis samar": "slim face, slightly narrow eyes, straight eyebrows, a faint light mustache",
+      "Wajah bulat, garis senyum di sudut mata, kumis tipis rapi": "round face, smile lines at the corners of the eyes, a neat thin mustache",
+      "Wajah oval, mata bulat ekspresif, pipi berisi, senyum lebar": "oval face, expressive round eyes, full cheeks, a wide smile",
+      "Wajah persegi, rahang tegas, janggut tipis rapi": "square face, strong jawline, a neat short stubble beard",
+      "Wajah bulat keibuan, kerutan halus di sekitar mata, senyum hangat": "round motherly face, fine wrinkles around the eyes, a warm smile"
     };
 
     function characterTextEn(character, text) {
@@ -2126,12 +2164,13 @@
     }
 
     // Penanda kasar teks berbahasa Indonesia, cukup untuk memutuskan perlu diterjemahkan.
-    const INDONESIAN_WORDS = /\b(dan|dengan|yang|di|ke|warna|rambut|panjang|pendek|hitam|putih|merah|biru|hijau|kuning|abu-abu|cokelat|coklat|krem|tua|muda|polos|rapi|motif|bunga|kemeja|kaos|kaus|celana|rok|baju|jaket|atasan|lengan|gamis|kerudung|jilbab|kacamata|meja|kursi|dapur|kamar|rumah|kantor|toko|kafe|taman|jalan|jendela|cahaya|lampu|pagi|siang|sore|malam|hangat|terang|kecil|besar|sederhana|tergerai|dikuncir|bergelombang|lurus|keriting|uban|sebahu)\b/i;
+    const INDONESIAN_WORDS = /\b(dan|dengan|yang|di|ke|warna|rambut|panjang|pendek|hitam|putih|merah|biru|hijau|kuning|abu-abu|cokelat|coklat|krem|tua|muda|polos|rapi|motif|bunga|kemeja|kaos|kaus|celana|rok|baju|jaket|atasan|lengan|gamis|kerudung|jilbab|kacamata|meja|kursi|dapur|kamar|rumah|kantor|toko|kafe|taman|jalan|jendela|cahaya|lampu|pagi|siang|sore|malam|hangat|terang|kecil|besar|sederhana|tergerai|dikuncir|bergelombang|lurus|keriting|uban|sebahu|wajah|mata|alis|hidung|pipi|bibir|dagu|dahi|rahang|sipit|lesung|lalat|bulat|lonjong|tirus|tebal|tipis|mancung|kumis|janggut|jenggot|kerutan|senyum|teduh|bercukur)\b/i;
     function looksIndonesian(text) {
       return INDONESIAN_WORDS.test(String(text || ""));
     }
 
     const CHARACTER_TEXT_FIELDS = [
+      { key: "face", label: "ciri wajah" },
       { key: "hair", label: "rambut atau hijab" },
       { key: "outfit", label: "pakaian" },
       { key: "bg", label: "latar favorit" }
@@ -2177,6 +2216,9 @@
     const HAND_GUARD = "only two hands, each with five fingers, correct anatomy, no extra limbs";
     const SKIN_GUARD = "realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin";
     const PHONE_SCREEN_GUARD = "phone screen facing the camera showing the app interface";
+    // Ciri foto asli (P10): tanpa ini model gambar cenderung membuat foto terlalu mulus
+    // seperti render 3D. Dipakai di foto pose Langkah 2 dan gambar scene.
+    const PHOTO_LOOK = "looks like an unedited real-life photo, true-to-life colors, soft natural light with gentle realistic shadows, subtle sensor grain, natural catchlights in the eyes, individual hair strands and a few flyaway hairs, realistic fabric texture with natural creases, no beauty filter, no HDR look, no oversharpening, not a 3D render, not an illustration";
     const PHONE_COLORS = [
       { id: "hitam-matte", label: "Hitam matte", en: "matte black" },
       { id: "putih", label: "Putih", en: "white" },
@@ -2458,15 +2500,15 @@
 
     // Preset ciri karakter (teks saja, tanpa gambar) untuk mengisi formulir Langkah 2 dengan cepat
     const CHARACTER_PRESETS = [
-      { id: "mahasiswi-hijab", label: "Mahasiswi berhijab", gender: "Perempuan", age: "Awal 20-an", style: "Gen Z", skin: "Kuning langsat", hair: "Hijab pashmina warna dusty pink", outfit: "Kemeja oversize putih dan celana kulot krem", bg: "Kamar kos rapi dengan meja belajar dan lampu hangat" },
-      { id: "ibu-muda", label: "Ibu muda rumahan", gender: "Perempuan", age: "30-an", style: "Ibu rumah tangga", skin: "Sawo matang hangat", hair: "Hijab instan warna krem", outfit: "Gamis rumahan motif bunga kecil", bg: "Dapur rumah minimalis yang bersih dengan cahaya siang" },
-      { id: "beauty-creator", label: "Kreator kecantikan", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Kuning langsat", hair: "Rambut panjang bergelombang cokelat gelap", outfit: "Atasan rajut lengan pendek warna putih tulang", bg: "Meja rias dengan ring light dan cermin bundar" },
-      { id: "pekerja-kantor", label: "Pekerja kantoran", gender: "Laki-laki", age: "Akhir 20-an", style: "Profesional", skin: "Sawo matang hangat", hair: "Rambut pendek rapi disisir ke samping", outfit: "Kemeja biru muda dengan lengan digulung", bg: "Meja kerja kantor modern dengan laptop dan tanaman kecil" },
-      { id: "cowok-genz", label: "Cowok Gen Z", gender: "Laki-laki", age: "Awal 20-an", style: "Gen Z", skin: "Kuning langsat", hair: "Rambut hitam model comma hair", outfit: "Kaos oversize hitam dan jaket denim", bg: "Kafe kekinian dengan dinding bata dan banyak tanaman" },
-      { id: "bapak-umkm", label: "Bapak pemilik usaha", gender: "Laki-laki", age: "40-an", style: "Kasual", skin: "Cokelat manis", hair: "Rambut pendek dengan sedikit uban", outfit: "Kaos polo hijau tua", bg: "Toko kecil yang rapi dan terang dengan rak produk" },
-      { id: "food-vlogger", label: "Food vlogger", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Sawo matang hangat", hair: "Rambut hitam panjang dikuncir rapi", outfit: "Kaus putih polos dengan apron kanvas cokelat", bg: "Dapur terbuka dengan meja kayu dan peralatan masak yang tertata" },
-      { id: "fitness-creator", label: "Fitness creator", gender: "Laki-laki", age: "30-an", style: "Kasual", skin: "Sawo matang hangat", hair: "Rambut hitam cepak rapi", outfit: "Kaus olahraga dry-fit abu-abu dan celana training hitam", bg: "Ruang latihan rumah yang terang dengan matras dan dumbel" },
-      { id: "ibu-lansia-kue", label: "Ibu penjual kue rumahan", gender: "Perempuan", age: "50+", style: "Ibu rumah tangga", skin: "Sawo matang hangat", hair: "Hijab bergo warna cokelat susu", outfit: "Gamis polos warna hijau zaitun", bg: "Dapur rumah sederhana dengan toples kue kering di meja" }
+      { id: "mahasiswi-hijab", label: "Mahasiswi berhijab", gender: "Perempuan", age: "Awal 20-an", style: "Gen Z", skin: "Kuning langsat", build: "Ramping", face: "Wajah oval, mata bulat cerah, alis tipis rapi, lesung pipi kecil", hair: "Hijab pashmina warna dusty pink", outfit: "Kemeja oversize putih dan celana kulot krem", bg: "Kamar kos rapi dengan meja belajar dan lampu hangat" },
+      { id: "ibu-muda", label: "Ibu muda rumahan", gender: "Perempuan", age: "30-an", style: "Ibu rumah tangga", skin: "Sawo matang hangat", build: "Sedang", face: "Wajah bulat lembut, mata teduh, pipi penuh, senyum ramah", hair: "Hijab instan warna krem", outfit: "Gamis rumahan motif bunga kecil", bg: "Dapur rumah minimalis yang bersih dengan cahaya siang" },
+      { id: "beauty-creator", label: "Kreator kecantikan", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Kuning langsat", build: "Ramping", face: "Wajah berbentuk hati, mata almond, alis tebal terbentuk, bibir penuh", hair: "Rambut panjang bergelombang cokelat gelap", outfit: "Atasan rajut lengan pendek warna putih tulang", bg: "Meja rias dengan ring light dan cermin bundar" },
+      { id: "pekerja-kantor", label: "Pekerja kantoran", gender: "Laki-laki", age: "Akhir 20-an", style: "Profesional", skin: "Sawo matang hangat", build: "Sedang", face: "Wajah persegi, rahang tegas, alis tebal, bercukur bersih", hair: "Rambut pendek rapi disisir ke samping", outfit: "Kemeja biru muda dengan lengan digulung", bg: "Meja kerja kantor modern dengan laptop dan tanaman kecil" },
+      { id: "cowok-genz", label: "Cowok Gen Z", gender: "Laki-laki", age: "Awal 20-an", style: "Gen Z", skin: "Kuning langsat", build: "Ramping", face: "Wajah tirus, mata agak sipit, alis lurus, kumis tipis samar", hair: "Rambut hitam model comma hair", outfit: "Kaos oversize hitam dan jaket denim", bg: "Kafe kekinian dengan dinding bata dan banyak tanaman" },
+      { id: "bapak-umkm", label: "Bapak pemilik usaha", gender: "Laki-laki", age: "40-an", style: "Kasual", skin: "Cokelat manis", build: "Berisi", face: "Wajah bulat, garis senyum di sudut mata, kumis tipis rapi", hair: "Rambut pendek dengan sedikit uban", outfit: "Kaos polo hijau tua", bg: "Toko kecil yang rapi dan terang dengan rak produk" },
+      { id: "food-vlogger", label: "Food vlogger", gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Sawo matang hangat", build: "Sedang", face: "Wajah oval, mata bulat ekspresif, pipi berisi, senyum lebar", hair: "Rambut hitam panjang dikuncir rapi", outfit: "Kaus putih polos dengan apron kanvas cokelat", bg: "Dapur terbuka dengan meja kayu dan peralatan masak yang tertata" },
+      { id: "fitness-creator", label: "Fitness creator", gender: "Laki-laki", age: "30-an", style: "Kasual", skin: "Sawo matang hangat", build: "Atletis", face: "Wajah persegi, rahang tegas, janggut tipis rapi", hair: "Rambut hitam cepak rapi", outfit: "Kaus olahraga dry-fit abu-abu dan celana training hitam", bg: "Ruang latihan rumah yang terang dengan matras dan dumbel" },
+      { id: "ibu-lansia-kue", label: "Ibu penjual kue rumahan", gender: "Perempuan", age: "50+", style: "Ibu rumah tangga", skin: "Sawo matang hangat", build: "Berisi", face: "Wajah bulat keibuan, kerutan halus di sekitar mata, senyum hangat", hair: "Hijab bergo warna cokelat susu", outfit: "Gamis polos warna hijau zaitun", bg: "Dapur rumah sederhana dengan toples kue kering di meja" }
     ];
 
     // Setiap Character Sheet dari kolom Langkah 2 ditutup dengan frasa ini. Sinkronisasi
@@ -2480,11 +2522,11 @@
     ];
 
     const POSE_DEFINITIONS = [
-      { id: "closeup", use: "Acuan wajah untuk gambar scene dan Flow", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame" },
-      { id: "medium", use: "Acuan badan dan pakaian untuk gambar scene", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side" },
+      { id: "closeup", use: "Acuan wajah untuk gambar scene dan Flow", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame", camera: "tight portrait framing from the shoulders up, camera at eye level, wide aperture with a softly blurred background, both eyes in sharp focus" },
+      { id: "medium", use: "Acuan badan dan pakaian untuk gambar scene", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side", camera: "waist-up framing, camera at chest height, natural perspective without wide-angle distortion, face in sharp focus" },
       // Isi pose 03 di sini hanya cadangan; resolvePose() menggantinya sesuai produk proyek.
-      { id: "holding", use: "Cara memegang produk, bahan di Flow", label: "03. Memegang Produk", promptSuffix: "medium shot holding the product being promoted naturally near chest level, showing it to the viewer with the front label facing the camera", hands: "right hand holding the product at chest height, left hand relaxed at the side" },
-      { id: "smiling", use: "Ekspresi ramah untuk adegan ajakan, bahan di Flow", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame" }
+      { id: "holding", use: "Cara memegang produk, bahan di Flow", label: "03. Memegang Produk", promptSuffix: "medium shot holding the product being promoted naturally near chest level, showing it to the viewer with the front label facing the camera", hands: "right hand holding the product at chest height, left hand relaxed at the side", camera: "medium framing, camera at chest height, focus covers both the face and the product so the label stays readable" },
+      { id: "smiling", use: "Ekspresi ramah untuk adegan ajakan, bahan di Flow", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame", camera: "candid framing as if a friend took the photo, camera at eye level, face in sharp focus" }
     ];
 
     // Gaya pose (P9): mengganti isi keempat slot pose tanpa mengubah id slotnya, jadi
@@ -2504,7 +2546,7 @@
         desc: "Sudut tiga perempat, berjalan ke kamera, menyodorkan produk ke lensa, dan tawa candid.",
         direction: "mix the angles across scenes (three-quarter close-up, walking toward the camera, leaning in, candid laugh), never the same static front-facing pose twice in a row",
         closeup: { label: "01. Close-up tiga perempat", promptSuffix: "close-up portrait from a three-quarter angle, head slightly tilted, looking into the lens with a warm lively smile, shallow depth of field", hands: "both hands relaxed below the frame" },
-        medium: { label: "02. Berjalan ke kamera", promptSuffix: "medium shot walking toward the camera mid-stride, mid-sentence with an animated expression, natural movement in the hair and clothing", hands: "right hand gesturing openly toward the camera, left hand swinging naturally" },
+        medium: { label: "02. Berjalan ke kamera", promptSuffix: "medium shot walking toward the camera mid-stride, mid-sentence with an animated expression, natural movement in the hair and clothing", hands: "right hand gesturing openly toward the camera, left hand swinging naturally", openSpace: true },
         hold: (item, noun) => ({ label: "03. Menyodorkan produk", promptSuffix: `medium close-up leaning slightly toward the camera and holding ${item} out toward the lens, excited expression`, hands: `right hand extending ${noun} toward the camera, left hand open beside it` }),
         explain: { label: "03. Menjelaskan sambil condong", promptSuffix: "medium shot leaning toward the camera and explaining with expressive open-hand gestures, counting a point on the fingers, nothing held in the hands", hands: "both hands empty, right hand counting on the fingers at chest height, left hand open beside it" },
         smiling: { label: "04. Tertawa candid", promptSuffix: "candid waist-up shot laughing naturally while glancing slightly off-camera, relaxed shoulders, soft natural daylight", hands: "left hand lightly touching the collarbone, right hand relaxed at the side" }
@@ -2515,10 +2557,10 @@
         desc: "Menoleh dari balik bahu, berjalan dari sudut rendah, mengangkat produk, dan berputar setengah badan.",
         direction: "the character keeps moving in every scene (walking into frame, turning toward the lens, raising the product), varied angles such as low angle, over-the-shoulder, and tracking shots",
         closeup: { label: "01. Menoleh dari bahu", promptSuffix: "close-up over-the-shoulder shot, the character turns back toward the camera with a bright grin, hair moving naturally", hands: "both hands out of frame" },
-        medium: { label: "02. Berjalan sudut rendah", promptSuffix: "full-body shot from a low angle walking confidently toward the camera, natural stride, slight motion in the clothing", hands: "both arms swinging naturally while walking" },
+        medium: { label: "02. Berjalan sudut rendah", promptSuffix: "full-body shot from a low angle walking confidently toward the camera, natural stride, slight motion in the clothing", hands: "both arms swinging naturally while walking", camera: "full-body framing from a low camera near hip height, feet visible, natural proportions, face in sharp focus", openSpace: true },
         hold: (item, noun) => ({ label: "03. Mengangkat produk", promptSuffix: `medium shot mid-movement, turning toward the camera and raising ${item} up beside the face, energetic expression`, hands: `right hand raising ${noun} beside the face, left hand open in an excited gesture` }),
-        explain: { label: "03. Menjelaskan sambil jalan", promptSuffix: "medium tracking shot walking beside the camera while explaining with lively hand gestures, nothing held in the hands", hands: "both hands empty, right hand gesturing at chest height, left hand swinging naturally" },
-        smiling: { label: "04. Berputar senang", promptSuffix: "knee-up shot doing a small happy half-turn toward the camera, big genuine smile, captured mid-motion", hands: "arms slightly open in a relaxed celebratory gesture" }
+        explain: { label: "03. Menjelaskan sambil jalan", promptSuffix: "medium tracking shot walking beside the camera while explaining with lively hand gestures, nothing held in the hands", hands: "both hands empty, right hand gesturing at chest height, left hand swinging naturally", openSpace: true },
+        smiling: { label: "04. Berputar senang", promptSuffix: "knee-up shot doing a small happy half-turn toward the camera, big genuine smile, captured mid-motion", hands: "arms slightly open in a relaxed celebratory gesture", camera: "knee-up framing, fast shutter freezing the motion with only a slight blur at the hair tips, face in sharp focus", openSpace: true }
       },
       {
         id: "ekspresif",
@@ -2536,18 +2578,18 @@
         label: "Lifestyle candid",
         desc: "Profil samping dekat jendela, duduk santai, memakai produk di tengah rutinitas, dan menoleh ke belakang.",
         direction: "unposed lifestyle moments, the character often looks away from the camera or at the product, side profiles, sitting on a sofa or floor, glancing back over the shoulder",
-        closeup: { label: "01. Profil samping", promptSuffix: "close-up side profile looking out of a window, soft rim light, calm thoughtful expression, not looking at the camera", hands: "both hands below the frame" },
-        medium: { label: "02. Duduk santai", promptSuffix: "medium-wide shot sitting cross-legged on a sofa, relaxed and looking off to the side, lived-in candid moment", hands: "both hands resting loosely on the knees" },
+        closeup: { label: "01. Profil samping", promptSuffix: "close-up side profile looking toward soft window light, gentle rim light along the face, calm thoughtful expression, not looking at the camera", hands: "both hands below the frame", camera: "tight profile framing from the shoulders up, camera at eye level, wide aperture, the profile edge and eyelashes in sharp focus" },
+        medium: { label: "02. Duduk santai", promptSuffix: "medium-wide shot sitting cross-legged on a sofa or floor cushion, relaxed and looking off to the side, lived-in candid moment", hands: "both hands resting loosely on the knees", camera: "medium-wide framing, camera slightly above seated eye level, natural perspective, face in sharp focus" },
         hold: (item, noun) => ({ label: "03. Memakai di rutinitas", promptSuffix: `medium shot holding ${item} casually in the middle of a daily routine, glancing down at it with a relaxed smile, captured as if unposed`, hands: `right hand holding ${noun} loosely at chest height, left hand doing a small everyday action` }),
         explain: { label: "03. Ngobrol santai", promptSuffix: "medium shot sitting relaxed and talking with gentle hand gestures, glancing at the camera now and then, nothing held in the hands", hands: "both hands empty, moving gently at lap height" },
-        smiling: { label: "04. Menoleh ke belakang", promptSuffix: "waist-up shot walking away then glancing back over the shoulder at the camera with a soft half smile", hands: "left hand holding a bag strap, right hand relaxed" }
+        smiling: { label: "04. Menoleh ke belakang", promptSuffix: "waist-up shot walking away then glancing back over the shoulder at the camera with a soft half smile", hands: "left hand holding a bag strap, right hand relaxed", openSpace: true }
       },
       {
         id: "profesional",
         label: "Profesional meyakinkan",
         desc: "Sudut sedikit rendah, berdiri melipat tangan, menyajikan produk di telapak tangan, dan mengangguk yakin.",
         direction: "composed, confident body language, slightly low camera angles, clean framing, presenting gestures like an expert",
-        closeup: { label: "01. Tatapan yakin", promptSuffix: "close-up from a slightly low angle, confident composed expression, subtle smile, direct eye contact, crisp soft key light", hands: "both hands below the frame" },
+        closeup: { label: "01. Tatapan yakin", promptSuffix: "close-up from a slightly low angle, confident composed expression, subtle smile, direct eye contact, crisp soft key light", hands: "both hands below the frame", camera: "tight portrait framing from a camera just below eye level, wide aperture, both eyes in sharp focus" },
         medium: { label: "02. Melipat tangan", promptSuffix: "waist-up three-quarter shot standing with arms loosely crossed, confident posture, slight nod", hands: "arms loosely crossed at the chest" },
         hold: (item, noun) => ({ label: "03. Menyajikan produk", promptSuffix: `medium shot presenting ${item} on an open palm toward the camera like an expert explaining it`, hands: `right hand presenting ${noun} on an open palm at chest height, left hand gesturing toward it` }),
         explain: { label: "03. Menjelaskan tenang", promptSuffix: "medium shot standing and explaining with a measured open-palm gesture, nothing held in the hands", hands: "both hands empty, right hand in an open-palm gesture at chest height, left hand at the side" },
@@ -3608,8 +3650,11 @@
       document.getElementById("char-hair").value = proj.character.hair || "";
       document.getElementById("char-outfit").value = proj.character.outfit || "";
       document.getElementById("char-bg").value = proj.character.bg || "";
+      document.getElementById("char-face").value = proj.character.face || "";
+      document.getElementById("char-build").value = proj.character.build || "";
       document.getElementById("character-sheet-text").value = proj.character.sheet || "";
       renderPoseVoiceOptions();
+      photoFillStatus();
       renderCharacterLanguageNote();
       const mode = proj.character.mode || "gemini";
       document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
@@ -4075,6 +4120,13 @@ Describe only what is visible. Do not mention people, background, price, or bene
       "Gen Z": "trendy expressive Gen Z",
       "Ibu rumah tangga": "warm relatable homemaker"
     };
+    const CHARACTER_BUILD_EN = {
+      "Ramping": "slim build",
+      "Sedang": "average build",
+      "Berisi": "full, slightly heavier build",
+      "Atletis": "athletic toned build",
+      "Plus size": "plus-size build"
+    };
     const CHARACTER_SKIN_EN = {
       "Sawo matang hangat": "warm tan brown skin",
       "Kuning langsat": "fair warm olive skin",
@@ -4099,7 +4151,10 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const ethnicity = String(c.ethnicity || "").trim() || "Indonesian";
       const hair = text(c.hair, "neat dark hair");
       const outfit = text(c.outfit, "casual everyday outfit");
-      return `A ${style} ${ethnicity} ${gender} ${age}, ${skin}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
+      // Postur dan ciri wajah (P10) hanya ditulis bila diisi, jadi sheet lama tidak berubah.
+      const build = CHARACTER_BUILD_EN[c.build] ? `, ${CHARACTER_BUILD_EN[c.build]}` : "";
+      const face = text(c.face, "") ? `, facial features: ${text(c.face, "")}` : "";
+      return `A ${style} ${ethnicity} ${gender} ${age}${build}, ${skin}${face}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
     }
 
     function characterInputsFromForm() {
@@ -4107,6 +4162,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
       return {
         gender: value("char-gender"), age: value("char-age"), style: value("char-style"), skin: value("char-skin"),
         ethnicity: value("char-ethnicity"), hair: value("char-hair"), outfit: value("char-outfit"), bg: value("char-bg"),
+        face: value("char-face"), build: value("char-build"),
         translations: getActiveProject()?.character?.translations || {}
       };
     }
@@ -4125,6 +4181,8 @@ Describe only what is visible. Do not mention people, background, price, or bene
       proj.character.hair = document.getElementById("char-hair").value;
       proj.character.outfit = document.getElementById("char-outfit").value;
       proj.character.bg = document.getElementById("char-bg").value;
+      proj.character.face = document.getElementById("char-face").value;
+      proj.character.build = document.getElementById("char-build").value;
 
       const sheet = buildEnglishCharacterSheetFromInputs();
       proj.character.sheet = sheet;
@@ -4159,7 +4217,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
       characterTranslating = true;
       renderCharacterLanguageNote();
       const source = Object.fromEntries(pending.map(field => [field.key, field.raw]));
-      const systemPrompt = "You translate short Indonesian descriptions of a person's hair or headwear, outfit, and setting into natural English for an AI image prompt. Keep every color, material, pattern, and detail exactly. Keep words that are already English. Reply with JSON only.";
+      const systemPrompt = "You translate short Indonesian descriptions of a person's facial features, hair or headwear, outfit, and setting into natural English for an AI image prompt. Keep every color, material, pattern, and detail exactly. Keep words that are already English. Reply with JSON only.";
       const userQuery = `Translate each value into English. Reply with a JSON object that has exactly the same keys.
 ${JSON.stringify(source)}`;
       try {
@@ -4214,6 +4272,102 @@ ${JSON.stringify(source)}`;
       ).join("");
     }
 
+    // Isi dari foto (P10): Gemini membaca foto lalu mengisi kolom Langkah 2 beserta
+    // terjemahan Inggrisnya. Foto yang sama disimpan sebagai foto referensi wajah.
+    // DeepSeek tidak bisa membaca gambar, jadi fitur ini khusus Gemini API Key.
+    const PHOTO_FILL_DEFAULT = "Unggah foto seseorang, lalu AI membaca ciri fisiknya dan mengisi kolom di bawah. Fotonya juga dipakai sebagai acuan wajah. Butuh Gemini API Key. Pakai foto dirimu sendiri atau model yang sudah setuju.";
+    const PHOTO_FILL_OPTIONS = {
+      gender: ["Perempuan", "Laki-laki"],
+      age: ["Awal 20-an", "Akhir 20-an", "30-an", "40-an", "50+"],
+      style: ["Kasual", "Profesional", "Gen Z", "Ibu rumah tangga"],
+      skin: ["Sawo matang hangat", "Kuning langsat", "Cokelat manis", "Putih cerah natural"],
+      build: ["Ramping", "Sedang", "Berisi", "Atletis", "Plus size"]
+    };
+
+    function photoFillStatus(text) {
+      const el = document.getElementById("photo-fill-status");
+      if (el) el.textContent = text || PHOTO_FILL_DEFAULT;
+    }
+
+    async function describeCharacterPhoto(dataUrl) {
+      const inline = dataUrlToInlineData(dataUrl);
+      const options = Object.entries(PHOTO_FILL_OPTIONS).map(([key, list]) => `- ${key}: salah satu dari ${list.map(v => `"${v}"`).join(", ")}`).join("\n");
+      const systemPrompt = `Kamu membantu kreator mengisi formulir karakter iklan dari sebuah foto. Jelaskan hanya penampilan fisik yang terlihat. Jangan menebak nama, identitas, agama, atau hal pribadi lain.
+Jawab hanya JSON dengan kunci: gender, age, style, skin, build, face, faceEn, hair, hairEn, outfit, outfitEn.
+${options}
+- face: ciri wajah yang khas dalam Bahasa Indonesia, 8 sampai 20 kata (bentuk wajah, mata, alis, hidung, bibir, tahi lalat, lesung pipi, kumis atau janggut bila ada). faceEn: terjemahan Inggrisnya.
+- hair: rambut atau hijab dalam Bahasa Indonesia lengkap dengan warna dan model. hairEn: terjemahan Inggrisnya.
+- outfit: pakaian yang terlihat dalam Bahasa Indonesia lengkap dengan warna dan bahan. outfitEn: terjemahan Inggrisnya.
+Tanpa tanda em dash.`;
+      const result = await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ parts: [{ text: "Isi formulir karakter dari foto ini." }, { inlineData: inline }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const text = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+      try { return JSON.parse(text); }
+      catch { throw { detail: "invalid-json" }; }
+    }
+
+    async function fillCharacterFromPhoto(event) {
+      const input = event.target;
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (!isAllowedImageFile(file)) { photoFillStatus("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      if (!apiSettings.gemini) {
+        photoFillStatus("Isi dari foto butuh Gemini API Key, karena DeepSeek belum bisa membaca gambar. Klik Pengaturan API di pojok kanan atas untuk menambahkannya.");
+        return;
+      }
+      const proj = getActiveProject();
+      const btn = document.getElementById("btn-photo-fill");
+      btn.disabled = true;
+      photoFillStatus("Membaca ciri fisik dari foto...");
+      try {
+        const dataUrl = await compressImageSource(file, 1024, 0.85);
+        const found = await describeCharacterPhoto(dataUrl);
+        if (getActiveProject() !== proj) return;
+        const clean = value => String(value || "").replace(/\s*\u2014\s*/g, ", ").trim().slice(0, 200);
+        const pick = (key, value) => PHOTO_FILL_OPTIONS[key].includes(value) ? value : null;
+        const translations = { ...(proj.character.translations || {}) };
+        const filled = [];
+        [["face", "char-face"], ["hair", "char-hair"], ["outfit", "char-outfit"]].forEach(([key, elId]) => {
+          const raw = clean(found?.[key]);
+          if (!raw) return;
+          document.getElementById(elId).value = raw;
+          const english = clean(found?.[`${key}En`]);
+          if (english && english !== raw) translations[raw] = english;
+          filled.push(key);
+        });
+        Object.keys(PHOTO_FILL_OPTIONS).forEach(key => {
+          const value = pick(key, found?.[key]);
+          if (!value) return;
+          document.getElementById(`char-${key}`).value = value;
+          filled.push(key);
+        });
+        if (!filled.length) throw { detail: "invalid-json" };
+        proj.character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
+        const refImages = [{ ...REFERENCE_SLOTS[0], name: file.name, dataUrl }];
+        await replaceOwnerImages(referenceOwner("project", proj.id), refImages).catch(console.error);
+        proj.character.refImages = refImages;
+        renderReferenceImage();
+        updateCharacterSheetPreview();
+        syncStoryboardCharacter(proj);
+        saveToStorage();
+        photoFillStatus(`Kolom terisi dari foto dan foto disimpan sebagai acuan wajah. Periksa lagi hasilnya, lalu klik Buat Karakter.`);
+        showToast("Ciri karakter terisi dari foto.");
+      } catch (err) {
+        console.error("Gagal membaca foto karakter:", err);
+        photoFillStatus(apiErrorMessage(err));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     // Gaya pose dan karakter suara (P9).
     function renderPoseVoiceOptions() {
       const proj = getActiveProject();
@@ -4256,8 +4410,8 @@ ${JSON.stringify(source)}`;
     function applyCharacterPreset(presetId) {
       const preset = CHARACTER_PRESETS.find(item => item.id === presetId);
       if (!preset) return;
-      const fields = { "char-gender": "gender", "char-age": "age", "char-style": "style", "char-skin": "skin", "char-hair": "hair", "char-outfit": "outfit", "char-bg": "bg" };
-      Object.entries(fields).forEach(([elId, key]) => { document.getElementById(elId).value = preset[key]; });
+      const fields = { "char-gender": "gender", "char-age": "age", "char-style": "style", "char-skin": "skin", "char-build": "build", "char-face": "face", "char-hair": "hair", "char-outfit": "outfit", "char-bg": "bg" };
+      Object.entries(fields).forEach(([elId, key]) => { document.getElementById(elId).value = preset[key] || ""; });
       // Kembalikan kolom yang tidak dibawa preset ke nilai bawaannya, supaya tidak ada
       // isian dari preset atau ketikan sebelumnya yang ikut terbawa ke sheet baru.
       const ethnicity = document.getElementById("char-ethnicity");
@@ -4280,14 +4434,28 @@ ${JSON.stringify(source)}`;
 
     // Prompt bahasa Inggris untuk dibuat manual di aplikasi Gemini (tanpa API).
     // Pose 01 membuat karakter; pose 02-04 dikirim di percakapan yang sama agar wajah konsisten.
+    // Bagian prompt foto pose yang sama untuk mode manual dan Gemini API.
+    function poseSettingText(pose, proj) {
+      const setting = favoriteSettingOf(proj?.character);
+      return pose.openSpace ? `${setting}, with enough open floor space around it for the movement, the place still clearly recognizable` : setting;
+    }
+
+    function poseShotText(pose) {
+      return [pose.promptSuffix, pose.hands, pose.camera].filter(Boolean).join(", ");
+    }
+
+    // Foto pose selalu foto asli; format animasi baru mengubah gayanya di gambar scene.
+    function poseFinishText() {
+      return `Vertical 3:4 portrait photo, ${PHOTO_LOOK}, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`;
+    }
+
     function buildManualPosePrompts() {
       const sheet = (getActiveProject()?.character.sheet || "").trim() || buildEnglishCharacterSheetFromInputs();
       const proj = getActiveProject();
-      const setting = favoriteSettingOf(proj?.character);
       const productPhotoNote = hasProductPhoto(proj) && !isAppProduct(proj) ? " The attached product photo shows the exact product to hold: keep its packaging, colors, and label." : "";
       return POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, i) => i === 0
-        ? `Create a photorealistic photo of this character: ${sheet}. Setting: ${setting}. Shot: ${pose.promptSuffix}, ${pose.hands}. Vertical 3:4 portrait, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`
-        : `Using the exact same person from the first image (same face, skin tone, hair and outfit), create a new photorealistic photo. Shot: ${pose.promptSuffix}, ${pose.hands}. Character reference: ${sheet}. Setting: ${setting}.${pose.id === "holding" ? productPhotoNote : ""} Vertical 3:4 portrait, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`);
+        ? `Create a photorealistic photo of this character: ${sheet}. Setting: ${poseSettingText(pose, proj)}. Shot: ${poseShotText(pose)}. ${poseFinishText()}`
+        : `Using the exact same person from the first image (same face, facial features, skin tone, body build, hair and outfit), create a new photorealistic photo. Shot: ${poseShotText(pose)}. Character reference: ${sheet}. Setting: ${poseSettingText(pose, proj)}.${pose.id === "holding" ? productPhotoNote : ""} ${poseFinishText()}`);
     }
 
     function renderManualPrompts() {
@@ -4573,7 +4741,7 @@ ${JSON.stringify(source)}`;
           const parts = [];
           if (baseCharacterImageBase64) {
             parts.push({
-              text: `Keep the exact same person, face, skin tone, hairstyle, and clothing from the reference image. Generate a new camera angle/pose: ${pose.promptSuffix}, ${pose.hands}. Character details: ${sheet}. Setting: ${favoriteSettingOf(proj.character)}. Photorealistic candid photography, ${SKIN_GUARD}, ${HAND_GUARD}, no text or watermark.`
+              text: `Keep the exact same person, face, facial features, skin tone, body build, hairstyle, and clothing from the reference image. Generate a new camera angle/pose: ${poseShotText(pose)}. Character details: ${sheet}. Setting: ${poseSettingText(pose, proj)}. Photorealistic candid photography. ${poseFinishText()}`
             });
             parts.push({
               inlineData: {
@@ -4583,7 +4751,7 @@ ${JSON.stringify(source)}`;
             });
           } else {
             parts.push({
-              text: `${sheet}, set in ${favoriteSettingOf(proj.character)}, ${pose.promptSuffix}, ${pose.hands}, photorealistic candid photography, ${SKIN_GUARD}, ${HAND_GUARD}, no text, no watermark.`
+              text: `${sheet}, set in ${poseSettingText(pose, proj)}, ${poseShotText(pose)}, photorealistic candid photography. ${poseFinishText()}`
             });
           }
           // Pose 03: kirim foto produk supaya yang dipegang sama dengan kemasan aslinya
@@ -5808,7 +5976,7 @@ ${proj.script}`;
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
       if (productSheetOf(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual}.`);
-      lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : "Natural candid lighting, no text, no subtitles, no watermark.");
+      lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : `Natural candid lighting, ${PHOTO_LOOK}, no text, no subtitles, no watermark.`);
       return lines.join(" ");
     }
 
@@ -6073,7 +6241,7 @@ ${proj.script}`;
 
     function readBackupCharacter(raw) {
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Karakter tidak valid");
-      const fields = ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "bg", "sheet"];
+      const fields = ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "bg", "sheet", "face", "build"];
       const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
       character.mode = raw.mode === "manual" ? "manual" : "gemini";
       if (POSE_STYLES.some(style => style.id === raw.poseStyle)) character.poseStyle = raw.poseStyle;
