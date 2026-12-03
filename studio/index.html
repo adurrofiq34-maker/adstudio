@@ -820,6 +820,19 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="char-pose-style" class="block text-sm font-semibold text-ink mb-1.5">Gaya pose</label>
+              <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+              <p id="char-pose-style-desc" class="text-xs text-inkMuted mt-1.5"></p>
+            </div>
+            <div>
+              <label for="char-voice" class="block text-sm font-semibold text-ink mb-1.5">Karakter suara</label>
+              <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+              <p id="char-voice-desc" class="text-xs text-inkMuted mt-1.5"></p>
+            </div>
+          </div>
+
           <div>
             <label for="char-ethnicity" class="block text-sm font-semibold text-ink mb-1.5">Etnis atau penampilan lokal</label>
             <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
@@ -1015,6 +1028,13 @@
             <p class="text-inkMuted text-sm mt-2">
               Ditulis dengan bahasa lisan kreator Indonesia yang natural, bukan bahasa brosur.
             </p>
+          </div>
+
+          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+            <label for="script-angle" class="block text-base font-bold">Sudut cerita</label>
+            <select id="script-angle" onchange="setScriptAngle(this.value)"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+            <p id="script-angle-desc" class="text-xs text-inkMuted" aria-live="polite"></p>
           </div>
 
           <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5">
@@ -1961,6 +1981,70 @@
       }
     ];
 
+    // P9: setiap format punya suara bawaan dan arahan naskah sendiri, supaya naskah
+    // ulasan, drama, demo, dan podcast tidak lagi berbentuk sama. scriptHint yang sudah
+    // tertulis di FORMAT_MODES tidak ditimpa.
+    const FORMAT_EXTRAS = {
+      "ugc-review": { voice: "santai", scriptHint: "Seperti review jujur kreator: buka dengan kesan pertama yang spesifik, sebut satu kelebihan konkret dan untuk siapa produk ini paling cocok, tutup dengan rekomendasi untuk tipe orang tertentu." },
+      "unboxing-pov": { voice: "ceria", scriptHint: "Ikuti urutan membuka paket: rasa penasaran sebelum dibuka, detail pertama yang terlihat atau terasa, lalu momen pertama mencoba. Pakai kata indrawi (tekstur, aroma, bunyi) yang sesuai data produk." },
+      "commercial-ad": { voice: "tegas", scriptHint: "Kalimat ringkas dan berirama seperti iklan, dengan satu tagline pendek yang mudah diingat lalu diulang di akhir. Tetap bahasa lisan, bukan bahasa brosur." },
+      "storytelling": { voice: "dramatis", scriptHint: "Tokoh, masalah, titik balik, solusi. Mulai langsung di tengah situasi, bukan dari perkenalan diri." },
+      "testimoni": { voice: "hangat", scriptHint: "Cerita pengalaman orang pertama dengan detail kecil yang terasa nyata (kapan, di mana, apa yang berubah). Jangan mengarang angka atau hasil yang tidak ada di data produk." },
+      "daily-vlog": { voice: "santai", scriptHint: "Narasi momen sehari-hari yang mengalir, produk muncul di sela kegiatan, dengan satu momen kecil yang lucu atau relatable." },
+      "short-drama": { voice: "dramatis", scriptHint: "Tulis sebagai ucapan karakter di dalam adegan: konflik kecil yang jelas di paragraf pertama, ketegangan naik, produk menyelesaikan, ditutup punchline atau reaksi lega. Boleh ada kalimat yang diucapkan ke orang lain di luar layar." },
+      "light-comedy": { voice: "kocak", scriptHint: "Bangun situasi lucu yang relatable dengan setup lalu punchline. Lucunya dari kebiasaan sehari-hari, bukan merendahkan orang. Punchline terakhir mengarah ke produk." },
+      "pov-hand": { voice: "santai", scriptHint: "Narasi suara latar karena yang terlihat hanya tangan, jadi setiap kalimat menggambarkan apa yang sedang dilakukan tangan (membuka, menuang, menekan, mengoles)." },
+      "mirror-selfie": { voice: "ceria", scriptHint: "Gaya cek outfit: santai dan cepat, sebut detail yang terlihat di cermin (warna, potongan, bahan) dan kapan cocok dipakai." },
+      "asmr-product": { voice: "lembut", scriptHint: "Kalimat sangat pendek dan pelan dengan banyak jeda, fokus pada tekstur, bunyi, dan detail kecil. Hindari kalimat jualan yang keras, ajakan di akhir dibisikkan." },
+      "podcast": { voice: "santai", scriptHint: "Seperti menjawab pertanyaan host: buka dengan mengulang pertanyaan atau opini, jawab jujur dengan alasan, sesekali pakai 'jujur ya' atau 'menurutku'. Produk muncul sebagai contoh, bukan iklan." },
+      "talking-head": { voice: "tegas", scriptHint: "Edukasi singkat: satu hal yang sering salah dipahami, jelaskan dengan analogi sehari-hari, lalu kaitkan dengan produk sebagai cara praktis." },
+      "try-on": { voice: "ceria", scriptHint: "Ikuti momen mencoba: sebelum dipakai, reaksi spontan saat dipakai, lalu hasilnya dari beberapa sisi. Sebut detail yang bisa dilihat penonton." },
+      "product-demo": { voice: "tegas", scriptHint: "Langkah bernomor yang jelas (langkah satu, dua, tiga), setiap paragraf satu langkah, diakhiri hasil yang terlihat." },
+      "place-review": { voice: "ceria", scriptHint: "Ajak penonton jalan bareng: mulai dari kesan pertama saat masuk, sebut 2 sampai 3 spot atau detail terbaik, kisaran harga bila ada di data, lalu siapa yang cocok datang." },
+      "studio-commercial": { voice: "berat", scriptHint: "Kalimat pendek dan elegan, satu keunggulan produk per paragraf, ditutup nama produk dan tagline." },
+      "reply-comment": { voice: "santai", scriptHint: "Paragraf pertama membacakan komentar atau pertanyaan penonton (karang pertanyaan wajar dari target pembeli, tanpa nama akun), lalu jawab langsung dan jujur." },
+      "ai-viral": { voice: "ceria" },
+      "story-viral": { voice: "dramatis" },
+      "day-in-life": { voice: "santai" },
+      "premium-tvc": { voice: "hangat" },
+      "animasi": { voice: "ceria" },
+      "vlog-candid": { voice: "santai" }
+    };
+    FORMAT_MODES.forEach(mode => Object.assign(mode, { ...FORMAT_EXTRAS[mode.id], ...mode }));
+
+    // Sudut cerita naskah (P9). "acak" memilih sudut berbeda dari naskah sebelumnya,
+    // jadi Tulis ulang benar-benar menghasilkan bentuk naskah lain.
+    const SCRIPT_ANGLES = [
+      { id: "acak", label: "Pilihkan acak (beda tiap tulis)", desc: "Setiap kali menulis, AI memakai sudut cerita lain dari daftar ini." },
+      { id: "masalah", label: "Masalah dulu", desc: "Buka dengan momen masalah yang spesifik, perjelas akibatnya, lalu produk jadi jalan keluar.", rule: "Kalimat pertama menyebut momen masalah yang sangat spesifik dan bisa dibayangkan (bukan umum). Paragraf berikutnya memperjelas akibat kecilnya sehari-hari, baru produk masuk sebagai jalan keluar." },
+      { id: "pertanyaan", label: "Pertanyaan menohok", desc: "Kalimat pertama pertanyaan yang bikin penonton menjawab: iya, aku banget.", rule: "Kalimat pertama berupa pertanyaan yang langsung menyentil kebiasaan target pembeli sampai mereka menjawab 'iya, aku banget'. Jawab pertanyaan itu pelan-pelan lewat isi naskah." },
+      { id: "mitos", label: "Mitos lawan fakta", desc: "Luruskan anggapan umum yang keliru, lalu tunjukkan faktanya.", rule: "Buka dengan anggapan umum yang keliru seputar masalah ini (misalnya 'Banyak yang kira...'), lalu luruskan dengan penjelasan masuk akal dan data produk. Jangan mengarang fakta ilmiah atau angka." },
+      { id: "kesalahan", label: "Kesalahan yang sering terjadi", desc: "Sebut kesalahan umum target pembeli, lalu cara yang lebih baik.", rule: "Buka dengan pola 'Kalau kamu masih ..., pantesan ...' atau sejenisnya, sebut 1 sampai 2 kesalahan umum, lalu tunjukkan cara yang lebih baik dengan produk." },
+      { id: "hasil", label: "Hasil dulu", desc: "Tunjukkan hasil akhirnya di detik pertama, lalu mundur ke caranya.", rule: "Kalimat pertama langsung menggambarkan hasil akhir atau momen enaknya, lalu mundur menjelaskan bagaimana bisa sampai ke sana. Hasil harus sesuai data produk." },
+      { id: "daftar", label: "Daftar bernomor", desc: "Janjikan sejumlah alasan atau tips, satu nomor per adegan.", rule: "Janjikan sejumlah alasan atau tips di kalimat pertama (misalnya 'tiga alasan'), lalu setiap paragraf isi membawa satu nomor. Jumlah poin harus pas dengan jumlah paragraf isi." },
+      { id: "curhat", label: "Curhat relatable", desc: "Cerita jujur orang pertama dengan emosi naik turun.", rule: "Tulis seperti curhat jujur orang pertama (misalnya 'Jujur aku capek...'), emosinya naik turun, ada satu kalimat yang bikin penonton merasa 'ini aku banget'." },
+      { id: "pov", label: "POV situasi", desc: "Mulai dengan POV: situasi sehari-hari yang sangat dikenali penonton.", rule: "Kalimat pertama diawali 'POV:' lalu situasi sehari-hari yang sangat dikenali target pembeli, dialog berikutnya hidup di dalam situasi itu, produk muncul sebagai belokan." },
+      { id: "perbandingan", label: "Cara lama lawan cara baru", desc: "Kontras cara lama yang ribet dengan cara baru memakai produk.", rule: "Bandingkan cara lama yang ribet dengan cara baru memakai produk sampai kedua sisi terasa kontras. Jangan menjelekkan atau menyebut merek pesaing." },
+      { id: "rahasia", label: "Bocoran orang dalam", desc: "Nada akrab setengah berbisik, seperti membocorkan tips yang jarang dibahas.", rule: "Buka seperti membocorkan tips yang jarang dibahas (misalnya 'Ini jarang dibilang orang...'), nada akrab setengah berbisik, tipsnya harus benar dan terkait produk." },
+      { id: "plot", label: "Plot twist", desc: "Awalnya seperti membahas hal lain, lalu berbelok ke produk.", rule: "Paragraf pertama terdengar seperti membahas hal lain (keluhan atau cerita lucu), lalu di tengah ada belokan mengejutkan yang ternyata mengarah ke produk. Belokannya harus masuk akal, bukan menipu." },
+      { id: "opini", label: "Opini berani", desc: "Pendapat jujur yang berani, diikuti alasan yang masuk akal.", rule: "Buka dengan pendapat yang berani tapi jujur dan bisa dipertanggungjawabkan (misalnya 'Menurutku ... itu nggak perlu'), beri alasannya, lalu produk sebagai pilihan yang lebih masuk akal. Jangan menyerang orang atau merek." },
+      { id: "hitung", label: "Hitung-hitungan harga", desc: "Bandingkan harga produk dengan pengeluaran harian yang wajar.", needsPrice: true, rule: "Pakai harga dari data produk dan bandingkan dengan pengeluaran sehari-hari yang wajar (per hari atau per pemakaian) dengan hitungan sederhana yang benar. Jangan memakai angka yang tidak ada di data produk selain hitungan itu." },
+      { id: "tantangan", label: "Tantangan ke penonton", desc: "Ajak penonton mencoba hal kecil, lalu balas di komentar.", rule: "Buka dengan tantangan kecil ke penonton (misalnya 'Coba deh sekarang...' atau 'Berani nggak...'), jelaskan kenapa itu penting, produk membantu menyelesaikannya, lalu ajak penonton membalas tantangan di komentar." }
+    ];
+
+    function scriptAngleById(id) {
+      return SCRIPT_ANGLES.find(angle => angle.id === id) || SCRIPT_ANGLES[0];
+    }
+
+    // Sudut yang dipakai untuk menulis: pilihan pengguna, atau acak selain yang terakhir.
+    function pickScriptAngle(proj) {
+      const chosen = scriptAngleById(proj.scriptAngle);
+      if (chosen.id !== "acak") return chosen;
+      const hasPrice = String(proj.product?.price || "").trim() !== "";
+      const pool = SCRIPT_ANGLES.filter(angle => angle.id !== "acak" && angle.id !== proj.scriptAngleUsed && (hasPrice || !angle.needsPrice));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
     // Pola aktivitas format diulang sampai jumlah adegan terpanjang (rangkaian 8 adegan).
     function formatActivitiesFor(mode) {
       const pattern = mode?.sceneActivities || [];
@@ -2147,9 +2231,13 @@
     }
 
     // Pose 03 mengikuti produk proyek: barang dipegang dengan label menghadap kamera,
-    // atau HP yang menampilkan aplikasinya. Pose lain tidak berubah.
+    // atau HP yang menampilkan aplikasinya. Gaya pose (POSE_STYLES) mengganti isi
+    // keempat slot; gaya "natural" memakai pose bawaan.
     function resolvePose(pose, proj) {
-      if (!pose || pose.id !== "holding" || !proj) return pose;
+      if (!pose || !proj) return pose;
+      const style = poseStyleOf(proj);
+      if (style.id !== "natural") return styledPose(pose, proj, style);
+      if (pose.id !== "holding") return pose;
       if (isMentionOnly(proj)) {
         return {
           ...pose,
@@ -2172,6 +2260,16 @@
         promptSuffix: `medium shot holding ${heldProductPhrase(proj)} naturally near chest level, showing it to the viewer with the front label facing the camera`,
         hands: "right hand holding the product at chest height, left hand relaxed at the side"
       };
+    }
+
+    function styledPose(pose, proj, style) {
+      if (pose.id !== "holding") return style[pose.id] ? { ...pose, ...style[pose.id] } : pose;
+      if (isMentionOnly(proj)) return { ...pose, use: "Gerak tangan saat menjelaskan, bahan di Flow", ...style.explain };
+      if (isAppProduct(proj)) {
+        const name = String(proj.product?.name || "").trim();
+        return { ...pose, ...style.hold(`a ${phoneColorOf(proj.product).en} smartphone with the screen facing the camera showing the ${name ? `"${name}" ` : ""}app`, "the phone") };
+      }
+      return { ...pose, ...style.hold(`${heldProductPhrase(proj)} with the front label facing the camera`, "the product") };
     }
 
     function backgroundLockClause(proj, index) {
@@ -2389,6 +2487,147 @@
       { id: "smiling", use: "Ekspresi ramah untuk adegan ajakan, bahan di Flow", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame" }
     ];
 
+    // Gaya pose (P9): mengganti isi keempat slot pose tanpa mengubah id slotnya, jadi
+    // foto lama, backup, dan perpustakaan tetap terbaca. "natural" = pose bawaan di atas
+    // (proyek lama tanpa poseStyle memakainya). Slot holding diisi lewat hold(item, noun)
+    // supaya tetap mengikuti jenis produk; explain dipakai untuk produk "Cukup disebut".
+    const POSE_STYLES = [
+      {
+        id: "natural",
+        label: "Natural menghadap kamera",
+        desc: "Pose aman ala kreator: wajah, setengah badan, memegang produk, dan senyum ke kamera.",
+        direction: ""
+      },
+      {
+        id: "campuran",
+        label: "Campuran variatif",
+        desc: "Sudut tiga perempat, berjalan ke kamera, menyodorkan produk ke lensa, dan tawa candid.",
+        direction: "mix the angles across scenes (three-quarter close-up, walking toward the camera, leaning in, candid laugh), never the same static front-facing pose twice in a row",
+        closeup: { label: "01. Close-up tiga perempat", promptSuffix: "close-up portrait from a three-quarter angle, head slightly tilted, looking into the lens with a warm lively smile, shallow depth of field", hands: "both hands relaxed below the frame" },
+        medium: { label: "02. Berjalan ke kamera", promptSuffix: "medium shot walking toward the camera mid-stride, mid-sentence with an animated expression, natural movement in the hair and clothing", hands: "right hand gesturing openly toward the camera, left hand swinging naturally" },
+        hold: (item, noun) => ({ label: "03. Menyodorkan produk", promptSuffix: `medium close-up leaning slightly toward the camera and holding ${item} out toward the lens, excited expression`, hands: `right hand extending ${noun} toward the camera, left hand open beside it` }),
+        explain: { label: "03. Menjelaskan sambil condong", promptSuffix: "medium shot leaning toward the camera and explaining with expressive open-hand gestures, counting a point on the fingers, nothing held in the hands", hands: "both hands empty, right hand counting on the fingers at chest height, left hand open beside it" },
+        smiling: { label: "04. Tertawa candid", promptSuffix: "candid waist-up shot laughing naturally while glancing slightly off-camera, relaxed shoulders, soft natural daylight", hands: "left hand lightly touching the collarbone, right hand relaxed at the side" }
+      },
+      {
+        id: "dinamis",
+        label: "Aktif dan bergerak",
+        desc: "Menoleh dari balik bahu, berjalan dari sudut rendah, mengangkat produk, dan berputar setengah badan.",
+        direction: "the character keeps moving in every scene (walking into frame, turning toward the lens, raising the product), varied angles such as low angle, over-the-shoulder, and tracking shots",
+        closeup: { label: "01. Menoleh dari bahu", promptSuffix: "close-up over-the-shoulder shot, the character turns back toward the camera with a bright grin, hair moving naturally", hands: "both hands out of frame" },
+        medium: { label: "02. Berjalan sudut rendah", promptSuffix: "full-body shot from a low angle walking confidently toward the camera, natural stride, slight motion in the clothing", hands: "both arms swinging naturally while walking" },
+        hold: (item, noun) => ({ label: "03. Mengangkat produk", promptSuffix: `medium shot mid-movement, turning toward the camera and raising ${item} up beside the face, energetic expression`, hands: `right hand raising ${noun} beside the face, left hand open in an excited gesture` }),
+        explain: { label: "03. Menjelaskan sambil jalan", promptSuffix: "medium tracking shot walking beside the camera while explaining with lively hand gestures, nothing held in the hands", hands: "both hands empty, right hand gesturing at chest height, left hand swinging naturally" },
+        smiling: { label: "04. Berputar senang", promptSuffix: "knee-up shot doing a small happy half-turn toward the camera, big genuine smile, captured mid-motion", hands: "arms slightly open in a relaxed celebratory gesture" }
+      },
+      {
+        id: "ekspresif",
+        label: "Ekspresif dan reaksi",
+        desc: "Kaget menutup mulut, menunjuk penonton, ekspresi wow sambil memegang produk, dan tertawa lepas.",
+        direction: "big readable facial reactions in every scene (surprise, pointing at the viewer, amazement, laughing), expressions change clearly from scene to scene",
+        closeup: { label: "01. Reaksi kaget", promptSuffix: "close-up of a surprised reaction, eyebrows raised, mouth open in amazement, looking straight into the lens", hands: "right hand covering the mouth in surprise, left hand below the frame" },
+        medium: { label: "02. Menunjuk penonton", promptSuffix: "medium shot leaning toward the camera and pointing at the viewer mid-sentence, eyebrows raised, persuasive expression", hands: "right index finger pointing at the camera, left hand resting on the hip" },
+        hold: (item, noun) => ({ label: "03. Wow sambil pegang produk", promptSuffix: `medium close-up holding ${item} beside the cheek with an amazed wow expression`, hands: `right hand holding ${noun} beside the cheek, left hand open on the chest` }),
+        explain: { label: "03. Menghitung poin", promptSuffix: "medium close-up counting points on the fingers with an animated, persuasive expression, nothing held in the hands", hands: "both hands empty, right hand counting on the fingers, left hand open beside it" },
+        smiling: { label: "04. Tertawa lepas", promptSuffix: "waist-up candid shot laughing out loud, head tilted back slightly, eyes crinkled", hands: "left hand on the chest while laughing, right hand relaxed" }
+      },
+      {
+        id: "lifestyle",
+        label: "Lifestyle candid",
+        desc: "Profil samping dekat jendela, duduk santai, memakai produk di tengah rutinitas, dan menoleh ke belakang.",
+        direction: "unposed lifestyle moments, the character often looks away from the camera or at the product, side profiles, sitting on a sofa or floor, glancing back over the shoulder",
+        closeup: { label: "01. Profil samping", promptSuffix: "close-up side profile looking out of a window, soft rim light, calm thoughtful expression, not looking at the camera", hands: "both hands below the frame" },
+        medium: { label: "02. Duduk santai", promptSuffix: "medium-wide shot sitting cross-legged on a sofa, relaxed and looking off to the side, lived-in candid moment", hands: "both hands resting loosely on the knees" },
+        hold: (item, noun) => ({ label: "03. Memakai di rutinitas", promptSuffix: `medium shot holding ${item} casually in the middle of a daily routine, glancing down at it with a relaxed smile, captured as if unposed`, hands: `right hand holding ${noun} loosely at chest height, left hand doing a small everyday action` }),
+        explain: { label: "03. Ngobrol santai", promptSuffix: "medium shot sitting relaxed and talking with gentle hand gestures, glancing at the camera now and then, nothing held in the hands", hands: "both hands empty, moving gently at lap height" },
+        smiling: { label: "04. Menoleh ke belakang", promptSuffix: "waist-up shot walking away then glancing back over the shoulder at the camera with a soft half smile", hands: "left hand holding a bag strap, right hand relaxed" }
+      },
+      {
+        id: "profesional",
+        label: "Profesional meyakinkan",
+        desc: "Sudut sedikit rendah, berdiri melipat tangan, menyajikan produk di telapak tangan, dan mengangguk yakin.",
+        direction: "composed, confident body language, slightly low camera angles, clean framing, presenting gestures like an expert",
+        closeup: { label: "01. Tatapan yakin", promptSuffix: "close-up from a slightly low angle, confident composed expression, subtle smile, direct eye contact, crisp soft key light", hands: "both hands below the frame" },
+        medium: { label: "02. Melipat tangan", promptSuffix: "waist-up three-quarter shot standing with arms loosely crossed, confident posture, slight nod", hands: "arms loosely crossed at the chest" },
+        hold: (item, noun) => ({ label: "03. Menyajikan produk", promptSuffix: `medium shot presenting ${item} on an open palm toward the camera like an expert explaining it`, hands: `right hand presenting ${noun} on an open palm at chest height, left hand gesturing toward it` }),
+        explain: { label: "03. Menjelaskan tenang", promptSuffix: "medium shot standing and explaining with a measured open-palm gesture, nothing held in the hands", hands: "both hands empty, right hand in an open-palm gesture at chest height, left hand at the side" },
+        smiling: { label: "04. Mengangguk yakin", promptSuffix: "waist-up shot nodding approvingly with a reassuring smile, standing upright, clean composition", hands: "right hand giving a small open-palm gesture, left hand at the side" }
+      }
+    ];
+
+    function poseStyleOf(proj) {
+      return POSE_STYLES.find(style => style.id === proj?.character?.poseStyle) || POSE_STYLES[0];
+    }
+
+    // Karakter suara (P9). Tanpa arahan suara, Flow cenderung memakai nada datar dan
+    // pelan. "format" mengikuti suara bawaan format video.
+    const VOICE_PROFILES = [
+      { id: "format", label: "Ikuti format video", desc: "Suara menyesuaikan format yang dipilih di Langkah 3." },
+      { id: "ceria", label: "Ceria dan bersemangat", desc: "Cerah, cepat, nada naik. Cocok untuk unboxing, try-on, dan hook viral.", en: "a bright, upbeat, energetic voice with lively rising intonation" },
+      { id: "santai", label: "Santai gaul", desc: "Seperti ngobrol dengan teman, ekspresif, sesekali bercanda.", en: "a relaxed, playful, casual everyday voice, chatty and expressive with natural ups and downs" },
+      { id: "kocak", label: "Kocak heboh", desc: "Reaksi dilebihkan dan timing cepat. Cocok untuk komedi.", en: "a loud, animated, comedic voice with exaggerated reactions and quick comic timing" },
+      { id: "dramatis", label: "Dramatis pencerita", desc: "Naik turun dari bisik tegang sampai puncak emosi. Cocok untuk cerita dan drama.", en: "an expressive storyteller voice with a wide dynamic range, from hushed suspense to emotional peaks, with deliberate dramatic pauses" },
+      { id: "tegas", label: "Tegas dan meyakinkan", desc: "Jelas, mantap, penekanan di kata kunci. Cocok untuk edukasi dan demo.", en: "a clear, confident, authoritative voice with firm emphasis on key words" },
+      { id: "hangat", label: "Hangat dan tenang", desc: "Lembut dan menenangkan. Cocok untuk testimoni dan iklan premium.", en: "a warm, calm, reassuring voice with a soft steady pace" },
+      { id: "berat", label: "Berat dan berwibawa", desc: "Suara dalam dan matang, tidak terburu-buru.", en: "a deep, mature, resonant voice, unhurried and trustworthy" },
+      { id: "lembut", label: "Lembut berbisik", desc: "Dekat ke mikrofon, setengah berbisik. Cocok untuk ASMR.", en: "a soft, breathy, close-to-microphone half-whisper voice" }
+    ];
+    const DEFAULT_VOICE_EN = "a natural, expressive conversational voice with varied intonation";
+
+    function voiceProfileOf(proj) {
+      const chosen = VOICE_PROFILES.find(voice => voice.id === proj?.character?.voice);
+      if (chosen && chosen.id !== "format") return chosen;
+      return VOICE_PROFILES.find(voice => voice.id === formatOf(proj).voice) || null;
+    }
+
+    function voiceEnglish(proj) {
+      return voiceProfileOf(proj)?.en || DEFAULT_VOICE_EN;
+    }
+
+    // Nada bicara per adegan: arc emosi supaya dialog tidak datar dari awal sampai akhir.
+    const SCENE_TONES = [
+      { id: "ikut", label: "Ikuti karakter suara", en: "" },
+      { id: "antusias", label: "Antusias", en: "speaking with excited energy, rising intonation and a slightly faster pace" },
+      { id: "kaget", label: "Kaget atau heboh", en: "with a surprised, animated reaction, the voice jumps up on the first words" },
+      { id: "penasaran", label: "Bikin penasaran", en: "in a curious, teasing tone that builds suspense, a short pause right before the key word" },
+      { id: "dramatis", label: "Dramatis", en: "with dramatic delivery, starting slower and lower, a deliberate pause, then strong emphasis on the key line" },
+      { id: "curhat", label: "Curhat", en: "in a soft, slightly frustrated confiding tone, as if venting to a close friend, with one small sigh" },
+      { id: "berbisik", label: "Berbisik rahasia", en: "leaning in and lowering the voice to an intimate half-whisper, as if sharing a secret" },
+      { id: "tegas", label: "Tegas meyakinkan", en: "in a firm, confident tone with clear emphasis on key words" },
+      { id: "lucu", label: "Lucu menggoda", en: "in a playful, teasing tone with a small laugh and light comic timing" },
+      { id: "hangat", label: "Hangat menenangkan", en: "in a warm, reassuring tone with a gentle smile in the voice" },
+      { id: "ajakan", label: "Ajakan semangat", en: "with upbeat, friendly call-to-action energy, nodding toward the viewer" }
+    ];
+
+    function sceneToneOf(scene) {
+      return SCENE_TONES.find(tone => tone.id === scene?.toneId) || SCENE_TONES[0];
+    }
+
+    // Arc nada cadangan (tanpa API Key atau storyboard lama): pembuka bertenaga,
+    // tengah bergantian, penutup ajakan.
+    const TONE_ARCS = {
+      dramatis: ["dramatis", "curhat", "penasaran", "dramatis", "antusias", "hangat", "tegas", "ajakan"],
+      lembut: ["berbisik", "hangat", "berbisik", "hangat", "berbisik", "hangat", "berbisik", "hangat"],
+      kocak: ["kaget", "lucu", "antusias", "lucu", "kaget", "lucu", "antusias", "ajakan"],
+      tegas: ["penasaran", "tegas", "antusias", "tegas", "penasaran", "tegas", "antusias", "ajakan"],
+      hangat: ["curhat", "hangat", "tegas", "hangat", "curhat", "hangat", "tegas", "ajakan"],
+      berat: ["penasaran", "tegas", "hangat", "tegas", "penasaran", "hangat", "tegas", "ajakan"],
+      lain: ["kaget", "antusias", "penasaran", "tegas", "curhat", "antusias", "lucu", "ajakan"]
+    };
+
+    function defaultToneId(proj, count, idx) {
+      const arc = TONE_ARCS[voiceProfileOf(proj)?.id] || TONE_ARCS.lain;
+      if (idx === count - 1) return arc === TONE_ARCS.lembut ? "berbisik" : "ajakan";
+      return arc[idx % arc.length];
+    }
+
+    // Kalimat suara untuk prompt Flow dan Prompt Formula.
+    function voiceDirection(proj, scene, index) {
+      const count = (proj?.storyboard || []).length || 1;
+      const tone = scene?.toneId ? sceneToneOf(scene) : SCENE_TONES.find(t => t.id === defaultToneId(proj, count, index));
+      return [voiceEnglish(proj), tone?.en].filter(Boolean).join(", ");
+    }
+
     let projects = [];
     let activeProjectId = null;
     let characterLibrary = [];
@@ -2467,6 +2706,8 @@
           outfit: "Sweater rajut tipis warna krem kasual",
           bg: scriptaSetting,
           sheet: defaultSheet,
+          poseStyle: "campuran",
+          voice: "format",
           images: [] // Array berisi { id, label, dataUrl }
         },
         formatId: "ugc-review",
@@ -2481,7 +2722,8 @@
             activityText: activity(0),
             dialogue: "Jujur ya, dulu aku bisa bengong dua jam depan layar cuma mikirin besok mau posting apa.",
             onScreenText: "2 jam bengong mikirin ide konten?",
-            cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur."
+            cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur.",
+            toneId: "curhat"
           },
           {
             sceneNumber: 2,
@@ -2490,7 +2732,8 @@
             activityText: activity(1),
             dialogue: "Semenjak pakai Scripta, cukup isi Blueprint pribadi sekali, naskah video dan carousel langsung jadi sesuai gaya bahasaku.",
             onScreenText: "Isi Blueprint sekali -> Naskah langsung jadi",
-            cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri."
+            cameraNotes: "Medium shot sejajar mata, gerakan kamera handheld halus seperti merekam sendiri.",
+            toneId: "antusias"
           },
           {
             sceneNumber: 3,
@@ -2499,7 +2742,8 @@
             activityText: activity(2),
             dialogue: "Harganya cuma tiga puluh sembilan ribu per bulan, jauh lebih hemat daripada habis waktu mikir sendirian.",
             onScreenText: "Cuma Rp 39.000/bulan, anti buntu ide",
-            cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman."
+            cameraNotes: "Medium close-up, fokus tajam pada wajah, intonasi akrab seperti mengobrol dengan teman.",
+            toneId: "tegas"
           },
           {
             sceneNumber: 4,
@@ -2508,7 +2752,8 @@
             activityText: activity(3),
             dialogue: "Kalau kamu sering buntu ide konten, komen SCRIPTA di bawah atau cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
-            cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip."
+            cameraNotes: "Close-up hangat dengan senyum tulus, pencahayaan terang dan bersih di akhir klip.",
+            toneId: "ajakan"
           }
         ]
       };
@@ -3364,6 +3609,7 @@
       document.getElementById("char-outfit").value = proj.character.outfit || "";
       document.getElementById("char-bg").value = proj.character.bg || "";
       document.getElementById("character-sheet-text").value = proj.character.sheet || "";
+      renderPoseVoiceOptions();
       renderCharacterLanguageNote();
       const mode = proj.character.mode || "gemini";
       document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
@@ -3968,6 +4214,45 @@ ${JSON.stringify(source)}`;
       ).join("");
     }
 
+    // Gaya pose dan karakter suara (P9).
+    function renderPoseVoiceOptions() {
+      const proj = getActiveProject();
+      const poseSelect = document.getElementById("char-pose-style");
+      const voiceSelect = document.getElementById("char-voice");
+      if (!proj || !poseSelect || !voiceSelect) return;
+      if (!poseSelect.options.length) poseSelect.innerHTML = POSE_STYLES.map(style => `<option value="${style.id}">${escapeHtml(style.label)}</option>`).join("");
+      if (!voiceSelect.options.length) voiceSelect.innerHTML = VOICE_PROFILES.map(voice => `<option value="${voice.id}">${escapeHtml(voice.label)}</option>`).join("");
+      const style = poseStyleOf(proj);
+      poseSelect.value = style.id;
+      document.getElementById("char-pose-style-desc").textContent = style.desc;
+      const chosenVoice = VOICE_PROFILES.find(voice => voice.id === proj.character.voice) || VOICE_PROFILES[0];
+      voiceSelect.value = chosenVoice.id;
+      const effective = voiceProfileOf(proj);
+      document.getElementById("char-voice-desc").textContent = chosenVoice.id === "format"
+        ? `Format ${formatOf(proj).title} memakai suara ${effective ? effective.label.toLowerCase() : "natural yang ekspresif"}. Nada tiap adegan diatur lagi di Storyboard.`
+        : `${chosenVoice.desc} Nada tiap adegan diatur lagi di Storyboard.`;
+    }
+
+    function setPoseStyle(value) {
+      const proj = getActiveProject();
+      proj.character.poseStyle = (POSE_STYLES.find(style => style.id === value) || POSE_STYLES[0]).id;
+      saveToStorage();
+      renderPoseVoiceOptions();
+      renderCharacterPoses();
+      renderManualPrompts();
+      const hasPoses = (proj.character.images || []).some(img => img.dataUrl);
+      showToast(hasPoses
+        ? `Gaya pose diganti ke ${poseStyleOf(proj).label}. Foto lama masih terpasang, klik Buat Karakter lagi atau unggah foto baru supaya posenya ikut berubah.`
+        : `Gaya pose diganti ke ${poseStyleOf(proj).label}. Prompt keempat pose ikut diperbarui.`);
+    }
+
+    function setCharacterVoice(value) {
+      const proj = getActiveProject();
+      proj.character.voice = (VOICE_PROFILES.find(voice => voice.id === value) || VOICE_PROFILES[0]).id;
+      saveToStorage();
+      renderPoseVoiceOptions();
+    }
+
     function applyCharacterPreset(presetId) {
       const preset = CHARACTER_PRESETS.find(item => item.id === presetId);
       if (!preset) return;
@@ -4011,7 +4296,7 @@ ${JSON.stringify(source)}`;
       const prompts = buildManualPosePrompts();
       const proj = getActiveProject();
       const attachProduct = hasProductPhoto(proj) && !isAppProduct(proj);
-      list.innerHTML = POSE_DEFINITIONS.map((pose, i) => `
+      list.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, i) => `
         <div class="rounded-xl border border-borderWarm bg-paper p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold">${escapeHtml(pose.label)}</span>
@@ -4261,7 +4546,7 @@ ${JSON.stringify(source)}`;
 
       // Tampilkan placeholder loading di grid
       const grid = document.getElementById("character-poses-grid");
-      grid.innerHTML = POSE_DEFINITIONS.map((pose) => `
+      grid.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose) => `
         <div class="border border-borderWarm rounded-xl bg-paper overflow-hidden flex flex-col">
           <div class="aspect-[3/4] bg-paperMuted flex flex-col items-center justify-center p-4 text-center">
             <div class="w-7 h-7 border-2 border-ink border-t-transparent rounded-full animate-spin mb-2"></div>
@@ -4527,7 +4812,9 @@ ${JSON.stringify(source)}`;
       { id: "s-tangan", group: "realisme", label: "Tangan normal", text: HAND_GUARD },
       { id: "s-kulit", group: "realisme", label: "Kulit asli, bukan plastik", text: SKIN_GUARD },
       { id: "s-hp", group: "realisme", label: "Layar HP ke kamera", text: PHONE_SCREEN_GUARD },
-      { id: "s-tempo", group: "realisme", label: "Dialog selesai dalam klip", text: "speaks at a calm natural pace and finishes the full sentence before the clip ends, no repeated lines" },
+      { id: "s-tempo", group: "realisme", label: "Dialog selesai dalam klip", text: "speaks at a natural, clear pace and finishes the full sentence before the clip ends, no repeated lines" },
+      { id: "s-semangat", group: "dialog", label: "Suara naik antusias", text: "voice rises with excitement on the key words, bright energetic delivery with expressive eyebrows" },
+      { id: "s-jeda", group: "dialog", label: "Jeda dramatis", text: "pauses for one beat before the key line, then delivers it slower and with strong emphasis" },
       { id: "s-teman", group: "dialog", label: "Ngobrol seperti ke teman", text: "speaks directly to the camera like talking to a close friend, natural pauses and small smiles" },
       { id: "s-tanya", group: "dialog", label: "Bertanya ke penonton", text: "raises the eyebrows and asks the viewer a question, then pauses briefly for effect" },
       { id: "s-rahasia", group: "dialog", label: "Bisik tips rahasia", text: "leans slightly toward the camera and lowers the voice as if sharing a secret tip" },
@@ -4745,6 +5032,7 @@ ${JSON.stringify(source)}`;
       const notes = applyFormatToProject(getActiveProject(), formatId);
       saveToStorage();
       renderFormats();
+      renderPoseVoiceOptions();
       if (notes.length) showToast(notes.join(" "));
     }
 
@@ -4940,6 +5228,30 @@ ${JSON.stringify(source)}`;
       const editor = document.getElementById("script-editor");
       editor.value = proj.script || "";
       updateWordCounter(editor.value);
+      renderScriptAngle();
+    }
+
+    function renderScriptAngle() {
+      const proj = getActiveProject();
+      const select = document.getElementById("script-angle");
+      const desc = document.getElementById("script-angle-desc");
+      if (!select || !desc || !proj) return;
+      if (!select.options.length) {
+        select.innerHTML = SCRIPT_ANGLES.map(angle => `<option value="${angle.id}">${escapeHtml(angle.label)}</option>`).join("");
+      }
+      const chosen = scriptAngleById(proj.scriptAngle);
+      select.value = chosen.id;
+      const used = proj.scriptAngleUsed && proj.script ? SCRIPT_ANGLES.find(angle => angle.id === proj.scriptAngleUsed) : null;
+      desc.textContent = chosen.id === "acak"
+        ? `${chosen.desc}${used ? ` Naskah saat ini memakai sudut ${used.label}, jadi Tulis ulang akan memilih sudut lain.` : ""}`
+        : chosen.desc;
+    }
+
+    function setScriptAngle(value) {
+      const proj = getActiveProject();
+      proj.scriptAngle = scriptAngleById(value).id;
+      saveToStorage();
+      renderScriptAngle();
     }
 
     function handleScriptEdit(val) {
@@ -4995,41 +5307,47 @@ ${JSON.stringify(source)}`;
     }
 
     // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 4 dan multi-format P6-4).
-    function scriptPromptsFor(proj, isRewrite = false) {
+    function scriptPromptsFor(proj, isRewrite = false, angle = pickScriptAngle(proj)) {
       const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const isShort = duration.sec === 15;
       const isLong = duration.scenes === 8;
-      const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia.
-Tulis naskah berdurasi ${duration.label} (sekitar ${duration.words} kata) dalam Bahasa Indonesia lisan yang santai, natural, dan jujur seperti kreator bercerita kepada teman.
+      const c = proj.character || {};
+      const voice = voiceProfileOf(proj);
+      const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia yang terkenal karena naskahnya tidak pernah terasa template.
+Tulis naskah berdurasi ${duration.label} (sekitar ${duration.words} kata) dalam Bahasa Indonesia lisan yang hidup, natural, dan jujur.
 Aturan ketat:
-1. Struktur wajib:
-   - Hook kuat di ${isShort ? "3" : isLong ? "8" : "5"} detik pertama (kalimat pembuka yang relevan dengan masalah penonton).
-   - ${isShort ? "1 poin isi" : isLong ? "Cerita yang mengalir dengan 3 sampai 4 poin isi" : "2 sampai 3 poin isi"} yang konkret tentang manfaat produk.${isLong ? `
+1. Sudut cerita wajib: ${angle.label}. ${angle.rule}
+2. Gaya format ${formatObj.title}: ${formatObj.scriptHint || formatObj.desc}. Bila gaya format dan sudut cerita bertabrakan, gaya format menentukan bentuk keseluruhan dan sudut cerita menentukan kalimat pembuka.
+3. Alur:
+   - Kalimat pertama adalah hook yang selesai dibaca dalam ${isShort ? "3" : isLong ? "8" : "5"} detik. DILARANG membuka dengan sapaan atau basa-basi seperti "Hai guys", "Halo semuanya", "Di video ini", atau "Kalian pernah nggak"${angle.id === "pertanyaan" ? " (pertanyaan harus spesifik, bukan pola itu)" : ""}.
+   - ${isShort ? "1 poin isi" : isLong ? "Cerita yang mengalir dengan 3 sampai 4 poin isi" : "2 sampai 3 poin isi"} yang konkret. Buka satu rasa penasaran di awal dan baru jawab di tengah atau akhir.${isLong ? `
    - Rangkaian 8 klip: setiap paragraf boleh momen atau kegiatan yang berbeda, tapi ceritanya tetap satu alur.` : ""}
-   - CTA ringan di akhir (ajak komentar kata kunci tertentu atau cek link di bio).
-2. JANGAN gunakan bahasa iklan kaku, klise AI, atau kata berlebihan seperti "revolusioner", "canggih", "solusi terbaik", "tak tertandingi".
-3. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
-4. JANGAN mengaku sudah membeli atau memakai produk bila tidak disebutkan, dan jangan membuat klaim hasil yang tidak ada di data produk.
-5. Tulis HANYA teks narasi/dialog yang diucapkan oleh karakter, pisahkan per paragraf pendek (${duration.scenes} paragraf untuk ${duration.scenes} scene). Tanpa judul, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].
-6. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.${formatObj.scriptHint ? `
-7. Gaya naskah format ${formatObj.title}: ${formatObj.scriptHint}` : ""}`;
+   - Emosi setiap paragraf harus berbeda dan terasa naik turun (misalnya penasaran, kesal, lega, semangat), jangan datar dari awal sampai akhir.
+   - Penutup: satu ajakan yang paling cocok dengan cerita, pilih salah satu dan jangan selalu sama: komentar kata kunci, simpan video, tag teman yang butuh, cek keranjang kuning, klik link di bio, atau kirim DM. Bila bisa, kalimat terakhir menyambung lagi ke kalimat pertama supaya video enak ditonton ulang.
+4. Bahasa: variasikan panjang kalimat (ada yang sangat pendek untuk penekanan), sisipkan satu detail indrawi atau situasi konkret, dan sesuaikan pilihan kata dengan pembicaranya. JANGAN gunakan bahasa iklan kaku, klise AI, atau kata berlebihan seperti "revolusioner", "canggih", "solusi terbaik", "tak tertandingi".
+5. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
+6. JANGAN mengaku sudah membeli atau memakai produk bila tidak disebutkan, dan jangan membuat klaim hasil, angka, atau testimoni yang tidak ada di data produk.
+7. Tulis HANYA teks narasi/dialog yang diucapkan oleh karakter, pisahkan per paragraf pendek (${duration.scenes} paragraf untuk ${duration.scenes} scene). Tanpa judul, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].
+8. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.`;
 
       const userQuery = `Buatkan naskah video ${duration.label} dengan detail berikut:
 - Format video: ${formatObj.title} (${formatObj.desc})
+- Pembicara: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}
 - Nama produk: ${proj.product.name}
 - Manfaat utama: ${proj.product.benefit}
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
 ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
-      return { systemPrompt, userQuery };
+      return { systemPrompt, userQuery, angle };
     }
 
     async function writeScriptFor(proj, isRewrite = false) {
-      const { systemPrompt, userQuery } = scriptPromptsFor(proj, isRewrite);
+      const { systemPrompt, userQuery, angle } = scriptPromptsFor(proj, isRewrite);
       const text = await requestText(systemPrompt, userQuery);
       if (!text) throw { detail: "invalid-json" };
+      proj.scriptAngleUsed = angle.id;
       return text;
     }
 
@@ -5050,7 +5368,8 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
         proj.storyboard = [];
         saveToStorage();
         updateScriptUI();
-        showToast(isRewrite ? "Variasi naskah baru selesai ditulis." : `Naskah ${duration.label} selesai ditulis.`);
+        const angleLabel = scriptAngleById(proj.scriptAngleUsed).label;
+        showToast(isRewrite ? `Variasi baru selesai ditulis dengan sudut ${angleLabel}.` : `Naskah ${duration.label} selesai ditulis dengan sudut ${angleLabel}.`);
       } catch (err) {
         console.error("Gagal menulis naskah:", err);
         showToast(apiErrorMessage(err));
@@ -5101,12 +5420,15 @@ Aturan wajib:
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).
 5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the product at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame".
-6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.`;
+6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.
+7. Field "toneId" berisi nada bicara scene itu, pilih SATU id dari daftar: ${SCENE_TONES.filter(t => t.id !== "ikut").map(t => `${t.id} (${t.label.toLowerCase()})`).join(", ")}. Sesuaikan dengan emosi dialognya dan buat arc emosi: scene pembuka bertenaga atau bikin penasaran, tengah bervariasi, scene terakhir biasanya ajakan atau hangat. Jangan pakai nada yang sama di semua scene.${voiceProfileOf(proj)?.id === "lembut" ? " Untuk suara lembut berbisik, utamakan berbisik dan hangat." : ""}
+8. Variasi visual: setiap scene memakai framing yang berbeda dari scene sebelumnya (close-up, medium, wide, over-the-shoulder, sudut rendah, POV) dan gerak tubuh yang berbeda (berjalan mendekat, mencondongkan badan ke kamera, menoleh, memakai produk, menunjuk penonton, tertawa, reaksi kaget). Jangan membuat semua scene duduk diam menghadap depan. Cukup satu gerakan kamera yang jelas per klip, dan ekspresi wajah harus cocok dengan nada bicaranya.${poseStyleOf(proj).direction ? `\n   Gaya pose karakter: ${poseStyleOf(proj).direction}.` : ""}`;
 
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
 Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
+Karakter suara: ${voiceProfileOf(proj)?.label || "natural dan ekspresif"}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
 Naskah lengkap:
@@ -5135,7 +5457,8 @@ ${proj.script}`;
           handPosition: hands,
           dialogue: s.dialogue,
           onScreenText: s.onScreenText,
-          cameraNotes: s.cameraNotes
+          cameraNotes: s.cameraNotes,
+          toneId: SCENE_TONES.some(tone => tone.id === s.toneId) ? s.toneId : defaultToneId(proj, count, idx)
         };
       });
       syncSceneActivities(proj);
@@ -5163,7 +5486,8 @@ ${proj.script}`;
         handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || proj.script,
         onScreenText: fallbackOnScreenText(dialogues[idx] || proj.script),
-        cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai."
+        cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai.",
+        toneId: defaultToneId(proj, count, idx)
       }));
       markStoryboardFresh(proj);
     }
@@ -5319,6 +5643,13 @@ ${proj.script}`;
                   <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
                   ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}
                   ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
+                  <label class="film-activity">
+                    <span class="film-label">Nada bicara adegan ini</span>
+                    <select onchange="setSceneTone(${index}, this.value)" aria-label="Nada bicara scene ${index + 1}"
+                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                      ${(() => { const current = scene.toneId || defaultToneId(proj, scenes.length, index); return SCENE_TONES.map(tone => `<option value="${tone.id}" ${tone.id === current ? "selected" : ""}>${escapeHtml(tone.label)}</option>`).join(""); })()}
+                    </select>
+                  </label>
                 </div>
                 <div class="film-side">
                   <div>
@@ -5344,6 +5675,14 @@ ${proj.script}`;
       return clauses.length
         ? `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di Google Flow: ${clauses.join(", ")}.`
         : "Semua kunci realisme sudah tertulis di prompt ini.";
+    }
+
+    function setSceneTone(index, value) {
+      const proj = getActiveProject();
+      const scene = (proj.storyboard || [])[index];
+      if (!scene) return;
+      scene.toneId = SCENE_TONES.some(tone => tone.id === value) ? value : "ikut";
+      saveToStorage();
     }
 
     function updateSceneField(index, field, value) {
@@ -5629,7 +5968,7 @@ ${proj.script}`;
 
       const combined = scenes.map((s, i) => {
         const sound = pronunciationNote(proj, s.dialogue);
-        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${realisticScenePrompt(proj, i)}\nDIALOG: ${s.dialogue}${sound ? `\nCARA BACA: ${sound}` : ""}`;
+        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${realisticScenePrompt(proj, i)}\nDIALOG: ${s.dialogue}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
       }).join("\n\n");
 
       copyTextValue(combined);
@@ -5653,6 +5992,8 @@ ${proj.script}`;
         "",
         "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
         applyFormatStyle(proj, proj.character.sheet),
+        `Karakter suara: ${voiceProfileOf(proj)?.label || "Natural dan ekspresif"} (${voiceEnglish(proj)})`,
+        `Gaya pose: ${poseStyleOf(proj).label}`,
         "",
         ...(isAppProduct(proj) ? [`Warna HP di video: ${phoneColorOf(proj.product).label}`] : []),
         ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
@@ -5671,6 +6012,7 @@ ${proj.script}`;
         lines.push(`[SCENE 0${s.sceneNumber} | ${s.duration}]`);
         lines.push(`Prompt Visual (Inggris): ${realisticScenePrompt(proj, i)}`);
         lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
+        lines.push(`Nada bicara: ${sceneToneOf({ toneId: s.toneId || defaultToneId(proj, proj.storyboard.length, i) }).label} (${voiceDirection(proj, s, i)})`);
         lines.push(`Panjang dialog: ${timing.words} kata, sekitar ${Math.round(timing.seconds)} detik (${dialogueTimingLabel(timing).toLowerCase()})`);
         if (sound) lines.push(`Cara baca: ${sound}`);
         lines.push(`Teks Layar: ${s.onScreenText}`);
@@ -5734,6 +6076,8 @@ ${proj.script}`;
       const fields = ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "bg", "sheet"];
       const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
       character.mode = raw.mode === "manual" ? "manual" : "gemini";
+      if (POSE_STYLES.some(style => style.id === raw.poseStyle)) character.poseStyle = raw.poseStyle;
+      if (VOICE_PROFILES.some(voice => voice.id === raw.voice)) character.voice = raw.voice;
       character.images = readBackupImages(raw.images, POSE_DEFINITIONS);
       character.refImages = readBackupImages(raw.refImages, REFERENCE_SLOTS)
         .map(image => ({ ...image, name: safeBackupText(raw.refImages.find(item => item?.id === image.id)?.name).slice(0, 120) }));
@@ -5775,7 +6119,8 @@ ${proj.script}`;
           onScreenText: safeBackupText(scene.onScreenText),
           cameraNotes: safeBackupText(scene.cameraNotes),
           activityText: safeBackupText(scene.activityText),
-          handPosition: safeBackupText(scene.handPosition)
+          handPosition: safeBackupText(scene.handPosition),
+          ...(SCENE_TONES.some(tone => tone.id === scene.toneId) ? { toneId: scene.toneId } : {})
         };
       });
       return {
@@ -5788,6 +6133,8 @@ ${proj.script}`;
         durationSec: DURATION_OPTIONS.some(opt => opt.sec === raw.durationSec) ? raw.durationSec : 30,
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
         script: safeBackupText(raw.script),
+        scriptAngle: scriptAngleById(raw.scriptAngle).id,
+        scriptAngleUsed: SCRIPT_ANGLES.some(angle => angle.id === raw.scriptAngleUsed) ? raw.scriptAngleUsed : undefined,
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
         fromMultiFormat: raw.fromMultiFormat === true,
@@ -6160,7 +6507,7 @@ ${proj.script}`;
       let prompt = parts.join("") + ".";
       if (hasProductPhoto(proj)) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
       if (productSheetOf(proj)) prompt += ` Product details: ${productSheetOf(proj)}.`;
-      if (dialogue) prompt += ` The character speaks to the camera in natural Indonesian, saying: "${dialogue}"`;
+      if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
       prompt += " No on-screen text, no subtitles.";

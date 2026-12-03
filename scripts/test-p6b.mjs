@@ -94,7 +94,7 @@ try {
       made: made.map((p, i) => ({
         id: p.id, formatId: p.formatId, product: p.product, sheet: p.character.sheet, durationSec: p.durationSec,
         title: projectTitle(p), script: p.script,
-        scriptSystemMatches: scriptSystems[i] === scriptPromptsFor(p).systemPrompt,
+        scriptSystemMatches: scriptSystems[i] === scriptPromptsFor(p, false, scriptAngleById(p.scriptAngleUsed)).systemPrompt,
         storyboardHasDirection: __ai.calls.filter(c => c.jsonMode)[i].system.includes(FORMAT_MODES.find(f => f.id === p.formatId).direction),
         scriptHint: FORMAT_MODES.find(f => f.id === p.formatId).scriptHint,
         scriptSystem: scriptSystems[i],

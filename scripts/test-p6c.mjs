@@ -97,7 +97,7 @@ try {
   });
   // Pola aktivitas format diulang untuk adegan 5 sampai 8, dan pose berputar.
   assert.equal(long.activities[4], long.activities[0], 'aktivitas adegan 5 mengikuti pola');
-  assert.ok(long.prompts[5].includes(await page.evaluate(() => POSE_DEFINITIONS[1].promptSuffix)), 'adegan 6 memakai pose 02');
+  assert.ok(long.prompts[5].includes(await page.evaluate(() => resolvePose(POSE_DEFINITIONS[1], getActiveProject()).promptSuffix)), 'adegan 6 memakai pose 02');
   // Aktivitas adegan 8 bisa diganti sendiri.
   await page.evaluate(() => setSceneActivity(7, 'gym'));
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[7].visualPrompt.includes('between sets in a bright, clean gym')), 'aktivitas adegan 8 bisa diganti');
