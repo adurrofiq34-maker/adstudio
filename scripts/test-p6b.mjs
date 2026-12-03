@@ -306,7 +306,7 @@ try {
     assert.ok(jual && g.h2[jual.p - 1] === 'Menjual jasa video iklan ke brand', 'bab Jual jasa ada di daftar isi dan halamannya');
     assert.equal(g.priceRows.length, 4, 'tabel harga 4 paket');
     g.priceRows.forEach(row => assert.ok(/Rp\s?\d/.test(row), 'tiap paket punya patokan harga'));
-    for (const must of ['Yang diserahkan ke klien', 'Contoh teks penawaran', 'Hitung modalmu dulu', 'Jujur dan aman', '23 pendekatan cerita']) {
+    for (const must of ['Yang diserahkan ke klien', 'Contoh teks penawaran', 'Hitung modalmu dulu', 'Jujur dan aman', '24 pendekatan cerita']) {
       assert.ok(g.text.includes(must), `panduan memuat "${must}"`);
     }
     assert.ok(!/\u2014/.test(g.text), 'panduan tanpa em dash');

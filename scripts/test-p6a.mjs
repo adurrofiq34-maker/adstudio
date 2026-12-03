@@ -29,8 +29,8 @@ try {
 
   // ===== P6-1: lima format baru =====
   await page.evaluate(() => goToStep(3));
-  assert.equal(await page.evaluate(() => FORMAT_MODES.length), 23, '23 format');
-  assert.equal(await page.locator('#formats-container .format-card').count(), 23, '23 kartu format tampil');
+  assert.equal(await page.evaluate(() => FORMAT_MODES.length), 24, '24 format');
+  assert.equal(await page.locator('#formats-container .format-card').count(), 24, '24 kartu format tampil');
   for (const title of ['AI viral', 'Story viral', 'A day in life', 'Premium TVC', 'Animasi']) {
     assert.ok(await page.locator('#formats-container h2', { hasText: new RegExp(`^${title}$`) }).isVisible(), `kartu ${title} tampil`);
   }
@@ -246,7 +246,7 @@ try {
   await page.waitForFunction(() => characterLibrary.length === 2);
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P6a lolos: 23 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (9 starter, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 6, milikku, backup).');
+  console.log('Uji P6a lolos: 24 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (9 starter, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 6, milikku, backup).');
 } finally {
   await browser.close();
 }

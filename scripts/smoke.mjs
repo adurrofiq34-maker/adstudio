@@ -88,7 +88,7 @@ try {
   assert.equal(await page.locator('#whats-new-dot').isVisible(), true, 'penanda versi baru tampil sebelum dibaca');
   await page.locator('#whats-new-link').click();
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
-  assert.equal(await page.locator('#whats-new-modal li').count(), 5, 'daftar pembaruan tampil');
+  assert.equal(await page.locator('#whats-new-modal li').count(), 8, 'daftar pembaruan tampil');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
   assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.5.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');
@@ -198,8 +198,8 @@ try {
   assert.ok((await page.locator('#character-sheet-text').inputValue()).includes('a cream slip-on hijab'), 'preset memperbarui character sheet dalam bahasa Inggris');
 
   await page.evaluate(() => goToStep(3));
-  assert.equal(await page.locator('#formats-container .format-card').count(), 23, '23 format konten');
-  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '23', 'nomor format dua digit');
+  assert.equal(await page.locator('#formats-container .format-card').count(), 24, '24 format konten');
+  assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '24', 'nomor format dua digit');
   await page.locator('.duration-card', { hasText: '15 detik' }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 2, 'durasi 15 detik = 2 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));

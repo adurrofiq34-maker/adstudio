@@ -135,7 +135,7 @@ try {
   assert.ok(await rows.nth(0).getByText('Terlalu pendek').isVisible(), 'label terlalu pendek terlihat');
   assert.ok(await rows.nth(1).getByText('Terlalu panjang').isVisible(), 'label terlalu panjang terlihat');
   const warn = await page.locator('#script-scene-timing .scene-timing-note').textContent();
-  assert.ok(warn.includes('Scene 2 lebih dari 8 detik') && warn.includes('Scene 1 kurang dari 4 detik'), 'catatan peringatan menyebut scene');
+  assert.ok(warn.includes('Scene 2 lebih dari 25 kata') && warn.includes('Scene 1 kurang dari 10 kata'), 'catatan peringatan menyebut scene');
   await page.locator('#script-editor').fill(`${mid}\n\n${mid}`);
   assert.ok((await page.locator('#script-scene-timing .scene-timing-note').textContent()).includes('Naskah berisi 2 paragraf'), 'jumlah paragraf tidak cocok diberi tahu');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Langkah 4 tanpa scroll horizontal');
