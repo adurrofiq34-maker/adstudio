@@ -80,7 +80,7 @@
   /* Sampul */
   .cover { padding: 16mm 16mm 0; }
   .logo { display: flex; align-items: center; gap: 2.6mm; font-weight: 700; font-size: 12pt; letter-spacing: -0.03em; }
-  .logo-mark { width: 10mm; height: 10mm; border: var(--line); border-radius: 2.6mm; background: var(--lime); display: grid; place-items: center; font-weight: 800; font-size: 11pt; letter-spacing: -0.06em; box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+  .logo-mark { width: 10mm; height: 10mm; flex-shrink: 0; display: block; }
   .cover-body { flex: 1; display: grid; grid-template-columns: 1fr 72mm; gap: 8mm; align-items: center; }
   .cover h1 { font-size: 46pt; line-height: 0.98; margin-bottom: 6mm; }
   .cover h1 mark { background: var(--lime); padding: 0 1.5mm; border-radius: 2mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; color: inherit; }
@@ -151,7 +151,7 @@
 
 <!-- 1. Sampul -->
 <section class="page cover">
-  <div class="logo"><span class="logo-mark">ad</span> adstudio</div>
+  <div class="logo"><svg class="logo-mark" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#181815"/><path fill="#F7F5EE" fill-rule="evenodd" d="M16 78 L33 78 L57 18 L40 18 Z M25.5 66.8 L31.9 66.8 L29.9 73.2 L23.5 73.2 Z M30.3 54.8 L36.7 54.8 L34.7 61.2 L28.3 61.2 Z M35.1 42.8 L41.5 42.8 L39.5 49.2 L33.1 49.2 Z"/><path fill="#F7F5EE" d="M40.8 56 L55.2 56 L58.8 65 L37.2 65 Z"/><path fill="#181815" d="M36 18 L39 18 L63 78 L60 78 Z"/><path fill="#D3F94F" d="M63 78 L80 78 L56 18 L39 18 Z"/></svg> adstudio</div>
   <div class="cover-body">
     <div>
       <h1>Panduan mulai <mark>adstudio</mark></h1>

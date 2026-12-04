@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-labelledby="title">
   <title id="title">adstudio, meja kerja iklan video</title>
-  <rect x="2" y="11" width="98" height="98" rx="23" fill="#D3F94F" stroke="#181815" stroke-width="3"/>
-  <g fill="#181815">
-    <path fill-rule="evenodd" d="M29 49a18 18 0 1 0 0 36 18 18 0 0 0 0-36Zm0 9a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z"/>
-    <rect x="41" y="49" width="9" height="36" rx="4.5"/>
-    <path fill-rule="evenodd" d="M68 49a18 18 0 1 0 0 36 18 18 0 0 0 0-36Zm0 9a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z"/>
-    <rect x="80" y="34" width="9" height="51" rx="4.5"/>
+  <g transform="translate(2 11) scale(1.0208)">
+    <rect width="96" height="96" rx="22" fill="#181815"/>
+    <path fill="#F7F5EE" fill-rule="evenodd" d="M16 78 L33 78 L57 18 L40 18 Z M25.5 66.8 L31.9 66.8 L29.9 73.2 L23.5 73.2 Z M30.3 54.8 L36.7 54.8 L34.7 61.2 L28.3 61.2 Z M35.1 42.8 L41.5 42.8 L39.5 49.2 L33.1 49.2 Z"/>
+    <path fill="#F7F5EE" d="M40.8 56 L55.2 56 L58.8 65 L37.2 65 Z"/>
+    <path fill="#181815" d="M36 18 L39 18 L63 78 L60 78 Z"/>
+    <path fill="#D3F94F" d="M63 78 L80 78 L56 18 L39 18 Z"/>
   </g>
   <text x="124" y="66" fill="#181815" font-family="Plus Jakarta Sans, sans-serif" font-size="54" font-weight="700" letter-spacing="-3">adstudio</text>
   <text x="127" y="95" fill="#58564E" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="500">Meja kerja iklan video</text>
