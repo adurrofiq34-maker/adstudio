@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { buatKode, pasangLisensiUji } from './lisensi.mjs';
+import { bukaAturAdegan } from './grup-v4.mjs';
 
 const browser = await chromium.launch({
   headless: true,
@@ -213,6 +214,7 @@ try {
   assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 2);
   assert.equal(await page.locator('#storyboard-scene-tabs .scene-tab').count(), 2, 'tab adegan HP mengikuti jumlah adegan');
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[0].visualPrompt.includes('first-person POV')), 'arahan format masuk prompt');
+  await bukaAturAdegan(page, 0);
   assert.equal(await page.locator('#storyboard-film-sheet .scene-frame-box').first().getByRole('button', { name: 'Salin prompt gambar' }).isVisible(), true, 'tanpa kunci Gemini tampil salin prompt gambar');
 
   // Gambar scene lewat Gemini Image tiruan: harus mengirim foto karakter + produk dan rasio 9:16

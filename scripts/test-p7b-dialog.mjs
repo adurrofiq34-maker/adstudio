@@ -79,7 +79,7 @@ try {
   assert.equal(await page.locator('#location-card').isVisible(), false, 'lokasi hanya diatur di tab Tokoh 1');
   assert.equal(await page.locator('#location-shared-note').isVisible(), true, 'catatan lokasi bersama tampil');
   assert.equal(await page.locator('#char-pose-style-wrap').isVisible(), false, 'gaya pose hanya untuk Tokoh 1');
-  assert.equal(await page.locator('#char-form-title').textContent(), 'Ciri fisik Tokoh 2', 'judul formulir Tokoh 2');
+  assert.equal(await page.locator('#char-form-title').textContent(), 'Wajah dan penampilan Tokoh 2', 'judul formulir Tokoh 2');
   assert.equal(await page.locator('#character-sheet-title').textContent(), 'Character Sheet Tokoh 2 (Bahasa Inggris)', 'judul Character Sheet Tokoh 2');
   assert.equal(await page.locator('#character-poses-grid > *').count(), 2, 'Tokoh 2 cukup 2 pose');
   assert.equal(await page.locator('#btn-generate-char-label').textContent(), 'Buat Tokoh 2 (2 Variasi)', 'tombol buat Tokoh 2');

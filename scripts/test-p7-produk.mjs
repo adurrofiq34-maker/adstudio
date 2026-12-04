@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaGrup } from './grup-v4.mjs';
 
 const PHONE = /\b(smart)?phones?\b/i;
 
@@ -34,6 +35,7 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().product.kind), 'fisik', 'formulir kosong kembali ke barang fisik');
   assert.ok(await page.locator('#phone-color-wrap').isHidden(), 'warna HP disembunyikan untuk barang fisik');
   await page.locator('#prod-name').fill('Nescafe Classic');
+  await bukaGrup(page, '#product-adv');
   await page.locator('#prod-sheet').fill('glass jar of instant coffee with a red lid and red Nescafe label');
   assert.ok(await noHorizontalScroll(), 'Langkah 1 tanpa scroll horizontal di 375px');
 

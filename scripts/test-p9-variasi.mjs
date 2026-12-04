@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaGrup } from './grup-v4.mjs';
 
 const browser = await chromium.launch({
   headless: true,
@@ -71,6 +72,7 @@ try {
   assert.ok(kinds.fisik.promptSuffix.includes('front label facing the camera') && !/phone/.test(kinds.fisik.promptSuffix), 'fisik: memegang produk');
   assert.ok(kinds.disebut.promptSuffix.includes('nothing held'), 'disebut: tangan kosong');
 
+  await bukaGrup(page, '#char-adv');
   await page.locator('#char-pose-style').selectOption('dinamis');
   assert.equal(await page.evaluate(() => getActiveProject().character.poseStyle), 'dinamis', 'gaya pose tersimpan');
   assert.ok(await page.locator('#character-poses-grid').getByText('02. Berjalan sudut rendah').first().isVisible(), 'label kartu pose ikut gaya');

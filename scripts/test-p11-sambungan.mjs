@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaAturAdegan } from './grup-v4.mjs';
 
 const browser = await chromium.launch({
   headless: true,
@@ -44,9 +45,10 @@ try {
 
   // ===== Langkah 5: kotak sambungan dan suntingan langsung =====
   await page.evaluate(() => goToStep(5));
-  await page.waitForSelector('.film-link');
+  await page.waitForSelector('.film-link', { state: 'attached' });
   assert.equal(await page.locator('.film-link').count(), 4, 'kotak sambungan di keempat adegan');
   assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  await bukaAturAdegan(page, 0);
   const field = page.locator('textarea[aria-label="Posisi akhir scene 1"]');
   await field.fill('raising the phone toward the lens with both hands, wide surprised eyes');
   const linked = await page.evaluate(() => ({

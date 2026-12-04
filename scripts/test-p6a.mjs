@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaAturAdegan } from './grup-v4.mjs';
 
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
 const SKIN = 'realistic skin texture, visible pores';
@@ -176,6 +177,7 @@ try {
 
   // ===== P6-3: cuplikan prompt =====
   await page.evaluate(() => { goToStep(5); renderStoryboard(); });
+  await bukaAturAdegan(page, 0);
   await page.getByRole('button', { name: 'Sisipkan cuplikan prompt ke scene 1' }).click();
   assert.ok(await page.locator('#snippet-modal').isVisible(), 'modal cuplikan terbuka');
   assert.ok(await noHorizontalScroll(), 'modal cuplikan tanpa scroll horizontal');
@@ -214,6 +216,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 2);
   await page.evaluate(() => { goToStep(5); renderStoryboard(); showMobileScene(1); });
+  await bukaAturAdegan(page, 1);
   await page.getByRole('button', { name: 'Sisipkan cuplikan prompt ke scene 2' }).click();
   await page.getByRole('button', { name: 'Ubah Tunjuk produk' }).click();
   await page.getByRole('textbox', { name: 'Isi prompt (bahasa Inggris)' }).fill('smiles, then points at the product with the left hand');

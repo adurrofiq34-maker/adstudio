@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaGrup } from './grup-v4.mjs';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const browser = await chromium.launch({
@@ -66,6 +67,7 @@ try {
   }
 
   // Ketikan bahasa Indonesia tanpa API Key: catatan menyebut ciri wajah.
+  await bukaGrup(page, '#char-adv');
   await page.locator('#char-face').fill('Wajah lonjong dengan tahi lalat di dagu');
   assert.ok((await page.locator('#character-language-note').textContent()).includes('ciri wajah'), 'catatan terjemahan menyebut ciri wajah');
   assert.ok(await noHorizontalScroll(), 'Langkah 2 tanpa scroll horizontal di 375px');

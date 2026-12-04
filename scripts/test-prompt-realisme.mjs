@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaGrup } from './grup-v4.mjs';
 
 const HANDS = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
 const SKIN = 'realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin';
@@ -99,6 +100,7 @@ try {
   o = await outputs();
   assert.ok(o.flow[1].includes(`Pronunciation guide: ${SOUND}.`), 'scene yang menyebut Scripta memuat ejaan bunyi');
   assert.ok(!o.flow[0].includes('pronounced'), 'scene tanpa nama produk tanpa ejaan bunyi');
+  await bukaGrup(page, '#product-adv');
   await page.locator('#prod-pronunciation').fill('');
   o = await outputs();
   assert.ok(o.flow.every(p => !p.includes('pronounced')), 'kolom kosong: tanpa ejaan bunyi');

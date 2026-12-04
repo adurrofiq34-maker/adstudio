@@ -147,7 +147,7 @@
     .studio-workspace > main { max-width: 1480px; width: 100%; padding: 32px var(--gutter) 56px; }
     .studio-workspace h1, .studio-workspace h2, .studio-workspace h3 { overflow-wrap: break-word; }
     .studio-workspace p, .studio-workspace label, .studio-workspace button { overflow-wrap: break-word; }
-    .studio-workspace .step-section h1 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+    .studio-workspace .step-section h1 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
 
     /* Header */
     .app-header { position: relative; z-index: 30; background: var(--bg-paper); border-bottom: 2px solid var(--ink); }
@@ -161,7 +161,7 @@
     .app-api-pill, .app-ghost, .app-new { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
     .app-api-pill { border: 2px solid var(--ink); border-radius: 999px; background: var(--blush); font-size: 13px; }
     .app-api-pill[data-state="saved"] { background: var(--sky); }
-    .app-api-pill[data-state="ok"] { background: var(--accent-lime); }
+    .app-api-pill[data-state="ok"] { background: var(--lime-soft); }
     .app-ghost { border: 2px solid transparent; border-radius: 12px; }
     .app-ghost:hover { border-color: var(--ink); background: var(--bg-card); }
     .app-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--accent-lime); font-size: 12px; line-height: 1; }
@@ -204,9 +204,9 @@
     body button.bg-limeAccent, body a.bg-limeAccent { border: 2px solid var(--ink); background: var(--accent-lime); box-shadow: var(--sh-md); font-weight: 700; }
     body button.bg-limeAccent:hover, body a.bg-limeAccent:hover { background: var(--accent-lime); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
     body button.bg-limeAccent:active, body a.bg-limeAccent:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-    body button.bg-ink { border: 2px solid var(--ink); }
+    body button.bg-ink, body a.bg-ink { border: 2px solid var(--ink); }
     .studio-workspace main button.border-ink:not(.bg-limeAccent):not(.bg-ink),
-    .studio-workspace main label.border-ink:not(.bg-limeAccent), .studio-workspace main a.border-ink:not(.bg-limeAccent) { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: 3px 3px 0 var(--ink); }
+    .studio-workspace main label.border-ink:not(.bg-limeAccent), .studio-workspace main a.border-ink:not(.bg-limeAccent):not(.bg-ink) { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: 3px 3px 0 var(--ink); }
     .studio-workspace main button.border-borderWarm { border: 2px solid var(--ink); background-color: var(--bg-card); box-shadow: var(--sh-sm); }
     .studio-workspace main button.border-ink:not(.bg-limeAccent):not(.bg-ink):hover,
     .studio-workspace main button.border-borderWarm:hover { transform: translate(-1px, -1px); background-color: var(--bg-card); }
@@ -244,18 +244,17 @@
     @keyframes storyPulse { from { opacity: 1; } to { opacity: 0.25; } }
     @media (prefers-reduced-motion: reduce) { .story-record.is-recording .story-record-dot { animation: none; } }
     #character-poses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    @media (min-width: 1180px) { #character-poses-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .pose-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); }
     .pose-frame { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; overflow: hidden; border-bottom: 2px solid var(--ink); background: var(--bg-muted); }
     .pose-tone-1 .pose-frame { background: var(--sky); }
     .pose-tone-2 .pose-frame { background: var(--blush); }
-    .pose-tone-3 .pose-frame { background: var(--lime-soft); }
+    .pose-tone-3 .pose-frame { background: var(--bg-muted); }
     .pose-sticker { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 9px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; }
     .pose-empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
     .pose-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 10px 12px; }
     .pose-meta > .truncate { white-space: normal; overflow: visible; line-height: 1.35; }
     .pose-frame p { display: none; }
-    .pose-download { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--accent-lime); font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .pose-download { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg-card); font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .pose-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-top: 2px solid var(--ink); }
     .pose-use { padding: 0 12px 10px; line-height: 1.4; }
     /* P7b: dialog dua orang */
@@ -273,7 +272,7 @@
     .soft-warn { padding: 8px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--blush); font-size: 13px; line-height: 1.45; color: var(--text-ink); }
     /* P12: kunci karakter dan lokasi */
     .lock-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .lock-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; color: var(--text-ink); }
+    .lock-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lime-soft); font-size: 12px; font-weight: 700; color: var(--text-ink); }
     .lock-pill svg { flex-shrink: 0; }
     .lock-text { padding: 8px 10px; border: 2px dashed var(--line-strong); border-radius: 12px; background: var(--bg-paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
     .lock-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -283,7 +282,7 @@
     .product-slot { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
     .product-slot-frame { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; border-bottom: 2px solid var(--ink); background: var(--blush); }
     .product-slot:nth-child(2) .product-slot-frame { background: var(--sky); }
-    .product-slot:nth-child(3) .product-slot-frame { background: var(--lime-soft); }
+    .product-slot:nth-child(3) .product-slot-frame { background: var(--bg-muted); }
     .product-slot-frame img { width: 100%; height: 100%; object-fit: cover; }
     .product-slot-label { padding: 6px 8px 0; font-size: 12px; font-weight: 700; line-height: 1.3; }
     .product-slot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px 8px; }
@@ -307,7 +306,7 @@
 
     /* Langkah 5: gambar scene */
     .scene-frame-box { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-paper); }
-    .scene-frame-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 9 / 16; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); font-size: 11px; font-weight: 700; text-align: center; padding: 4px; }
+    .scene-frame-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 9 / 16; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); font-size: 12px; font-weight: 700; text-align: center; padding: 4px; }
     .scene-frame-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .scene-frame-foot { grid-column: 1 / -1; }
     .scene-frame-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -347,7 +346,7 @@
     .story-stat span { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
     .scene-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .scene-tab { min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; }
-    .scene-tab[data-copied="true"] { background: var(--accent-lime); }
+    .scene-tab[data-copied="true"] { background: var(--lime-soft); }
     .scene-tab[data-active="true"] { background: var(--ink); color: var(--accent-lime); box-shadow: 3px 3px 0 var(--accent-lime); }
     .film-sheet { display: flex; flex-direction: column; gap: 22px; }
     .film-empty { padding: 32px; text-align: center; border: 2px dashed var(--ink); border-radius: 18px; color: var(--text-muted); }
@@ -355,7 +354,7 @@
     .film-sprocket-col { background-color: var(--ink); background-image: radial-gradient(circle, var(--bg-paper) 4px, transparent 4.5px); background-size: 22px 22px; background-repeat: repeat-y; background-position: center 6px; }
     .film-scene-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
     .film-scene-number { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; padding: 12px 16px; background: var(--bg-muted); border-bottom: 2px solid var(--ink); }
-    .film-scene.is-copied .film-scene-number { background: var(--accent-lime); }
+    .film-scene.is-copied .film-scene-number { background: var(--lime-soft); }
     .film-scene-number strong { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; }
     .film-time { padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 13px; font-weight: 700; white-space: nowrap; }
     .film-scene-content { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 16px; }
@@ -363,7 +362,7 @@
     .film-activity { display: flex; flex-direction: column; gap: 6px; }
     .film-prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .film-label-strong { font-size: 15px; font-weight: 700; }
-    .film-scene.is-copied .chip-btn { background: var(--accent-lime); }
+    .film-scene.is-copied .film-copy { background: var(--lime-soft); }
     .film-details { display: grid; gap: 16px; }
     .film-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
     .film-dialog p { font-family: 'Fraunces', serif; font-size: 17px; line-height: 1.45; letter-spacing: -0.01em; overflow-wrap: anywhere; }
@@ -451,8 +450,8 @@
     .flow-scene { border-color: var(--border-warm); }
     .flow-scene.is-next { border: 2px solid var(--text-ink); box-shadow: var(--sh-md); }
     .flow-scene.is-done { background: var(--bg-muted); }
-    .flow-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-warm); background: var(--bg-muted); font-size: 11px; font-weight: 700; }
-    .flow-chip-done { background: var(--accent-lime); border-color: var(--text-ink); }
+    .flow-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-warm); background: var(--bg-muted); font-size: 12px; font-weight: 700; }
+    .flow-chip-done { background: var(--lime-soft); border-color: var(--text-ink); }
     .flow-chip { border: 2px solid var(--text-ink); }
     .flow-schema { margin: 0; padding: 10px; border-radius: 14px; background: var(--text-ink); color: #ECE8DC; display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
     .flow-schema-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -460,7 +459,7 @@
     .flow-schema-four { grid-template-columns: repeat(4, 1fr); }
     .flow-schema-row span { min-height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(236, 232, 220, 0.08); text-align: center; padding: 2px 4px; }
     .flow-schema-row span.is-on { background: var(--accent-lime); color: var(--text-ink); }
-    .flow-schema figcaption { font-size: 11px; font-weight: 500; color: #B9B5A8; padding-top: 2px; }
+    .flow-schema figcaption { font-size: 12px; font-weight: 500; color: #B9B5A8; padding-top: 2px; }
     .flow-chevron { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
     details[open] > summary .flow-chevron { transform: rotate(180deg); }
     details > summary::-webkit-details-marker { display: none; }
@@ -475,13 +474,18 @@
     .flow-long-note { padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--lime-soft); font-size: 14px; line-height: 1.45; }
     .flow-step[data-emphasis] { box-shadow: var(--sh-md); border: 2px solid var(--ink); }
 
+    .app-menu-btn { display: none; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); box-shadow: var(--sh-sm); }
+    .app-menu-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .app-api-short { display: none; }
     @media (max-width: 1023px) {
-      .app-project-pill { display: none; }
-      .header-actions { gap: 6px; }
-      .app-api-pill, .app-ghost, .app-new { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; }
-      .app-ghost { border-color: var(--ink); background: var(--bg-card); }
-      .app-api-text, .app-ghost-label { display: none; }
-      .app-count { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; border: 2px solid var(--bg-paper); }
+      .app-brand { flex: 1 1 auto; gap: 8px; }
+      .app-brand-name, .app-desk-only { display: none !important; }
+      .app-project-pill { min-width: 0; max-width: 240px; min-height: 44px; }
+      .header-actions { gap: 6px; flex-shrink: 0; }
+      .app-api-pill { padding: 0 12px; }
+      .app-api-text { display: none; }
+      .app-api-short { display: inline; }
+      .app-menu-btn { display: inline-grid; }
     }
     @media (max-width: 767px) {
       body { padding-bottom: 96px; }
@@ -503,16 +507,142 @@
       .story-summary { display: none; }
       .film-scene:not(.is-active) { display: none; }
       #storyboard-film-sheet textarea { min-height: 144px; }
-      #step-1 h1 { font-size: clamp(30px, 8vw, 39px); line-height: 1.08; }
-    }
-    @media (max-width: 379px) {
-      .app-brand-name { display: none; }
+      .studio-workspace .step-section h1 { font-size: 30px; line-height: 1.1; }
     }
     .scene-tabs { display: none; }
     @media (max-width: 767px) { .scene-tabs { display: grid; } }
     @media (prefers-reduced-motion: reduce) {
       .format-card, .stepper-toggle-chevron { transition: none; }
       .flow-check, .flow-check::after, .flow-check-sm::after, .flow-chevron { transition: none; }
+    }
+
+    /* =====================================================================
+       Sistem visual v4 (DESIGN.md): skala teks dengan batas bawah, grup
+       lanjutan untuk isian opsional, petunjuk langkah, chip filter format,
+       dan kartu adegan tiga lapis. Dunia stiker v3 tetap sama.
+       ===================================================================== */
+    body input::placeholder, body textarea::placeholder { color: #6E6B62; opacity: 1; }
+    .studio-workspace main .text-xs { font-size: 13px; line-height: 1.45; }
+    .opt-tag { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+
+    /* Grup lanjutan: isian opsional dikumpulkan, tertutup bawaan */
+    .adv-group { border-radius: 14px; background: var(--bg-muted); }
+    .adv-group > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: 14px; cursor: pointer; list-style: none; }
+    .adv-group > summary::-webkit-details-marker { display: none; }
+    .adv-group > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .adv-group > summary:hover .adv-title { text-decoration: underline; text-underline-offset: 3px; }
+    .adv-icon { flex-shrink: 0; color: var(--ink); }
+    .adv-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+    .adv-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .adv-sum { font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+    .adv-count { display: inline-flex; flex-shrink: 0; align-items: center; min-height: 28px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .adv-count:empty { display: none; }
+    .adv-chevron { flex-shrink: 0; transition: transform 200ms var(--ease); }
+    .adv-group[open] > summary .adv-chevron { transform: rotate(180deg); }
+    .adv-body { display: flex; flex-direction: column; gap: 18px; padding: 6px 14px 16px; }
+    .adv-group[open] > .adv-body { animation: advReveal 200ms var(--ease); }
+    @keyframes advReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    /* Petunjuk langkah: satu baris apa yang wajib, lalu keadaan siap */
+    .step-hint { display: flex; align-items: center; gap: 12px; max-width: 760px; padding: 12px 14px; border: 2px dashed var(--line-strong); border-radius: 14px; }
+    .step-hint-num { display: grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--ink); color: var(--bg-card); font-size: 13px; font-weight: 700; }
+    .step-hint[data-state="done"] .step-hint-num { color: var(--accent-lime); }
+    .step-hint-text { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .step-hint-pill { flex-shrink: 0; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .step-hint[data-state="done"] .step-hint-pill { background: var(--lime-soft); }
+
+    /* Kepala langkah dan tombol tenang */
+    .step-head { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 768px) { .step-head { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+    .step-sub { max-width: 65ch; margin-top: 6px; font-size: 16px; color: var(--text-muted); }
+    .quiet-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+    .quiet-btn:hover { text-decoration-thickness: 2.5px; }
+    .quiet-btn.is-muted { font-weight: 600; color: var(--text-muted); }
+    .lib-count:empty, .lib-count[data-empty="true"] { display: none; }
+
+    /* Kartu kerja v4 */
+    .work-card { display: flex; flex-direction: column; gap: 20px; padding: 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--bg-card); box-shadow: var(--sh-lg); }
+    @media (min-width: 640px) { .work-card { padding: 24px; } }
+    .work-card .rounded-card { box-shadow: none; }
+    /* Kelas v4 yang memakai display harus tetap bisa disembunyikan lewat .hidden */
+    .work-card.hidden, .step-hint.hidden, .sample-notice.hidden, .quiet-btn.hidden, .filter-row.hidden, .filter-chip.hidden, .film-layer.hidden { display: none; }
+    .work-card-head h2 { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+    .work-card-head p { margin-top: 4px; font-size: 14px; color: var(--text-muted); }
+    .inner-panel { padding: 16px; border-radius: 14px; background: var(--bg-muted); }
+    .field-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .field-help { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+
+    /* Langkah 1: proyek contoh dan pilihan cara isi */
+    .sample-notice { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--bg-card); box-shadow: var(--sh-lg); }
+    .sample-notice h2 { padding-right: 40px; font-size: 22px; font-weight: 600; line-height: 1.2; }
+    .sample-notice p { font-size: 15px; line-height: 1.5; color: var(--text-muted); }
+    .sample-notice-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
+    .sample-notice-close:hover { background: var(--bg-muted); }
+    .sample-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+    .story-entry { display: flex; flex-direction: column; gap: 14px; }
+    .story-entry[hidden] { display: none; }
+
+    /* Langkah 3: chip filter dan kartu format ringkas */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); box-shadow: var(--sh-sm); font-size: 14px; font-weight: 700; }
+    .filter-chip .filter-n { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .filter-chip:hover { transform: translate(-1px, -1px); }
+    .filter-chip:active { transform: translate(2px, 2px); box-shadow: none; }
+    .filter-chip[aria-pressed="true"] { background: var(--ink); color: var(--accent-lime); box-shadow: none; }
+    .filter-chip[aria-pressed="true"] .filter-n { color: var(--accent-lime); }
+    .studio-workspace .format-card { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 76px; padding: 14px 16px; border-radius: 16px; box-shadow: var(--sh-sm); }
+    .studio-workspace .format-card[hidden] { display: none; }
+    .format-card .format-text { flex: 1 1 auto; min-width: 0; }
+    .studio-workspace .format-card h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: 0; }
+    .format-card .format-desc { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+    .studio-workspace #formats-container { gap: 12px; }
+    @media (min-width: 1180px) { .studio-workspace #formats-container { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .format-card .format-note { margin-top: 4px; font-size: 13px; font-weight: 600; }
+    .format-num { flex-shrink: 0; }
+    .format-radio { flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; }
+    .format-card[data-selected="true"] .format-radio { background: var(--ink); color: var(--accent-lime); }
+    .studio-workspace .format-badge { flex-shrink: 0; background: var(--ink); color: var(--accent-lime); transform: none; }
+    .duration-options { max-width: none; }
+
+    /* Langkah 5: kartu adegan tiga lapis */
+    .studio-workspace .film-scene-content { gap: 0; padding: 0; }
+    .film-layers { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .film-layer { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; }
+    .film-layer + .film-layer { border-top: 2px solid var(--border-warm); }
+    .film-layer-title { font-size: 14px; font-weight: 700; }
+    .film-copy { width: 100%; min-height: 48px; }
+    .film-adv { padding: 0 16px 16px; }
+    .film-adv .adv-body { gap: 16px; }
+    .film-adv > summary .opt-tag { font-size: 13px; }
+    .film-num-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .film-copied-pill { padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lime-soft); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .studio-workspace .film-layer.film-details { display: flex; gap: 16px; }
+    .studio-workspace .film-layer.film-prompt { gap: 12px; }
+    .studio-workspace .film-scene.is-copied .film-copy { background: var(--lime-soft); }
+    .film-adv .film-link, .film-adv .film-realism, .film-adv .scene-frame-box { background: var(--bg-card); }
+    .film-adv .scene-frame-box { border: 1px solid var(--border-warm); }
+    .film-adv .adv-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+    .film-adv .adv-title .adv-name { white-space: nowrap; }
+    .film-adv .adv-title .opt-tag { margin-left: 0; }
+    @media (max-width: 767px) { .studio-workspace .film-adv { padding: 0 2px 2px; } }
+    @media (min-width: 768px) {
+      .film-layer { padding: 20px 24px; }
+      .film-adv { padding: 0 24px 22px; }
+    }
+    @media (min-width: 1100px) {
+      .film-layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .film-layer + .film-layer { border-top: 0; border-left: 2px solid var(--border-warm); }
+      .film-adv { border-top: 2px solid var(--border-warm); padding-top: 16px; border-radius: 0 0 14px 14px; }
+    }
+
+    /* Menu aplikasi di HP dan tablet */
+    .app-menu-group + .app-menu-group { margin-top: 20px; }
+    .app-menu-group h3 { margin-bottom: 6px; padding: 0 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--text-muted); }
+    .app-menu-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
+    .app-menu-item:hover { background: var(--bg-muted); }
+    .app-menu-item .app-menu-n { margin-left: auto; padding: 0 9px; border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) {
+      .adv-chevron, .adv-group[open] > .adv-body, .filter-chip { transition: none; animation: none; }
     }
 
     /* Lisensi: layar aktivasi dan area pembeli */
@@ -583,19 +713,23 @@
         <button type="button" id="api-pill" data-state="none" onclick="openApiSettings()" class="app-api-pill btn-transition" aria-haspopup="dialog" aria-controls="api-settings-modal" aria-label="Pengaturan API">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
           <span class="app-api-text">API: <span id="api-status">Belum diatur</span></span>
+          <span class="app-api-short" id="api-status-short" aria-hidden="true">Atur API</span>
         </button>
-        <button type="button" onclick="openApiGuide()" class="app-ghost btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
+        <button type="button" onclick="openApiGuide()" class="app-ghost app-desk-only btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
           <span class="app-ghost-label">Panduan</span>
         </button>
-        <button type="button" onclick="toggleProjectsDrawer()" class="app-ghost btn-transition" aria-label="Buka proyek tersimpan">
+        <button type="button" onclick="toggleProjectsDrawer()" class="app-ghost app-desk-only btn-transition" aria-label="Buka proyek tersimpan">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
           <span class="app-ghost-label">Tersimpan</span>
           <span class="app-count" aria-hidden="true"><span id="project-count">1</span><span id="project-count-mobile" hidden>1</span></span>
         </button>
-        <button type="button" onclick="createNewProject()" class="app-new btn-transition" aria-label="Buat proyek baru">
+        <button type="button" onclick="createNewProject()" class="app-new app-desk-only btn-transition" aria-label="Buat proyek baru">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           <span class="app-ghost-label">Proyek baru</span>
+        </button>
+        <button type="button" id="app-menu-btn" onclick="toggleAppMenu()" class="app-menu-btn" aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
         </button>
       </div>
     </div>
@@ -613,30 +747,54 @@
     <div id="backup-reminder" class="hidden mb-6 rounded-card border border-ink bg-paperCard p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status">
       <p class="text-sm"><span class="font-semibold">Proyekmu hanya tersimpan di browser ini.</span> <span id="backup-reminder-text" class="text-inkMuted">Ekspor backup supaya aman.</span></p>
       <div class="flex gap-2 shrink-0">
-        <button type="button" onclick="exportBackup()" class="min-h-[44px] px-4 rounded-full bg-limeAccent border border-ink text-sm font-bold">Ekspor backup</button>
+        <button type="button" onclick="exportBackup()" class="min-h-[44px] px-4 rounded-full bg-ink text-paperCard border border-ink text-sm font-bold hover:opacity-90 btn-transition">Ekspor backup</button>
         <button type="button" onclick="snoozeBackupReminder()" class="min-h-[44px] px-3 text-sm text-inkMuted underline">Nanti saja</button>
       </div>
     </div>
     
     <!-- ==================== LANGKAH 1: PRODUK (Layout Editorial Asimetris) ==================== -->
     <section id="step-1" class="step-section step-animate">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-start">
-        
-        <!-- Kolom Kiri (5 kolom): Pengantar Editorial langsung ke Judul Manfaat -->
-        <div class="lg:col-span-5 space-y-5">
-          <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] text-ink">
-            Siapkan bahan iklan video yang terasa nyata.
-          </h1>
-          <p class="text-inkMuted text-base max-w-[65ch]">
-            Mulai dari produkmu. Lalu susun karakter, naskah 30 detik, dan empat adegan untuk dipakai di Google Flow.
-          </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+
+        <!-- Kolom kiri: proyek contoh, judul, dan petunjuk langkah -->
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
+          <div id="sample-notice" class="sample-notice hidden" role="note" aria-labelledby="sample-notice-title">
+            <h2 id="sample-notice-title">Ini proyek contoh Scripta</h2>
+            <button type="button" onclick="dismissSampleNotice()" class="sample-notice-close" aria-label="Tutup penjelasan proyek contoh">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <p>Semua kolom sudah terisi, jadi kamu bisa klik Lanjut sampai Langkah 6 tanpa API Key untuk melihat hasil akhirnya: prompt siap tempel di Google Flow.</p>
+            <div class="sample-notice-actions">
+              <button type="button" onclick="startOwnProject()" class="min-h-[48px] px-5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition inline-flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="color: #D3F94F"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Mulai proyekku</span>
+              </button>
+              <button type="button" onclick="dismissSampleNotice()" class="quiet-btn">Lihat contoh dulu</button>
+            </div>
+          </div>
+          <div>
+            <h1 class="font-bold text-ink">Ceritakan produkmu</h1>
+            <p class="step-sub">Dipakai di naskah, karakter, dan semua prompt adegan. Tulis singkat dan jujur seperti menjelaskan ke teman.</p>
+          </div>
+          <div id="hint-1" class="step-hint" role="status"></div>
+        </div>
+
+        <!-- Kolom kanan: kartu kerja produk -->
+        <div class="lg:col-span-7 work-card">
+          <fieldset>
+            <legend class="sr-only">Cara mengisi data produk</legend>
+            <div class="mode-tabs">
+              <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-entry" value="ketik" onchange="setProductEntry('ketik')" checked> Ketik sendiri</label>
+              <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-entry" value="suara" onchange="setProductEntry('suara')"> Lewat suara</label>
+            </div>
+          </fieldset>
 
           <!-- Cerita lewat suara: rekam, sunting transkrip, lalu isi formulir otomatis -->
-          <div id="story-panel" class="story-panel p-5 rounded-card bg-paperCard border border-ink space-y-3.5">
-            <h2 class="font-display font-bold text-xl text-ink">Ceritakan lewat suara</h2>
-            <p class="text-sm text-inkMuted max-w-[65ch]">
-              Ngobrol 30 sampai 60 detik seperti menjelaskan ke teman: nama produk dan cara bacanya, manfaatnya, harganya, siapa pembelinya, dan masalah apa yang diselesaikan. Formulir produk lalu terisi otomatis.
-            </p>
+          <div id="story-panel" class="story-entry inner-panel" hidden>
+            <div>
+              <h2 class="text-xl font-bold text-ink">Ceritakan lewat suara</h2>
+              <p class="field-help">Ngobrol 30 sampai 60 detik seperti menjelaskan ke teman: nama produk dan cara bacanya, manfaat, harga, pembeli, dan masalah yang diselesaikan. Formulir di bawah lalu terisi otomatis.</p>
+            </div>
             <button type="button" id="btn-story-record" onclick="toggleStoryRecording()" aria-pressed="false" class="story-record btn-transition">
               <span class="story-record-dot" aria-hidden="true"></span>
               <svg class="story-record-mic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="17" x2="12" y2="22"></line></svg>
@@ -644,9 +802,9 @@
               <span id="story-record-time" class="story-record-time hidden" aria-hidden="true">0:00</span>
             </button>
             <div>
-              <label for="prod-story" class="block text-sm font-semibold mb-1.5">Ceritamu</label>
+              <label for="prod-story" class="field-label">Ceritamu</label>
               <textarea id="prod-story" rows="5" maxlength="4000"
-                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base leading-relaxed focus:border-ink transition"
+                class="w-full px-4 py-3 rounded-xl text-ink text-base leading-relaxed transition"
                 placeholder="Hasil rekaman muncul di sini dan bisa kamu sunting. Boleh juga langsung diketik."></textarea>
             </div>
             <button type="button" id="btn-story-fill" onclick="fillProductFromStory()" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
@@ -654,143 +812,143 @@
               <span>Isi formulir dari cerita</span>
             </button>
             <p id="story-status" class="text-xs text-inkMuted" aria-live="polite">Mengisi otomatis memakai API Key DeepSeek atau Gemini milikmu. Suara diubah jadi teks oleh layanan pengenal suara browser, rekamannya tidak disimpan.</p>
-            <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-borderWarm">
-              <button type="button" onclick="fillExampleScripta()" class="min-h-[44px] text-xs font-semibold text-ink underline underline-offset-4">
-                Lihat contoh Scripta
-              </button>
-              <button type="button" onclick="clearProductForm()" class="min-h-[44px] text-xs font-medium text-inkMuted hover:text-ink underline underline-offset-4">
-                Kosongkan formulir
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Kolom Kanan (7 kolom): Formulir Produk -->
-        <div class="lg:col-span-7 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-8 shadow-xs">
-          <div class="border-b border-borderWarm pb-4 mb-6">
-            <h2 class="text-xl sm:text-2xl font-bold">Ceritakan produk yang dipromosikan</h2>
-            <p class="text-sm text-inkMuted mt-1">Tulis singkat dan jujur seperti menjelaskan produk ke teman dekat.</p>
           </div>
 
-          <form id="product-form" class="space-y-5" onsubmit="event.preventDefault(); goToStep(2);">
+          <form id="product-form" class="space-y-5" onsubmit="event.preventDefault(); goToStep(2);" oninput="renderProductHint()">
             <div>
-              <label for="prod-name" class="block text-sm font-semibold mb-1.5">Nama produk</label>
+              <label for="prod-name" class="field-label">Nama produk</label>
               <input type="text" id="prod-name" required
-                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
                 placeholder="Contoh: Scripta, Serum Wajah Cerah, Kopi Susu">
             </div>
 
             <div>
-              <label for="prod-pronunciation" class="block text-sm font-semibold mb-1.5">Cara baca nama produk (opsional)</label>
-              <input type="text" id="prod-pronunciation" maxlength="60" autocomplete="off"
-                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
-                placeholder="Contoh: SKRIP-ta">
-              <p class="text-xs text-inkMuted mt-1.5">Isi bila nama produk memakai kata asing. Tulis sesuai bunyinya dan pakai huruf besar di suku kata yang ditekan, supaya karakter di video tidak salah menyebut nama produk.</p>
-            </div>
-
-            <div>
-              <label for="prod-benefit" class="block text-sm font-semibold mb-1.5">Manfaat utama (1 kalimat)</label>
-              <textarea id="prod-benefit" rows="2" required
-                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+              <label for="prod-benefit" class="field-label">Manfaat utama</label>
+              <textarea id="prod-benefit" rows="2" required aria-describedby="prod-benefit-help"
+                class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
                 placeholder="Apa hasil paling terasa bagi pembeli?"></textarea>
+              <p id="prod-benefit-help" class="field-help">Satu kalimat saja.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="prod-price" class="block text-sm font-semibold mb-1.5">Harga</label>
+                <label for="prod-price" class="field-label">Harga</label>
                 <input type="text" id="prod-price" required
-                  class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                  class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
                   placeholder="Contoh: Rp 39.000 per bulan">
               </div>
               <div>
-                <label for="prod-audience" class="block text-sm font-semibold mb-1.5">Target pembeli</label>
+                <label for="prod-audience" class="field-label">Target pembeli</label>
                 <textarea id="prod-audience" rows="2" required
-                  class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
+                  class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
                   placeholder="Siapa yang paling butuh produk ini?"></textarea>
               </div>
             </div>
 
             <div>
-              <label for="prod-problem" class="block text-sm font-semibold mb-1.5">Masalah yang diselesaikan produk (1 kalimat)</label>
+              <label for="prod-problem" class="field-label">Masalah yang diselesaikan</label>
               <textarea id="prod-problem" rows="3" required
-                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition"
-                placeholder="Keluhan sehari-hari sebelum memakai produk ini"></textarea>
+                class="w-full px-4 py-3 rounded-xl text-ink text-base transition"
+                placeholder="Keluhan sehari-hari sebelum memakai produk ini, dalam satu kalimat"></textarea>
             </div>
 
             <fieldset>
-              <legend class="block text-sm font-semibold mb-1.5">Jenis produk</legend>
+              <legend class="field-label">Jenis produk</legend>
               <div class="mode-tabs mode-tabs-3">
-                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="fisik" onchange="setProductKind('fisik')" checked> Barang dipegang</label>
-                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="aplikasi" onchange="setProductKind('aplikasi')"> Aplikasi di HP</label>
-                <label class="flex items-center gap-2 min-h-[48px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="prod-kind" value="disebut" onchange="setProductKind('disebut')"> Cukup disebut</label>
+                <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-kind" value="fisik" onchange="setProductKind('fisik')" checked> Barang dipegang</label>
+                <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-kind" value="aplikasi" onchange="setProductKind('aplikasi')"> Aplikasi di HP</label>
+                <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-kind" value="disebut" onchange="setProductKind('disebut')"> Cukup disebut</label>
               </div>
-              <p id="prod-kind-note" class="text-xs text-inkMuted mt-1.5"></p>
+              <p id="prod-kind-note" class="field-help"></p>
             </fieldset>
-
-            <fieldset id="product-visual-wrap" class="space-y-2.5">
-              <legend class="block text-sm font-semibold mb-1">Foto produk (opsional, sampai 4 foto)</legend>
-              <p id="product-photos-help" class="text-xs text-inkMuted">Foto ini dipakai sebagai acuan agar kemasan, warna, dan label produk tetap sama di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller.</p>
-              <div id="product-photos-grid" class="product-photos"></div>
-              <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
-            </fieldset>
-
-            <div id="product-sheet-wrap" class="space-y-2.5">
-              <div class="flex flex-wrap items-end justify-between gap-2.5">
-                <label for="prod-sheet" class="block text-sm font-semibold">Product Sheet (opsional)</label>
-                <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
-                  Isi dari foto produk
-                </button>
-              </div>
-              <p class="text-xs text-inkMuted">Ciri fisik produk yang dikunci di semua adegan: bentuk kemasan, warna, ukuran, dan tulisan di label. Boleh ditulis sendiri dalam bahasa Indonesia, atau klik Isi dari foto produk (butuh foto produk dan Gemini API Key).</p>
-              <textarea id="prod-sheet" rows="3"
-                class="w-full px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-sm font-mono leading-relaxed focus:border-ink transition"
-                placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
-            </div>
 
             <div id="phone-color-wrap" class="hidden">
-              <label for="prod-phone-color" class="block text-sm font-semibold mb-1.5">Warna HP di video</label>
+              <label for="prod-phone-color" class="field-label">Warna HP di video</label>
               <select id="prod-phone-color"
-                class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-paper border border-borderWarm text-ink text-base focus:border-ink transition">
+                class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition">
               </select>
-              <p class="text-xs text-inkMuted mt-1.5">Dipakai di setiap adegan yang menampilkan HP, supaya warnanya tidak berganti antar klip dan layarnya menghadap kamera.</p>
+              <p class="field-help">Dipakai di setiap adegan yang menampilkan HP, supaya warnanya tidak berganti dan layarnya menghadap kamera.</p>
             </div>
 
-            <!-- Tombol Desktop -->
-            <div class="hidden md:flex pt-3 items-center justify-end">
-              <button type="submit" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
-                <span>Lanjut ke Karakter</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </button>
-            </div>
+            <details id="product-adv" class="adv-group" data-adv="product">
+              <summary>
+                <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
+                <span class="adv-text"><span class="adv-title">Detail produk</span><span class="adv-sum" data-adv-sum></span></span>
+                <span class="adv-count" data-adv-count></span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <div>
+                  <label for="prod-pronunciation" class="field-label">Cara baca nama produk<span class="opt-tag">opsional</span></label>
+                  <input type="text" id="prod-pronunciation" maxlength="60" autocomplete="off"
+                    class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
+                    placeholder="Contoh: SKRIP-ta">
+                  <p class="field-help">Untuk nama berbahasa asing. Tulis sesuai bunyinya, huruf besar di suku kata yang ditekan.</p>
+                </div>
+
+                <fieldset id="product-visual-wrap" class="space-y-2.5">
+                  <legend class="field-label">Foto produk<span class="opt-tag">opsional, sampai 4 foto</span></legend>
+                  <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
+                  <div id="product-photos-grid" class="product-photos"></div>
+                  <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
+                </fieldset>
+
+                <div id="product-sheet-wrap" class="space-y-2">
+                  <div class="flex flex-wrap items-end justify-between gap-2.5">
+                    <label for="prod-sheet" class="field-label mb-0">Product Sheet<span class="opt-tag">opsional</span></label>
+                    <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
+                      Isi dari foto produk
+                    </button>
+                  </div>
+                  <p class="field-help">Ciri fisik yang dikunci di semua adegan: kemasan, warna, ukuran, tulisan di label. Isi dari foto butuh foto produk dan Gemini API Key.</p>
+                  <textarea id="prod-sheet" rows="3"
+                    class="w-full px-4 py-3 rounded-xl text-ink text-sm font-mono leading-relaxed transition"
+                    placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
+                </div>
+              </div>
+            </details>
           </form>
-        </div>
 
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 border-t border-borderWarm">
+            <button type="button" onclick="fillExampleScripta()" class="quiet-btn">Lihat contoh Scripta</button>
+            <button type="button" onclick="clearProductForm()" class="quiet-btn is-muted">Kosongkan formulir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Langkah 1 (Desktop) -->
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
+        <button type="submit" form="product-form" class="min-h-[52px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Lanjut ke Karakter</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
       </div>
     </section>
 
     <!-- ==================== LANGKAH 2: KARAKTER ==================== -->
-    <section id="step-2" class="step-section hidden space-y-7 sm:space-y-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-borderWarm pb-5">
+    <section id="step-2" class="step-section hidden space-y-6 sm:space-y-7">
+      <div class="step-head">
         <div>
-          <h1 class="text-2xl sm:text-4xl font-bold">Casting karakter yang konsisten</h1>
-          <p class="text-inkMuted text-base max-w-[65ch] mt-1.5">
-            Atur penampilan pemeran iklanmu. Sistem membuat 4 sudut pengambilan gambar dari wajah yang sama beserta deskripsi bahasa Inggris untuk dikunci di semua adegan.
-          </p>
+          <h1 class="font-bold">Casting karakter yang konsisten</h1>
+          <p class="step-sub">Satu wajah yang sama untuk semua adegan. Atur penampilannya, lalu buat atau unggah 4 pose.</p>
         </div>
-        <button type="button" onclick="toggleCharacterLibraryModal()" class="min-h-[46px] px-5 py-2.5 rounded-full bg-paperCard border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition self-start md:self-auto shrink-0">
-          Perpustakaan karakter (<span id="char-lib-count">0</span>)
+        <button type="button" onclick="toggleCharacterLibraryModal()" class="quiet-btn self-start md:self-auto shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><circle cx="12" cy="10" r="3"></circle><path d="M8 17a4 4 0 0 1 8 0"></path></svg>
+          <span>Perpustakaan karakter</span><span class="lib-count" id="char-lib-count-wrap">(<span id="char-lib-count">0</span>)</span>
         </button>
       </div>
+      <div id="hint-2" class="step-hint" role="status"></div>
 
       <!-- P7b: jumlah pemeran, skenario dialog, dan tab tokoh -->
-      <section id="cast-card" aria-labelledby="cast-title" class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div class="max-w-[60ch]">
-            <h2 id="cast-title" class="text-xl font-bold">Pemeran</h2>
-            <p class="text-sm text-inkMuted mt-1">Satu orang bicara ke kamera, atau dua orang berdialog dalam satu adegan.</p>
+      <section id="cast-card" aria-labelledby="cast-title" class="work-card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="work-card-head max-w-[60ch]">
+            <h2 id="cast-title" class="font-bold">Pemeran</h2>
+            <p>Satu orang bicara ke kamera, atau dua orang berdialog dalam satu adegan.</p>
           </div>
           <fieldset class="w-full md:w-[340px] shrink-0">
             <legend class="sr-only">Jumlah pemeran</legend>
@@ -803,25 +961,25 @@
         <div id="cast-duo-panel" class="hidden space-y-4">
           <div class="cast-names">
             <div>
-              <label for="cast-scenario" class="block text-sm font-semibold text-ink mb-1.5">Skenario dialog</label>
-              <select id="cast-scenario" onchange="setCastScenario(this.value)" aria-describedby="cast-scenario-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+              <label for="cast-scenario" class="field-label">Skenario dialog</label>
+              <select id="cast-scenario" onchange="setCastScenario(this.value)" aria-describedby="cast-scenario-desc" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
             </div>
             <div>
-              <label for="cast-name-a" class="block text-sm font-semibold text-ink mb-1.5">Nama Tokoh 1 (kiri)</label>
+              <label for="cast-name-a" class="field-label">Nama Tokoh 1 (kiri)</label>
               <input type="text" id="cast-name-a" maxlength="16" autocomplete="off" onchange="setCastName('a', this.value)"
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
             </div>
             <div>
-              <label for="cast-name-b" class="block text-sm font-semibold text-ink mb-1.5">Nama Tokoh 2 (kanan)</label>
+              <label for="cast-name-b" class="field-label">Nama Tokoh 2 (kanan)</label>
               <input type="text" id="cast-name-b" maxlength="16" autocomplete="off" onchange="setCastName('b', this.value)"
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
             </div>
           </div>
           <p id="cast-scenario-desc" class="text-xs text-inkMuted"></p>
-          <p class="text-xs text-inkMuted">Tokoh 1 selalu di kiri layar dan memegang produk. Tokoh 2 di kanan sebagai lawan bicara. Nama dipakai sebagai label di naskah, misalnya <strong class="text-ink">Rina: kalimatnya</strong>.</p>
+          <p class="text-xs text-inkMuted">Tokoh 1 selalu di kiri layar dan memegang produk. Tokoh 2 di kanan sebagai lawan bicara. Nama jadi label di naskah, misalnya <strong class="text-ink">Rina: kalimatnya</strong>.</p>
           <p id="cast-similar-warn" class="soft-warn hidden" role="status"></p>
           <fieldset>
-            <legend class="text-sm font-semibold mb-2">Sedang mengatur</legend>
+            <legend class="field-label">Sedang mengatur</legend>
             <div class="mode-tabs">
               <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-slot" value="a" onchange="setCastSlot('a')" checked> <span id="cast-tab-a">Tokoh 1</span></label>
               <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-slot" value="b" onchange="setCastSlot('b')"> <span id="cast-tab-b">Tokoh 2</span></label>
@@ -830,264 +988,280 @@
         </div>
       </section>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        <!-- Panel Kiri (5 col): Pengaturan Ciri Fisik -->
-        <div class="lg:col-span-5 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
-          <h2 id="char-form-title" class="text-xl font-bold">Ciri fisik dan latar</h2>
-          <fieldset class="border-b border-borderWarm pb-4">
-            <legend class="text-sm font-semibold mb-2">Cara menyiapkan gambar karakter</legend>
-            <div class="mode-tabs">
-              <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="gemini" onchange="setCharacterMode('gemini')" checked> Buat dengan Gemini</label>
-              <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-borderWarm bg-paper cursor-pointer"><input type="radio" name="character-mode" value="manual" onchange="setCharacterMode('manual')"> Unggah Karakter Manual</label>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Kolom atur (7): penampilan dan lokasi -->
+        <div class="lg:col-span-7 space-y-6 min-w-0">
+          <section class="work-card" aria-labelledby="char-form-title">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="work-card-head"><h2 id="char-form-title" class="font-bold">Wajah dan penampilan</h2></div>
+              <fieldset class="w-full sm:w-[340px] shrink-0">
+                <legend class="sr-only">Cara menyiapkan gambar karakter</legend>
+                <div class="mode-tabs">
+                  <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="character-mode" value="gemini" onchange="setCharacterMode('gemini')" checked> Buat dengan Gemini</label>
+                  <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="character-mode" value="manual" onchange="setCharacterMode('manual')"> Unggah manual</label>
+                </div>
+              </fieldset>
             </div>
-            <p id="character-mode-note" class="text-xs text-inkMuted mt-2">Memakai Gemini API Key dengan penagihan (billing) aktif.</p>
-          </fieldset>
+            <p id="character-mode-note" class="text-xs text-inkMuted -mt-2">Memakai Gemini API Key dengan penagihan (billing) aktif.</p>
 
-          <div class="space-y-2 border-b border-borderWarm pb-4">
-            <h3 class="text-sm font-semibold">Mulai dari preset (opsional)</h3>
-            <div id="character-presets" class="preset-row"></div>
-            <p class="text-xs text-inkMuted">Preset hanya mengisi kolom di bawah. Kamu tetap bisa mengubah setiap kolom.</p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
-              <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                <span>Isi dari foto</span>
-              </button>
+            <div class="space-y-2">
+              <p class="field-label mb-0">Mulai dari preset<span class="opt-tag">opsional, hanya mengisi kolom di bawah</span></p>
+              <div id="character-presets" class="preset-row"></div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
+                <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  <span>Isi dari foto</span>
+                </button>
+                <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
+              </div>
             </div>
-            <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="char-gender" class="block text-sm font-semibold text-ink mb-1.5">Jenis kelamin</label>
-              <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                <option value="Perempuan">Perempuan</option>
-                <option value="Laki-laki">Laki-laki</option>
-              </select>
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
+                <label for="char-gender" class="field-label">Jenis kelamin</label>
+                <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                  <option value="Perempuan">Perempuan</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                </select>
+              </div>
+              <div>
+                <label for="char-age" class="field-label">Usia</label>
+                <select id="char-age" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                  <option value="Awal 20-an">Awal 20-an (20-24)</option>
+                  <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
+                  <option value="30-an">30-an (30-39)</option>
+                  <option value="40-an">40-an (40-49)</option>
+                  <option value="50+">50+ (lansia)</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label for="char-age" class="block text-sm font-semibold text-ink mb-1.5">Rentang usia</label>
-              <select id="char-age" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                <option value="Awal 20-an">Awal 20-an (20-24)</option>
-                <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
-                <option value="30-an">30-an (30-39)</option>
-                <option value="40-an">40-an (40-49)</option>
-                <option value="50+">50+ (lansia)</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="char-style" class="block text-sm font-semibold text-ink mb-1.5">Gaya pembawaan</label>
-              <select id="char-style" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                <option value="Kasual" selected>Kasual</option>
-                <option value="Profesional">Profesional</option>
-                <option value="Gen Z">Gen Z</option>
-                <option value="Ibu rumah tangga">Ibu rumah tangga</option>
-              </select>
-            </div>
-            <div>
-              <label for="char-skin" class="block text-sm font-semibold text-ink mb-1.5">Warna kulit</label>
-              <select id="char-skin" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                <option value="Sawo matang hangat" selected>Sawo matang hangat</option>
-                <option value="Kuning langsat">Kuning langsat</option>
-                <option value="Cokelat manis">Cokelat manis</option>
-                <option value="Putih cerah natural">Putih cerah natural</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div id="char-pose-style-wrap">
-              <label for="char-pose-style" class="block text-sm font-semibold text-ink mb-1.5">Gaya pose</label>
-              <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
-              <p id="char-pose-style-desc" class="text-xs text-inkMuted mt-1.5"></p>
-            </div>
-            <div>
-              <label for="char-voice" class="block text-sm font-semibold text-ink mb-1.5">Karakter suara</label>
-              <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
-              <p id="char-voice-desc" class="text-xs text-inkMuted mt-1.5"></p>
-            </div>
-          </div>
-
-          <div>
-            <label for="char-ethnicity" class="block text-sm font-semibold text-ink mb-1.5">Etnis atau penampilan lokal</label>
-            <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
-              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="sm:col-span-2">
-              <label for="char-face" class="block text-sm font-semibold text-ink mb-1.5">Ciri wajah</label>
-              <input type="text" id="char-face" oninput="updateCharacterSheetPreview()" value=""
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
-                placeholder="Contoh: wajah oval, mata agak sipit, tahi lalat di pipi kiri">
-            </div>
-            <div>
-              <label for="char-build" class="block text-sm font-semibold text-ink mb-1.5">Postur tubuh</label>
-              <select id="char-build" onchange="updateCharacterSheetPreview()" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                <option value="">Bebas</option>
-                <option value="Ramping">Ramping</option>
-                <option value="Sedang">Sedang</option>
-                <option value="Berisi">Berisi</option>
-                <option value="Atletis">Atletis</option>
-                <option value="Plus size">Plus size</option>
-              </select>
-            </div>
-          </div>
-          <p class="text-xs text-inkMuted -mt-1">Ciri wajah yang khas (tahi lalat, lesung pipi, bentuk alis) membantu wajah tetap sama di setiap adegan.</p>
-
-          <div>
-            <label for="char-hair" class="block text-sm font-semibold text-ink mb-1.5">Rambut atau hijab</label>
-            <input type="text" id="char-hair" oninput="updateCharacterSheetPreview()" value="Rambut hitam sebahu tergerai rapi"
-              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
-              placeholder="Contoh: Hijab pashmina krem, atau rambut pendek ikal">
-          </div>
-
-          <div>
-            <label for="char-outfit" class="block text-sm font-semibold text-ink mb-1.5">Pakaian</label>
-            <input type="text" id="char-outfit" oninput="updateCharacterSheetPreview()" value="Sweater rajut tipis warna krem kasual"
-              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-          </div>
-
-          <p id="location-shared-note" class="hidden text-xs text-inkMuted border-t border-borderWarm pt-4">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, dan pencahayaan di tab Tokoh 1.</p>
-          <section id="location-card" aria-labelledby="location-title" class="space-y-3 border-t border-borderWarm pt-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="location-title" class="text-base font-bold">Lokasi</h3>
-              <button type="button" onclick="toggleLocationLibraryModal()" class="chip-btn btn-transition">
-                <span>Lokasi tersimpan (<span id="loc-lib-count">0</span>)</span>
-              </button>
-            </div>
-            <p class="text-xs text-inkMuted">Latar, properti, dan cahaya yang sama membuat adegan terasa satu tempat. Contoh: saung di sawah, tikar pandan dan teko, cahaya golden hour.</p>
-            <div>
-              <label for="char-bg" class="block text-sm font-semibold text-ink mb-1.5">Latar</label>
-              <input type="text" id="char-bg" oninput="updateCharacterSheetPreview()" value="Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami"
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="loc-props" class="block text-sm font-semibold text-ink mb-1.5">Properti (opsional)</label>
-                <input type="text" id="loc-props" oninput="updateLocationFields()" value=""
-                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
-                  placeholder="Contoh: tikar pandan dan teko tanah liat">
+                <label for="char-skin" class="field-label">Warna kulit</label>
+                <select id="char-skin" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                  <option value="Sawo matang hangat" selected>Sawo matang hangat</option>
+                  <option value="Kuning langsat">Kuning langsat</option>
+                  <option value="Cokelat manis">Cokelat manis</option>
+                  <option value="Putih cerah natural">Putih cerah natural</option>
+                </select>
               </div>
               <div>
-                <label for="loc-lighting" class="block text-sm font-semibold text-ink mb-1.5">Pencahayaan (opsional)</label>
-                <input type="text" id="loc-lighting" oninput="updateLocationFields()" value=""
-                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
-                  placeholder="Contoh: cahaya golden hour sore">
+                <label for="char-style" class="field-label">Gaya pembawaan</label>
+                <select id="char-style" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                  <option value="Kasual" selected>Kasual</option>
+                  <option value="Profesional">Profesional</option>
+                  <option value="Gen Z">Gen Z</option>
+                  <option value="Ibu rumah tangga">Ibu rumah tangga</option>
+                </select>
               </div>
             </div>
-            <div class="space-y-1.5">
-              <span class="block text-xs font-semibold text-ink">Teks lokasi di prompt (bahasa Inggris)</span>
-              <p id="location-text" class="lock-text" aria-live="polite"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="char-hair" class="field-label">Rambut atau hijab</label>
+                <input type="text" id="char-hair" oninput="updateCharacterSheetPreview()" value="Rambut hitam sebahu tergerai rapi"
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                  placeholder="Contoh: hijab pashmina krem">
+              </div>
+              <div>
+                <label for="char-outfit" class="field-label">Pakaian</label>
+                <input type="text" id="char-outfit" oninput="updateCharacterSheetPreview()" value="Sweater rajut tipis warna krem kasual"
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              </div>
             </div>
-            <div id="location-lock-row" class="lock-row"></div>
+
+            <details id="char-adv" class="adv-group" ontoggle="renderCharacterAdvGroup()">
+              <summary>
+                <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
+                <span class="adv-text"><span class="adv-title">Detail wajah dan suara</span><span class="adv-sum" data-adv-sum></span></span>
+                <span class="adv-count" data-adv-count></span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div id="char-pose-style-wrap">
+                    <label for="char-pose-style" class="field-label">Gaya pose</label>
+                    <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
+                    <p id="char-pose-style-desc" class="field-help"></p>
+                  </div>
+                  <div>
+                    <label for="char-voice" class="field-label">Karakter suara</label>
+                    <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
+                    <p id="char-voice-desc" class="field-help"></p>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="char-ethnicity" class="field-label">Etnis atau penampilan lokal</label>
+                  <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
+                    class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div class="sm:col-span-2">
+                    <label for="char-face" class="field-label">Ciri wajah<span class="opt-tag">opsional</span></label>
+                    <input type="text" id="char-face" oninput="updateCharacterSheetPreview()" value="" aria-describedby="char-face-help"
+                      class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                      placeholder="Contoh: tahi lalat di pipi kiri">
+                  </div>
+                  <div>
+                    <label for="char-build" class="field-label">Postur tubuh</label>
+                    <select id="char-build" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                      <option value="">Bebas</option>
+                      <option value="Ramping">Ramping</option>
+                      <option value="Sedang">Sedang</option>
+                      <option value="Berisi">Berisi</option>
+                      <option value="Atletis">Atletis</option>
+                      <option value="Plus size">Plus size</option>
+                    </select>
+                  </div>
+                </div>
+                <p id="char-face-help" class="field-help -mt-3">Ciri yang khas (tahi lalat, lesung pipi, bentuk alis) membantu wajah tetap sama di setiap adegan.</p>
+
+                <!-- Unggah Foto Referensi (Opsional) -->
+                <div id="reference-upload-wrap">
+                  <label for="char-ref-upload" class="field-label">Foto acuan wajah<span class="opt-tag">opsional</span></label>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <label for="char-ref-upload" class="chip-btn btn-transition cursor-pointer">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span>Pilih foto</span>
+                    </label>
+                    <input type="file" id="char-ref-upload" accept="image/*" class="hidden" onchange="handleReferenceImageUpload(event)">
+                    <span id="ref-file-name" class="text-xs text-inkMuted truncate max-w-[180px]">Belum ada foto dipilih</span>
+                    <button type="button" id="clear-ref-btn" onclick="clearReferenceImage()" class="hidden min-h-[44px] px-2 text-xs text-red-700 underline">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div id="generate-character-wrap">
+              <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #D3F94F">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span id="btn-generate-char-label">Buat Karakter (4 Variasi)</span>
+              </button>
+            </div>
+            <div id="manual-upload-note" class="hidden space-y-4 border-t border-borderWarm pt-4">
+              <div class="space-y-2">
+                <h3 id="manual-pose-title" class="text-base font-bold">Buat 4 pose gratis di aplikasi Gemini</h3>
+                <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
+                  <li>Salin prompt pose 01, buka Gemini, lalu kirim. Pakai akun Google biasa atau langganan Gemini.</li>
+                  <li id="manual-pose-step-2">Di percakapan yang sama, kirim prompt pose 02, 03, dan 04 satu per satu agar wajahnya tetap sama.</li>
+                  <li id="manual-pose-step-3">Unduh keempat gambar, lalu unggah ke slot pose yang sesuai di panel sebelah.</li>
+                </ol>
+                <p class="text-xs text-inkMuted">Tanpa API Key, jadi tidak ada biaya API gambar. Foto diperkecil di perangkat ini agar mudah tersimpan.</p>
+              </div>
+              <button type="button" onclick="copyPromptAndOpenGemini()" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>Salin prompt 01 &amp; buka Gemini</span>
+              </button>
+              <div id="manual-prompt-list" class="space-y-3"></div>
+            </div>
           </section>
 
-          <!-- Unggah Foto Referensi (Opsional) -->
-          <div id="reference-upload-wrap" class="pt-1">
-            <label for="char-ref-upload" class="block text-sm font-semibold text-ink mb-1.5">Foto referensi wajah (opsional)</label>
-            <div class="flex flex-wrap items-center gap-3">
-              <label for="char-ref-upload" class="min-h-[44px] px-4 py-2 rounded-xl bg-paper border border-dashed border-ink text-xs font-semibold cursor-pointer hover:bg-paperMuted flex items-center gap-2">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                <span>Pilih foto</span>
-              </label>
-              <input type="file" id="char-ref-upload" accept="image/*" class="hidden" onchange="handleReferenceImageUpload(event)">
-              <span id="ref-file-name" class="text-xs text-inkMuted truncate max-w-[180px]">Belum ada foto dipilih</span>
-              <button type="button" id="clear-ref-btn" onclick="clearReferenceImage()" class="hidden min-h-[44px] px-2 text-xs text-red-700 underline">Hapus</button>
+          <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, dan pencahayaan di tab Tokoh 1.</p>
+          <section id="location-card" aria-labelledby="location-title" class="work-card">
+            <div class="work-card-head">
+              <h2 id="location-title" class="font-bold">Lokasi adegan</h2>
+              <p>Latar yang sama membuat keempat adegan terasa satu tempat.</p>
             </div>
-          </div>
-
-          <div id="generate-character-wrap" class="pt-2">
-            <button type="button" id="btn-generate-char" onclick="generateCharacterSet()" class="w-full min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <polyline points="21 15 16 10 5 21"></polyline>
-              </svg>
-              <span id="btn-generate-char-label">Buat Karakter (4 Variasi)</span>
-            </button>
-          </div>
-          <div id="manual-upload-note" class="hidden space-y-4 border-t border-borderWarm pt-4">
-            <div class="space-y-2">
-              <h3 id="manual-pose-title" class="text-base font-bold">Buat 4 pose gratis di aplikasi Gemini</h3>
-              <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
-                <li>Salin prompt pose 01, buka Gemini, lalu kirim. Pakai akun Google biasa atau langganan Gemini.</li>
-                <li id="manual-pose-step-2">Di percakapan yang sama, kirim prompt pose 02, 03, dan 04 satu per satu agar wajahnya tetap sama.</li>
-                <li id="manual-pose-step-3">Unduh keempat gambar, lalu unggah ke slot pose yang sesuai di panel sebelah.</li>
-              </ol>
-              <p class="text-xs text-inkMuted">Cara ini tidak memakai API Key, jadi tidak ada biaya API gambar. Foto diperkecil di perangkat ini agar lebih mudah tersimpan.</p>
+            <div>
+              <label for="char-bg" class="field-label">Latar</label>
+              <input type="text" id="char-bg" oninput="updateCharacterSheetPreview()" value="Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami"
+                class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                placeholder="Contoh: saung di pinggir sawah">
             </div>
-            <button type="button" onclick="copyPromptAndOpenGemini()" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition flex items-center justify-center gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <line x1="10" y1="14" x2="21" y2="3"></line>
-              </svg>
-              <span>Salin prompt 01 &amp; buka Gemini</span>
+            <details id="loc-adv" class="adv-group">
+              <summary>
+                <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
+                <span class="adv-text"><span class="adv-title">Properti dan cahaya</span><span class="adv-sum" data-adv-sum></span></span>
+                <span class="adv-count" data-adv-count></span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="loc-props" class="field-label">Properti<span class="opt-tag">opsional</span></label>
+                    <input type="text" id="loc-props" oninput="updateLocationFields()" value=""
+                      class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                      placeholder="Contoh: tikar pandan dan teko">
+                  </div>
+                  <div>
+                    <label for="loc-lighting" class="field-label">Pencahayaan<span class="opt-tag">opsional</span></label>
+                    <input type="text" id="loc-lighting" oninput="updateLocationFields()" value=""
+                      class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                      placeholder="Contoh: golden hour sore">
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <span class="field-label mb-0">Teks lokasi di prompt (bahasa Inggris)</span>
+                  <p id="location-text" class="lock-text" aria-live="polite"></p>
+                </div>
+              </div>
+            </details>
+            <div id="location-lock-row" class="lock-row"></div>
+            <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>Lokasi tersimpan (<span id="loc-lib-count">0</span>)</span>
             </button>
-            <div id="manual-prompt-list" class="space-y-3"></div>
-          </div>
+          </section>
         </div>
 
-        <!-- Panel Kanan (7 col): Hasil 4 Variasi & Character Sheet -->
-        <div class="lg:col-span-7 space-y-6">
-          
-          <!-- Character Sheet Box -->
-          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 id="character-sheet-title" class="text-lg font-bold">Character Sheet (Bahasa Inggris)</h3>
-                <p class="text-xs text-inkMuted">Teks pengunci wajah ini otomatis disisipkan ke setiap prompt adegan.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="saveCurrentCharacterToLibrary()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                  Simpan ke perpustakaan
-                </button>
-                <button type="button" onclick="copyTextValue(document.getElementById('character-sheet-text').value, this)" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
-                  Salin sheet
-                </button>
-              </div>
-            </div>
-            <textarea id="character-sheet-text" rows="3" oninput="syncCharacterSheetManual(this.value)" aria-label="Character Sheet"
-              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-mono text-ink leading-relaxed"></textarea>
-            <p id="character-language-note" class="hidden text-xs text-inkMuted mt-2" aria-live="polite"></p>
-            <div id="character-lock-row" class="lock-row"></div>
+        <!-- Kolom hasil (5): Character Sheet dan 4 pose -->
+        <section class="lg:col-span-5 work-card min-w-0" aria-labelledby="result-char-title">
+          <div class="work-card-head">
+            <h2 id="result-char-title" class="font-bold">Hasil karakter</h2>
+            <p>Teks ini otomatis masuk ke setiap prompt adegan.</p>
           </div>
+          <div class="inner-panel space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="character-sheet-title" class="text-sm font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Character Sheet (Bahasa Inggris)</h3>
+              <button type="button" onclick="copyTextValue(document.getElementById('character-sheet-text').value, this)" class="chip-btn btn-transition">Salin sheet</button>
+            </div>
+            <textarea id="character-sheet-text" rows="4" oninput="syncCharacterSheetManual(this.value)" aria-label="Character Sheet"
+              class="w-full p-3.5 rounded-xl text-sm font-mono text-ink leading-relaxed"></textarea>
+            <p id="character-language-note" class="hidden text-xs text-inkMuted" aria-live="polite"></p>
+          </div>
+          <div id="character-lock-row" class="lock-row"></div>
 
-          <!-- Grid 4 Variasi Pose -->
-          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 id="poses-title" class="text-lg font-bold">Empat variasi pose karakter</h3>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Empat variasi pose karakter</h3>
                 <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat Karakter" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
               </div>
-              <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition self-start sm:self-auto">Unduh semua (4 gambar)</button>
+              <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
             </div>
-
-            <div id="character-poses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="character-poses-grid" class="grid">
               <!-- Diisi oleh JS -->
             </div>
           </div>
-
-        </div>
+          <button type="button" onclick="saveCurrentCharacterToLibrary()" class="quiet-btn self-start">Simpan ke perpustakaan</button>
+        </section>
       </div>
 
       <!-- Navigasi Bawah Langkah 2 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(1)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+        <button type="button" onclick="goToStep(1)" class="min-h-[48px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Produk
         </button>
-        <button type="button" onclick="goToStep(3)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+        <button type="button" onclick="goToStep(3)" class="min-h-[52px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Lanjut ke Format</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -1097,11 +1271,11 @@
 
     <!-- ==================== LANGKAH 3: FORMAT ==================== -->
     <section id="step-3" class="step-section hidden space-y-7 sm:space-y-8">
-      <div class="max-w-2xl">
-        <h1 class="text-2xl sm:text-4xl font-bold">Pilih durasi dan pendekatan cerita</h1>
-        <p class="text-inkMuted text-base mt-1.5">
-          Durasi menentukan jumlah adegan 8 detik yang dirender di Google Flow. Format mengatur cara karakter berbicara dan sudut kamera di storyboard.
-        </p>
+      <div class="step-head">
+        <div>
+          <h1 class="font-bold">Pilih durasi dan pendekatan cerita</h1>
+          <p class="step-sub">Durasi menentukan jumlah adegan 8 detik di Google Flow. Format mengatur cara karakter bicara dan sudut kamera.</p>
+        </div>
       </div>
 
       <div class="space-y-3">
@@ -1124,8 +1298,12 @@
       </div>
 
       <!-- Layout Variatif: Tidak Identik (Campuran kartu lebar & ringkas) -->
-      <div id="formats-container" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
-        <!-- Diisi oleh JS -->
+      <div class="space-y-4">
+        <div id="format-filters" class="filter-row" role="group" aria-label="Saring format menurut jenis"></div>
+        <p id="format-filter-note" class="text-sm text-inkMuted hidden" aria-live="polite"></p>
+        <div id="formats-container" class="grid">
+          <!-- Diisi oleh JS -->
+        </div>
       </div>
 
       <!-- Navigasi Bawah Langkah 3 (Desktop) -->
@@ -1352,7 +1530,7 @@
                       <span class="text-sm text-inkMuted block mt-0.5">Masuk dengan akun Google milikmu, lalu klik <strong class="text-ink">+ Project baru</strong> (New project) di halaman awal Flow.</span>
                     </label>
                     <a id="flow-open-link" href="https://flow.google.com" target="_blank" rel="noopener noreferrer" onclick="toggleFlowSetup('project', true)"
-                      class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-limeAccent text-ink font-bold text-sm border border-ink hover:bg-limeHover btn-transition">
+                      class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">
                       <span>Buka Google Flow (flow.google.com)</span>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -1689,6 +1867,60 @@
         <polyline points="12 5 19 12 12 19"></polyline>
       </svg>
     </button>
+  </div>
+
+  <!-- Menu aplikasi untuk HP dan tablet: tombol yang tidak muat di kepala -->
+  <div id="app-menu" class="fixed inset-0 z-40 hidden" role="dialog" aria-modal="true" aria-labelledby="app-menu-title" onkeydown="if (event.key === 'Escape') toggleAppMenu(false)">
+    <div class="fixed inset-0 bg-ink/30" onclick="toggleAppMenu(false)"></div>
+    <div class="drawer-panel fixed inset-y-0 right-0 w-full max-w-sm bg-paperCard p-5 overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-4 mb-5">
+        <h2 id="app-menu-title" class="text-2xl font-bold">Menu</h2>
+        <button type="button" onclick="toggleAppMenu(false)" class="min-h-[44px] min-w-[44px] rounded-full border border-borderWarm flex items-center justify-center hover:bg-paperMuted" aria-label="Tutup menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="app-menu-group">
+        <h3>Proyek</h3>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); toggleProjectsDrawer();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
+          <span>Proyek tersimpan</span><span class="app-menu-n" id="app-menu-project-count">1</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); createNewProject();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Proyek baru</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); toggleProjectsDrawer();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Ekspor atau impor backup</span>
+        </button>
+      </div>
+      <div class="app-menu-group">
+        <h3>Perpustakaan</h3>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); toggleCharacterLibraryModal();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+          <span>Karakter tersimpan</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); toggleLocationLibraryModal();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Lokasi tersimpan</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); openSnippetLibrary();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M4 16V5a1 1 0 0 1 1-1h11"></path></svg>
+          <span>Cuplikan prompt</span>
+        </button>
+      </div>
+      <div class="app-menu-group">
+        <h3>Bantuan</h3>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); openApiGuide();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <span>Panduan dan cara dapat API Key</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); openBuyerModal();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Area pembeli</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Drawer Daftar Proyek Tersimpan -->
@@ -4085,6 +4317,8 @@
       const anyKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       const tested = (apiSettings.deepseek && testedProviders.deepseek) || (apiSettings.gemini && testedProviders.gemini);
       document.getElementById("api-status").textContent = tested ? "Terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
+      const short = document.getElementById("api-status-short");
+      if (short) short.textContent = tested || anyKey ? "API siap" : "Atur API";
       const pill = document.getElementById("api-pill");
       if (pill) {
         pill.dataset.state = tested ? "ok" : anyKey ? "saved" : "none";
@@ -4387,6 +4621,8 @@
       loadCharacterFormIntoUI();
 
       renderProductPhotos();
+      renderProductHint();
+      renderSampleNotice();
       if (currentStep === 6) renderFlowWorkbench();
       renderFormats();
       renderDurationOptions();
@@ -4439,6 +4675,79 @@
       document.getElementById("product-sheet-wrap")?.classList.toggle("hidden", kind === "disebut");
       const note = document.getElementById("prod-kind-note");
       if (note) note.textContent = PRODUCT_KIND_NOTES[kind];
+      renderProductHint();
+    }
+
+    // =========================================================================
+    // v4: grup lanjutan, petunjuk langkah, dan proyek contoh
+    // =========================================================================
+    const HINT_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+    // Kepala grup selalu menyebut isian yang sudah terisi, jadi data tidak hilang diam-diam.
+    function renderAdvGroup(id, items, openIf = false) {
+      const group = document.getElementById(id);
+      if (!group) return;
+      const shown = items.filter(item => item.show !== false);
+      const filled = shown.filter(item => item.filled);
+      const sum = group.querySelector("[data-adv-sum]");
+      const count = group.querySelector("[data-adv-count]");
+      const list = arr => { const text = arr.map(item => item.label).join(", "); return text.charAt(0).toUpperCase() + text.slice(1); };
+      if (sum) sum.textContent = filled.length ? `Terisi: ${filled.map(item => item.label).join(", ")}` : list(shown);
+      if (count) count.textContent = shown.length ? `${filled.length} dari ${shown.length}` : "";
+      if (openIf) group.open = true;
+    }
+
+    function renderStepHint(id, step, { text, doneText, done, progress }) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.dataset.state = done ? "done" : "todo";
+      el.innerHTML = `<span class="step-hint-num" aria-hidden="true">${done ? HINT_CHECK : step}</span>
+        <span class="step-hint-text">${escapeHtml(done ? doneText : text)}</span>
+        <span class="step-hint-pill">${escapeHtml(done ? "Siap" : progress)}</span>`;
+    }
+
+    const PRODUCT_REQUIRED = ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"];
+    function renderProductHint() {
+      const filled = PRODUCT_REQUIRED.filter(id => document.getElementById(id)?.value.trim()).length;
+      renderStepHint("hint-1", 1, {
+        text: `Isi ${PRODUCT_REQUIRED.length} kolom wajib. Detail produk boleh menyusul.`,
+        doneText: "Kolom wajib sudah lengkap. Lanjut ke Karakter.",
+        done: filled === PRODUCT_REQUIRED.length,
+        progress: `${filled} dari ${PRODUCT_REQUIRED.length}`
+      });
+      const proj = getActiveProject();
+      const kind = productKindOf(proj?.product);
+      renderAdvGroup("product-adv", [
+        { label: "cara baca", filled: Boolean(document.getElementById("prod-pronunciation")?.value.trim()) },
+        { label: "foto produk", filled: (proj?.productImages || []).some(img => img.dataUrl), show: kind !== "disebut" },
+        { label: "Product Sheet", filled: Boolean(document.getElementById("prod-sheet")?.value.trim()), show: kind !== "disebut" }
+      ]);
+    }
+
+    function setProductEntry(mode) {
+      const panel = document.getElementById("story-panel");
+      if (panel) panel.hidden = mode !== "suara";
+    }
+
+    const SAMPLE_NOTICE_KEY = "svr_sample_notice_hidden";
+    function renderSampleNotice() {
+      const box = document.getElementById("sample-notice");
+      if (!box) return;
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(SAMPLE_NOTICE_KEY) === "1"; } catch {}
+      box.classList.toggle("hidden", dismissed || !isScriptaSample(getActiveProject()));
+    }
+
+    function dismissSampleNotice() {
+      try { localStorage.setItem(SAMPLE_NOTICE_KEY, "1"); } catch {}
+      renderSampleNotice();
+    }
+
+    function startOwnProject() {
+      dismissSampleNotice();
+      createNewProject();
+      goToStep(1);
+      setTimeout(() => document.getElementById("prod-name")?.focus(), 250);
     }
 
     function setProductKind(kind) {
@@ -4723,12 +5032,13 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       renderManualPrompts();
       const help = document.getElementById("product-photos-help");
       if (help) help.textContent = isPhysicalProduct(proj)
-        ? "Foto produk dari beberapa sisi supaya label, tutup, dan warnanya tidak berubah antar adegan. Contoh foto tube skincare: depan, belakang, tutup. Minimal depan dan belakang. Affiliator bisa memakai foto dari halaman toko seller."
-        : "Foto ini dipakai sebagai acuan agar kemasan, warna, dan label produk tetap sama di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller.";
+        ? "Foto dari beberapa sisi, minimal depan dan belakang, supaya label, tutup, dan warnanya tidak berubah antar adegan."
+        : "Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.";
       const warn = document.getElementById("product-photo-warn");
       if (warn) {
         warn.textContent = productPhotoWarning(proj);
         warn.classList.toggle("hidden", !warn.textContent);
+        if (warn.textContent) document.getElementById("product-adv")?.setAttribute("open", "");
       }
       grid.innerHTML = PRODUCT_PHOTO_SLOTS.map((slot, index) => {
         const existing = images.find(img => img.id === slot.id && img.dataUrl);
@@ -4928,6 +5238,39 @@ Describe only what is visible. Do not mention people, background, price, or bene
       renderManualPrompts();
       scheduleCharacterTranslation();
       renderCastSimilarity();
+      renderCharacterAdvGroup();
+    }
+
+    function renderCharacterAdvGroup() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const val = id => (document.getElementById(id)?.value || "").trim();
+      const manual = document.querySelector('input[name="character-mode"]:checked')?.value === "manual";
+      renderAdvGroup("char-adv", [
+        { label: "gaya pose", filled: val("char-pose-style") !== "campuran", show: editSlot(proj) !== "b" },
+        { label: "suara", filled: Boolean(val("char-voice")) && val("char-voice") !== "format" },
+        { label: "etnis", filled: Boolean(val("char-ethnicity")) },
+        { label: "ciri wajah", filled: Boolean(val("char-face")) },
+        { label: "postur", filled: Boolean(val("char-build")) },
+        { label: "foto acuan", filled: Boolean(referenceImageBase64), show: !manual }
+      ]);
+    }
+
+    function renderCharacterHint() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const slots = isDuo(proj) ? CAST_SLOTS : ["a"];
+      const need = slots.reduce((sum, slot) => sum + castPoses(proj, slot).length, 0);
+      const have = slots.reduce((sum, slot) => {
+        const images = castCharacter(proj, slot).images || [];
+        return sum + castPoses(proj, slot).filter(pose => images.some(img => img.id === pose.id && img.dataUrl)).length;
+      }, 0);
+      renderStepHint("hint-2", 2, {
+        text: isDuo(proj) ? "Atur kedua tokoh, lalu buat atau unggah pose masing-masing." : "Atur pemeran dan penampilan, lalu buat atau unggah 4 pose.",
+        doneText: "Semua pose siap. Lanjut ke Format.",
+        done: need > 0 && have >= need,
+        progress: `${have} dari ${need} pose`
+      });
     }
 
     // Kolom ketikan berbahasa Indonesia diterjemahkan AI (kuota teks gratis Gemini atau
@@ -5331,6 +5674,15 @@ Tanpa tanda em dash.`;
       renderLocationText();
       renderManualPrompts();
       scheduleCharacterTranslation();
+      renderLocationAdvGroup();
+    }
+
+    function renderLocationAdvGroup() {
+      const val = id => (document.getElementById(id)?.value || "").trim();
+      renderAdvGroup("loc-adv", [
+        { label: "properti", filled: Boolean(val("loc-props")) },
+        { label: "pencahayaan", filled: Boolean(val("loc-lighting")) }
+      ]);
     }
 
     // -------------------------------------------------------------------------
@@ -5631,6 +5983,7 @@ Tanpa tanda em dash.`;
           </div>
         `;
       }).join("");
+      renderCharacterHint();
     }
 
     async function fetchWithBackoff(url, options, maxRetries = 3, timeoutMs = TEXT_TIMEOUT_MS) {
@@ -5729,6 +6082,8 @@ Tanpa tanda em dash.`;
       renderManualPrompts();
       renderCharacterPoses();
       renderReferenceImage();
+      renderCharacterAdvGroup();
+      renderLocationAdvGroup();
     }
 
     function renderCastPanel() {
@@ -5761,7 +6116,7 @@ Tanpa tanda em dash.`;
       document.getElementById("location-shared-note").classList.toggle("hidden", !isB);
       document.getElementById("char-pose-style-wrap").classList.toggle("hidden", isB);
       const texts = {
-        "char-form-title": isB ? "Ciri fisik Tokoh 2" : duo ? "Ciri fisik Tokoh 1 dan latar" : "Ciri fisik dan latar",
+        "char-form-title": isB ? "Wajah dan penampilan Tokoh 2" : duo ? "Wajah dan penampilan Tokoh 1" : "Wajah dan penampilan",
         "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
         "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
         "btn-generate-char-label": isB ? "Buat Tokoh 2 (2 Variasi)" : "Buat Karakter (4 Variasi)",
@@ -6102,6 +6457,7 @@ Tanpa tanda em dash.`;
 
     function updateCharacterLibCount() {
       document.getElementById("char-lib-count").textContent = characterLibrary.length;
+      document.getElementById("char-lib-count-wrap")?.setAttribute("data-empty", String(characterLibrary.length === 0));
     }
 
     function toggleCharacterLibraryModal() {
@@ -6386,6 +6742,35 @@ Tanpa tanda em dash.`;
     // LANGKAH 3: FORMAT KONTEN
     // =========================================================================
     // P6-4: mode pilih beberapa format. Pilihan hanya di memori, bukan bagian proyek.
+    // Kelompok format untuk chip filter di Langkah 3 (v4). Urutan dan nomor kartu tetap.
+    const FORMAT_GROUPS = [
+      { id: "kamera", label: "Bicara ke kamera", ids: ["ugc-review", "testimoni", "podcast", "talking-head", "reply-comment"] },
+      { id: "pamer", label: "Pamer produk", ids: ["unboxing-pov", "pov-hand", "mirror-selfie", "asmr-product", "try-on", "product-demo", "place-review"] },
+      { id: "cerita", label: "Cerita", ids: ["storytelling", "daily-vlog", "short-drama", "light-comedy", "story-viral", "day-in-life", "vlog-candid"] },
+      { id: "iklan", label: "Iklan rapi", ids: ["commercial-ad", "studio-commercial", "premium-tvc", "animasi", "ai-viral"] }
+    ];
+    let formatFilter = "semua";
+
+    function formatGroupOf(formatId) {
+      return FORMAT_GROUPS.find(g => g.ids.includes(formatId))?.id || "";
+    }
+
+    function setFormatFilter(id) {
+      formatFilter = id;
+      renderFormats();
+    }
+
+    function renderFormatFilters() {
+      const wrap = document.getElementById("format-filters");
+      if (!wrap) return;
+      const chips = [{ id: "semua", label: "Semua", n: FORMAT_MODES.length }]
+        .concat(FORMAT_GROUPS.map(g => ({ id: g.id, label: g.label, n: g.ids.length })));
+      wrap.innerHTML = chips.map(c => `
+        <button type="button" class="filter-chip btn-transition" data-filter="${c.id}" aria-pressed="${formatFilter === c.id}" onclick="setFormatFilter('${c.id}')">
+          <span>${c.label}</span><span class="filter-n">${c.n}</span>
+        </button>`).join("");
+    }
+
     const MULTI_FORMAT_MAX = 3;
     let multiFormatMode = false;
     let multiFormatPick = [];
@@ -6403,22 +6788,30 @@ Tanpa tanda em dash.`;
         const badge = multiFormatMode
           ? (isSelected ? `<span class="format-badge">Pilihan ${pickIndex + 1}</span>` : `<span class="format-radio is-square" aria-hidden="true"></span>`)
           : (isSelected ? `<span class="format-badge">Terpilih</span>` : `<span class="format-radio" aria-hidden="true"></span>`);
+        const shown = formatFilter === "semua" || formatGroupOf(mode.id) === formatFilter;
+        const notes = [
+          mode.recommendedSec ? `Disarankan ${mode.recommendedSec} detik` : "",
+          blocked ? "Khusus 1 orang" : ""
+        ].filter(Boolean).join(" · ");
         return `
           <button type="button" onclick="${multiFormatMode ? `toggleMultiFormat('${mode.id}')` : `selectFormat('${mode.id}')`}"
-            class="format-card btn-transition" data-format-id="${mode.id}" data-selected="${isSelected}" aria-pressed="${isSelected}"${blocked ? " disabled data-solo-only=\"true\"" : ""}>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="format-num">${String(idx + 1).padStart(2, "0")}</span>
-              ${badge}
-            </div>
-            <div>
-              <h2 class="text-xl font-bold text-ink">${mode.title}</h2>
-              <p class="text-sm text-inkMuted mt-1">${mode.desc}</p>
-              ${mode.recommendedSec ? `<p class="text-xs font-semibold text-ink mt-2">Disarankan ${mode.recommendedSec} detik</p>` : ""}
-              ${blocked ? `<p class="text-xs font-semibold text-ink mt-2">Khusus 1 orang</p>` : ""}
-            </div>
+            class="format-card btn-transition" data-format-id="${mode.id}" data-group="${formatGroupOf(mode.id)}" data-selected="${isSelected}" aria-pressed="${isSelected}"${shown ? "" : " hidden"}${blocked ? " disabled data-solo-only=\"true\"" : ""}>
+            <span class="format-num">${String(idx + 1).padStart(2, "0")}</span>
+            <span class="format-text">
+              <h2 class="text-ink">${mode.title}</h2>
+              <span class="format-desc block" title="${mode.desc}">${mode.desc}</span>
+              ${notes ? `<span class="format-note block">${notes}</span>` : ""}
+            </span>
+            ${badge}
           </button>
         `;
       }).join("");
+      renderFormatFilters();
+      const note = document.getElementById("format-filter-note");
+      const picked = FORMAT_MODES.find(m => m.id === proj.formatId);
+      const pickedHidden = !multiFormatMode && formatFilter !== "semua" && picked && formatGroupOf(picked.id) !== formatFilter;
+      note.textContent = pickedHidden ? `Format terpilih: ${picked.title}. Ada di kelompok lain, pilih Semua untuk melihatnya.` : "";
+      note.classList.toggle("hidden", !pickedHidden);
       renderMultiFormatPanel();
     }
 
@@ -7247,44 +7640,25 @@ ${proj.script}`;
           <div class="film-scene-body">
             <div class="film-scene-number">
               <strong>0${index + 1}</strong>
-              <span class="film-time">${escapeHtml(scene.duration)}</span>
+              <span class="film-num-meta">
+                <span class="film-time">${escapeHtml(scene.duration)}</span>
+                ${scene.copied ? `<span class="film-copied-pill">Prompt disalin</span>` : ""}
+              </span>
             </div>
 
             <div class="film-scene-content">
-              <div class="film-prompt">
-                <div class="film-prompt-head">
-                  <span class="film-label-strong">Prompt visual untuk Google Flow</span>
-                  <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn btn-transition">${scene.copied ? "Salin lagi" : "Salin prompt"}</button>
-                </div>
-                <label class="film-activity">
-                  <span class="film-label">Aktivitas atau lokasi adegan</span>
-                  <select data-activity-select="${index}" onchange="setSceneActivity(${index}, this.value)" aria-label="Aktivitas atau lokasi scene ${index + 1}"
-                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                    ${SCENE_ACTIVITIES.map(activity => `<option value="${activity.id}" ${activity.id === sceneActivityId(proj, index) ? "selected" : ""} ${locationLockOf(proj) && !activity.usesSetting ? "disabled" : ""}>${escapeHtml(activity.label)}</option>`).join("")}
-                  </select>
-                </label>
-                <textarea rows="4" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
-                  aria-label="Prompt visual scene ${index + 1}"
-                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
-                <button type="button" onclick="openSnippetLibrary(${index})" class="chip-btn btn-transition self-start" aria-label="Sisipkan cuplikan prompt ke scene ${index + 1}">Sisipkan cuplikan</button>
-                <details class="film-realism">
-                  <summary>Kunci realisme yang ikut tersalin</summary>
-                  <p data-realism-note="${index}">${escapeHtml(realismNoteText(proj, index))}</p>
-                </details>
-                ${scenes.length > 1 ? renderSceneLink(proj, index) : ""}
-                ${renderSceneFrameBox(proj, index)}
-              </div>
-
-              <div class="film-details">
-                <div class="film-dialog">
-                  ${duoBoard ? duoDialogHtml(proj, scene, index) : `
-                  <div class="film-dialog-head">
-                    <span class="film-label">Dialog atau narasi</span>
-                    ${(() => { const t = dialogueTiming(scene.dialogue); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
+              <div class="film-layers">
+                <div class="film-layer film-details">
+                  <div class="film-dialog">
+                    ${duoBoard ? duoDialogHtml(proj, scene, index) : `
+                    <div class="film-dialog-head">
+                      <span class="film-label">Yang diucapkan</span>
+                      ${(() => { const t = dialogueTiming(scene.dialogue); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
+                    </div>
+                    <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
+                    ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}`}
+                    ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
                   </div>
-                  <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
-                  ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}`}
-                  ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
                   <label class="film-activity">
                     <span class="film-label">${duoBoard ? "Nada percakapan adegan ini" : "Nada bicara adegan ini"}</span>
                     <select onchange="setSceneTone(${index}, this.value)" aria-label="Nada bicara scene ${index + 1}"
@@ -7292,23 +7666,78 @@ ${proj.script}`;
                       ${(() => { const current = scene.toneId || defaultToneId(proj, scenes.length, index); return SCENE_TONES.map(tone => `<option value="${tone.id}" ${tone.id === current ? "selected" : ""}>${escapeHtml(tone.label)}</option>`).join(""); })()}
                     </select>
                   </label>
+                  <div class="film-side">
+                    <div>
+                      <span class="film-label">Teks di layar</span>
+                      <span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>
+                    </div>
+                    <div>
+                      <span class="film-label">Catatan kamera dan suasana</span>
+                      <p class="film-camera">${escapeHtml(scene.cameraNotes)}</p>
+                    </div>
+                  </div>
                 </div>
-                <div class="film-side">
-                  <div>
-                    <span class="film-label">Teks di layar</span>
-                    <span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>
-                  </div>
-                  <div>
-                    <span class="film-label">Catatan kamera dan suasana</span>
-                    <p class="film-camera">${escapeHtml(scene.cameraNotes)}</p>
-                  </div>
+
+                <div class="film-layer film-prompt">
+                  <span class="film-label-strong">Prompt visual untuk Google Flow</span>
+                  <label class="film-activity">
+                    <span class="film-label">Aktivitas atau lokasi adegan</span>
+                    <select data-activity-select="${index}" onchange="setSceneActivity(${index}, this.value)" aria-label="Aktivitas atau lokasi scene ${index + 1}"
+                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                      ${SCENE_ACTIVITIES.map(activity => `<option value="${activity.id}" ${activity.id === sceneActivityId(proj, index) ? "selected" : ""} ${locationLockOf(proj) && !activity.usesSetting ? "disabled" : ""}>${escapeHtml(activity.label)}</option>`).join("")}
+                    </select>
+                  </label>
+                  <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
+                    aria-label="Prompt visual scene ${index + 1}"
+                    class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
+                  <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan 0${index + 1}` : `Salin prompt adegan 0${index + 1}`}</button>
                 </div>
               </div>
+
+              ${renderSceneAdv(proj, index)}
             </div>
           </div>
         </article>
       `).join("");
       renderStoryboardSummary();
+    }
+
+    // Grup lanjutan "Atur adegan" (v4): sambungan, gambar scene, cuplikan, dan
+    // kunci realisme. Tertutup bawaan; keadaan buka diingat per adegan.
+    const sceneAdvOpen = new Set();
+    function renderSceneAdv(proj, index) {
+      const scenes = proj.storyboard || [];
+      const items = [
+        { label: "posisi akhir", filled: Boolean((scenes[index]?.endFrame || "").trim()), show: scenes.length > 1 },
+        { label: "gambar scene", filled: Boolean(sceneImageFor(proj, index)) }
+      ].filter(item => item.show !== false);
+      const filled = items.filter(item => item.filled);
+      const sum = filled.length
+        ? `Terisi: ${filled.map(item => item.label).join(", ")}`
+        : (scenes.length > 1 ? "Sambungan adegan, gambar scene, cuplikan, kunci realisme" : "Gambar scene, cuplikan, kunci realisme");
+      const open = sceneAdvOpen.has(index) || sceneImageBusy.has(index);
+      return `
+              <details class="adv-group film-adv" data-scene-adv="${index}" ontoggle="toggleSceneAdv(${index}, this.open)"${open ? " open" : ""}>
+                <summary>
+                  <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
+                  <span class="adv-text"><span class="adv-title"><span class="adv-name">Atur adegan</span><span class="opt-tag">opsional</span></span><span class="adv-sum">${escapeHtml(sum)}</span></span>
+                  <span class="adv-count">${filled.length} dari ${items.length}</span>
+                  <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="adv-body">
+                  ${scenes.length > 1 ? renderSceneLink(proj, index) : ""}
+                  ${renderSceneFrameBox(proj, index)}
+                  <button type="button" onclick="openSnippetLibrary(${index})" class="chip-btn btn-transition self-start" aria-label="Sisipkan cuplikan prompt ke scene ${index + 1}">Sisipkan cuplikan</button>
+                  <details class="film-realism">
+                    <summary>Kunci realisme yang ikut tersalin</summary>
+                    <p data-realism-note="${index}">${escapeHtml(realismNoteText(proj, index))}</p>
+                  </details>
+                </div>
+              </details>`;
+    }
+
+    function toggleSceneAdv(index, open) {
+      if (open) sceneAdvOpen.add(index); else sceneAdvOpen.delete(index);
     }
 
     // Dialog dua orang di lembar naskah film: tiap baris punya pemilih pembicara,
@@ -7708,7 +8137,9 @@ ${proj.script}`;
         saveToStorage();
       }
       btnElement?.closest(".film-scene")?.classList.add("is-copied");
-      setTimeout(() => { if (btnElement && btnElement.textContent === "Salin prompt") btnElement.textContent = "Salin lagi"; }, 1700);
+      setTimeout(() => { if (btnElement && btnElement.textContent.startsWith("Salin prompt")) btnElement.textContent = btnElement.textContent.replace("Salin prompt", "Salin lagi"); }, 1700);
+      const pillWrap = btnElement?.closest(".film-scene")?.querySelector(".film-num-meta");
+      if (pillWrap && !pillWrap.querySelector(".film-copied-pill")) pillWrap.insertAdjacentHTML("beforeend", `<span class="film-copied-pill">Prompt disalin</span>`);
       renderStoryboardSummary();
     }
 
@@ -8095,6 +8526,17 @@ ${proj.script}`;
       } else {
         releaseFocus(drawer);
       }
+    }
+
+    function toggleAppMenu(force) {
+      const menu = document.getElementById("app-menu");
+      const open = typeof force === "boolean" ? force : menu.classList.contains("hidden");
+      if (open === !menu.classList.contains("hidden")) return;
+      menu.classList.toggle("hidden", !open);
+      document.getElementById("app-menu-btn")?.setAttribute("aria-expanded", String(open));
+      const count = document.getElementById("app-menu-project-count");
+      if (count) count.textContent = projects.length;
+      if (open) trapFocus(menu); else releaseFocus(menu);
     }
 
     function renderProjectsList() {

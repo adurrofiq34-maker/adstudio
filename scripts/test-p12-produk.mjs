@@ -39,7 +39,7 @@ try {
   assert.equal(await page.evaluate(() => productKindOf(getActiveProject().product)), 'fisik', 'jenis produk Barang dipegang');
   const labels = await page.locator('#product-photos-grid .product-slot-label').allTextContents();
   assert.deepEqual(labels, ['Depan', 'Belakang', 'Tutup', 'Tulisan label'], 'slot foto bernama sisi produk');
-  assert.ok((await page.locator('#product-photos-help').textContent()).includes('Contoh foto tube skincare: depan, belakang, tutup'), 'contoh tube skincare tampil');
+  assert.ok((await page.locator('#product-photos-help').textContent()).includes('minimal depan dan belakang'), 'bantuan foto menyebut sisi minimal');
   assert.equal(await page.locator('#product-photo-warn').isVisible(), false, 'tanpa foto, belum ada peringatan');
 
   // Satu foto: peringatan muncul di Langkah 1.

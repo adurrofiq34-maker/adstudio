@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaGrup } from './grup-v4.mjs';
 
 const SETTING = 'a bamboo hut in the middle of green rice fields';
 const PROPS = 'a woven pandan mat and a clay teapot';
@@ -59,6 +60,7 @@ try {
   // ===== Langkah 2: kartu Lokasi (latar, properti, pencahayaan) =====
   await page.evaluate(() => goToStep(2));
   await page.locator('#char-bg').fill(SETTING);
+  await bukaGrup(page, '#loc-adv');
   await page.locator('#loc-props').fill(PROPS);
   await page.locator('#loc-lighting').fill(LIGHTING);
   assert.equal(await page.locator('#location-text').textContent(), LOC, 'teks lokasi Inggris dari tiga kolom');

@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
+import { bukaTabSuara } from './grup-v4.mjs';
 
 const PHONE = /\b(smart)?phones?\b/i;
 assert.ok(/microphone=\(self\)/.test(readFileSync(resolve('dist/_headers'), 'utf8')), 'mikrofon diizinkan untuk situs sendiri');
@@ -41,6 +42,8 @@ try {
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
   // Panel cerita menggantikan kartu Scripta; contoh Scripta tetap ada sebagai tautan kecil.
+  // v4: panel cerita ada di tab "Lewat suara", jadi tab itu dipilih dulu.
+  await bukaTabSuara(page);
   assert.ok(await page.getByRole('heading', { name: 'Ceritakan lewat suara' }).isVisible(), 'panel cerita tampil');
   assert.equal(await page.getByText('Coba dulu dengan Scripta').count(), 0, 'kartu Scripta lama hilang');
   assert.ok(await page.getByRole('button', { name: 'Lihat contoh Scripta' }).isVisible(), 'contoh Scripta tetap bisa dimuat');
