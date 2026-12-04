@@ -258,6 +258,14 @@
     .pose-download { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--accent-lime); font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .pose-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-top: 2px solid var(--ink); }
     .pose-use { padding: 0 12px 10px; line-height: 1.4; }
+    /* P7b: dialog dua orang */
+    .cast-names { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    @media (min-width: 768px) { .cast-names { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .duo-lines { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .duo-line { display: grid; gap: 6px; min-width: 0; }
+    .duo-line select { width: 100%; max-width: 240px; min-height: 44px; padding: 0 10px; font-size: 14px; font-weight: 700; }
+    .duo-hint { padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); font-size: 13px; line-height: 1.5; }
+    .duo-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
     /* Langkah 1: slot foto produk */
     .product-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -318,6 +326,7 @@
     .format-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 128px; padding: 20px 22px; text-align: left; border: 2px solid var(--ink); border-radius: 20px; background: var(--bg-card); }
     .format-card:hover { transform: translate(-2px, -2px); box-shadow: var(--sh-md); }
     .format-card[data-selected="true"] { background: var(--lime-soft); box-shadow: var(--sh-lg); }
+    .format-card:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
     .format-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; }
     .format-badge { padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; transform: rotate(3deg); }
     .format-radio { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); }
@@ -424,7 +433,7 @@
     .drawer-panel { border-left: 2px solid var(--ink); }
     .flow-name-field { border: 2px solid var(--ink); background: var(--bg-card); }
     .flow-name-field:focus-within { box-shadow: 4px 4px 0 var(--accent-lime), 4px 4px 0 2px var(--ink); }
-    body .flow-name-field input#flow-char-name { border: 0; background: transparent; box-shadow: none; }
+    body .flow-name-field input#flow-char-name, body .flow-name-field input#flow-char-name-b { border: 0; background: transparent; box-shadow: none; }
 
     /* Langkah 6: meja kerja Google Flow */
     .studio-workspace input.flow-check, .studio-workspace input.flow-check-sm { border-color: var(--text-ink); }
@@ -776,10 +785,55 @@
         </button>
       </div>
 
+      <!-- P7b: jumlah pemeran, skenario dialog, dan tab tokoh -->
+      <section id="cast-card" aria-labelledby="cast-title" class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="max-w-[60ch]">
+            <h2 id="cast-title" class="text-xl font-bold">Pemeran</h2>
+            <p class="text-sm text-inkMuted mt-1">Satu orang bicara ke kamera, atau dua orang berdialog dalam satu adegan.</p>
+          </div>
+          <fieldset class="w-full md:w-[340px] shrink-0">
+            <legend class="sr-only">Jumlah pemeran</legend>
+            <div class="mode-tabs">
+              <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-mode" value="solo" onchange="setCastMode('solo')" checked> 1 orang</label>
+              <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-mode" value="duo" onchange="setCastMode('duo')"> 2 orang (dialog)</label>
+            </div>
+          </fieldset>
+        </div>
+        <div id="cast-duo-panel" class="hidden space-y-4">
+          <div class="cast-names">
+            <div>
+              <label for="cast-scenario" class="block text-sm font-semibold text-ink mb-1.5">Skenario dialog</label>
+              <select id="cast-scenario" onchange="setCastScenario(this.value)" aria-describedby="cast-scenario-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+            </div>
+            <div>
+              <label for="cast-name-a" class="block text-sm font-semibold text-ink mb-1.5">Nama Tokoh 1 (kiri)</label>
+              <input type="text" id="cast-name-a" maxlength="16" autocomplete="off" onchange="setCastName('a', this.value)"
+                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+            </div>
+            <div>
+              <label for="cast-name-b" class="block text-sm font-semibold text-ink mb-1.5">Nama Tokoh 2 (kanan)</label>
+              <input type="text" id="cast-name-b" maxlength="16" autocomplete="off" onchange="setCastName('b', this.value)"
+                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+            </div>
+          </div>
+          <p id="cast-scenario-desc" class="text-xs text-inkMuted"></p>
+          <p class="text-xs text-inkMuted">Tokoh 1 selalu di kiri layar dan memegang produk. Tokoh 2 di kanan sebagai lawan bicara. Nama dipakai sebagai label di naskah, misalnya <strong class="text-ink">Rina: kalimatnya</strong>.</p>
+          <p id="cast-similar-warn" class="soft-warn hidden" role="status"></p>
+          <fieldset>
+            <legend class="text-sm font-semibold mb-2">Sedang mengatur</legend>
+            <div class="mode-tabs">
+              <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-slot" value="a" onchange="setCastSlot('a')" checked> <span id="cast-tab-a">Tokoh 1</span></label>
+              <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="cast-slot" value="b" onchange="setCastSlot('b')"> <span id="cast-tab-b">Tokoh 2</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         <!-- Panel Kiri (5 col): Pengaturan Ciri Fisik -->
         <div class="lg:col-span-5 bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-4">
-          <h2 class="text-xl font-bold">Ciri fisik dan latar</h2>
+          <h2 id="char-form-title" class="text-xl font-bold">Ciri fisik dan latar</h2>
           <fieldset class="border-b border-borderWarm pb-4">
             <legend class="text-sm font-semibold mb-2">Cara menyiapkan gambar karakter</legend>
             <div class="mode-tabs">
@@ -845,7 +899,7 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
+            <div id="char-pose-style-wrap">
               <label for="char-pose-style" class="block text-sm font-semibold text-ink mb-1.5">Gaya pose</label>
               <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
               <p id="char-pose-style-desc" class="text-xs text-inkMuted mt-1.5"></p>
@@ -897,6 +951,7 @@
               class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
           </div>
 
+          <p id="location-shared-note" class="hidden text-xs text-inkMuted border-t border-borderWarm pt-4">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, dan pencahayaan di tab Tokoh 1.</p>
           <section id="location-card" aria-labelledby="location-title" class="space-y-3 border-t border-borderWarm pt-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 id="location-title" class="text-base font-bold">Lokasi</h3>
@@ -956,16 +1011,16 @@
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                 <polyline points="21 15 16 10 5 21"></polyline>
               </svg>
-              <span>Buat Karakter (4 Variasi)</span>
+              <span id="btn-generate-char-label">Buat Karakter (4 Variasi)</span>
             </button>
           </div>
           <div id="manual-upload-note" class="hidden space-y-4 border-t border-borderWarm pt-4">
             <div class="space-y-2">
-              <h3 class="text-base font-bold">Buat 4 pose gratis di aplikasi Gemini</h3>
+              <h3 id="manual-pose-title" class="text-base font-bold">Buat 4 pose gratis di aplikasi Gemini</h3>
               <ol class="list-decimal pl-5 space-y-1 text-sm text-inkMuted">
                 <li>Salin prompt pose 01, buka Gemini, lalu kirim. Pakai akun Google biasa atau langganan Gemini.</li>
-                <li>Di percakapan yang sama, kirim prompt pose 02, 03, dan 04 satu per satu agar wajahnya tetap sama.</li>
-                <li>Unduh keempat gambar, lalu unggah ke slot pose yang sesuai di panel sebelah.</li>
+                <li id="manual-pose-step-2">Di percakapan yang sama, kirim prompt pose 02, 03, dan 04 satu per satu agar wajahnya tetap sama.</li>
+                <li id="manual-pose-step-3">Unduh keempat gambar, lalu unggah ke slot pose yang sesuai di panel sebelah.</li>
               </ol>
               <p class="text-xs text-inkMuted">Cara ini tidak memakai API Key, jadi tidak ada biaya API gambar. Foto diperkecil di perangkat ini agar lebih mudah tersimpan.</p>
             </div>
@@ -988,7 +1043,7 @@
           <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="text-lg font-bold">Character Sheet (Bahasa Inggris)</h3>
+                <h3 id="character-sheet-title" class="text-lg font-bold">Character Sheet (Bahasa Inggris)</h3>
                 <p class="text-xs text-inkMuted">Teks pengunci wajah ini otomatis disisipkan ke setiap prompt adegan.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1010,12 +1065,10 @@
           <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 class="text-lg font-bold">Empat variasi pose karakter</h3>
+                <h3 id="poses-title" class="text-lg font-bold">Empat variasi pose karakter</h3>
                 <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat Karakter" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
               </div>
-              <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition self-start sm:self-auto">
-                Unduh semua (4 gambar)
-              </button>
+              <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition self-start sm:self-auto">Unduh semua (4 gambar)</button>
             </div>
 
             <div id="character-poses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1158,6 +1211,12 @@
                 Salin naskah
               </button>
             </div>
+          </div>
+
+          <div id="script-duo-hint" class="duo-hint hidden space-y-2" role="note">
+            <p><strong>Naskah dialog dua orang.</strong> Tulis per baris dengan nama pembicara di depan, lalu pisahkan setiap adegan dengan satu baris kosong. Maksimal 2 giliran bicara per adegan.</p>
+            <code id="script-duo-example"></code>
+            <button type="button" id="btn-duo-sample" onclick="useDuoSampleScript()" class="chip-btn btn-transition hidden">Pakai contoh dialog Scripta</button>
           </div>
 
           <div>
@@ -1311,7 +1370,7 @@
                   <input type="checkbox" id="flow-setup-character" class="flow-check" onchange="toggleFlowSetup('character', this.checked)">
                   <div class="flex-1 min-w-0 space-y-3">
                     <label for="flow-setup-character" class="block cursor-pointer">
-                      <span class="text-lg font-bold block">3. Daftarkan karakter di Flow</span>
+                      <span id="flow-register-title" class="text-lg font-bold block">3. Daftarkan karakter di Flow</span>
                       <span class="text-sm text-inkMuted block mt-0.5">Cukup sekali. Setelah itu karakter dipanggil lewat nama di setiap prompt.</span>
                     </label>
                     <p id="flow-long-character-note" class="flow-long-note hidden" role="note"><strong>Wajib untuk rangkaian 8 adegan.</strong> Daftarkan karakter ini sebelum kamu generate adegan mana pun. Di rangkaian panjang, wajah paling mudah berubah dari klip ke klip.</p>
@@ -1321,9 +1380,10 @@
                         <li>Di sidebar kiri Flow, klik <strong>Karakter</strong> (Characters).</li>
                         <li>Klik <strong>Upload</strong>, lalu pilih 4 foto yang tadi kamu unduh.</li>
                         <li>Beri nama karakter <strong>persis sama</strong> dengan nama di bawah ini, lalu klik <strong>Selesai</strong> (Done).</li>
+                        <li id="flow-duo-register-step" class="hidden">Ulangi untuk Tokoh 2: unggah 2 fotonya, lalu beri nama persis seperti nama kedua di bawah ini.</li>
                       </ol>
                       <div class="space-y-1.5">
-                        <label for="flow-char-name" class="text-xs font-bold text-inkMuted block">Nama karakter di Flow</label>
+                        <label for="flow-char-name" id="flow-char-name-label" class="text-xs font-bold text-inkMuted block">Nama karakter di Flow</label>
                         <div class="flex gap-2 items-stretch">
                           <div class="flow-name-field flex-1 min-w-0 flex items-center rounded-xl px-3">
                             <span class="text-inkMuted font-semibold" aria-hidden="true">@</span>
@@ -1335,10 +1395,22 @@
                         </div>
                         <p class="text-xs text-inkMuted">Huruf kecil, angka, dan garis bawah saja. Nama ini otomatis ditaruh di awal setiap prompt scene.</p>
                       </div>
+                      <div id="flow-char-name-b-wrap" class="space-y-1.5 hidden">
+                        <label for="flow-char-name-b" id="flow-char-name-b-label" class="text-xs font-bold text-inkMuted block">Nama Tokoh 2 di Flow</label>
+                        <div class="flex gap-2 items-stretch">
+                          <div class="flow-name-field flex-1 min-w-0 flex items-center rounded-xl px-3">
+                            <span class="text-inkMuted font-semibold" aria-hidden="true">@</span>
+                            <input id="flow-char-name-b" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                              class="flex-1 min-w-0 min-h-[44px] bg-transparent border-0 px-1 text-base font-semibold focus:outline-none"
+                              oninput="updateFlowCharNameB(this.value)" onblur="renderFlowWorkbench()">
+                          </div>
+                          <button type="button" onclick="copyFlowCharNameB(this)" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition shrink-0">Salin nama</button>
+                        </div>
+                      </div>
                     </div>
 
                     <div id="flow-upload-guide" class="hidden">
-                      <p class="text-sm text-ink">Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.</p>
+                      <p id="flow-upload-guide-text" class="text-sm text-ink">Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.</p>
                     </div>
 
                     <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer text-sm font-semibold">
@@ -1907,6 +1979,7 @@
       },
       {
         id: "unboxing-pov",
+        soloOnly: true,
         title: "Buka paket / sudut pandang",
         desc: "Sudut pandang orang pertama saat membuka dan memakai produk",
         span: "md:col-span-5"
@@ -1949,6 +2022,7 @@
       },
       {
         id: "pov-hand",
+        soloOnly: true,
         title: "Review tangan (POV)",
         desc: "Kamera dari sudut mata, yang terlihat tangan dan produk. Cocok untuk demo tanpa wajah",
         span: "md:col-span-5",
@@ -1956,6 +2030,7 @@
       },
       {
         id: "mirror-selfie",
+        soloOnly: true,
         title: "Selfie di cermin",
         desc: "Karakter merekam dirinya di depan cermin. Cocok untuk fashion, hijab, dan aksesori",
         span: "md:col-span-7",
@@ -1963,6 +2038,7 @@
       },
       {
         id: "asmr-product",
+        soloOnly: true,
         title: "ASMR produk",
         desc: "Detail produk dari dekat dengan suara pelan yang enak didengar",
         span: "md:col-span-6",
@@ -1970,6 +2046,7 @@
       },
       {
         id: "podcast",
+        duoDirection: "podcast clip style, the two people sit side by side in front of studio microphones, talking casually with each other and now and then toward the camera",
         title: "Gaya podcast",
         desc: "Ngobrol santai seperti potongan podcast untuk membangun kepercayaan",
         span: "md:col-span-6",
@@ -1977,6 +2054,7 @@
       },
       {
         id: "talking-head",
+        duoDirection: "talking head shot of two people standing side by side facing the camera, explaining clearly like friendly teachers, steady framing",
         title: "Talking head edukasi",
         desc: "Karakter menjelaskan langsung ke kamera. Cocok untuk produk yang perlu penjelasan",
         span: "md:col-span-7",
@@ -2058,6 +2136,7 @@
       },
       {
         id: "animasi",
+        duoDirection: "stylized 3D animated short, both people are rendered as friendly 3D animated characters with expressive eyes and soft rounded shapes, warm colorful lighting, smooth animated motion, consistent animated look in every scene, no live-action footage",
         title: "Animasi",
         desc: "Karakter dan produk tampil sebagai animasi 3D yang lucu dan hangat. Kunci kulit realistis dimatikan",
         span: "md:col-span-12",
@@ -2257,7 +2336,7 @@
       const location = LOCATION_FIELDS
         .map(field => ({ ...field, location: true, raw: String(proj?.location?.[field.key] || "").trim() }))
         .filter(field => field.raw && locationFieldEn(proj, field.raw) === field.raw && looksIndonesian(field.raw));
-      return [...untranslatedCharacterFields(proj?.character), ...location];
+      return [...untranslatedCharacterFields(proj ? editChar(proj) : undefined), ...location];
     }
 
     function favoriteSettingRaw(character) {
@@ -2512,9 +2591,12 @@
     // Kalimat realisme yang belum tertulis di teks visual scene.
     function realismClauses(proj, index, visual) {
       const text = String(visual || "");
+      const duo = isDuoStoryboard(proj);
+      const hands = duo ? DUO_HAND_GUARD : HAND_GUARD;
       const clauses = formatOf(proj).stylized
-        ? [HAND_GUARD, backgroundLockClause(proj, index)]
-        : [HAND_GUARD, SKIN_GUARD, backgroundLockClause(proj, index)];
+        ? [hands, backgroundLockClause(proj, index)]
+        : [hands, SKIN_GUARD, backgroundLockClause(proj, index)];
+      if (duo) clauses.push(DUO_POSITION_GUARD);
       if (PHONE_MENTION.test(text)) clauses.push(phoneClause(proj));
       const productLock = productLockClause(proj);
       if (productLock) clauses.push(productLock);
@@ -2550,14 +2632,15 @@
       if (scenes.length < 2) return [];
       const text = String(visual || "");
       const clauses = [];
+      const duo = isDuoStoryboard(proj);
       const previousEnd = index > 0 ? sceneEndFrame(proj, index - 1) : "";
       if (previousEnd) {
         const moved = sceneBackground(proj, index) !== sceneBackground(proj, index - 1);
-        clauses.push(`the clip opens in the exact pose the previous clip ended on (${previousEnd})${moved ? ", now in this clip's own location as a match cut" : ""}, then moves naturally into the action`);
+        clauses.push(`the clip opens in the exact ${duo ? "positions" : "pose"} the previous clip ended on (${previousEnd})${moved ? ", now in this clip's own location as a match cut" : ""}, then moves naturally into the action`);
       }
       const end = sceneEndFrame(proj, index);
       if (end) clauses.push(index < scenes.length - 1 ? `the clip ends on ${end}, ready to cut to the next clip` : `the video ends on ${end}`);
-      clauses.push(LOOK_LOCK);
+      clauses.push(duo ? DUO_LOOK_LOCK : LOOK_LOCK);
       return clauses.filter(clause => !text.includes(clause));
     }
 
@@ -2566,8 +2649,10 @@
     function realisticVisual(proj, index, { continuity = true } = {}) {
       const scene = (proj?.storyboard || [])[index];
       // Karakter terkunci (P12): teks kunci dipasang sebelum gaya format, supaya semua
-      // adegan memuat teks yang sama persis.
-      const visual = applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, ""));
+      // adegan memuat teks yang sama persis. Dua orang (P7b): blok pemeran kiri dan kanan.
+      const visual = isDuoStoryboard(proj)
+        ? duoVisualCore(proj, index)
+        : applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, ""));
       if (!visual) return "";
       const links = continuity ? continuityClauses(proj, index, visual) : [];
       // Teks sambungan ikut diperiksa supaya HP yang disebut di posisi akhir ikut dikunci warnanya.
@@ -2612,6 +2697,7 @@
     }
 
     function dialogueTimingLabel(timing) {
+      if (timing.status === "turns") return "Terlalu banyak giliran";
       if (timing.status === "long") return "Terlalu panjang";
       if (timing.status === "short") return "Terlalu pendek";
       return "Pas";
@@ -2912,7 +2998,399 @@
     function voiceDirection(proj, scene, index) {
       const count = (proj?.storyboard || []).length || 1;
       const tone = scene?.toneId ? sceneToneOf(scene) : SCENE_TONES.find(t => t.id === defaultToneId(proj, count, index));
+      if (isDuoStoryboard(proj)) {
+        return `${castName(proj, "a")}: ${castVoiceEnglish(proj, "a")}; ${castName(proj, "b")}: ${castVoiceEnglish(proj, "b")}${tone?.en ? `; mood of the exchange: ${tone.en}` : ""}`;
+      }
       return [voiceEnglish(proj), tone?.en].filter(Boolean).join(", ");
+    }
+
+    // =========================================================================
+    // DIALOG DUA ORANG (P7b): Tokoh 1 (proj.character) selalu di kiri layar dan
+    // memegang produk, Tokoh 2 (proj.character2) di kanan sebagai lawan bicara.
+    // Proyek tanpa proj.cast tetap 1 orang dan prompt-nya tidak berubah. Dialog dibagi
+    // ke adegan oleh kode, bukan AI, jadi pembicara tidak bisa tertukar atau hilang.
+    // Blok dua pemeran ditempel saat prompt keluar, seperti kunci realisme P3.
+    // =========================================================================
+    const CAST_SLOTS = ["a", "b"];
+    const DUO_POSE_IDS = ["closeup", "medium"];
+    const DUO_FALLBACK_FORMAT = "podcast";
+    // Ambang dialog dua orang: ambang satu orang P6-8 dikurangi jeda ganti pembicara
+    // (sekitar 0,5 sampai 1 detik dari klip 8 detik). Perkiraan, belum diuji di Flow.
+    const DUO_MIN_WORDS = 10;
+    const DUO_MAX_WORDS = 22;
+    const DUO_MAX_TURNS = 2;
+    const DUO_WORDS = {
+      15: { words: "25 sampai 35", target: 30 },
+      30: { words: "50 sampai 70", target: 60 },
+      64: { words: "100 sampai 140", target: 120 }
+    };
+    const DUO_DIALOGUE_WARNINGS = {
+      short: "Terlalu pendek, Flow cenderung mengulang dialognya. Tambah sampai sekitar 15 kata untuk berdua.",
+      long: "Terlalu panjang untuk dua orang dalam 8 detik, Flow cenderung memotong atau menukar pembicara. Pendekkan jadi sekitar 16 kata.",
+      turns: "Lebih dari 2 giliran bicara, pembicara rawan tertukar. Pindahkan satu giliran ke adegan lain."
+    };
+    const DUO_HAND_GUARD = "each person has only two hands with five fingers each, correct anatomy, no extra limbs";
+    const DUO_POSITION_GUARD = "the person on the left stays on the left and the person on the right stays on the right for the whole clip, no other people in the frame";
+    const DUO_LOOK_LOCK = "both people keep the same outfits and hairstyles as in the other clips, consistent lighting, time of day, and color tone across the whole video";
+    const DUO_SCENARIOS = [
+      {
+        id: "tanya-jawab", label: "Wawancara atau tanya jawab", voiceB: "ceria",
+        desc: "Tokoh 2 bertanya seperti pembawa acara, Tokoh 1 menjawab sebagai orang yang paham produknya.",
+        roleA: "narasumber yang menjawab", roleB: "pembawa acara yang bertanya",
+        scriptHint: "Tokoh 2 membuka dengan pertanyaan yang biasa ditanyakan target pembeli, Tokoh 1 menjawab jujur dan konkret. Pertanyaan berikutnya menggali lebih dalam, misalnya harga, cara pakai, atau untuk siapa produk ini.",
+        direction: "interview style, the two people sit or stand side by side, angled slightly toward each other like a host and a guest"
+      },
+      {
+        id: "teman", label: "Ngobrol dua teman", voiceB: "santai",
+        desc: "Tokoh 2 curhat soal masalahnya, Tokoh 1 merekomendasikan produk seperti teman dekat.",
+        roleA: "teman yang merekomendasikan", roleB: "teman yang curhat masalahnya",
+        scriptHint: "Obrolan santai dua teman dekat: Tokoh 2 mengeluhkan masalah yang relatable, Tokoh 1 menanggapi dengan pengalaman atau saran, lalu merekomendasikan produk tanpa terdengar jualan.",
+        direction: "two close friends chatting casually side by side, relaxed body language, natural reactions"
+      },
+      {
+        id: "pasangan", label: "Pasangan atau keluarga", voiceB: "hangat",
+        desc: "Momen rumah sehari-hari, misalnya suami dan istri, atau ibu dan anak.",
+        roleA: "anggota keluarga yang menawarkan jalan keluar", roleB: "pasangan atau anggota keluarga yang punya masalahnya",
+        scriptHint: "Momen rumah tangga yang hangat dan sedikit lucu: Tokoh 2 menghadapi masalah kecil sehari-hari, Tokoh 1 datang dengan produk sebagai jalan keluar. Panggilan sesuai hubungan (Mas, Dek, Bu, Nak) boleh dipakai.",
+        direction: "a warm everyday family moment, the two people side by side, affectionate natural interaction"
+      },
+      {
+        id: "penjual-pembeli", label: "Penjual dan pembeli", voiceB: "santai",
+        desc: "Tokoh 1 penjual yang menjelaskan, Tokoh 2 pembeli yang bertanya.",
+        roleA: "penjual yang menjelaskan produk", roleB: "pembeli yang bertanya",
+        scriptHint: "Percakapan jual beli yang ramah: Tokoh 2 bertanya hal yang paling sering ditanyakan pembeli, Tokoh 1 menjawab dengan jelas, jujur, dan tidak memaksa.",
+        direction: "a friendly seller and customer conversation, the two people stand side by side, turned slightly toward each other"
+      }
+    ];
+    const DUO_DEFAULT_NAMES = { "Perempuan": ["Rina", "Sari"], "Laki-laki": ["Dimas", "Bayu"] };
+    // Tab yang sedang diatur di Langkah 2. Proyek 1 orang selalu memakai Tokoh 1.
+    let activeCastSlot = "a";
+
+    function editSlot(proj = getActiveProject()) {
+      return isDuo(proj) && activeCastSlot === "b" ? "b" : "a";
+    }
+
+    function editChar(proj = getActiveProject()) {
+      return castCharacter(proj, editSlot(proj));
+    }
+
+    function isDuo(proj) {
+      return proj?.cast?.mode === "duo";
+    }
+
+    // Template prompt mengikuti mode saat storyboard disusun, bukan pilihan saat ini,
+    // supaya prompt adegan selalu cocok dengan isi storyboard-nya.
+    function isDuoStoryboard(proj) {
+      return proj?.storyboardCast === "duo";
+    }
+
+    function castMismatch(proj) {
+      return (proj?.storyboard || []).length > 0 && isDuo(proj) !== isDuoStoryboard(proj);
+    }
+
+    function duoScenarioOf(proj) {
+      return DUO_SCENARIOS.find(item => item.id === proj?.cast?.scenario) || DUO_SCENARIOS[0];
+    }
+
+    function cleanCastName(value) {
+      return String(value || "").replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 16);
+    }
+
+    function defaultCastNames(proj) {
+      const genderA = proj?.character?.gender === "Laki-laki" ? "Laki-laki" : "Perempuan";
+      const rawB = proj?.character2?.gender || (genderA === "Perempuan" ? "Laki-laki" : "Perempuan");
+      const genderB = rawB === "Laki-laki" ? "Laki-laki" : "Perempuan";
+      return { a: DUO_DEFAULT_NAMES[genderA][0], b: DUO_DEFAULT_NAMES[genderB][genderA === genderB ? 1 : 0] };
+    }
+
+    function castName(proj, slot) {
+      return cleanCastName(proj?.cast?.names?.[slot]) || defaultCastNames(proj)[slot];
+    }
+
+    function sideOf(slot) { return slot === "b" ? "right" : "left"; }
+    function sideLabel(slot) { return slot === "b" ? "kanan" : "kiri"; }
+    function speakerLabel(proj, slot) { return `${castName(proj, slot)} (${sideLabel(slot)})`; }
+
+    // Tokoh 2 bawaan dibuat berbeda dari Tokoh 1 (jenis kelamin dan pakaian lain),
+    // supaya Flow tidak menukar keduanya.
+    function defaultCharacter2(proj) {
+      const preset = CHARACTER_PRESETS.find(item => item.id === (proj?.character?.gender === "Laki-laki" ? "mahasiswi-hijab" : "cowok-genz"));
+      const character = {
+        gender: preset.gender, age: preset.age, style: preset.style, skin: preset.skin,
+        ethnicity: "Indonesian, natural Southeast Asian features", face: preset.face, build: preset.build,
+        hair: preset.hair, outfit: preset.outfit, bg: "", translations: {}, voice: "format",
+        mode: proj?.character?.mode === "manual" ? "manual" : "gemini", images: [], refImages: []
+      };
+      character.sheet = buildCharacterSheet(character);
+      return character;
+    }
+
+    function ensureCharacter2(proj) {
+      if (!proj.character2 || typeof proj.character2 !== "object" || Array.isArray(proj.character2)) proj.character2 = defaultCharacter2(proj);
+      return proj.character2;
+    }
+
+    function castCharacter(proj, slot) {
+      return slot === "b" ? ensureCharacter2(proj) : proj.character;
+    }
+
+    function castLockKey(slot) { return slot === "b" ? "character2" : "character"; }
+
+    function castLockOf(proj, slot) {
+      return String(proj?.locks?.[castLockKey(slot)] || "").trim();
+    }
+
+    function castSheetOf(proj, slot) {
+      const character = castCharacter(proj, slot);
+      return castLockOf(proj, slot) || String(character?.sheet || "").trim() || buildCharacterSheet(character);
+    }
+
+    function castImageOwner(projId, slot) {
+      return imageOwner(slot === "b" ? "project-b" : "project", projId);
+    }
+
+    function castRefOwner(projId, slot) {
+      return slot === "b" ? imageOwner("project-b-ref", projId) : referenceOwner("project", projId);
+    }
+
+    // Tokoh 1 memakai 4 pose (ikut gaya pose dan jenis produk). Tokoh 2 cukup 2 pose:
+    // wajah dan setengah badan, sebagai acuan wajah dan pakaian di Flow.
+    function castPoses(proj, slot) {
+      if (slot !== "b") return POSE_DEFINITIONS.map(pose => resolvePose(pose, proj));
+      return POSE_DEFINITIONS.filter(pose => DUO_POSE_IDS.includes(pose.id)).map(pose => ({
+        ...pose,
+        use: pose.id === "closeup" ? "Acuan wajah Tokoh 2 untuk gambar scene dan Flow" : "Acuan badan dan pakaian Tokoh 2"
+      }));
+    }
+
+    function castVoiceProfile(proj, slot) {
+      if (slot !== "b") return voiceProfileOf(proj);
+      const chosen = VOICE_PROFILES.find(voice => voice.id === proj?.character2?.voice);
+      if (chosen && chosen.id !== "format") return chosen;
+      return VOICE_PROFILES.find(voice => voice.id === duoScenarioOf(proj).voiceB) || null;
+    }
+
+    function castVoiceEnglish(proj, slot) {
+      return castVoiceProfile(proj, slot)?.en || DEFAULT_VOICE_EN;
+    }
+
+    // Penanda pembicara di prompt: jenis kelamin, posisi, dan pakaian.
+    function speakerTag(proj, slot) {
+      const c = castCharacter(proj, slot) || {};
+      const person = CHARACTER_GENDER_EN[c.gender] || "person";
+      const outfit = characterTextEn(c, c.outfit).replace(/[.,\s]+$/, "");
+      const hair = characterTextEn(c, c.hair).replace(/[.,\s]+$/, "");
+      const look = outfit ? `wearing ${outfit}` : hair ? `with ${hair}` : "";
+      return `the ${person} on the ${sideOf(slot)}${look ? ` (${look})` : ""}`;
+    }
+
+    function castSimilarityWarning(proj) {
+      if (!isDuo(proj)) return "";
+      const a = proj.character || {};
+      const b = ensureCharacter2(proj);
+      if (a.gender !== b.gender) return "";
+      const same = key => String(a[key] || "").trim() && String(a[key] || "").trim().toLowerCase() === String(b[key] || "").trim().toLowerCase();
+      if (same("outfit") || same("hair")) return "Tokoh 1 dan Tokoh 2 terlalu mirip, Flow bisa menukar mereka. Bedakan warna pakaian atau rambutnya.";
+      if (castVoiceProfile(proj, "a")?.id === castVoiceProfile(proj, "b")?.id) return "Kedua tokoh berjenis kelamin sama dengan karakter suara yang sama. Pilih karakter suara yang berbeda supaya suaranya tidak tertukar.";
+      return "";
+    }
+
+    // ----- Naskah dialog: "Nama: kalimat" per baris, adegan dipisah baris kosong -----
+    const SPEAKER_LINE = /^\s*([^:\n]{1,24}?)\s*:\s*(.*)$/;
+
+    function speakerFromLabel(proj, label) {
+      const key = String(label || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!key) return null;
+      return CAST_SLOTS.find(slot => [castName(proj, slot).toLowerCase(), slot, slot === "a" ? "1" : "2", `tokoh ${slot === "a" ? 1 : 2}`].includes(key)) || null;
+    }
+
+    // Baris tanpa label yang dikenal dianggap giliran lawan bicara baris sebelumnya,
+    // dan dicatat supaya pengguna diberi tahu.
+    function parseDuoScript(proj, script) {
+      const issues = [];
+      let last = "b";
+      const blocks = String(script || "").replace(/\r/g, "").split(/\n\s*\n/).map(block => {
+        const lines = [];
+        block.split("\n").map(raw => raw.trim()).filter(Boolean).forEach(raw => {
+          const match = SPEAKER_LINE.exec(raw);
+          let speaker = match ? speakerFromLabel(proj, match[1]) : null;
+          let text = speaker ? match[2].trim() : raw;
+          if (!speaker) {
+            if (match && match[1].trim().split(/\s+/).length <= 2) {
+              issues.push({ type: "unknown", label: match[1].trim() });
+              text = match[2].trim();
+            } else {
+              issues.push({ type: "unlabeled", text: raw });
+            }
+            speaker = last === "a" ? "b" : "a";
+          }
+          if (!text) return;
+          const previous = lines[lines.length - 1];
+          if (previous && previous.speaker === speaker) previous.text = `${previous.text} ${text}`;
+          else lines.push({ speaker, text });
+          last = speaker;
+        });
+        return lines;
+      }).filter(lines => lines.length);
+      return { blocks, issues };
+    }
+
+    // Adegan naskah dibagi ke jumlah scene. Bila jumlahnya tidak pas, baris dibagi rata.
+    function duoScenesFromScript(proj, script, count) {
+      const { blocks } = parseDuoScript(proj, script);
+      if (blocks.length === count) return blocks;
+      const lines = blocks.flat();
+      const perScene = Math.max(1, Math.ceil(lines.length / count));
+      return Array.from({ length: count }, (_, idx) => lines.slice(idx * perScene, (idx + 1) * perScene));
+    }
+
+    function sceneLines(scene) {
+      return (Array.isArray(scene?.lines) ? scene.lines : [])
+        .filter(line => line && CAST_SLOTS.includes(line.speaker) && String(line.text || "").trim());
+    }
+
+    function linesText(lines) {
+      return lines.map(line => String(line.text || "").trim()).filter(Boolean).join(" ");
+    }
+
+    function duoTiming(lines) {
+      const words = lines.reduce((sum, line) => sum + countWords(line.text), 0);
+      const turns = lines.length;
+      const status = words > DUO_MAX_WORDS ? "long" : words < DUO_MIN_WORDS ? "short" : turns > DUO_MAX_TURNS ? "turns" : "ok";
+      return { words, seconds: words / WORDS_PER_SECOND, status, turns };
+    }
+
+    function duoTimingWarnings(timing) {
+      const warnings = [];
+      if (timing.status === "long" || timing.status === "short") warnings.push(DUO_DIALOGUE_WARNINGS[timing.status]);
+      if (timing.turns > DUO_MAX_TURNS) warnings.push(DUO_DIALOGUE_WARNINGS.turns);
+      return warnings;
+    }
+
+    // Teks ucapan tanpa label nama (untuk hitung kata dan caption cadangan).
+    function stripSpeakerLabels(proj, text) {
+      return String(text || "").split("\n").map(raw => {
+        const match = SPEAKER_LINE.exec(raw);
+        return match && speakerFromLabel(proj, match[1]) ? match[2].trim() : raw.trim();
+      }).join("\n");
+    }
+
+    function escapeRegExp(text) {
+      return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Ganti nama tokoh: label di naskah ikut diganti supaya pembicaranya tetap terbaca.
+    function renameScriptLabel(script, oldName, newName) {
+      if (!oldName || !newName || oldName === newName) return script;
+      return String(script || "").replace(new RegExp(`^(\\s*)${escapeRegExp(oldName)}(\\s*):`, "gmi"), `$1${newName}$2:`);
+    }
+
+    // Contoh dialog Scripta untuk dicoba tanpa API Key, menyesuaikan jumlah adegan.
+    // Tiap adegan 13 sampai 19 kata, Tokoh 2 bertanya dan Tokoh 1 menjawab.
+    const DUO_SAMPLE_LINES = {
+      hook: ["Aku udah dua jam bengong depan layar, besok mau posting apa coba?", "Sama, dulu aku juga sering begitu."],
+      how: ["Terus sekarang kok kamu lancar banget postingnya?", "Pakai Scripta. Isi Blueprint pribadi sekali, naskah video dan carousel langsung jadi."],
+      blueprint: ["Blueprint pribadi itu maksudnya apa?", "Kamu isi sekali soal dirimu dan gaya bahasamu, naskahnya ngikutin gaya itu."],
+      natural: ["Hasilnya nggak kaku kayak iklan?", "Nggak, bahasanya sesuai gaya bahasaku sendiri, jadi tetap kedengeran kayak aku."],
+      price: ["Bayarnya mahal nggak?", "Cuma tiga puluh sembilan ribu sebulan, lebih hemat daripada habis waktu mikir sendirian."],
+      beginner: ["Cocok buat aku yang masih pemula?", "Justru buat kreator pemula yang pengin konsisten posting tapi sering buntu ide."],
+      try: ["Oke, aku coba sekarang deh.", "Mulai dari satu naskah dulu, rasain sendiri bedanya."],
+      cta: ["Makasih ya, sekarang aku udah nggak bingung lagi.", "Kalau kamu juga sering buntu ide, komen SCRIPTA di bawah ya!"],
+      ctaShort: ["Oke, aku coba sekarang deh.", "Kalau kamu juga sering buntu ide, komen SCRIPTA di bawah ya!"],
+      hookShort: ["Aku sering bengong depan layar, besok mau posting apa coba?", "Pakai Scripta, isi Blueprint sekali, naskah langsung jadi."],
+      priceCta: ["Bayarnya mahal nggak?", "Cuma tiga puluh sembilan ribu sebulan. Kalau sering buntu ide, komen SCRIPTA di bawah ya!"]
+    };
+
+    function duoSampleScript(proj, count = sceneCountFor(proj)) {
+      const a = castName(proj, "a");
+      const b = castName(proj, "b");
+      const order = count <= 2 ? ["hookShort", "priceCta"]
+        : count >= 8 ? ["hook", "how", "blueprint", "natural", "price", "beginner", "try", "cta"]
+        : ["hook", "how", "price", "ctaShort"];
+      return order.map(key => `${b}: ${DUO_SAMPLE_LINES[key][0]}\n${a}: ${DUO_SAMPLE_LINES[key][1]}`).join("\n\n");
+    }
+
+    function isScriptaSample(proj) {
+      return String(proj?.product?.name || "").trim().toLowerCase() === "scripta";
+    }
+
+    function duoWordsFor(proj) {
+      return DUO_WORDS[durationFor(proj).sec] || DUO_WORDS[30];
+    }
+
+    // Gaya visual dua orang: arah skenario ditambah arah format bila formatnya punya
+    // versi dua orang. Arah format satu orang ("the character ...") tidak dipakai.
+    function duoFormatDirection(proj) {
+      return [duoScenarioOf(proj).direction, formatOf(proj).duoDirection].filter(Boolean).join(", ");
+    }
+
+    // Rapikan naskah dialog dari AI: tanpa markdown, label pembicara ditulis persis.
+    function normalizeDuoScript(proj, text) {
+      return String(text || "").replace(/\r/g, "").split("\n").map(raw => {
+        const line = raw.replace(/\*\*/g, "").replace(/^\s*[-*\u2022]\s+/, "").trim();
+        if (/^(adegan|scene)\s*\d+\s*:?\s*$/i.test(line)) return "";
+        const match = SPEAKER_LINE.exec(line);
+        const slot = match ? speakerFromLabel(proj, match[1]) : null;
+        return slot ? `${castName(proj, slot)}: ${match[2].trim()}` : line;
+      }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    // ----- Framing two-shot cadangan: Tokoh 1 kiri memegang produk, Tokoh 2 kanan -----
+    function duoHandsA(proj, kind) {
+      if (kind === "hold" && !isMentionOnly(proj)) {
+        return isAppProduct(proj)
+          ? `right hand holding a ${phoneColorOf(proj.product).en} smartphone at chest height with the screen facing the camera, left hand relaxed at the side`
+          : `right hand holding ${heldProductPhrase(proj)} at chest height with the front label facing the camera, left hand relaxed at the side`;
+      }
+      return "right hand gesturing openly at chest height while talking, left hand relaxed at the side";
+    }
+
+    const DUO_SHOTS = [
+      { action: () => "medium two-shot, both people side by side and turned slightly toward each other in a natural conversation, both faces clearly visible", a: "explain", b: "both hands relaxed at the sides, listening and reacting" },
+      { action: () => "medium two-shot from a slight angle, the two people facing each other in three-quarter profile, both faces visible", a: "explain", b: "right hand gesturing at chest height while talking, left hand relaxed" },
+      {
+        action: proj => isMentionOnly(proj)
+          ? "medium close two-shot, the person on the left explaining with open-hand gestures while the person on the right leans in, listening closely"
+          : `medium close two-shot, the person on the left showing ${isAppProduct(proj) ? "the phone screen" : "the product"} toward the camera while the person on the right leans in to look`,
+        a: "hold", b: "both hands relaxed, leaning slightly toward the person on the left"
+      },
+      { action: () => "medium two-shot, both people looking into the camera together with warm, friendly smiles", a: "hold", b: "right hand giving a small thumbs up at chest height, left hand relaxed" }
+    ];
+
+    function duoShot(count, idx) {
+      const order = count === 2 ? [1, 3] : [0, 1, 2, 3];
+      return DUO_SHOTS[order[idx % order.length]];
+    }
+
+    function duoHands(proj, count, idx) {
+      const shot = duoShot(count, idx);
+      return `the person on the left: ${duoHandsA(proj, shot.a)}; the person on the right: ${shot.b}`;
+    }
+
+    function duoEndFrame(proj, count, idx) {
+      if (idx >= count - 1) return "both people smiling warmly into the lens side by side, holding still for a moment";
+      const next = duoShot(count, idx + 1);
+      return `the person on the left: ${duoHandsA(proj, next.a)}; the person on the right: ${next.b}; both glancing toward the camera`;
+    }
+
+    function duoCastBlock(proj) {
+      return `Two people in the same frame. On the left: ${castSheetOf(proj, "a")}. On the right: ${castSheetOf(proj, "b")}.`;
+    }
+
+    // Aksi adegan dua orang tanpa ciri fisik: Character Sheet yang terlanjur ditulis
+    // AI atau pengguna dibuang, karena blok pemeran ditempel sendiri saat prompt keluar.
+    function duoActionText(proj, index) {
+      let text = stripNoTextGuard((proj?.storyboard || [])[index]?.visualPrompt);
+      [castSheetOf(proj, "a"), castSheetOf(proj, "b"), proj?.character?.sheet, proj?.character2?.sheet].forEach(sheet => {
+        const clean = String(sheet || "").trim();
+        if (clean && text.includes(clean)) text = text.split(clean).join("");
+      });
+      return text.replace(/^[\s,.;:]+/, "").replace(/\s*,(\s*,)+/g, ",").replace(/[.,;\s]+$/, "").trim();
+    }
+
+    function duoVisualCore(proj, index) {
+      const action = duoActionText(proj, index);
+      return action ? applyFormatStyle(proj, `${duoCastBlock(proj)} ${action.charAt(0).toUpperCase()}${action.slice(1)}`) : "";
     }
 
     let projects = [];
@@ -3451,6 +3929,11 @@
             });
           }
           projects.forEach(proj => {
+            // Tokoh 2 (P7b) punya pemilik foto sendiri.
+            if (proj.character2 && typeof proj.character2 === "object") {
+              proj.character2.images = fill(proj.character2.images, castImageOwner(proj.id, "b"));
+              proj.character2.refImages = fill(proj.character2.refImages, castRefOwner(proj.id, "b"));
+            }
             PROJECT_IMAGE_FIELDS.forEach(([type, field]) => {
               proj[field] = fill(proj[field], imageOwner(type, proj.id));
             });
@@ -3472,7 +3955,9 @@
 
     function withoutImageData(items) {
       return items.map(item => {
-        const copy = { ...item, character: { ...item.character, images: stripImageData(item.character.images), refImages: (item.character.refImages || []).map(({ id, label, name }) => ({ id, label, name })) } };
+        const stripCharacter = character => ({ ...character, images: stripImageData(character.images), refImages: (character.refImages || []).map(({ id, label, name }) => ({ id, label, name })) });
+        const copy = { ...item, character: stripCharacter(item.character) };
+        if (item.character2 && typeof item.character2 === "object") copy.character2 = stripCharacter(item.character2);
         PROJECT_IMAGE_FIELDS.forEach(([, field]) => { if (Array.isArray(item[field])) copy[field] = stripImageData(item[field]); });
         return copy;
       });
@@ -3482,13 +3967,17 @@
     async function writeProjectImages(proj) {
       await replaceOwnerImages(imageOwner("project", proj.id), proj.character.images || []);
       await replaceOwnerImages(referenceOwner("project", proj.id), proj.character.refImages || []);
+      if (proj.character2 && typeof proj.character2 === "object") {
+        await replaceOwnerImages(castImageOwner(proj.id, "b"), proj.character2.images || []);
+        await replaceOwnerImages(castRefOwner(proj.id, "b"), proj.character2.refImages || []);
+      }
       for (const [type, field] of PROJECT_IMAGE_FIELDS) {
         await replaceOwnerImages(imageOwner(type, proj.id), proj[field] || []);
       }
     }
 
     async function clearProjectImages(projId) {
-      for (const type of ["project", "project-ref", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
+      for (const type of ["project", "project-ref", "project-b", "project-b-ref", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
         await replaceOwnerImages(imageOwner(type, projId), []);
       }
     }
@@ -3548,7 +4037,7 @@
         if (rawCharLib) {
           characterLibrary = JSON.parse(rawCharLib);
         }
-        projects.forEach(proj => { migrateCharacterSheet(proj?.character); normalizeSceneDurations(proj); });
+        projects.forEach(proj => { migrateCharacterSheet(proj?.character); migrateCharacterSheet(proj?.character2); normalizeSceneDurations(proj); });
         (Array.isArray(characterLibrary) ? characterLibrary : []).forEach(entry => migrateCharacterSheet(entry?.character));
       } catch (err) {
         console.error("Gagal memuat localStorage:", err);
@@ -3894,41 +4383,10 @@
       renderPhoneColorOptions();
       renderProductKind();
 
-      // Langkah 2
-      document.getElementById("char-gender").value = proj.character.gender || "Perempuan";
-      document.getElementById("char-age").value = proj.character.age || "Akhir 20-an";
-      document.getElementById("char-style").value = proj.character.style || "Kasual";
-      document.getElementById("char-skin").value = proj.character.skin || "Sawo matang hangat";
-      document.getElementById("char-ethnicity").value = proj.character.ethnicity || "";
-      document.getElementById("char-hair").value = proj.character.hair || "";
-      document.getElementById("char-outfit").value = proj.character.outfit || "";
-      document.getElementById("char-bg").value = proj.character.bg || "";
-      document.getElementById("char-face").value = proj.character.face || "";
-      document.getElementById("char-build").value = proj.character.build || "";
-      document.getElementById("character-sheet-text").value = proj.character.sheet || "";
-      document.getElementById("loc-props").value = proj.location?.props || "";
-      document.getElementById("loc-lighting").value = proj.location?.lighting || "";
-      renderLockControls();
-      updateLocationLibCount();
-      renderPoseVoiceOptions();
-      photoFillStatus();
-      renderCharacterLanguageNote();
-      const mode = proj.character.mode || "gemini";
-      document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
-      document.getElementById("reference-upload-wrap").classList.toggle("hidden", mode === "manual");
-      document.getElementById("generate-character-wrap").classList.toggle("hidden", mode === "manual");
-      document.getElementById("manual-upload-note").classList.toggle("hidden", mode !== "manual");
-      document.getElementById("character-mode-note").textContent = mode === "manual"
-        ? "Gratis tanpa API: buat gambar di aplikasi Gemini, lalu unggah di sini."
-        : "Memakai Gemini API Key dengan penagihan (billing) aktif.";
-      document.getElementById("char-status-text").textContent = mode === "manual"
-        ? "Unggah satu foto untuk setiap pose."
-        : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
+      // Langkah 2 (P7b: formulir mengikuti tab tokoh yang sedang diatur)
+      loadCharacterFormIntoUI();
 
       renderProductPhotos();
-      renderManualPrompts();
-      renderCharacterPoses();
-      renderReferenceImage();
       if (currentStep === 6) renderFlowWorkbench();
       renderFormats();
       renderDurationOptions();
@@ -4441,9 +4899,9 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const value = id => document.getElementById(id).value;
       return {
         gender: value("char-gender"), age: value("char-age"), style: value("char-style"), skin: value("char-skin"),
-        ethnicity: value("char-ethnicity"), hair: value("char-hair"), outfit: value("char-outfit"), bg: value("char-bg"),
+        ethnicity: value("char-ethnicity"), hair: value("char-hair"), outfit: value("char-outfit"), bg: editSlot() === "a" ? value("char-bg") : "",
         face: value("char-face"), build: value("char-build"),
-        translations: getActiveProject()?.character?.translations || {}
+        translations: editChar()?.translations || {}
       };
     }
 
@@ -4453,25 +4911,23 @@ Describe only what is visible. Do not mention people, background, price, or bene
 
     function updateCharacterSheetPreview() {
       const proj = getActiveProject();
-      proj.character.gender = document.getElementById("char-gender").value;
-      proj.character.age = document.getElementById("char-age").value;
-      proj.character.style = document.getElementById("char-style").value;
-      proj.character.skin = document.getElementById("char-skin").value;
-      proj.character.ethnicity = document.getElementById("char-ethnicity").value;
-      proj.character.hair = document.getElementById("char-hair").value;
-      proj.character.outfit = document.getElementById("char-outfit").value;
-      proj.character.bg = document.getElementById("char-bg").value;
-      proj.character.face = document.getElementById("char-face").value;
-      proj.character.build = document.getElementById("char-build").value;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "face", "build"].forEach(key => {
+        character[key] = document.getElementById(`char-${key}`).value;
+      });
+      // Latar milik Tokoh 1 dan dipakai bersama kedua tokoh (P7b).
+      if (slot === "a") proj.character.bg = document.getElementById("char-bg").value;
 
       // Karakter terkunci (P12): sheet tetap teks kunci, hanya latar yang bisa berubah di sini.
-      const sheet = characterLockOf(proj) || buildEnglishCharacterSheetFromInputs();
-      proj.character.sheet = sheet;
+      const sheet = castLockOf(proj, slot) || buildEnglishCharacterSheetFromInputs();
+      character.sheet = sheet;
       document.getElementById("character-sheet-text").value = sheet;
       saveToStorage();
       renderLocationText();
       renderManualPrompts();
       scheduleCharacterTranslation();
+      renderCastSimilarity();
     }
 
     // Kolom ketikan berbahasa Indonesia diterjemahkan AI (kuota teks gratis Gemini atau
@@ -4496,6 +4952,8 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const proj = getActiveProject();
       const pending = untranslatedProjectFields(proj);
       if (!pending.length || !hasTextApiKey() || characterTranslating) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
       characterTranslating = true;
       renderCharacterLanguageNote();
       const source = Object.fromEntries(pending.map(field => [field.key, field.raw]));
@@ -4505,8 +4963,8 @@ ${JSON.stringify(source)}`;
       try {
         const parsed = JSON.parse(await requestText(systemPrompt, userQuery, true));
         if (getActiveProject() !== proj) return;
-        const autoSheet = buildCharacterSheet(proj.character);
-        const translations = { ...(proj.character.translations || {}) };
+        const autoSheet = buildCharacterSheet(character);
+        const translations = { ...(character.translations || {}) };
         const location = ensureLocation(proj);
         const locationTranslations = { ...location.translations };
         pending.forEach(field => {
@@ -4514,13 +4972,13 @@ ${JSON.stringify(source)}`;
           if (english && english.length <= 300 && english !== field.raw) (field.location ? locationTranslations : translations)[field.raw] = english;
         });
         // Simpan maksimal 40 terjemahan terakhir.
-        proj.character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
+        character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
         location.translations = Object.fromEntries(Object.entries(locationTranslations).slice(-40));
         renderLocationText();
         // Sheet yang sudah diedit tangan atau sudah dikunci tidak ditimpa.
-        if (!characterLockOf(proj) && (proj.character.sheet || "").trim() === autoSheet) {
-          proj.character.sheet = buildCharacterSheet(proj.character);
-          document.getElementById("character-sheet-text").value = proj.character.sheet;
+        if (!castLockOf(proj, slot) && (character.sheet || "").trim() === autoSheet) {
+          character.sheet = buildCharacterSheet(character);
+          if (editSlot(proj) === slot) document.getElementById("character-sheet-text").value = character.sheet;
         }
         saveToStorage();
         renderManualPrompts();
@@ -4604,23 +5062,25 @@ Tanpa tanda em dash.`;
       const file = input.files[0];
       input.value = "";
       if (!file) return;
-      if (characterLockOf(getActiveProject())) { photoFillStatus(CHARACTER_LOCKED_MESSAGE); return; }
+      if (castLockOf(getActiveProject(), editSlot())) { photoFillStatus(CHARACTER_LOCKED_MESSAGE); return; }
       if (!isAllowedImageFile(file)) { photoFillStatus("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
       if (!apiSettings.gemini) {
         photoFillStatus("Isi dari foto butuh Gemini API Key, karena DeepSeek belum bisa membaca gambar. Klik Pengaturan API di pojok kanan atas untuk menambahkannya.");
         return;
       }
       const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
       const btn = document.getElementById("btn-photo-fill");
       btn.disabled = true;
       photoFillStatus("Membaca ciri fisik dari foto...");
       try {
         const dataUrl = await compressImageSource(file, 1024, 0.85);
         const found = await describeCharacterPhoto(dataUrl);
-        if (getActiveProject() !== proj) return;
+        if (getActiveProject() !== proj || editSlot(proj) !== slot) return;
         const clean = value => String(value || "").replace(/\s*\u2014\s*/g, ", ").trim().slice(0, 200);
         const pick = (key, value) => PHOTO_FILL_OPTIONS[key].includes(value) ? value : null;
-        const translations = { ...(proj.character.translations || {}) };
+        const translations = { ...(character.translations || {}) };
         const filled = [];
         [["face", "char-face"], ["hair", "char-hair"], ["outfit", "char-outfit"]].forEach(([key, elId]) => {
           const raw = clean(found?.[key]);
@@ -4637,10 +5097,10 @@ Tanpa tanda em dash.`;
           filled.push(key);
         });
         if (!filled.length) throw { detail: "invalid-json" };
-        proj.character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
+        character.translations = Object.fromEntries(Object.entries(translations).slice(-40));
         const refImages = [{ ...REFERENCE_SLOTS[0], name: file.name, dataUrl }];
-        await replaceOwnerImages(referenceOwner("project", proj.id), refImages).catch(console.error);
-        proj.character.refImages = refImages;
+        await replaceOwnerImages(castRefOwner(proj.id, slot), refImages).catch(console.error);
+        character.refImages = refImages;
         renderReferenceImage();
         updateCharacterSheetPreview();
         syncStoryboardCharacter(proj);
@@ -4666,11 +5126,15 @@ Tanpa tanda em dash.`;
       const style = poseStyleOf(proj);
       poseSelect.value = style.id;
       document.getElementById("char-pose-style-desc").textContent = style.desc;
-      const chosenVoice = VOICE_PROFILES.find(voice => voice.id === proj.character.voice) || VOICE_PROFILES[0];
+      const slot = editSlot(proj);
+      const chosenVoice = VOICE_PROFILES.find(voice => voice.id === castCharacter(proj, slot).voice) || VOICE_PROFILES[0];
       voiceSelect.value = chosenVoice.id;
-      const effective = voiceProfileOf(proj);
+      const effective = castVoiceProfile(proj, slot);
+      const effectiveLabel = effective ? effective.label.toLowerCase() : "natural yang ekspresif";
       document.getElementById("char-voice-desc").textContent = chosenVoice.id === "format"
-        ? `Format ${formatOf(proj).title} memakai suara ${effective ? effective.label.toLowerCase() : "natural yang ekspresif"}. Nada tiap adegan diatur lagi di Storyboard.`
+        ? (slot === "b"
+          ? `Tokoh 2 mengikuti skenario ${duoScenarioOf(proj).label.toLowerCase()} dengan suara ${effectiveLabel}. Nada tiap adegan diatur lagi di Storyboard.`
+          : `Format ${formatOf(proj).title} memakai suara ${effectiveLabel}. Nada tiap adegan diatur lagi di Storyboard.`)
         : `${chosenVoice.desc} Nada tiap adegan diatur lagi di Storyboard.`;
     }
 
@@ -4689,18 +5153,20 @@ Tanpa tanda em dash.`;
 
     function setCharacterVoice(value) {
       const proj = getActiveProject();
-      proj.character.voice = (VOICE_PROFILES.find(voice => voice.id === value) || VOICE_PROFILES[0]).id;
+      castCharacter(proj, editSlot(proj)).voice = (VOICE_PROFILES.find(voice => voice.id === value) || VOICE_PROFILES[0]).id;
       saveToStorage();
       renderPoseVoiceOptions();
+      renderCastSimilarity();
     }
 
     function applyCharacterPreset(presetId) {
       const preset = CHARACTER_PRESETS.find(item => item.id === presetId);
       if (!preset) return;
-      if (characterLockOf(getActiveProject())) { showToast(CHARACTER_LOCKED_MESSAGE); return; }
+      const slot = editSlot();
+      if (castLockOf(getActiveProject(), slot)) { showToast(CHARACTER_LOCKED_MESSAGE); return; }
       const fields = { "char-gender": "gender", "char-age": "age", "char-style": "style", "char-skin": "skin", "char-build": "build", "char-face": "face", "char-hair": "hair", "char-outfit": "outfit" };
       // Lokasi terkunci tetap dipakai; preset hanya mengganti latar bila lokasi terbuka.
-      if (!locationLockOf(getActiveProject())) fields["char-bg"] = "bg";
+      if (slot === "a" && !locationLockOf(getActiveProject())) fields["char-bg"] = "bg";
       Object.entries(fields).forEach(([elId, key]) => { document.getElementById(elId).value = preset[key] || ""; });
       // Kembalikan kolom yang tidak dibawa preset ke nilai bawaannya, supaya tidak ada
       // isian dari preset atau ketikan sebelumnya yang ikut terbawa ke sheet baru.
@@ -4709,7 +5175,7 @@ Tanpa tanda em dash.`;
       updateCharacterSheetPreview();
       const proj = getActiveProject();
       syncStoryboardCharacter(proj);
-      const hasPoses = (proj.character.images || []).some(img => img.dataUrl);
+      const hasPoses = (castCharacter(proj, slot).images || []).some(img => img.dataUrl);
       showToast(hasPoses
         ? `Preset ${preset.label} dimuat. Foto pose lama masih terpasang, jadi buat ulang atau unggah foto pose baru supaya wajahnya cocok.`
         : `Preset ${preset.label} dimuat. Character Sheet ikut diperbarui.`);
@@ -4717,8 +5183,9 @@ Tanpa tanda em dash.`;
 
     function syncCharacterSheetManual(val) {
       const proj = getActiveProject();
-      if (characterLockOf(proj)) return;
-      proj.character.sheet = val;
+      const slot = editSlot(proj);
+      if (castLockOf(proj, slot)) return;
+      castCharacter(proj, slot).sheet = val;
       saveToStorage();
       renderManualPrompts();
     }
@@ -4734,7 +5201,9 @@ Tanpa tanda em dash.`;
 
     function setLock(proj, key, value) {
       const locks = proj.locks && typeof proj.locks === "object" ? proj.locks : {};
-      proj.locks = { character: String(locks.character || ""), location: String(locks.location || ""), [key]: value };
+      // Kunci Tokoh 2 (P7b) hanya ditulis bila dipakai, jadi data proyek 1 orang tetap sama.
+      const second = locks.character2 || key === "character2" ? { character2: String(locks.character2 || "") } : {};
+      proj.locks = { character: String(locks.character || ""), location: String(locks.location || ""), ...second, [key]: value };
     }
 
     function afterLockChange(proj) {
@@ -4748,16 +5217,19 @@ Tanpa tanda em dash.`;
 
     function lockCharacter() {
       const proj = getActiveProject();
-      const sheet = (proj.character.sheet || "").trim();
+      const slot = editSlot(proj);
+      const sheet = (castCharacter(proj, slot).sheet || "").trim();
       if (!sheet) { showToast("Character Sheet masih kosong. Isi kolom karakter dulu, lalu kunci."); return; }
-      setLock(proj, "character", sheet);
+      setLock(proj, castLockKey(slot), sheet);
       afterLockChange(proj);
-      showToast("Karakter dikunci. Semua prompt adegan memakai Character Sheet ini kata per kata.");
+      showToast(slot === "b"
+        ? "Tokoh 2 dikunci. Semua prompt adegan memakai Character Sheet Tokoh 2 ini kata per kata."
+        : "Karakter dikunci. Semua prompt adegan memakai Character Sheet ini kata per kata.");
     }
 
     function unlockCharacter() {
       const proj = getActiveProject();
-      setLock(proj, "character", "");
+      setLock(proj, castLockKey(editSlot(proj)), "");
       afterLockChange(proj);
       showToast("Kunci karakter dibuka. Ubah kolomnya, lalu klik Kunci karakter lagi.");
     }
@@ -4790,11 +5262,11 @@ Tanpa tanda em dash.`;
       if (el && proj) el.textContent = locationTextOf(proj);
     }
 
-    function lockRowHtml(locked, kind) {
+    function lockRowHtml(locked, kind, who = "") {
       const isChar = kind === "character";
-      const name = isChar ? "karakter" : "lokasi";
+      const name = isChar ? (who || "karakter") : "lokasi";
       return locked
-        ? `<span class="lock-pill" data-lock-state="${kind}">${LOCK_ICON}<span>${isChar ? "Karakter" : "Lokasi"} terkunci</span></span>
+        ? `<span class="lock-pill" data-lock-state="${kind}">${LOCK_ICON}<span>${isChar ? (who || "Karakter") : "Lokasi"} terkunci</span></span>
            <button type="button" onclick="${isChar ? "unlockCharacter()" : "unlockLocation()"}" class="chip-btn btn-transition">Ubah kunci</button>`
         : `<button type="button" onclick="${isChar ? "lockCharacter()" : "lockLocation()"}" class="chip-btn btn-transition">${LOCK_ICON}<span>Kunci ${name}</span></button>
            ${isChar ? "" : `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>`}
@@ -4804,15 +5276,18 @@ Tanpa tanda em dash.`;
     function renderLockControls() {
       const proj = getActiveProject();
       if (!proj) return;
-      const charLocked = Boolean(characterLockOf(proj));
+      const slot = editSlot(proj);
+      const lockKey = castLockKey(slot);
+      const charLocked = Boolean(castLockOf(proj, slot));
       const locLocked = Boolean(locationLockOf(proj));
       // Kunci yang tersimpan selalu menang atas kolom yang terbaca.
-      if (charLocked && proj.character.sheet !== proj.locks.character) {
-        proj.character.sheet = proj.locks.character;
-        document.getElementById("character-sheet-text").value = proj.character.sheet;
+      const lockedCharacter = castCharacter(proj, slot);
+      if (charLocked && lockedCharacter.sheet !== proj.locks[lockKey]) {
+        lockedCharacter.sheet = proj.locks[lockKey];
+        document.getElementById("character-sheet-text").value = lockedCharacter.sheet;
       }
       const charRow = document.getElementById("character-lock-row");
-      if (charRow) charRow.innerHTML = lockRowHtml(charLocked, "character");
+      if (charRow) charRow.innerHTML = lockRowHtml(charLocked, "character", isDuo(proj) ? `Tokoh ${slot === "b" ? 2 : 1}` : "");
       const locRow = document.getElementById("location-lock-row");
       if (locRow) locRow.innerHTML = `${lockRowHtml(locLocked, "location")}${locLocked ? `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>` : ""}`;
       CHARACTER_LOCK_CONTROLS.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = charLocked; });
@@ -4828,8 +5303,10 @@ Tanpa tanda em dash.`;
     function renderLockIndicators() {
       const proj = getActiveProject();
       if (!proj) return;
+      const duo = isDuo(proj);
       const pills = [
-        characterLockOf(proj) ? `<span class="lock-pill" data-lock-indicator="character">${LOCK_ICON}<span>Karakter terkunci</span></span>` : "",
+        characterLockOf(proj) ? `<span class="lock-pill" data-lock-indicator="character">${LOCK_ICON}<span>${duo ? "Tokoh 1 terkunci" : "Karakter terkunci"}</span></span>` : "",
+        duo && castLockOf(proj, "b") ? `<span class="lock-pill" data-lock-indicator="character2">${LOCK_ICON}<span>Tokoh 2 terkunci</span></span>` : "",
         locationLockOf(proj) ? `<span class="lock-pill" data-lock-indicator="location">${LOCK_ICON}<span>Lokasi terkunci</span></span>` : ""
       ].filter(Boolean);
       [5, 6].forEach(step => {
@@ -5026,10 +5503,11 @@ Tanpa tanda em dash.`;
     }
 
     function buildManualPosePrompts() {
-      const sheet = (getActiveProject()?.character.sheet || "").trim() || buildEnglishCharacterSheetFromInputs();
       const proj = getActiveProject();
-      const productPhotoNote = hasProductPhoto(proj) && !isAppProduct(proj) ? " The attached product photo shows the exact product to hold: keep its packaging, colors, and label." : "";
-      return POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, i) => i === 0
+      const slot = editSlot(proj);
+      const sheet = (castCharacter(proj, slot)?.sheet || "").trim() || buildEnglishCharacterSheetFromInputs();
+      const productPhotoNote = slot === "a" && hasProductPhoto(proj) && !isAppProduct(proj) ? " The attached product photo shows the exact product to hold: keep its packaging, colors, and label." : "";
+      return castPoses(proj, slot).map((pose, i) => i === 0
         ? `Create a photorealistic photo of this character: ${sheet}. Setting: ${poseSettingText(pose, proj)}. Shot: ${poseShotText(pose)}. ${poseFinishText()}`
         : `Using the exact same person from the first image (same face, facial features, skin tone, body build, hair and outfit), create a new photorealistic photo. Shot: ${poseShotText(pose)}. Character reference: ${sheet}. Setting: ${poseSettingText(pose, proj)}.${pose.id === "holding" ? productPhotoNote : ""} ${poseFinishText()}`);
     }
@@ -5040,7 +5518,7 @@ Tanpa tanda em dash.`;
       const prompts = buildManualPosePrompts();
       const proj = getActiveProject();
       const attachProduct = hasProductPhoto(proj) && !isAppProduct(proj);
-      list.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, i) => `
+      list.innerHTML = castPoses(proj, editSlot(proj)).map((pose, i) => `
         <div class="rounded-xl border border-borderWarm bg-paper p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold">${escapeHtml(pose.label)}</span>
@@ -5071,10 +5549,11 @@ Tanpa tanda em dash.`;
         return;
       }
       const proj = getActiveProject();
+      const slot = editSlot(proj);
       compressImageSource(file, 1024, 0.85).then(async dataUrl => {
         const refImages = [{ ...REFERENCE_SLOTS[0], name: file.name, dataUrl }];
-        await replaceOwnerImages(referenceOwner("project", proj.id), refImages);
-        proj.character.refImages = refImages;
+        await replaceOwnerImages(castRefOwner(proj.id, slot), refImages);
+        castCharacter(proj, slot).refImages = refImages;
         saveToStorage();
         renderReferenceImage();
         showToast("Foto referensi wajah tersimpan di proyek ini.");
@@ -5086,7 +5565,8 @@ Tanpa tanda em dash.`;
 
     // Foto referensi milik proyek aktif; variabel global dipakai Buat Karakter.
     function renderReferenceImage() {
-      const ref = (getActiveProject()?.character?.refImages || []).find(img => img.dataUrl);
+      const proj = getActiveProject();
+      const ref = ((proj ? editChar(proj)?.refImages : null) || []).find(img => img.dataUrl);
       referenceImageBase64 = ref ? ref.dataUrl.split(",")[1] : null;
       referenceImageMimeType = ref ? (ref.dataUrl.match(/^data:([^;]+);/) || [])[1] || "image/jpeg" : "image/png";
       document.getElementById("ref-file-name").textContent = ref ? (ref.name || "Foto referensi tersimpan") : "Belum ada foto dipilih";
@@ -5095,9 +5575,10 @@ Tanpa tanda em dash.`;
 
     async function clearReferenceImage() {
       const proj = getActiveProject();
-      try { await replaceOwnerImages(referenceOwner("project", proj.id), []); }
+      const slot = editSlot(proj);
+      try { await replaceOwnerImages(castRefOwner(proj.id, slot), []); }
       catch (err) { showToast("Foto referensi belum bisa dihapus. Coba lagi."); return; }
-      proj.character.refImages = [];
+      castCharacter(proj, slot).refImages = [];
       saveToStorage();
       document.getElementById("char-ref-upload").value = "";
       renderReferenceImage();
@@ -5107,7 +5588,9 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       const grid = document.getElementById("character-poses-grid");
       const downloadAllBtn = document.getElementById("btn-download-all-chars");
-      const images = proj.character.images || [];
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const images = character.images || [];
 
       if (images.length > 0) {
         downloadAllBtn.classList.remove("hidden");
@@ -5115,7 +5598,7 @@ Tanpa tanda em dash.`;
         downloadAllBtn.classList.add("hidden");
       }
 
-      grid.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose, index) => {
+      grid.innerHTML = castPoses(proj, slot).map((pose, index) => {
         const existing = images.find(img => img.id === pose.id);
         return `
           <div class="pose-card pose-tone-${index + 1}">
@@ -5132,7 +5615,7 @@ Tanpa tanda em dash.`;
             <div class="pose-meta">
               <span class="text-xs font-semibold truncate">${pose.label}</span>
               ${existing && existing.dataUrl
-                ? `<button type="button" onclick="downloadSingleImage('${existing.dataUrl}', 'karakter-${pose.id}.png')"
+                ? `<button type="button" onclick="downloadSingleImage('${existing.dataUrl}', '${slot === "b" ? "tokoh2" : "karakter"}-${pose.id}.png')"
                     class="pose-download btn-transition">
                     Unduh
                    </button>`
@@ -5140,7 +5623,7 @@ Tanpa tanda em dash.`;
               }
             </div>
             <p class="pose-use text-xs text-inkMuted">${escapeHtml(pose.use)}</p>
-            ${proj.character.mode === "manual" ? `<div class="pose-manual">
+            ${character.mode === "manual" ? `<div class="pose-manual">
               <label for="manual-pose-${index}" class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center">${existing ? "Ganti foto" : "Unggah foto"}</label>
               <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadManualPose(event, '${pose.id}')">
               ${existing ? `<button type="button" onclick="removeManualPose('${pose.id}')" class="min-h-[44px] px-2 text-xs text-inkMuted underline">Hapus foto</button>` : ""}
@@ -5193,9 +5676,7 @@ Tanpa tanda em dash.`;
       }
     }
 
-    function setCharacterMode(mode) {
-      const proj = getActiveProject();
-      proj.character.mode = mode;
+    function renderCharacterModeTexts(mode, slot) {
       document.getElementById("reference-upload-wrap").classList.toggle("hidden", mode === "manual");
       document.getElementById("generate-character-wrap").classList.toggle("hidden", mode === "manual");
       document.getElementById("manual-upload-note").classList.toggle("hidden", mode !== "manual");
@@ -5204,16 +5685,180 @@ Tanpa tanda em dash.`;
         : "Memakai Gemini API Key dengan penagihan (billing) aktif.";
       document.getElementById("char-status-text").textContent = mode === "manual"
         ? "Unggah satu foto untuk setiap pose."
-        : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
+        : slot === "b"
+          ? "Klik Buat Tokoh 2 untuk menghasilkan 2 foto via Gemini Image."
+          : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
+    }
+
+    function setCharacterMode(mode) {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      castCharacter(proj, slot).mode = mode;
+      renderCharacterModeTexts(mode, slot);
       renderManualPrompts();
       saveToStorage();
       renderCharacterPoses();
       renderStoryboard();
     }
 
+    // ----- Pemeran (P7b): 1 orang atau dialog 2 orang -----
+    // Formulir Langkah 2 diisi dari tokoh yang sedang diatur. Latar, properti, dan
+    // pencahayaan selalu milik Tokoh 1 dan dipakai bersama.
+    function loadCharacterFormIntoUI() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const fallbacks = { gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Sawo matang hangat", ethnicity: "", hair: "", outfit: "", face: "", build: "" };
+      Object.entries(fallbacks).forEach(([key, fallback]) => {
+        document.getElementById(`char-${key}`).value = character[key] || fallback;
+      });
+      document.getElementById("char-bg").value = proj.character.bg || "";
+      document.getElementById("character-sheet-text").value = character.sheet || "";
+      document.getElementById("loc-props").value = proj.location?.props || "";
+      document.getElementById("loc-lighting").value = proj.location?.lighting || "";
+      renderCastPanel();
+      renderLockControls();
+      updateLocationLibCount();
+      renderPoseVoiceOptions();
+      photoFillStatus();
+      renderCharacterLanguageNote();
+      const mode = character.mode || "gemini";
+      document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
+      renderCharacterModeTexts(mode, slot);
+      renderManualPrompts();
+      renderCharacterPoses();
+      renderReferenceImage();
+    }
+
+    function renderCastPanel() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const duo = isDuo(proj);
+      const slot = editSlot(proj);
+      const isB = slot === "b";
+      const modeInput = document.querySelector(`input[name="cast-mode"][value="${duo ? "duo" : "solo"}"]`);
+      if (modeInput) modeInput.checked = true;
+      document.getElementById("cast-duo-panel").classList.toggle("hidden", !duo);
+      if (duo) {
+        const scenario = duoScenarioOf(proj);
+        const select = document.getElementById("cast-scenario");
+        if (!select.options.length) {
+          select.innerHTML = DUO_SCENARIOS.map(item => `<option value="${item.id}">${escapeHtml(item.label)}</option>`).join("");
+        }
+        select.value = scenario.id;
+        document.getElementById("cast-scenario-desc").textContent = scenario.desc;
+        CAST_SLOTS.forEach(item => {
+          const input = document.getElementById(`cast-name-${item}`);
+          if (document.activeElement !== input) input.value = castName(proj, item);
+          document.getElementById(`cast-tab-${item}`).textContent = `Tokoh ${item === "a" ? 1 : 2} · ${castName(proj, item)}`;
+        });
+        const slotInput = document.querySelector(`input[name="cast-slot"][value="${slot}"]`);
+        if (slotInput) slotInput.checked = true;
+      }
+      renderCastSimilarity();
+      document.getElementById("location-card").classList.toggle("hidden", isB);
+      document.getElementById("location-shared-note").classList.toggle("hidden", !isB);
+      document.getElementById("char-pose-style-wrap").classList.toggle("hidden", isB);
+      const texts = {
+        "char-form-title": isB ? "Ciri fisik Tokoh 2" : duo ? "Ciri fisik Tokoh 1 dan latar" : "Ciri fisik dan latar",
+        "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
+        "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
+        "btn-generate-char-label": isB ? "Buat Tokoh 2 (2 Variasi)" : "Buat Karakter (4 Variasi)",
+        "btn-download-all-chars": isB ? "Unduh semua (2 gambar)" : "Unduh semua (4 gambar)",
+        "manual-pose-title": isB ? "Buat 2 pose Tokoh 2 gratis di aplikasi Gemini" : "Buat 4 pose gratis di aplikasi Gemini",
+        "manual-pose-step-2": isB
+          ? "Di percakapan yang sama, kirim prompt pose 02 agar wajahnya tetap sama."
+          : "Di percakapan yang sama, kirim prompt pose 02, 03, dan 04 satu per satu agar wajahnya tetap sama.",
+        "manual-pose-step-3": isB
+          ? "Unduh kedua gambar, lalu unggah ke slot pose Tokoh 2 di panel sebelah."
+          : "Unduh keempat gambar, lalu unggah ke slot pose yang sesuai di panel sebelah."
+      };
+      Object.entries(texts).forEach(([id, text]) => { const el = document.getElementById(id); if (el) el.textContent = text; });
+    }
+
+    function renderCastSimilarity() {
+      const el = document.getElementById("cast-similar-warn");
+      if (!el) return;
+      const text = castSimilarityWarning(getActiveProject());
+      el.textContent = text;
+      el.classList.toggle("hidden", !text);
+    }
+
+    function setCastMode(mode) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const notes = [];
+      if (mode === "duo") {
+        if (isDuo(proj)) return;
+        ensureCharacter2(proj);
+        const names = defaultCastNames(proj);
+        proj.cast = {
+          mode: "duo",
+          scenario: duoScenarioOf(proj).id,
+          names: { a: cleanCastName(proj.cast?.names?.a) || names.a, b: cleanCastName(proj.cast?.names?.b) || names.b }
+        };
+        notes.push("Mode dialog 2 orang aktif. Atur Tokoh 2 lewat tab Tokoh 2, lalu tulis naskah dengan format Nama: kalimat.");
+        const current = formatOf(proj);
+        if (current.soloOnly) {
+          applyFormatToProject(proj, DUO_FALLBACK_FORMAT);
+          notes.push(`Format ${current.title} khusus 1 orang, jadi diganti ke ${formatOf(proj).title}. Kamu bisa menggantinya di Langkah 3.`);
+        }
+        multiFormatPick = multiFormatPick.filter(id => !FORMAT_MODES.find(f => f.id === id)?.soloOnly);
+      } else {
+        if (!isDuo(proj)) return;
+        proj.cast = { ...proj.cast, mode: "solo" };
+        activeCastSlot = "a";
+        notes.push("Kembali ke 1 orang. Data Tokoh 2 tetap tersimpan kalau nanti mau dipakai lagi.");
+      }
+      if (castMismatch(proj)) notes.push("Storyboard disusun ulang saat kamu lanjut ke Langkah 5.");
+      saveToStorage();
+      loadActiveProjectIntoUI();
+      showToast(notes.join(" "));
+    }
+
+    function setCastScenario(value) {
+      const proj = getActiveProject();
+      if (!isDuo(proj)) return;
+      proj.cast.scenario = (DUO_SCENARIOS.find(item => item.id === value) || DUO_SCENARIOS[0]).id;
+      saveToStorage();
+      renderCastPanel();
+      renderPoseVoiceOptions();
+      updateScriptUI();
+    }
+
+    // Nama dipakai sebagai label naskah, jadi harus berbeda dan label lama ikut diganti.
+    function setCastName(slot, value) {
+      const proj = getActiveProject();
+      if (!isDuo(proj)) return;
+      const input = document.getElementById(`cast-name-${slot}`);
+      const oldName = castName(proj, slot);
+      const cleaned = cleanCastName(value);
+      const next = cleaned.length >= 2 ? cleaned : defaultCastNames(proj)[slot];
+      const other = castName(proj, slot === "a" ? "b" : "a");
+      if (next.toLowerCase() === other.toLowerCase()) {
+        if (input) input.value = oldName;
+        showToast("Nama kedua tokoh harus berbeda supaya label di naskah tidak tertukar.");
+        return;
+      }
+      proj.cast.names = { ...(proj.cast.names || {}), [slot]: next };
+      if (next !== oldName) proj.script = renameScriptLabel(proj.script, oldName, next);
+      if (input) input.value = next;
+      saveToStorage();
+      renderCastPanel();
+      updateScriptUI();
+      if (currentStep === 5) renderStoryboard();
+    }
+
+    function setCastSlot(slot) {
+      activeCastSlot = slot === "b" ? "b" : "a";
+      loadCharacterFormIntoUI();
+    }
+
     async function uploadManualPose(event, poseId) {
       const file = event.target.files?.[0];
       if (!file) return;
+      const slot = editSlot();
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
         showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB.");
         return;
@@ -5228,11 +5873,12 @@ Tanpa tanda em dash.`;
         img.close();
         const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
         const proj = getActiveProject();
+        const character = castCharacter(proj, slot);
         const pose = POSE_DEFINITIONS.find(item => item.id === poseId);
-        const nextImages = (proj.character.images || []).filter(item => item.id !== poseId);
+        const nextImages = (character.images || []).filter(item => item.id !== poseId);
         nextImages.push({ id: poseId, label: pose.label, dataUrl });
-        await replaceOwnerImages(imageOwner("project", proj.id), nextImages);
-        proj.character.images = nextImages;
+        await replaceOwnerImages(castImageOwner(proj.id, slot), nextImages);
+        character.images = nextImages;
         saveToStorage();
         renderCharacterPoses();
         showToast("Foto karakter ditambahkan ke pose ini.");
@@ -5244,10 +5890,12 @@ Tanpa tanda em dash.`;
 
     async function removeManualPose(poseId) {
       const proj = getActiveProject();
-      const nextImages = (proj.character.images || []).filter(item => item.id !== poseId);
-      try { await replaceOwnerImages(imageOwner("project", proj.id), nextImages); }
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const nextImages = (character.images || []).filter(item => item.id !== poseId);
+      try { await replaceOwnerImages(castImageOwner(proj.id, slot), nextImages); }
       catch (err) { showToast("Foto belum bisa dihapus. Coba lagi."); return; }
-      proj.character.images = nextImages;
+      character.images = nextImages;
       saveToStorage();
       renderCharacterPoses();
     }
@@ -5276,8 +5924,11 @@ Tanpa tanda em dash.`;
       const btn = document.getElementById("btn-generate-char");
       const statusText = document.getElementById("char-status-text");
       const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const poses = castPoses(proj, slot);
       const sheet = document.getElementById("character-sheet-text").value.trim() || buildEnglishCharacterSheetFromInputs();
-      proj.character.sheet = sheet;
+      character.sheet = sheet;
       saveToStorage();
       if (!apiSettings.gemini) {
         statusText.textContent = API_MESSAGES.key;
@@ -5290,7 +5941,7 @@ Tanpa tanda em dash.`;
 
       // Tampilkan placeholder loading di grid
       const grid = document.getElementById("character-poses-grid");
-      grid.innerHTML = POSE_DEFINITIONS.map(basePose => resolvePose(basePose, proj)).map((pose) => `
+      grid.innerHTML = poses.map((pose) => `
         <div class="border border-borderWarm rounded-xl bg-paper overflow-hidden flex flex-col">
           <div class="aspect-[3/4] bg-paperMuted flex flex-col items-center justify-center p-4 text-center">
             <div class="w-7 h-7 border-2 border-ink border-t-transparent rounded-full animate-spin mb-2"></div>
@@ -5309,10 +5960,11 @@ Tanpa tanda em dash.`;
       try {
         const requestImage = requestGeminiImage;
 
-        const productRefs = isAppProduct(proj) ? [] : productPhotosInUse(proj).slice(0, 2);
-        for (let i = 0; i < POSE_DEFINITIONS.length; i++) {
-          const pose = resolvePose(POSE_DEFINITIONS[i], proj);
-          statusText.textContent = `Membuat gambar ${i + 1} dari 4: ${pose.label}...`;
+        // Produk hanya dipegang Tokoh 1 (P7b), jadi foto produk tidak dikirim untuk Tokoh 2.
+        const productRefs = slot === "b" || isAppProduct(proj) ? [] : productPhotosInUse(proj).slice(0, 2);
+        for (let i = 0; i < poses.length; i++) {
+          const pose = poses[i];
+          statusText.textContent = `Membuat gambar ${i + 1} dari ${poses.length}: ${pose.label}...`;
 
           const parts = [];
           if (baseCharacterImageBase64) {
@@ -5365,13 +6017,13 @@ Tanpa tanda em dash.`;
           }
         }
 
-        if (generatedImages.length === 4) {
-          await replaceOwnerImages(imageOwner("project", proj.id), generatedImages);
-          proj.character.images = generatedImages;
+        if (generatedImages.length === poses.length) {
+          await replaceOwnerImages(castImageOwner(proj.id, slot), generatedImages);
+          character.images = generatedImages;
           saveToStorage();
           renderCharacterPoses();
-          statusText.textContent = "4 variasi karakter konsisten berhasil dibuat.";
-          showToast("Karakter berhasil dibuat dengan 4 variasi pose.");
+          statusText.textContent = slot === "b" ? "2 foto Tokoh 2 berhasil dibuat." : "4 variasi karakter konsisten berhasil dibuat.";
+          showToast(slot === "b" ? "Tokoh 2 berhasil dibuat dengan 2 pose." : "Karakter berhasil dibuat dengan 4 variasi pose.");
         } else {
           throw new Error("Respons gambar kosong dari model.");
         }
@@ -5399,17 +6051,18 @@ Tanpa tanda em dash.`;
 
     function downloadAllCharacterImages() {
       const proj = getActiveProject();
-      const images = proj.character.images || [];
+      const slot = editSlot(proj);
+      const images = castCharacter(proj, slot).images || [];
       if (images.length === 0) {
         showToast("Belum ada gambar karakter yang dibuat. Klik 'Buat Karakter' terlebih dahulu.");
         return;
       }
       images.forEach((img, idx) => {
         setTimeout(() => {
-          downloadSingleImage(img.dataUrl, `karakter-${idx + 1}-${img.id}.png`);
+          downloadSingleImage(img.dataUrl, `${slot === "b" ? "tokoh2" : "karakter"}-${idx + 1}-${img.id}.png`);
         }, idx * 350);
       });
-      showToast("Mengunduh 4 gambar karakter...");
+      showToast(slot === "b" ? `Mengunduh ${images.length} gambar Tokoh 2...` : "Mengunduh 4 gambar karakter...");
     }
 
     // Perpustakaan Karakter
@@ -5422,13 +6075,14 @@ Tanpa tanda em dash.`;
 
     async function saveCurrentCharacterToLibrary() {
       const proj = getActiveProject();
-      const preset = CHARACTER_PRESETS.find(item => item.hair === proj.character.hair && item.outfit === proj.character.outfit);
+      const character = editChar(proj);
+      const preset = CHARACTER_PRESETS.find(item => item.hair === character.hair && item.outfit === character.outfit);
       const entry = {
         id: "char_" + Date.now(),
         name: preset ? `${preset.label} (milikku)` : `Karakter ${characterLibrary.length + 1}`,
         createdAt: new Date().toLocaleDateString("id-ID"),
-        summary: `${proj.character.gender}, ${proj.character.age} (${proj.character.style})`,
-        character: JSON.parse(JSON.stringify(proj.character))
+        summary: `${character.gender}, ${character.age} (${character.style})`,
+        character: JSON.parse(JSON.stringify(character))
       };
       try {
         await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images || []);
@@ -5482,7 +6136,7 @@ Tanpa tanda em dash.`;
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="applyCharacterFromLibrary('${item.id}')" class="min-h-[44px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
-              Pakai karakter
+              ${editSlot() === "b" ? "Pakai untuk Tokoh 2" : "Pakai karakter"}
             </button>
             <button type="button" onclick="deleteCharacterFromLibrary('${item.id}')" class="min-h-[44px] px-3 py-1.5 rounded-full border border-borderWarm text-xs text-red-700 hover:bg-red-50">
               Hapus
@@ -5510,20 +6164,26 @@ Tanpa tanda em dash.`;
       const found = characterLibrary.find(c => c.id === charId);
       if (!found) return;
       const proj = getActiveProject();
-      if (characterLockOf(proj)) { showToast(CHARACTER_LOCKED_MESSAGE); return; }
+      const slot = editSlot(proj);
+      if (castLockOf(proj, slot)) { showToast(CHARACTER_LOCKED_MESSAGE); return; }
       const nextCharacter = JSON.parse(JSON.stringify(found.character));
       nextCharacter.refImages = nextCharacter.refImages || [];
-      // Lokasi terkunci tidak ikut diganti oleh latar karakter simpanan.
-      if (locationLockOf(proj)) {
+      if (slot === "b") {
+        // Tokoh 2 memakai lokasi Tokoh 1 dan hanya 2 pose (P7b).
+        nextCharacter.bg = "";
+        nextCharacter.images = (nextCharacter.images || []).filter(img => DUO_POSE_IDS.includes(img.id));
+      } else if (locationLockOf(proj)) {
+        // Lokasi terkunci tidak ikut diganti oleh latar karakter simpanan.
         nextCharacter.bg = proj.character.bg;
         if (proj.character.translations?.[proj.character.bg]) nextCharacter.translations = { ...(nextCharacter.translations || {}), [proj.character.bg]: proj.character.translations[proj.character.bg] };
       }
       try {
-        await replaceOwnerImages(imageOwner("project", proj.id), nextCharacter.images || []);
-        await replaceOwnerImages(referenceOwner("project", proj.id), nextCharacter.refImages);
+        await replaceOwnerImages(castImageOwner(proj.id, slot), nextCharacter.images || []);
+        await replaceOwnerImages(castRefOwner(proj.id, slot), nextCharacter.refImages);
       }
       catch (err) { showToast("Foto karakter belum bisa disalin. Coba lagi."); return; }
-      proj.character = nextCharacter;
+      if (slot === "b") proj.character2 = nextCharacter;
+      else proj.character = nextCharacter;
       syncStoryboardCharacter(proj);
       saveToStorage();
       loadActiveProjectIntoUI();
@@ -5735,7 +6395,9 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       const container = document.getElementById("formats-container");
 
+      const duo = isDuo(proj);
       container.innerHTML = FORMAT_MODES.map((mode, idx) => {
+        const blocked = duo && mode.soloOnly;
         const pickIndex = multiFormatPick.indexOf(mode.id);
         const isSelected = multiFormatMode ? pickIndex > -1 : proj.formatId === mode.id;
         const badge = multiFormatMode
@@ -5743,7 +6405,7 @@ Tanpa tanda em dash.`;
           : (isSelected ? `<span class="format-badge">Terpilih</span>` : `<span class="format-radio" aria-hidden="true"></span>`);
         return `
           <button type="button" onclick="${multiFormatMode ? `toggleMultiFormat('${mode.id}')` : `selectFormat('${mode.id}')`}"
-            class="format-card btn-transition" data-format-id="${mode.id}" data-selected="${isSelected}" aria-pressed="${isSelected}">
+            class="format-card btn-transition" data-format-id="${mode.id}" data-selected="${isSelected}" aria-pressed="${isSelected}"${blocked ? " disabled data-solo-only=\"true\"" : ""}>
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="format-num">${String(idx + 1).padStart(2, "0")}</span>
               ${badge}
@@ -5752,6 +6414,7 @@ Tanpa tanda em dash.`;
               <h2 class="text-xl font-bold text-ink">${mode.title}</h2>
               <p class="text-sm text-inkMuted mt-1">${mode.desc}</p>
               ${mode.recommendedSec ? `<p class="text-xs font-semibold text-ink mt-2">Disarankan ${mode.recommendedSec} detik</p>` : ""}
+              ${blocked ? `<p class="text-xs font-semibold text-ink mt-2">Khusus 1 orang</p>` : ""}
             </div>
           </button>
         `;
@@ -5778,7 +6441,16 @@ Tanpa tanda em dash.`;
       return notes;
     }
 
+    // Format sudut pandang satu orang tidak cocok untuk dialog dua orang (P7b).
+    function soloOnlyBlocked(formatId) {
+      const mode = FORMAT_MODES.find(f => f.id === formatId);
+      if (!mode?.soloOnly || !isDuo(getActiveProject())) return false;
+      showToast(`Format ${mode.title} khusus 1 orang. Ganti pemeran ke 1 orang di Langkah 2 untuk memakainya.`);
+      return true;
+    }
+
     function selectFormat(formatId) {
+      if (soloOnlyBlocked(formatId)) return;
       const notes = applyFormatToProject(getActiveProject(), formatId);
       saveToStorage();
       renderFormats();
@@ -5795,7 +6467,7 @@ Tanpa tanda em dash.`;
     }
 
     function toggleMultiFormat(formatId) {
-      if (multiFormatBusy) return;
+      if (multiFormatBusy || soloOnlyBlocked(formatId)) return;
       if (multiFormatPick.includes(formatId)) {
         multiFormatPick = multiFormatPick.filter(id => id !== formatId);
       } else if (multiFormatPick.length >= MULTI_FORMAT_MAX) {
@@ -5977,8 +6649,37 @@ Tanpa tanda em dash.`;
       });
       const editor = document.getElementById("script-editor");
       editor.value = proj.script || "";
+      renderScriptDuoHint(proj);
       updateWordCounter(editor.value);
       renderScriptAngle();
+    }
+
+    const SOLO_SCRIPT_PLACEHOLDER = "Klik tombol 'Tulis Naskah' untuk membuat naskah otomatis dari data produkmu, atau ketik langsung di sini...";
+
+    function renderScriptDuoHint(proj) {
+      const duo = isDuo(proj);
+      const hint = document.getElementById("script-duo-hint");
+      const editor = document.getElementById("script-editor");
+      if (!hint || !editor) return;
+      hint.classList.toggle("hidden", !duo);
+      const a = castName(proj, "a");
+      const b = castName(proj, "b");
+      editor.placeholder = duo
+        ? `${b}: kalimat pembuka\n${a}: jawabannya\n\n${b}: adegan berikutnya, dipisah satu baris kosong`
+        : SOLO_SCRIPT_PLACEHOLDER;
+      if (!duo) return;
+      document.getElementById("script-duo-example").textContent = `${b}: Ini kalimat Tokoh 2.\n${a}: Ini jawaban Tokoh 1.\n\n${b}: Ini adegan berikutnya.`;
+      document.getElementById("btn-duo-sample").classList.toggle("hidden", !isScriptaSample(proj));
+    }
+
+    function useDuoSampleScript() {
+      const proj = getActiveProject();
+      if (!isDuo(proj)) return;
+      proj.script = duoSampleScript(proj);
+      proj.storyboard = [];
+      saveToStorage();
+      updateScriptUI();
+      showToast(`Contoh dialog Scripta untuk ${durationFor(proj).scenes} adegan dipasang. Ubah kalimatnya sesukamu, lalu lanjut ke Storyboard.`);
     }
 
     function renderScriptAngle() {
@@ -6012,10 +6713,13 @@ Tanpa tanda em dash.`;
     }
 
     function updateWordCounter(text) {
-      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const proj = getActiveProject();
+      const duo = isDuo(proj);
+      // Dialog dua orang: label nama tidak ikut dihitung karena tidak diucapkan.
+      const words = countWords(duo ? stripSpeakerLabels(proj, text) : text);
       const estSeconds = Math.round(words / 2.5);
       const badge = document.getElementById("word-count-badge");
-      badge.textContent = `${words} kata (patokan ~${durationFor(getActiveProject()).target} kata)`;
+      badge.textContent = `${words} kata (patokan ~${duo ? duoWordsFor(proj).target : durationFor(proj).target} kata)`;
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
       renderScriptSceneTiming(text);
     }
@@ -6038,6 +6742,7 @@ Tanpa tanda em dash.`;
       if (!box) return;
       const proj = getActiveProject();
       const count = sceneCountFor(proj);
+      if (isDuo(proj)) { renderDuoScriptTiming(box, proj, text, count); return; }
       const paragraphs = String(text || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
       box.classList.toggle("hidden", paragraphs.length === 0);
       if (!paragraphs.length) { box.innerHTML = ""; return; }
@@ -6056,8 +6761,83 @@ Tanpa tanda em dash.`;
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
 
+    // Langkah 4 dialog dua orang: adegan dipisah baris kosong, label nama per baris.
+    function renderDuoScriptTiming(box, proj, text, count) {
+      const { blocks, issues } = parseDuoScript(proj, text);
+      box.classList.toggle("hidden", blocks.length === 0);
+      if (!blocks.length) { box.innerHTML = ""; return; }
+      const timings = duoScenesFromScript(proj, text, count).map(duoTiming);
+      const pick = test => timings.map((t, i) => test(t) ? i : -1).filter(i => i >= 0);
+      const long = pick(t => t.status === "long");
+      const short = pick(t => t.status === "short");
+      const manyTurns = pick(t => t.turns > DUO_MAX_TURNS);
+      const nameA = castName(proj, "a");
+      const nameB = castName(proj, "b");
+      const notes = [];
+      if (blocks.length !== count) notes.push(`Naskah berisi ${blocks.length} adegan, jadi baris dialognya dibagi otomatis ke ${count} scene. Pisahkan naskah jadi ${count} adegan dengan satu baris kosong supaya pembagiannya pas.`);
+      const unknown = [...new Set(issues.filter(item => item.type === "unknown").map(item => item.label))];
+      if (unknown.length) notes.push(`Label ${unknown.map(label => `"${label}"`).join(", ")} tidak dikenal, jadi pembicaranya ditebak bergantian. Pakai nama ${nameA} atau ${nameB} supaya tidak tertukar.`);
+      const unlabeled = issues.filter(item => item.type === "unlabeled").length;
+      if (unlabeled) notes.push(`${unlabeled} baris belum punya nama pembicara, jadi dianggap giliran lawan bicara baris sebelumnya. Tulis nama di depannya, misalnya ${nameA}: kalimatnya.`);
+      if (long.length) notes.push(`Scene ${joinSceneNames(long)} lebih dari ${DUO_MAX_WORDS} kata. ${DUO_DIALOGUE_WARNINGS.long}`);
+      if (short.length) notes.push(`Scene ${joinSceneNames(short)} kurang dari ${DUO_MIN_WORDS} kata. ${DUO_DIALOGUE_WARNINGS.short}`);
+      if (manyTurns.length) notes.push(`Scene ${joinSceneNames(manyTurns)} punya lebih dari ${DUO_MAX_TURNS} giliran bicara, pembicara rawan tertukar. Pindahkan satu giliran ke adegan lain.`);
+      box.innerHTML = `
+        <p class="text-xs font-semibold text-ink">Panjang dialog per scene (satu klip 8 detik untuk berdua, idealnya 12 sampai 18 kata dan paling banyak 2 giliran)</p>
+        <ul>
+          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1}</strong><span class="text-inkMuted">${t.words} kata, ${t.turns} giliran, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}</li>`).join("")}
+        </ul>
+        ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
+    }
+
+    // Penulis naskah dialog dua orang (P7b). Nama dipakai sebagai label baris.
+    function duoScriptPromptsFor(proj, isRewrite, angle) {
+      const formatObj = formatOf(proj);
+      const duration = durationFor(proj);
+      const words = duoWordsFor(proj);
+      const scenario = duoScenarioOf(proj);
+      const nameA = castName(proj, "a");
+      const nameB = castName(proj, "b");
+      const a = proj.character || {};
+      const b = ensureCharacter2(proj);
+      const voiceA = castVoiceProfile(proj, "a");
+      const voiceB = castVoiceProfile(proj, "b");
+      const person = (name, c, voice) => `${name}: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}`;
+      const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia. Kali ini kamu menulis dialog dua orang yang terdengar seperti obrolan sungguhan, bukan iklan yang dibacakan bergantian.
+Tulis naskah dialog berdurasi ${duration.label} (sekitar ${words.words} kata ucapan, nama tidak dihitung) dalam Bahasa Indonesia lisan yang hidup, natural, dan jujur.
+Pemeran:
+- ${nameA} (Tokoh 1, di kiri layar, satu-satunya yang memegang produk): ${scenario.roleA}.
+- ${nameB} (Tokoh 2, di kanan layar): ${scenario.roleB}.
+Aturan ketat:
+1. Skenario ${scenario.label}: ${scenario.scriptHint}
+2. Sudut cerita wajib: ${angle.label}. ${angle.rule}
+3. Gaya format ${formatObj.title}: ${formatObj.scriptHint || formatObj.desc}. Bila bertabrakan dengan skenario, skenario menentukan siapa bicara apa.
+4. Format penulisan WAJIB:
+   - Setiap baris diawali nama pembicara dan titik dua, persis "${nameA}:" atau "${nameB}:". Tanpa nama lain, keterangan aksi, atau tanda kurung.
+   - Tepat ${duration.scenes} adegan, dipisah satu baris kosong. Setiap adegan untuk satu klip video 8 detik.
+   - Setiap adegan berisi 1 atau 2 giliran bicara saja, total 12 sampai 18 kata ucapan. Jangan lebih dari ${DUO_MAX_WORDS} kata dan jangan kurang dari ${DUO_MIN_WORDS} kata per adegan.
+5. Alur: adegan pertama adalah hook yang bikin berhenti scroll. DILARANG membuka dengan sapaan seperti "Hai guys" atau "Halo semuanya". ${nameA} yang menjelaskan dan merekomendasikan produk, ${nameB} bertanya atau bereaksi. Adegan terakhir berisi satu ajakan yang cocok dengan cerita (komentar kata kunci, simpan video, tag teman, cek keranjang kuning, link di bio, atau DM).
+6. Bahasa: kalimat pendek seperti orang ngobrol, boleh ada reaksi singkat, dan kedua tokoh punya cara bicara yang berbeda. JANGAN gunakan bahasa iklan kaku, klise AI, atau kata berlebihan seperti "revolusioner", "canggih", "solusi terbaik", "tak tertandingi".
+7. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
+8. JANGAN mengaku sudah membeli atau memakai produk bila tidak disebutkan, dan jangan membuat klaim hasil, angka, atau testimoni yang tidak ada di data produk.
+9. Tulis HANYA baris dialog. Tanpa judul, tanpa nomor adegan, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].`;
+
+      const userQuery = `Buatkan naskah dialog ${duration.label} dengan detail berikut:
+- Format video: ${formatObj.title} (${formatObj.desc})
+- ${person(nameA, a, voiceA)}
+- ${person(nameB, b, voiceB)}
+- Nama produk: ${proj.product.name}
+- Manfaat utama: ${proj.product.benefit}
+- Harga: ${proj.product.price}
+- Target pembeli: ${proj.product.audience}
+- Masalah yang diselesaikan: ${proj.product.problem}
+${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+      return { systemPrompt, userQuery, angle };
+    }
+
     // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 4 dan multi-format P6-4).
     function scriptPromptsFor(proj, isRewrite = false, angle = pickScriptAngle(proj)) {
+      if (isDuo(proj)) return duoScriptPromptsFor(proj, isRewrite, angle);
       const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const isShort = duration.sec === 15;
@@ -6095,7 +6875,8 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
 
     async function writeScriptFor(proj, isRewrite = false) {
       const { systemPrompt, userQuery, angle } = scriptPromptsFor(proj, isRewrite);
-      const text = await requestText(systemPrompt, userQuery);
+      const raw = await requestText(systemPrompt, userQuery);
+      const text = isDuo(proj) ? normalizeDuoScript(proj, raw) : raw;
       if (!text) throw { detail: "invalid-json" };
       proj.scriptAngleUsed = angle.id;
       return text;
@@ -6141,7 +6922,8 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       saveToStorage();
 
       goToStep(5);
-      if (!proj.storyboard || proj.storyboard.length !== sceneCountFor(proj)) {
+      // Pemeran berubah (1 orang ke 2 orang atau sebaliknya): storyboard disusun ulang.
+      if (!proj.storyboard || proj.storyboard.length !== sceneCountFor(proj) || castMismatch(proj)) {
         await generateStoryboardFromScript(false);
       }
     }
@@ -6149,6 +6931,99 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
     // =========================================================================
     // LANGKAH 5: STORYBOARD (LEMBAR NASKAH FILM 4 SCENE)
     // =========================================================================
+    // Storyboard dialog dua orang (P7b). Dialog tiap adegan sudah dibagi kode dari
+    // naskah, jadi AI hanya menyusun aksi, tangan, posisi akhir, dan nada. Ciri fisik
+    // tidak ditulis AI; blok pemeran kiri dan kanan ditempel saat prompt keluar.
+    function duoStoryboardPromptsFor(proj) {
+      const formatObj = formatOf(proj);
+      const duration = durationFor(proj);
+      const count = duration.scenes;
+      const scenes = duoScenesFromScript(proj, proj.script, count);
+      const scenario = duoScenarioOf(proj);
+      const productSheet = productSheetOf(proj);
+      const direction = duoFormatDirection(proj);
+      const productRule = isMentionOnly(proj)
+        ? "Produk tidak tampil di video. Jangan menampilkan, memegang, atau menunjuk produk, kemasan, maupun HP; tangan kosong atau bergerak saat menjelaskan."
+        : isAppProduct(proj)
+          ? "Produk ini aplikasi di HP. Saat produk ditunjukkan, hanya the person on the left yang memegang HP dengan layar menghadap kamera."
+          : "Produk ini barang fisik. Hanya the person on the left yang memegang produk; the person on the right tidak memegang produk.";
+      const nameA = castName(proj, "a");
+      const nameB = castName(proj, "b");
+      const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo. Video ini dialog dua orang dalam satu frame.
+Susun tepat ${count} scene berurutan (masing-masing 8 detik). Dialog setiap scene SUDAH DITENTUKAN; jangan diubah, dipindah, atau ditukar pembicaranya.
+Posisi tetap di semua scene: "the person on the left" dan "the person on the right", keduanya selalu terlihat dalam frame yang sama (two-shot) dan tidak pernah bertukar tempat.
+Aturan wajib:
+1. Field "visualPrompt" dalam Bahasa Inggris: aksi dan ekspresi kedua orang, framing kamera two-shot, dan "vertical 9:16". Sebut mereka hanya "the person on the left" dan "the person on the right". JANGAN menulis ciri fisik, pakaian, nama, atau lokasi baru; Character Sheet dan lokasi ditempel otomatis. ${productRule}${direction ? `\n   Gaya visual: ${direction}.` : ""}${hasProductPhoto(proj) && !isMentionOnly(proj) ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+2. Field "handPosition": posisi tangan kedua orang dalam Bahasa Inggris dengan format persis "the person on the left: ...; the person on the right: ...".
+3. Field "endFrame": posisi akhir kedua orang di detik terakhir klip dalam Bahasa Inggris, 8 sampai 25 kata, dengan format yang sama seperti handPosition ditambah arah pandang. Scene berikutnya dibuka dari posisi itu. Jangan menulis isi endFrame di dalam visualPrompt.
+4. Field "onScreenText": teks singkat 3 sampai 6 kata Bahasa Indonesia untuk headline di layar.
+5. Field "cameraNotes": catatan kamera dan suasana dalam Bahasa Indonesia.
+6. Field "toneId": suasana percakapan scene itu, pilih SATU id dari daftar: ${SCENE_TONES.filter(t => t.id !== "ikut").map(t => `${t.id} (${t.label.toLowerCase()})`).join(", ")}. Buat arc emosi dan jangan pakai nada yang sama di semua scene.
+7. Variasi framing antar scene (two-shot medium, two-shot dari sudut miring, medium close two-shot, keduanya menghadap kamera), tapi kedua orang selalu terlihat. Yang sedang bicara boleh lebih ekspresif, lawan bicaranya mendengarkan dan bereaksi.
+Bentuk jawaban: {"scenes": [{"visualPrompt": "...", "handPosition": "...", "endFrame": "...", "onScreenText": "...", "cameraNotes": "...", "toneId": "..."}]}`;
+
+      const userQuery = `Susun ${count} scene untuk dialog berikut:
+Format konten: ${formatObj.title} (${formatObj.desc})
+Skenario: ${scenario.label}
+Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
+${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}The person on the left adalah ${nameA}, ${scenario.roleA}. The person on the right adalah ${nameB}, ${scenario.roleB}.
+Aktivitas/lokasi per scene (ditempel otomatis, aksi harus cocok dengan aktivitas ini):
+${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
+Dialog per scene (tetap):
+${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line => `- ${line.speaker === "b" ? "the person on the right" : "the person on the left"}: "${line.text}"`).join("\n") : "- (tanpa dialog, keduanya bereaksi tanpa bicara)"}`).join("\n")}`;
+      return { systemPrompt, userQuery, count, scenes };
+    }
+
+    function duoSceneFrom(proj, count, idx, lines, ai = {}) {
+      const text = value => String(value || "").replace(/\s+/g, " ").trim();
+      const hands = text(ai.handPosition).replace(/[.,;\s]+$/, "") || duoHands(proj, count, idx);
+      const visual = stripNoTextGuard(ai.visualPrompt).replace(/[.,\s]+$/, "")
+        || `${duoShot(count, idx).action(proj)}${duoFormatDirection(proj) ? `, ${duoFormatDirection(proj)}` : ""}, vertical 9:16`;
+      const dialogue = linesText(lines);
+      return {
+        sceneNumber: idx + 1,
+        duration: sceneTimeRange(idx, count),
+        visualPrompt: withNoTextGuard(visual.includes(hands) ? visual : `${visual}, ${hands}`),
+        handPosition: hands,
+        lines: lines.map(line => ({ speaker: line.speaker, text: line.text })),
+        dialogue,
+        onScreenText: text(ai.onScreenText) || fallbackOnScreenText(dialogue),
+        cameraNotes: text(ai.cameraNotes) || "Two-shot medium, kedua orang terlihat, pencahayaan natural, suasana ngobrol santai.",
+        endFrame: cleanEndFrame(ai.endFrame) || duoEndFrame(proj, count, idx),
+        toneId: SCENE_TONES.some(tone => tone.id === ai.toneId) ? ai.toneId : defaultToneId(proj, count, idx)
+      };
+    }
+
+    function finishDuoStoryboard(proj) {
+      proj.storyboardCast = "duo";
+      (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index));
+      ensureFlowState(proj).scenes = Array.from({ length: MAX_SCENES }, () => ({ copied: false, done: false }));
+      markStoryboardFresh(proj);
+    }
+
+    async function buildDuoStoryboardFor(proj) {
+      const { systemPrompt, userQuery, count, scenes } = duoStoryboardPromptsFor(proj);
+      if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
+      const rawJson = await requestText(systemPrompt, userQuery, true);
+      let parsedResult;
+      try { parsedResult = JSON.parse(rawJson); }
+      catch { throw { detail: "invalid-json" }; }
+      const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
+      if (!(Array.isArray(parsedScenes) && parsedScenes.length === count && parsedScenes.every(s => s && s.visualPrompt))) {
+        throw { detail: "invalid-json" };
+      }
+      // Dialog dari AI diabaikan: baris dan pembicaranya tetap dari naskah.
+      proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => duoSceneFrom(proj, count, idx, scenes[idx] || [], s));
+      finishDuoStoryboard(proj);
+    }
+
+    function fallbackDuoStoryboardFor(proj) {
+      const count = sceneCountFor(proj);
+      const scenes = duoScenesFromScript(proj, proj.script, count);
+      proj.storyboard = Array.from({ length: count }, (_, idx) => duoSceneFrom(proj, count, idx, scenes[idx] || []));
+      finishDuoStoryboard(proj);
+    }
+
     // Inti penyusun storyboard untuk proyek mana pun (Langkah 5 dan multi-format P6-4).
     // Aturan P1 sampai P3 (blok karakter, aktivitas per scene, tangan) tetap di sini.
     function storyboardPromptsFor(proj) {
@@ -6188,6 +7063,7 @@ ${proj.script}`;
     }
 
     async function buildStoryboardFor(proj) {
+      if (isDuo(proj)) return buildDuoStoryboardFor(proj);
       const { systemPrompt, userQuery, count } = storyboardPromptsFor(proj);
       if (!apiSettings.deepseek && !apiSettings.gemini) throw { code: "missing-key" };
       const rawJson = await requestText(systemPrompt, userQuery, true);
@@ -6213,6 +7089,7 @@ ${proj.script}`;
           toneId: SCENE_TONES.some(tone => tone.id === s.toneId) ? s.toneId : defaultToneId(proj, count, idx)
         };
       });
+      delete proj.storyboardCast;
       syncSceneActivities(proj);
       ensureFlowState(proj).scenes = Array.from({ length: MAX_SCENES }, () => ({ copied: false, done: false }));
       markStoryboardFresh(proj);
@@ -6227,6 +7104,8 @@ ${proj.script}`;
 
     // Tanpa API Key: paragraf naskah dibagi merata ke setiap adegan.
     function fallbackStoryboardFor(proj) {
+      if (isDuo(proj)) { fallbackDuoStoryboardFor(proj); return; }
+      delete proj.storyboardCast;
       const formatObj = formatOf(proj);
       const count = sceneCountFor(proj);
       const dialogues = splitScriptToScenes(proj.script, count);
@@ -6338,10 +7217,17 @@ ${proj.script}`;
       const scenes = proj.storyboard || [];
       const intro = document.getElementById("storyboard-intro");
       const wanted = durationFor(proj);
+      const duoBoard = isDuoStoryboard(proj);
       if (intro) {
-        intro.textContent = scenes.length && scenes.length !== wanted.scenes
-          ? `Storyboard ini berisi ${scenes.length} adegan, sedangkan durasi terpilih ${wanted.label} butuh ${wanted.scenes} adegan. Klik Susun ulang scene supaya pas.`
-          : `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
+        intro.textContent = castMismatch(proj)
+          ? (isDuo(proj)
+            ? "Storyboard ini masih untuk 1 orang, sedangkan pemeran sekarang 2 orang. Klik Susun ulang scene supaya dialognya dibagi ke kedua tokoh."
+            : "Storyboard ini disusun untuk dialog 2 orang, sedangkan pemeran sekarang 1 orang. Klik Susun ulang scene untuk kembali ke 1 orang.")
+          : scenes.length && scenes.length !== wanted.scenes
+            ? `Storyboard ini berisi ${scenes.length} adegan, sedangkan durasi terpilih ${wanted.label} butuh ${wanted.scenes} adegan. Klik Susun ulang scene supaya pas.`
+            : duoBoard
+              ? `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan dialog ${castName(proj, "a")} (kiri) dan ${castName(proj, "b")} (kanan) dalam rasio vertikal 9:16. Deskripsi kedua tokoh dan posisinya dikunci di setiap prompt bahasa Inggris.`
+              : `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
       }
 
       renderStoryboardStaleNote(proj);
@@ -6391,15 +7277,16 @@ ${proj.script}`;
 
               <div class="film-details">
                 <div class="film-dialog">
+                  ${duoBoard ? duoDialogHtml(proj, scene, index) : `
                   <div class="film-dialog-head">
                     <span class="film-label">Dialog atau narasi</span>
                     ${(() => { const t = dialogueTiming(scene.dialogue); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
                   </div>
                   <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
-                  ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}
+                  ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}`}
                   ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
                   <label class="film-activity">
-                    <span class="film-label">Nada bicara adegan ini</span>
+                    <span class="film-label">${duoBoard ? "Nada percakapan adegan ini" : "Nada bicara adegan ini"}</span>
                     <select onchange="setSceneTone(${index}, this.value)" aria-label="Nada bicara scene ${index + 1}"
                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
                       ${(() => { const current = scene.toneId || defaultToneId(proj, scenes.length, index); return SCENE_TONES.map(tone => `<option value="${tone.id}" ${tone.id === current ? "selected" : ""}>${escapeHtml(tone.label)}</option>`).join(""); })()}
@@ -6422,6 +7309,42 @@ ${proj.script}`;
         </article>
       `).join("");
       renderStoryboardSummary();
+    }
+
+    // Dialog dua orang di lembar naskah film: tiap baris punya pemilih pembicara,
+    // jadi pembicara yang tertukar bisa dibetulkan tanpa menyusun ulang.
+    function duoDialogHtml(proj, scene, index) {
+      const lines = sceneLines(scene);
+      const t = duoTiming(lines);
+      return `
+                  <div class="film-dialog-head">
+                    <span class="film-label">Dialog dua orang</span>
+                    <span class="text-xs text-inkMuted">${t.words} kata, ${t.turns} giliran, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}
+                  </div>
+                  ${lines.length ? `<ol class="duo-lines" data-duo-lines="${index}">${lines.map((line, li) => `
+                    <li class="duo-line" data-speaker="${line.speaker}">
+                      <select onchange="setLineSpeaker(${index}, ${li}, this.value)" aria-label="Pembicara baris ${li + 1} adegan ${index + 1}"
+                        class="rounded-xl bg-paper border border-borderWarm text-ink">
+                        ${CAST_SLOTS.map(slot => `<option value="${slot}" ${slot === line.speaker ? "selected" : ""}>${escapeHtml(speakerLabel(proj, slot))}</option>`).join("")}
+                      </select>
+                      <p>&ldquo;${escapeHtml(line.text)}&rdquo;</p>
+                    </li>`).join("")}
+                  </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 4, lalu klik Susun ulang scene.</p>`}
+                  ${duoTimingWarnings(t).map(text => `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(text)}</p>`).join("")}`;
+    }
+
+    function setLineSpeaker(index, lineIndex, slot) {
+      const proj = getActiveProject();
+      const scene = (proj?.storyboard || [])[index];
+      const lines = sceneLines(scene);
+      if (!scene || !lines[lineIndex] || !CAST_SLOTS.includes(slot)) return;
+      lines[lineIndex].speaker = slot;
+      scene.lines = lines.map(line => ({ speaker: line.speaker, text: line.text }));
+      scene.dialogue = linesText(scene.lines);
+      saveToStorage();
+      const item = document.querySelector(`[data-duo-lines="${index}"] .duo-line:nth-child(${lineIndex + 1})`);
+      if (item) item.dataset.speaker = slot;
+      showToast(`Baris ${lineIndex + 1} adegan ${index + 1} sekarang diucapkan ${castName(proj, slot)}.`);
     }
 
     function continuityFromText(proj, index) {
@@ -6450,6 +7373,10 @@ ${proj.script}`;
     }
 
     function realismNoteText(proj, index) {
+      if (isDuoStoryboard(proj)) {
+        const clauses = realismClauses(proj, index, duoVisualCore(proj, index));
+        return `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di Google Flow: ${duoCastBlock(proj)}${clauses.length ? ` Lalu ${clauses.join(", ")}.` : ""}`;
+      }
       const visual = stripNoTextGuard((proj.storyboard || [])[index]?.visualPrompt);
       const clauses = realismClauses(proj, index, visual);
       return clauses.length
@@ -6510,6 +7437,16 @@ ${proj.script}`;
       const durationsChanged = normalizeSceneDurations(proj);
       if (durationsChanged) saveToStorage();
       if (!scenes.length || !current) return;
+      if (isDuoStoryboard(proj)) {
+        // Prompt dua orang (P7b) tidak memuat Character Sheet; blok pemeran kiri dan
+        // kanan ditempel saat prompt keluar, jadi selalu memakai sheet terbaru.
+        const activitiesChanged = syncSceneActivities(proj);
+        const changed = activitiesChanged || proj.storyboardSheet !== current || (proj.storyboardStaleScenes || []).length > 0;
+        proj.storyboardSheet = current;
+        proj.storyboardStaleScenes = [];
+        if (changed) saveToStorage();
+        return;
+      }
       // Tanpa catatan sheet (proyek lama, impor backup) kita tidak tahu sheet mana yang
       // tertulis, jadi prompt yang tidak memuat sheet aktif tetap diperiksa.
       const unknown = !(proj.storyboardSheet || "").trim();
@@ -6568,6 +7505,15 @@ ${proj.script}`;
     function sceneReferenceImages(proj) {
       const charImages = (proj.character.images || []).filter(img => img.dataUrl);
       const pick = ["closeup", "medium"].map(id => charImages.find(img => img.id === id)).filter(Boolean);
+      if (isDuoStoryboard(proj)) {
+        // Dua orang (P7b): satu foto wajah per tokoh, supaya total bahan tetap ringan.
+        const imagesB = (proj.character2?.images || []).filter(img => img.dataUrl);
+        return {
+          character: (pick.length ? pick : charImages).slice(0, 1),
+          character2: (imagesB.find(img => img.id === "closeup") ? [imagesB.find(img => img.id === "closeup")] : imagesB).slice(0, 1),
+          product: productPhotosInUse(proj).slice(0, 2)
+        };
+      }
       return {
         character: (pick.length ? pick : charImages).slice(0, 2),
         product: productPhotosInUse(proj).slice(0, 2)
@@ -6585,11 +7531,22 @@ ${proj.script}`;
       const lines = [stylized
         ? "Create one stylized 3D animated vertical 9:16 still frame for a short social media video ad."
         : "Create one photorealistic vertical 9:16 still frame for a short social media video ad."];
-      lines.push(refs.character.length
-        ? (stylized
-          ? "Turn the person from the character reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit."
-          : "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit.")
-        : `Character: ${applyFormatStyle(proj, proj.character.sheet)}.`);
+      if (isDuoStoryboard(proj)) {
+        // Blok pemeran kiri dan kanan sudah ada di teks Scene, jadi cukup aturan foto acuannya.
+        lines.push("Two people in one frame: the person on the left and the person on the right, both fully visible.");
+        if (refs.character.length) lines.push(stylized
+          ? "Turn the person from the left person reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit, standing on the left."
+          : "The person on the left is the exact same person as in the left person reference photo: same face, skin tone, hairstyle, and outfit.");
+        if (refs.character2?.length) lines.push(stylized
+          ? "Turn the person from the right person reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit, standing on the right."
+          : "The person on the right is the exact same person as in the right person reference photo: same face, skin tone, hairstyle, and outfit.");
+      } else {
+        lines.push(refs.character.length
+          ? (stylized
+            ? "Turn the person from the character reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit."
+            : "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit.")
+          : `Character: ${applyFormatStyle(proj, proj.character.sheet)}.`);
+      }
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
       else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
@@ -6605,7 +7562,8 @@ ${proj.script}`;
       const busy = sceneImageBusy.has(index);
       const isManual = proj.character.mode === "manual" || !apiSettings.gemini;
       const refs = sceneReferenceImages(proj);
-      const refNote = [refs.character.length ? "foto karakter" : "", refs.product.length ? "foto produk" : ""].filter(Boolean).join(" dan ");
+      const characterNote = refs.character2 ? (refs.character.length || refs.character2.length ? "foto kedua tokoh" : "") : refs.character.length ? "foto karakter" : "";
+      const refNote = [characterNote, refs.product.length ? "foto produk" : ""].filter(Boolean).join(" dan ");
       return `
         <div class="scene-frame-box">
           <div class="scene-frame-thumb">
@@ -6650,9 +7608,14 @@ ${proj.script}`;
       if (!apiSettings.gemini) { showToast(API_MESSAGES.key); return; }
       const refs = sceneReferenceImages(proj);
       const parts = [{ text: buildSceneImagePrompt(proj, index) }];
+      const duoRefs = Boolean(refs.character2);
       refs.character.forEach(img => {
         const inline = dataUrlToInlineData(img.dataUrl);
-        if (inline) parts.push({ text: "Character reference photo:" }, { inlineData: inline });
+        if (inline) parts.push({ text: duoRefs ? "Left person reference photo:" : "Character reference photo:" }, { inlineData: inline });
+      });
+      (refs.character2 || []).forEach(img => {
+        const inline = dataUrlToInlineData(img.dataUrl);
+        if (inline) parts.push({ text: "Right person reference photo:" }, { inlineData: inline });
       });
       refs.product.forEach(img => {
         const inline = dataUrlToInlineData(img.dataUrl);
@@ -6754,9 +7717,11 @@ ${proj.script}`;
       const scenes = proj.storyboard || [];
       if (scenes.length === 0) return;
 
+      const duoBoard = isDuoStoryboard(proj);
       const combined = scenes.map((s, i) => {
         const sound = pronunciationNote(proj, s.dialogue);
-        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${realisticScenePrompt(proj, i)}\nDIALOG: ${s.dialogue}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
+        const dialog = duoBoard ? `DIALOG:\n${duoDialogLines(proj, s)}` : `DIALOG: ${s.dialogue}`;
+        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${realisticScenePrompt(proj, i)}\n${dialog}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
       }).join("\n\n");
       const ingredients = productIngredientsLine(proj);
 
@@ -6764,9 +7729,42 @@ ${proj.script}`;
       showToast("Semua prompt scene tersalin ke clipboard.");
     }
 
+    // Baris dialog per pembicara untuk teks salinan dan Prompt Formula.
+    function duoDialogLines(proj, scene) {
+      const lines = sceneLines(scene);
+      return lines.length ? lines.map(line => `${speakerLabel(proj, line.speaker)}: ${line.text}`).join("\n") : "(tanpa dialog)";
+    }
+
+    function promptFormulaCastLines(proj) {
+      if (!isDuoStoryboard(proj)) {
+        return [
+          "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
+          applyFormatStyle(proj, proj.character.sheet),
+          `Karakter suara: ${voiceProfileOf(proj)?.label || "Natural dan ekspresif"} (${voiceEnglish(proj)})`,
+          `Gaya pose: ${poseStyleOf(proj).label}`
+        ];
+      }
+      const flow = ensureFlowState(proj);
+      const voice = slot => `${castVoiceProfile(proj, slot)?.label || "Natural dan ekspresif"} (${castVoiceEnglish(proj, slot)})`;
+      return [
+        "--- PEMERAN (DUA ORANG, POSISI TETAP) ---",
+        `Skenario: ${duoScenarioOf(proj).label}`,
+        "",
+        `Tokoh 1, kiri, memegang produk: ${castName(proj, "a")} (@${flow.charName} di Flow)`,
+        applyFormatStyle(proj, castSheetOf(proj, "a")),
+        `Karakter suara: ${voice("a")}`,
+        `Gaya pose: ${poseStyleOf(proj).label}`,
+        "",
+        `Tokoh 2, kanan: ${castName(proj, "b")} (@${flow.charNameB} di Flow)`,
+        applyFormatStyle(proj, castSheetOf(proj, "b")),
+        `Karakter suara: ${voice("b")}`
+      ];
+    }
+
     function downloadPromptFormulaTxt() {
       const proj = getActiveProject();
       const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
+      const duoBoard = isDuoStoryboard(proj);
 
       const lines = [
         "==========================================================",
@@ -6780,10 +7778,7 @@ ${proj.script}`;
         isMentionOnly(proj) ? "Produk: tidak tampil, cukup disebut di dialog" : `Foto produk: ${productPhotosInUse(proj).length} foto${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} (unggah sebagai bahan di Flow)`,
         ...(productPhotoWarning(proj) ? [`Peringatan: ${productPhotoWarning(proj)}`] : []),
         "",
-        "--- CHARACTER SHEET (KUNCI KONSISTENSI) ---",
-        applyFormatStyle(proj, proj.character.sheet),
-        `Karakter suara: ${voiceProfileOf(proj)?.label || "Natural dan ekspresif"} (${voiceEnglish(proj)})`,
-        `Gaya pose: ${poseStyleOf(proj).label}`,
+        ...promptFormulaCastLines(proj),
         "",
         ...(isAppProduct(proj) ? [`Warna HP di video: ${phoneColorOf(proj.product).label}`] : []),
         ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
@@ -6796,14 +7791,15 @@ ${proj.script}`;
       ];
 
       (proj.storyboard || []).forEach((s, i) => {
-        const timing = dialogueTiming(s.dialogue);
+        const timing = duoBoard ? duoTiming(sceneLines(s)) : dialogueTiming(s.dialogue);
         const sound = pronunciationNote(proj, s.dialogue);
         lines.push("");
         lines.push(`[SCENE 0${s.sceneNumber} | ${s.duration}]`);
         lines.push(`Prompt Visual (Inggris): ${realisticScenePrompt(proj, i)}`);
-        lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
-        lines.push(`Nada bicara: ${sceneToneOf({ toneId: s.toneId || defaultToneId(proj, proj.storyboard.length, i) }).label} (${voiceDirection(proj, s, i)})`);
-        lines.push(`Panjang dialog: ${timing.words} kata, sekitar ${Math.round(timing.seconds)} detik (${dialogueTimingLabel(timing).toLowerCase()})`);
+        if (duoBoard) lines.push("Dialog (Indonesia, urut):", duoDialogLines(proj, s));
+        else lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
+        lines.push(`${duoBoard ? "Nada percakapan" : "Nada bicara"}: ${sceneToneOf({ toneId: s.toneId || defaultToneId(proj, proj.storyboard.length, i) }).label} (${voiceDirection(proj, s, i)})`);
+        lines.push(`Panjang dialog: ${timing.words} kata${duoBoard ? `, ${timing.turns} giliran` : ""}, sekitar ${Math.round(timing.seconds)} detik (${dialogueTimingLabel(timing).toLowerCase()})`);
         if (sound) lines.push(`Cara baca: ${sound}`);
         lines.push(`Teks Layar: ${s.onScreenText}`);
         lines.push(`Catatan Kamera: ${s.cameraNotes}`);
@@ -6912,7 +7908,8 @@ ${proj.script}`;
           activityText: safeBackupText(scene.activityText),
           handPosition: safeBackupText(scene.handPosition),
           endFrame: cleanEndFrame(safeBackupText(scene.endFrame)),
-          ...(SCENE_TONES.some(tone => tone.id === scene.toneId) ? { toneId: scene.toneId } : {})
+          ...(SCENE_TONES.some(tone => tone.id === scene.toneId) ? { toneId: scene.toneId } : {}),
+          ...(Array.isArray(scene.lines) ? { lines: readBackupLines(scene.lines) } : {})
         };
       });
       return {
@@ -6920,6 +7917,7 @@ ${proj.script}`;
         updatedAt: safeBackupText(raw.updatedAt, new Date().toISOString()),
         product,
         character: readBackupCharacter(raw.character),
+        ...readBackupCast(raw),
         productImages: readBackupImages(raw.productImages, PRODUCT_PHOTO_SLOTS),
         sceneImages: readBackupImages(raw.sceneImages, SCENE_IMAGE_SLOTS),
         durationSec: DURATION_OPTIONS.some(opt => opt.sec === raw.durationSec) ? raw.durationSec : 30,
@@ -6948,15 +7946,46 @@ ${proj.script}`;
         } : undefined,
         locks: raw.locks && typeof raw.locks === "object" && !Array.isArray(raw.locks) ? {
           character: safeBackupText(raw.locks.character).slice(0, 2000),
-          location: safeBackupText(raw.locks.location).slice(0, 1000)
+          location: safeBackupText(raw.locks.location).slice(0, 1000),
+          ...(typeof raw.locks.character2 === "string" ? { character2: raw.locks.character2.slice(0, 2000) } : {})
         } : undefined,
         flow: raw.flow && typeof raw.flow === "object" && !Array.isArray(raw.flow) ? {
           charName: safeBackupText(raw.flow.charName),
+          charNameB: safeBackupText(raw.flow.charNameB),
           noCharMenu: raw.flow.noCharMenu === true,
           setup: raw.flow.setup && typeof raw.flow.setup === "object" ? raw.flow.setup : {},
           scenes: Array.isArray(raw.flow.scenes) ? raw.flow.scenes.slice(0, MAX_SCENES) : []
         } : undefined
       };
+    }
+
+    // Dialog dua orang (P7b): pemeran, Tokoh 2, dan baris dialog per adegan. Backup
+    // lama tanpa field ini tetap terbaca sebagai proyek 1 orang.
+    function readBackupLines(list) {
+      return list
+        .filter(line => line && typeof line === "object" && CAST_SLOTS.includes(line.speaker) && typeof line.text === "string" && line.text.trim())
+        .slice(0, 4)
+        .map(line => ({ speaker: line.speaker, text: line.text.trim().slice(0, 400) }));
+    }
+
+    function readBackupCast(raw) {
+      const out = {};
+      if (raw.cast && typeof raw.cast === "object" && !Array.isArray(raw.cast)) {
+        const names = raw.cast.names && typeof raw.cast.names === "object" ? raw.cast.names : {};
+        out.cast = {
+          mode: raw.cast.mode === "duo" ? "duo" : "solo",
+          scenario: DUO_SCENARIOS.some(item => item.id === raw.cast.scenario) ? raw.cast.scenario : DUO_SCENARIOS[0].id,
+          names: { a: typeof names.a === "string" ? cleanCastName(names.a) : "", b: typeof names.b === "string" ? cleanCastName(names.b) : "" }
+        };
+      }
+      if (raw.character2 && typeof raw.character2 === "object" && !Array.isArray(raw.character2)) {
+        const character2 = readBackupCharacter(raw.character2);
+        character2.bg = "";
+        character2.images = character2.images.filter(image => DUO_POSE_IDS.includes(image.id));
+        out.character2 = character2;
+      }
+      if (raw.storyboardCast === "duo") out.storyboardCast = "duo";
+      return out;
     }
 
     function newBackupId(prefix) {
@@ -7289,11 +8318,22 @@ ${proj.script}`;
       return slugFlowName(`karakter_${proj?.product?.name || "iklan"}`) || "karakter_iklan";
     }
 
+    // Nama Tokoh 2 di Flow (P7b): nama tokoh + produk, selalu beda dari nama Tokoh 1.
+    function defaultFlowCharNameB(proj, charNameA = "") {
+      const base = slugFlowName(`${castName(proj, "b")}_${proj?.product?.name || "iklan"}`) || "tokoh2_iklan";
+      return base === charNameA ? `${base.slice(0, 38)}_2` : base;
+    }
+
     function ensureFlowState(proj) {
       const raw = proj.flow && typeof proj.flow === "object" ? proj.flow : {};
       const setup = raw.setup && typeof raw.setup === "object" ? raw.setup : {};
+      const charName = slugFlowName(raw.charName) || defaultFlowCharName(proj);
+      // Proyek 1 orang tidak mendapat field baru, jadi datanya tetap sama.
+      const wantsB = isDuo(proj) || isDuoStoryboard(proj) || Boolean(raw.charNameB);
+      const charNameB = wantsB ? (slugFlowName(raw.charNameB) || defaultFlowCharNameB(proj, charName)) : "";
       proj.flow = {
-        charName: slugFlowName(raw.charName) || defaultFlowCharName(proj),
+        charName,
+        ...(wantsB ? { charNameB: charNameB === charName ? `${charName.slice(0, 38)}_2` : charNameB } : {}),
         noCharMenu: raw.noCharMenu === true,
         setup: Object.fromEntries(FLOW_SETUP_KEYS.map(key => [key, setup[key] === true])),
         scenes: Array.from({ length: MAX_SCENES }, (_, i) => ({
@@ -7310,6 +8350,7 @@ ${proj.script}`;
       const visual = index >= 0
         ? realisticVisual(proj, index)
         : stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
+      if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual);
       const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
       const parts = [];
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
@@ -7323,6 +8364,68 @@ ${proj.script}`;
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
       prompt += " No on-screen text, no subtitles.";
       return prompt;
+    }
+
+    function sceneToneFor(proj, scene, index) {
+      const count = (proj?.storyboard || []).length || 1;
+      return scene?.toneId ? sceneToneOf(scene) : SCENE_TONES.find(t => t.id === defaultToneId(proj, count, index));
+    }
+
+    // Prompt Flow dialog dua orang (P7b): kedua nama Flow di depan, posisi kiri dan
+    // kanan, lalu dialog bernomor dengan penanda pembicara dan suara masing-masing.
+    function buildDuoFlowPrompt(proj, scene, index, visual) {
+      const flow = ensureFlowState(proj);
+      let prompt = flow.noCharMenu
+        ? `${visual}.`
+        : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
+      const productLocked = Boolean(productLockClause(proj));
+      if (hasProductPhoto(proj) && !productLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
+      if (productSheetOf(proj) && !productLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
+      const lines = sceneLines(scene);
+      if (lines.length) {
+        const spoken = lines.map((line, li) => {
+          const verb = li === 0 ? "says" : line.speaker !== lines[li - 1].speaker ? "replies" : "continues";
+          return `${li + 1}) ${speakerTag(proj, line.speaker)} ${verb} in natural Indonesian with ${castVoiceEnglish(proj, line.speaker)}: "${String(line.text).trim().replace(/"/g, "'")}"`;
+        }).join(" ");
+        prompt += ` Dialogue in this exact order: ${spoken}.`;
+        const tone = sceneToneFor(proj, scene, index);
+        if (tone?.en) prompt += ` Mood of this exchange: ${tone.en}.`;
+        prompt += " Only the person speaking moves their lips, the other one listens and reacts naturally.";
+      }
+      const sound = pronunciationNote(proj, linesText(lines));
+      if (sound) prompt += ` Pronunciation guide: ${sound}.`;
+      prompt += " No on-screen text, no subtitles.";
+      return prompt;
+    }
+
+    const FLOW_UPLOAD_GUIDE_SOLO = "Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.";
+    const FLOW_UPLOAD_GUIDE_DUO = "Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah foto wajah Tokoh 1 dan Tokoh 2 (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.";
+
+    function renderFlowDuoSetup(proj, flow) {
+      const duoFlow = isDuoStoryboard(proj);
+      document.getElementById("flow-duo-register-step")?.classList.toggle("hidden", !duoFlow);
+      document.getElementById("flow-char-name-b-wrap")?.classList.toggle("hidden", !duoFlow);
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      set("flow-register-title", duoFlow ? "3. Daftarkan kedua tokoh di Flow" : "3. Daftarkan karakter di Flow");
+      set("flow-char-name-label", duoFlow ? `Nama Tokoh 1 (${castName(proj, "a")}) di Flow` : "Nama karakter di Flow");
+      set("flow-char-name-b-label", `Nama Tokoh 2 (${castName(proj, "b")}) di Flow`);
+      const guide = document.getElementById("flow-upload-guide-text");
+      if (guide) guide.innerHTML = duoFlow ? FLOW_UPLOAD_GUIDE_DUO : FLOW_UPLOAD_GUIDE_SOLO;
+      const inputB = document.getElementById("flow-char-name-b");
+      if (duoFlow && inputB && document.activeElement !== inputB) inputB.value = flow.charNameB;
+    }
+
+    function updateFlowCharNameB(value) {
+      const proj = getActiveProject();
+      const flow = ensureFlowState(proj);
+      const clean = slugFlowName(value);
+      flow.charNameB = clean && clean !== flow.charName ? clean : defaultFlowCharNameB(proj, flow.charName);
+      saveToStorage();
+      renderFlowScenes(proj);
+    }
+
+    function copyFlowCharNameB(btn) {
+      copyTextValue(ensureFlowState(getActiveProject()).charNameB, btn);
     }
 
     function renderFlowWorkbench() {
@@ -7359,6 +8462,7 @@ ${proj.script}`;
       document.getElementById("flow-no-char-menu").checked = flow.noCharMenu;
       document.getElementById("flow-character-menu-guide").classList.toggle("hidden", flow.noCharMenu);
       document.getElementById("flow-upload-guide").classList.toggle("hidden", !flow.noCharMenu);
+      renderFlowDuoSetup(proj, flow);
 
       renderFlowCharacterThumbs(proj);
       renderFlowScenes(proj);
@@ -7442,7 +8546,9 @@ ${proj.script}`;
     // Tanpa API Key: caption disusun dari hook naskah, data produk, dan CTA naskah.
     function fallbackCaptionFor(proj) {
       const product = proj.product || {};
-      const paragraphs = String(proj.script || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
+      // Dialog dua orang: label nama tidak ikut ke caption.
+      const script = isDuo(proj) ? stripSpeakerLabels(proj, proj.script) : proj.script;
+      const paragraphs = String(script || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
       const hook = paragraphs[0] || product.problem || "";
       const cta = paragraphs.length > 1 ? paragraphs[paragraphs.length - 1] : "Cek link di bio ya.";
       const lines = [
@@ -7477,7 +8583,7 @@ Manfaat utama: ${proj.product.benefit}
 Harga: ${proj.product.price}
 Target pembeli: ${proj.product.audience}
 Masalah yang diselesaikan: ${proj.product.problem}
-Naskah video:
+${isDuo(proj) ? `Video ini dialog dua orang, ${castName(proj, "a")} dan ${castName(proj, "b")}. Tulis caption dari sudut pandang akun kreator, bukan salah satu tokoh, dan jangan menyalin label nama.\n` : ""}Naskah video:
 ${proj.script}`;
       return { systemPrompt, userQuery };
     }
@@ -7574,12 +8680,29 @@ ${proj.script}`;
           </div>
           <button type="button" onclick="${onclick}" class="w-full min-h-[44px] rounded-lg bg-paperMuted border border-borderWarm text-[11px] sm:text-xs font-semibold hover:bg-borderWarm/50 btn-transition">Unduh</button>
         </div>`;
-      const characterHtml = images.length
+      const duoFlow = isDuoStoryboard(proj);
+      const soloHtml = images.length
         ? `<div class="grid grid-cols-4 gap-2 sm:gap-3">${images.map((img, idx) => thumb(img, img.label || `Pose ${idx + 1}`, `downloadFlowImage(${idx})`, "aspect-[3/4]")).join("")}</div>`
         : `<div class="bg-paperMuted border border-borderWarm rounded-xl p-4 space-y-2">
             <p class="text-sm text-ink">Belum ada foto karakter di proyek ini. Buat dengan Gemini atau unggah foto sendiri di Langkah 2.</p>
             <button type="button" onclick="goToStep(2)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 2</button>
           </div>`;
+      // Dua orang (P7b): foto Tokoh 1 dan Tokoh 2 dipisah supaya didaftarkan ke nama Flow masing-masing.
+      const imagesB = duoFlow ? (proj.character2?.images || []).filter(img => img.dataUrl) : [];
+      const characterHtml = !duoFlow ? soloHtml : `
+        <div class="space-y-2" data-flow-cast="a">
+          <p class="text-sm font-bold">Tokoh 1 (kiri): ${escapeHtml(castName(proj, "a"))}</p>
+          ${soloHtml}
+        </div>
+        <div class="space-y-2 mt-4" data-flow-cast="b">
+          <p class="text-sm font-bold">Tokoh 2 (kanan): ${escapeHtml(castName(proj, "b"))}</p>
+          ${imagesB.length
+            ? `<div class="grid grid-cols-4 gap-2 sm:gap-3">${imagesB.map((img, idx) => thumb(img, `Tokoh 2 ${img.label || `pose ${idx + 1}`}`, `downloadFlowImage(${idx}, 'b')`, "aspect-[3/4]")).join("")}</div>`
+            : `<div class="bg-paperMuted border border-borderWarm rounded-xl p-4 space-y-2">
+                <p class="text-sm text-ink">Belum ada foto Tokoh 2. Buat atau unggah di Langkah 2, tab Tokoh 2.</p>
+                <button type="button" onclick="goToStep(2)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 2</button>
+              </div>`}
+        </div>`;
       const sides = productPhotoSides(proj);
       const productWarn = productPhotoWarning(proj);
       const productHtml = products.length
@@ -7624,11 +8747,17 @@ ${proj.script}`;
 
       const nextIdx = flowSceneNextIndex(proj);
       const hasProduct = hasProductPhoto(proj);
+      const duoFlow = isDuoStoryboard(proj);
       const reminder = (flow.noCharMenu
-        ? "Cek: Bahan · 9:16 · x1 · foto karakter sudah diunggah lewat +"
-        : `Cek: Bahan · 9:16 · x1 · @${flow.charName} ada di prompt`) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
+        ? (duoFlow ? "Cek: Bahan · 9:16 · x1 · foto Tokoh 1 dan Tokoh 2 sudah diunggah lewat +" : "Cek: Bahan · 9:16 · x1 · foto karakter sudah diunggah lewat +")
+        : (duoFlow ? `Cek: Bahan · 9:16 · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · 9:16 · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
+      const castNote = castMismatch(proj)
+        ? `<p class="soft-warn" role="status" data-cast-mismatch>${isDuo(proj)
+          ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."
+          : "Pemeran sudah diganti ke 1 orang, tapi storyboard masih untuk dialog 2 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."}</p>`
+        : "";
 
-      container.innerHTML = scenes.map((scene, i) => {
+      container.innerHTML = castNote + scenes.map((scene, i) => {
         const state = flow.scenes[i];
         const isNext = i === nextIdx;
         const prompt = buildFlowPrompt(proj, scene);
@@ -7745,16 +8874,18 @@ ${proj.script}`;
       if (card) card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
-    function flowImageFileName(proj, img, idx) {
+    function flowImageFileName(proj, img, idx, slot = "a") {
       const ext = (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
-      return `${ensureFlowState(proj).charName}-${String(idx + 1).padStart(2, "0")}-${img.id || "pose"}.${ext}`;
+      const flow = ensureFlowState(proj);
+      return `${slot === "b" ? flow.charNameB : flow.charName}-${String(idx + 1).padStart(2, "0")}-${img.id || "pose"}.${ext}`;
     }
 
-    function downloadFlowImage(idx) {
+    function downloadFlowImage(idx, slot = "a") {
       const proj = getActiveProject();
-      const img = (proj.character.images || []).filter(i => i.dataUrl)[idx];
+      const source = slot === "b" ? proj.character2?.images : proj.character.images;
+      const img = (source || []).filter(i => i.dataUrl)[idx];
       if (!img) return;
-      downloadSingleImage(img.dataUrl, flowImageFileName(proj, img, idx));
+      downloadSingleImage(img.dataUrl, flowImageFileName(proj, img, idx, slot));
     }
 
     // ZIP sederhana tanpa kompresi (PNG/JPG sudah terkompresi), tanpa library luar.
@@ -7843,6 +8974,10 @@ ${proj.script}`;
       const ext = img => (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
       const files = (proj.character.images || []).filter(img => img.dataUrl)
         .map((img, idx) => ({ dataUrl: img.dataUrl, name: flowImageFileName(proj, img, idx) }));
+      if (isDuoStoryboard(proj)) {
+        (proj.character2?.images || []).filter(img => img.dataUrl)
+          .forEach((img, idx) => files.push({ dataUrl: img.dataUrl, name: flowImageFileName(proj, img, idx, "b") }));
+      }
       productPhotosInUse(proj)
         .forEach((img, idx) => files.push({ dataUrl: img.dataUrl, name: `${productFileBase(proj, img, idx)}.${ext(img)}` }));
       (proj.sceneImages || []).filter(img => img.dataUrl && Number(img.id.split("-")[1]) <= (proj.storyboard || []).length)
