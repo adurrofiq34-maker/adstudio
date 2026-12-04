@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { pasangLisensiUji } from './lisensi.mjs';
 
 const TUJUAN = resolve('docs/panduan/shots');
 mkdirSync(TUJUAN, { recursive: true });
@@ -12,6 +13,7 @@ const browser = await chromium.launch({ headless: true, executablePath: 'C:/Prog
 
 async function buka(viewport) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+  await pasangLisensiUji(context);
   const page = await context.newPage();
   await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof imageDb !== 'undefined' && imageDb && projects.length >= 1);
