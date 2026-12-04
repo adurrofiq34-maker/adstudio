@@ -1,6 +1,6 @@
 // Membuat foto produk untuk Scalev dari docs/produk/foto-produk.html.
 // Jalankan: node scripts/build-product-photos.mjs  ->  dist-produk/foto-0N.jpg (1200x1200)
-import { existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -40,6 +40,13 @@ try {
   await page.evaluate(() => document.fonts.ready);
   if (galat.length) throw new Error(galat.join('; '));
   if (await page.evaluate(() => /\u2014/.test(document.body.innerText))) throw new Error('Ada em dash.');
+  // Jumlah halaman yang disebut di foto harus sama dengan PDF panduan terakhir (npm run guide).
+  const pdf = resolve('dist-guide/panduan-adstudio.pdf');
+  if (existsSync(pdf)) {
+    const halamanPdf = (readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const disebut = Number((await page.evaluate(() => document.body.innerText)).match(/Panduan PDF (\d+) halaman/)?.[1]);
+    if (disebut !== halamanPdf) throw new Error(`Foto menyebut panduan ${disebut} halaman, padahal PDF ${halamanPdf} halaman.`);
+  }
 
   const foto = await page.$$('.photo');
   for (let i = 0; i < foto.length; i++) {

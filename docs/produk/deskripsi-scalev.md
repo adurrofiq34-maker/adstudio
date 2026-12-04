@@ -20,7 +20,7 @@ Siapkan karakter AI yang konsisten, naskah iklan 15 atau 30 detik, dan prompt pe
 <ol>
 <li>Akses aplikasi web adstudio, bisa dibuka dari browser HP maupun laptop tanpa memasang aplikasi.</li>
 <li>Alamat aplikasi: adstudio.stackdevv.com/studio (link juga dikirim otomatis setelah pembayaran).</li>
-<li>Panduan PDF 9 halaman bergambar: cara membuat API Key Google Gemini, enam langkah di aplikasi, sampai merender dan menggabungkan klip di Google Flow.</li>
+<li>Panduan PDF 11 halaman bergambar: cara membuat API Key Google Gemini, enam langkah di aplikasi, sampai merender dan menggabungkan klip di Google Flow.</li>
 <li>Contoh proyek siap coba, jadi kamu bisa menjalankan Langkah 1 sampai 6 sebelum memasang API Key.</li>
 <li>Ekspor dan impor backup proyek untuk pindah antara HP dan laptop.</li>
 <li>Bantuan lewat email contact@stackdevv.com.</li>
