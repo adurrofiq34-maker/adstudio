@@ -76,12 +76,12 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
   // Bantuan, privasi, versi
-  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.5.0');
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.6.0');
   await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
   const mailto = await page.evaluate(() => buildSupportMailto());
   const mailBody = decodeURIComponent(mailto);
   assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
-  assert.ok(mailBody.includes('Versi aplikasi: 1.5.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.6.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
   assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -89,9 +89,9 @@ try {
   assert.equal(await page.locator('#whats-new-dot').isVisible(), true, 'penanda versi baru tampil sebelum dibaca');
   await page.locator('#whats-new-link').click();
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
-  assert.equal(await page.locator('#whats-new-modal li').count(), 8, 'daftar pembaruan tampil');
+  assert.equal(await page.locator('#whats-new-modal li').count(), 6, 'daftar pembaruan tampil');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
-  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.5.0', 'versi yang dilihat tersimpan');
+  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.6.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#whats-new-modal').isHidden(), true, 'Escape menutup catatan pembaruan');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'whats-new-link', 'fokus kembali ke tautan pembaruan');
@@ -185,7 +185,7 @@ try {
   assert.equal(invalidBodyMessage, await page.evaluate(() => API_MESSAGES.badOutput), 'respons JSON rusak memakai pesan yang sama');
   await page.unroute('https://api.deepseek.com/chat/completions');
 
-  // v1.4: foto produk, preset karakter, 18 format, durasi 15 detik, gambar scene
+  // v1.4: foto produk, preset karakter, 18 format, gambar scene (v1.6: 6 adegan menggantikan 15 detik)
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; goToStep(1); });
   assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 4, '4 slot foto produk (depan, belakang, tutup, tulisan label)');
   await page.locator('#product-photo-0').setInputFiles({ name: 'produk.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
@@ -201,18 +201,19 @@ try {
   await page.evaluate(() => goToStep(3));
   assert.equal(await page.locator('#formats-container .format-card').count(), 24, '24 format konten');
   assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '24', 'nomor format dua digit');
-  await page.locator('.duration-card', { hasText: '15 detik' }).click();
-  assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 2, 'durasi 15 detik = 2 adegan');
+  assert.equal(await page.locator('.duration-card', { hasText: '15 detik' }).count(), 0, 'pilihan 15 detik sudah dihapus');
+  await page.locator('.duration-card', { hasText: '6 adegan' }).click();
+  assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 6, 'pilihan 6 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 3');
   await page.evaluate(() => goToStep(4));
-  assert.equal(await page.locator('#step-4 h1 [data-duration-label]').textContent(), '15 detik', 'judul naskah mengikuti durasi');
+  assert.equal(await page.locator('#step-4 h1 [data-duration-label]').textContent(), '48 detik', 'judul naskah mengikuti durasi');
 
   await page.evaluate(() => { goToStep(5); return generateStoryboardFromScript(true); });
   const shortBoard = await page.evaluate(() => getActiveProject().storyboard.map(s => s.duration));
-  assert.deepEqual(shortBoard, ['00:00 - 00:08', '00:08 - 00:16'], 'storyboard contoh 2 adegan');
-  assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 2);
-  assert.equal(await page.locator('#storyboard-scene-tabs .scene-tab').count(), 2, 'tab adegan HP mengikuti jumlah adegan');
+  assert.deepEqual(shortBoard, ['00:00 - 00:08', '00:08 - 00:16', '00:16 - 00:24', '00:24 - 00:32', '00:32 - 00:40', '00:40 - 00:48'], 'storyboard contoh 6 adegan');
+  assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 6);
+  assert.equal(await page.locator('#storyboard-scene-tabs .scene-tab').count(), 6, 'tab adegan HP mengikuti jumlah adegan');
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[0].visualPrompt.includes('first-person POV')), 'arahan format masuk prompt');
   await bukaAturAdegan(page, 0);
   assert.equal(await page.locator('#storyboard-film-sheet .scene-frame-box').first().getByRole('button', { name: 'Salin prompt gambar' }).isVisible(), true, 'tanpa kunci Gemini tampil salin prompt gambar');
@@ -236,15 +237,15 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 5 dengan gambar');
 
   await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('#step-6 h1 [data-flow-scene-count]').textContent(), '2', 'Flow mengikuti jumlah adegan');
-  assert.equal(await page.locator('#flow-scenes .flow-scene').count(), 2);
+  assert.equal(await page.locator('#step-6 h1 [data-flow-scene-count]').textContent(), '6', 'Flow mengikuti jumlah adegan');
+  assert.equal(await page.locator('#flow-scenes .flow-scene').count(), 6);
   assert.ok(await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]).includes('product reference photo')), 'prompt Flow menyebut foto produk');
   assert.equal(await page.evaluate(() => flowDownloadFiles(getActiveProject()).length), 4 + 1 + 2, 'ZIP berisi karakter, produk, scene');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 6');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && getActiveProject().sceneImages?.length === 2 && getActiveProject().productImages?.length === 1);
-  assert.equal(await page.evaluate(() => getActiveProject().durationSec), 15, 'durasi tersimpan');
+  assert.equal(await page.evaluate(() => getActiveProject().durationSec), 48, 'durasi tersimpan');
   const v14Download = await Promise.all([page.waitForEvent('download'), page.evaluate(() => exportBackup())]).then(([item]) => item);
   const v14Backup = JSON.parse(await (await import('node:fs/promises')).readFile(await v14Download.path(), 'utf8'));
   const v14Project = v14Backup.projects.find(p => p.id === v14Backup.activeProjectId);
@@ -252,7 +253,7 @@ try {
   const projectCount = await page.evaluate(() => projects.length);
   await page.locator('#backup-file-input').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...v14Backup, projects: [v14Project] })) });
   await page.waitForFunction(count => projects.length === count + 1, projectCount);
-  assert.deepEqual(await page.evaluate(() => [getActiveProject().productImages.length, getActiveProject().sceneImages.length, getActiveProject().durationSec]), [1, 2, 15], 'impor memulihkan foto dan durasi');
+  assert.deepEqual(await page.evaluate(() => [getActiveProject().productImages.length, getActiveProject().sceneImages.length, getActiveProject().durationSec]), [1, 2, 48], 'impor memulihkan foto dan durasi');
   await page.evaluate(() => duplicateProject(activeProjectId));
   await page.waitForFunction(count => projects.length === count + 2, projectCount);
   assert.deepEqual(await page.evaluate(() => [getActiveProject().productImages.length, getActiveProject().sceneImages.length]), [1, 2], 'duplikat menyalin foto produk dan scene');

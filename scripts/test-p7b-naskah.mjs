@@ -1,6 +1,6 @@
 // Uji P7b bagian naskah: mode dialog dua orang di Langkah 2 sampai 4. Label pembicara
 // dibaca kode (nama, a/b, 1/2, Tokoh 1/2), ganti nama ikut mengganti label, ambang
-// 10 sampai 22 kata dan maksimal 2 giliran per adegan, contoh Scripta untuk 2/4/8
+// 10 sampai 22 kata dan maksimal 2 giliran per adegan, contoh Scripta untuk 4/6/8/10
 // adegan, format khusus 1 orang, dan proyek 1 orang tetap sama persis.
 // Tanpa API Key dan tanpa Flow (AI ditiru). Butuh: npm run build.
 import assert from 'node:assert/strict';
@@ -95,10 +95,10 @@ try {
   assert.deepEqual(parsed.split2, [1, 1, 1, 1], '2 adegan dibagi rata ke 4 scene');
   assert.deepEqual(parsed.split8, [4, 4], '2 adegan tetap 2 scene');
 
-  // ===== Contoh dialog Scripta untuk 2, 4, dan 8 adegan =====
+  // ===== Contoh dialog Scripta untuk 4, 6, 8, dan 10 adegan =====
   const samples = await page.evaluate(() => {
     const proj = getActiveProject();
-    return [2, 4, 8].map(count => {
+    return [4, 6, 8, 10].map(count => {
       const text = duoSampleScript(proj, count);
       const { blocks, issues } = parseDuoScript(proj, text);
       return { count, blocks: blocks.length, issues: issues.length, scenes: blocks.map(lines => ({ first: lines[0].speaker, ...duoTiming(lines) })), dash: text.includes('\u2014') };
@@ -233,7 +233,7 @@ try {
   assert.ok(!(await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]))).includes('Two people'), 'prompt 1 orang tanpa blok dua orang');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P7b naskah lolos: pilih 2 orang (nama bawaan, Tokoh 2 berbeda), pembaca label (nama, a/b, 1/2, Tokoh 1/2, gabung, label asing, tanpa nama), ambang 10-22 kata dan 2 giliran, contoh Scripta 2/4/8 adegan, ganti nama ikut label, format khusus 1 orang (kartu, multi-format, ganti otomatis ke podcast), Langkah 4 (petunjuk, contoh, hitung tanpa label, peringatan), prompt naskah dialog, AI dirapikan, kembali ke 1 orang tanpa perubahan, 375px.');
+  console.log('Uji P7b naskah lolos: pilih 2 orang (nama bawaan, Tokoh 2 berbeda), pembaca label (nama, a/b, 1/2, Tokoh 1/2, gabung, label asing, tanpa nama), ambang 10-22 kata dan 2 giliran, contoh Scripta 4/6/8/10 adegan, ganti nama ikut label, format khusus 1 orang (kartu, multi-format, ganti otomatis ke podcast), Langkah 4 (petunjuk, contoh, hitung tanpa label, peringatan), prompt naskah dialog, AI dirapikan, kembali ke 1 orang tanpa perubahan, 375px.');
 } finally {
   await browser.close();
 }

@@ -63,7 +63,7 @@ try {
     assert.ok(links.length > 0 && links.every(href => href === checkout), `tautan checkout di ${viewport.width}px`);
     assert.equal(await page.locator('.fmts li').count(), 18, '18 format konten tampil');
     assert.equal(await page.locator('.faq details').count(), 12, 'dua belas pertanyaan FAQ');
-    assert.ok((await page.locator('.faq summary').allTextContents()).some(t => t.includes('15 atau 30 detik')), 'FAQ durasi tersedia');
+    assert.ok((await page.locator('.faq summary').allTextContents()).some(t => t.includes('Berapa panjang video')), 'FAQ durasi tersedia');
 
     if (viewport.width === 375) {
       await page.evaluate(() => window.scrollTo(0, 0));

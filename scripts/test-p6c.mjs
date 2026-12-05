@@ -125,7 +125,7 @@ try {
     const back = readBackupProject(raw, 'uji');
     return { scenes: back.storyboard.length, activities: back.sceneActivities.length, sec: back.durationSec };
   });
-  assert.deepEqual(restored, { scenes: 8, activities: 8, sec: 64 }, 'backup memulihkan rangkaian 8 adegan');
+  assert.deepEqual(restored, { scenes: 8, activities: 10, sec: 64 }, 'backup memulihkan rangkaian 8 adegan (pola aktivitas sampai 10 adegan)');
 
   // Kembali ke 30 detik dan susun ulang: 4 adegan, 96 kredit, tanpa peringatan rangkaian.
   await page.evaluate(async () => { selectDuration(30); await generateStoryboardFromScript(true); goToStep(6); });

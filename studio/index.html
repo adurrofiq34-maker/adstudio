@@ -302,7 +302,7 @@
     .duration-card span { font-size: 13px; line-height: 1.35; color: var(--text-muted); }
     .duration-card[aria-pressed="true"] { background: var(--lime-soft); box-shadow: var(--sh-md); }
     .duration-card:hover { transform: translate(-1px, -1px); }
-    .duration-card:nth-child(3) { grid-column: 1 / -1; }
+    .duration-card .duration-credit { margin-top: auto; padding-top: 4px; font-weight: 700; color: var(--ink); }
     .aspect-card { flex-direction: row; align-items: center; gap: 14px; }
     .aspect-card .aspect-shape { flex: none; border: 2px solid var(--ink); border-radius: 4px; background: var(--sky); }
     .aspect-card .aspect-shape[data-ratio="9:16"] { width: 22px; height: 39px; }
@@ -1566,7 +1566,7 @@
                       <span id="flow-register-title" class="text-lg font-bold block">3. Daftarkan karakter di Flow</span>
                       <span class="text-sm text-inkMuted block mt-0.5">Cukup sekali. Setelah itu karakter dipanggil lewat nama di setiap prompt.</span>
                     </label>
-                    <p id="flow-long-character-note" class="flow-long-note hidden" role="note"><strong>Wajib untuk rangkaian 8 adegan.</strong> Daftarkan karakter ini sebelum kamu generate adegan mana pun. Di rangkaian panjang, wajah paling mudah berubah dari klip ke klip.</p>
+                    <p id="flow-long-character-note" class="flow-long-note hidden" role="note"><strong>Wajib untuk rangkaian 6 adegan atau lebih.</strong> Daftarkan karakter ini sebelum kamu generate adegan mana pun. Di rangkaian panjang, wajah paling mudah berubah dari klip ke klip.</p>
 
                     <div id="flow-character-menu-guide" class="space-y-3">
                       <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
@@ -1758,7 +1758,7 @@
         <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="footer-link footer-link-strong">Butuh bantuan?</a>
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.5.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.6.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -1811,18 +1811,16 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.5.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.6.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
-        <li>Product Sheet di Langkah 1: satu kalimat ciri fisik produk yang dikunci di semua adegan. Tulis sendiri, atau klik Isi dari foto produk agar Gemini membacanya dari foto.</li>
-        <li>Empat format baru di Langkah 3: demo produk, review tempat, iklan studio, dan balas komentar.</li>
-        <li>Prompt visual untuk Google Flow kini selalu meminta video tanpa tulisan, tanpa subtitle, dan tanpa watermark. Teks di layar tetap kamu tempel sendiri di CapCut.</li>
-        <li>Buat beberapa format sekaligus di Langkah 3: pilih sampai 3 format, lalu tiap format jadi proyek baru lengkap dengan naskah dan storyboard, memakai produk dan karakter yang sama.</li>
-        <li>Caption dan hashtag siap posting di Langkah 6, maksimal 2.200 karakter, lengkap dengan tombol salin.</li>
-        <li>Format Vlog candid di Langkah 3: kamera genggam yang mengikuti karakter di suasana rumahan, dialog santai. Totalnya sekarang 24 format.</li>
-        <li>Durasi Rangkaian panjang: 8 adegan × 8 detik = 64 detik, dengan perkiraan kredit Flow untuk 8 adegan.</li>
-        <li>Peringatan panjang dialog per adegan: kurang dari 10 kata cenderung diulang Flow, lebih dari 25 kata cenderung terpotong.</li>
+        <li>Jumlah adegan sekarang 4, 6, 8, atau 10 (sekitar 30 sampai 75 detik). Tiap pilihan menampilkan jumlah klip, perkiraan kredit Flow, dan perkiraan panjang video jadi. Pilihan 2 adegan dihapus; proyek lama 15 detik otomatis pindah ke 4 adegan dan storyboard lamanya tetap tersimpan.</li>
+        <li>Dialog 2 orang: pilih pemeran 2 orang di Langkah 2, lalu naskah ditulis bergantian dan kedua tokoh dikunci di setiap prompt adegan.</li>
+        <li>Lokasi per adegan di Langkah 5: tiap adegan bisa pindah tempat (kafe, warung, kamar, mobil, kantor, dan lainnya), atau kunci satu lokasi untuk semua adegan.</li>
+        <li>Rasio video per proyek: vertikal 9:16 untuk Reels dan TikTok, atau lanskap 16:9 untuk YouTube dan iklan sinematik.</li>
+        <li>Tampilan baru yang lebih rapi dan mudah dibaca di HP maupun laptop.</li>
+        <li>Logo baru adstudio di aplikasi, landing page, dan panduan.</li>
       </ul>
     </div>
   </div>
@@ -2157,7 +2155,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.5.0";
+    const APP_VERSION = "1.6.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -2349,7 +2347,7 @@
         title: "AI viral",
         desc: "Pembuka yang bikin berhenti scroll di 2 detik pertama, tempo cepat, langsung ke inti",
         span: "md:col-span-7",
-        recommendedSec: 15,
+        recommendedSec: 30,
         direction: "viral short-form style, a striking pattern-interrupt opening in the first two seconds with the character leaning close to the camera, energetic expressive delivery, quick punchy framing changes",
         scriptHint: "Kalimat pertama harus bikin penonton berhenti scroll (pertanyaan mengejutkan atau pernyataan yang berlawanan dengan anggapan umum), tetap jujur dan sesuai data produk. Kalimat pendek dan bertenaga, tanpa basa-basi."
       },
@@ -2387,7 +2385,7 @@
         title: "Animasi",
         desc: "Karakter dan produk tampil sebagai animasi 3D yang lucu dan hangat. Kunci kulit realistis dimatikan",
         span: "md:col-span-12",
-        recommendedSec: 15,
+        recommendedSec: 30,
         stylized: true,
         direction: "stylized 3D animated short, the character is rendered as a friendly 3D animated character with expressive eyes and soft rounded shapes, warm colorful lighting, smooth animated motion, consistent animated look in every scene, no live-action footage",
         scriptHint: "Nada ceria dan ringan seperti tokoh animasi, kalimat sederhana yang mudah diingat."
@@ -2470,7 +2468,7 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // Pola aktivitas format diulang sampai jumlah adegan terpanjang (rangkaian 8 adegan).
+    // Pola aktivitas format diulang sampai jumlah adegan terpanjang (rangkaian 10 adegan).
     function formatActivitiesFor(mode) {
       const pattern = mode?.sceneActivities || [];
       return Array.from({ length: MAX_SCENES }, (_, i) => pattern[i % pattern.length]);
@@ -2972,10 +2970,18 @@
     }
 
     // Paragraf naskah dibagi ke scene. Dipakai peringatan Langkah 4 dan storyboard cadangan.
+    // Paragraf kurang dari jumlah adegan: dipecah per kalimat. Masih kurang: adegan sisa
+    // dibiarkan kosong (bukan diisi ulang seluruh naskah) supaya pengguna melengkapinya.
     function splitScriptToScenes(script, count) {
-      const paragraphs = String(script || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
-      const perScene = Math.max(1, Math.ceil(paragraphs.length / count));
-      return Array.from({ length: count }, (_, idx) => paragraphs.slice(idx * perScene, (idx + 1) * perScene).join(" "));
+      const text = String(script || "");
+      let units = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      if (units.length < count) {
+        const sentences = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean);
+        if (sentences.length > units.length) units = sentences;
+      }
+      const n = units.length;
+      if (n < count) return Array.from({ length: count }, (_, idx) => units[idx] || "");
+      return Array.from({ length: count }, (_, idx) => units.slice(Math.floor(idx * n / count), Math.floor((idx + 1) * n / count)).join(" "));
     }
 
     // Pasang kalimat aktivitas ke prompt scene. Kalimat lama (activityText) ditukar;
@@ -3060,15 +3066,36 @@
 
     // Durasi video: jumlah adegan 8 detik yang dirender di Google Flow
     // Rangkaian panjang (P6-7): label jujur, 8 × 8 detik = 64 detik, bukan 60.
+    // v1.6.0 (5 Des 2026): pilihan 4/6/8/10 adegan. Pilihan 2 adegan (15 detik) dihapus;
+    // proyek dan backup lama dengan durationSec 15 dibaca sebagai 4 adegan.
+    // sec adalah kunci tersimpan (total klip), video adalah perkiraan video jadi.
     const DURATION_OPTIONS = [
-      { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", title: "2 adegan", desc: "±15 detik (2 adegan × 8 detik, total klip 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
-      { sec: 30, scenes: 4, words: "70 sampai 85", target: 75, label: "30 detik", title: "4 adegan", desc: "±30 detik (4 adegan × 8 detik, total klip 32 detik). Cukup untuk hook, isi, dan ajakan" },
-      { sec: 64, scenes: 8, words: "130 sampai 155", target: 140, label: "64 detik", title: "8 adegan", desc: "±60 detik (8 adegan × 8 detik = 64 detik). Alur lebih longgar untuk vlog atau cerita. Kredit Flow dua kali lipat, jadi daftarkan karakter di Flow dulu supaya wajah tetap sama" }
+      { sec: 30, scenes: 4, video: 30, words: "70 sampai 85", target: 75, label: "30 detik", title: "4 adegan", desc: "±30 detik (4 adegan × 8 detik = 32 detik). Cukup untuk hook, isi, dan ajakan" },
+      { sec: 48, scenes: 6, video: 45, words: "100 sampai 120", target: 110, label: "48 detik", title: "6 adegan", desc: "±45 detik (6 adegan × 8 detik = 48 detik). Ruang untuk satu cerita pendek atau 3 poin isi" },
+      { sec: 64, scenes: 8, video: 60, words: "130 sampai 155", target: 140, label: "64 detik", title: "8 adegan", desc: "±60 detik (8 adegan × 8 detik = 64 detik). Alur lebih longgar untuk vlog atau cerita. Daftarkan karakter di Flow dulu supaya wajah tetap sama" },
+      { sec: 80, scenes: 10, video: 75, words: "165 sampai 195", target: 180, label: "80 detik", title: "10 adegan", desc: "±75 detik (10 adegan × 8 detik = 80 detik). Untuk cerita panjang. Kredit Flow 2,5 kali lipat dari 4 adegan" }
     ];
+    const DEFAULT_DURATION_SEC = 30;
     const MAX_SCENES = Math.max(...DURATION_OPTIONS.map(opt => opt.scenes));
+    const SCENE_COUNT_WORDS = { 4: "Empat", 6: "Enam", 8: "Delapan", 10: "Sepuluh" };
 
     function durationFor(proj) {
-      return DURATION_OPTIONS.find(opt => opt.sec === proj?.durationSec) || DURATION_OPTIONS[1];
+      return DURATION_OPTIONS.find(opt => opt.sec === proj?.durationSec)
+        || DURATION_OPTIONS.find(opt => opt.sec === DEFAULT_DURATION_SEC);
+    }
+
+    // Proyek lama 15 detik (2 adegan) pindah ke 4 adegan. Storyboard lamanya tidak
+    // dihapus; Langkah 5 meminta Susun ulang scene karena jumlahnya tidak cocok.
+    function migrateDurationSec(proj) {
+      if (!proj || proj.durationSec === undefined) return false;
+      if (DURATION_OPTIONS.some(opt => opt.sec === proj.durationSec)) return false;
+      proj.durationSec = DEFAULT_DURATION_SEC;
+      return true;
+    }
+
+    // Nomor adegan dua digit: 01 sampai 10.
+    function sceneNo(n) {
+      return String(n).padStart(2, "0");
     }
 
     function sceneCountFor(proj) {
@@ -3318,9 +3345,10 @@
     const DUO_MAX_WORDS = 22;
     const DUO_MAX_TURNS = 2;
     const DUO_WORDS = {
-      15: { words: "25 sampai 35", target: 30 },
       30: { words: "50 sampai 70", target: 60 },
-      64: { words: "100 sampai 140", target: 120 }
+      48: { words: "75 sampai 105", target: 90 },
+      64: { words: "100 sampai 140", target: 120 },
+      80: { words: "125 sampai 175", target: 150 }
     };
     const DUO_DIALOGUE_WARNINGS = {
       short: "Terlalu pendek, Flow cenderung mengulang dialognya. Tambah sampai sekitar 15 kata untuk berdua.",
@@ -3595,16 +3623,21 @@
       try: ["Oke, aku coba sekarang deh.", "Mulai dari satu naskah dulu, rasain sendiri bedanya."],
       cta: ["Makasih ya, sekarang aku udah nggak bingung lagi.", "Kalau kamu juga sering buntu ide, komen SCRIPTA di bawah ya!"],
       ctaShort: ["Oke, aku coba sekarang deh.", "Kalau kamu juga sering buntu ide, komen SCRIPTA di bawah ya!"],
-      hookShort: ["Aku sering bengong depan layar, besok mau posting apa coba?", "Pakai Scripta, isi Blueprint sekali, naskah langsung jadi."],
-      priceCta: ["Bayarnya mahal nggak?", "Cuma tiga puluh sembilan ribu sebulan. Kalau sering buntu ide, komen SCRIPTA di bawah ya!"]
+      carousel: ["Bisa buat carousel juga, bukan cuma naskah video?", "Bisa. Sekali isi ide, naskah video dan teks carousel keluar barengan."],
+      time: ["Berapa lama sampai naskahnya jadi?", "Cuma beberapa menit. Sisa waktunya bisa aku pakai buat syuting dan edit."]
+    };
+
+    const DUO_SAMPLE_ORDERS = {
+      4: ["hook", "how", "price", "ctaShort"],
+      6: ["hook", "how", "blueprint", "price", "try", "cta"],
+      8: ["hook", "how", "blueprint", "natural", "price", "beginner", "try", "cta"],
+      10: ["hook", "how", "blueprint", "natural", "carousel", "time", "price", "beginner", "try", "cta"]
     };
 
     function duoSampleScript(proj, count = sceneCountFor(proj)) {
       const a = castName(proj, "a");
       const b = castName(proj, "b");
-      const order = count <= 2 ? ["hookShort", "priceCta"]
-        : count >= 8 ? ["hook", "how", "blueprint", "natural", "price", "beginner", "try", "cta"]
-        : ["hook", "how", "price", "ctaShort"];
+      const order = DUO_SAMPLE_ORDERS[count] || DUO_SAMPLE_ORDERS[4];
       return order.map(key => `${b}: ${DUO_SAMPLE_LINES[key][0]}\n${a}: ${DUO_SAMPLE_LINES[key][1]}`).join("\n\n");
     }
 
@@ -3655,9 +3688,10 @@
       { action: () => "medium two-shot, both people looking into the camera together with warm, friendly smiles", a: "hold", b: "right hand giving a small thumbs up at chest height, left hand relaxed" }
     ];
 
+    // Rangkaian lebih dari 4 adegan memutar 4 shot dua orang; adegan terakhir
+    // selalu shot penutup (menatap kamera bersama).
     function duoShot(count, idx) {
-      const order = count === 2 ? [1, 3] : [0, 1, 2, 3];
-      return DUO_SHOTS[order[idx % order.length]];
+      return DUO_SHOTS[idx === count - 1 ? 3 : idx % DUO_SHOTS.length];
     }
 
     function duoHands(proj, count, idx) {
@@ -4335,7 +4369,7 @@
         if (rawCharLib) {
           characterLibrary = JSON.parse(rawCharLib);
         }
-        projects.forEach(proj => { migrateCharacterSheet(proj?.character); migrateCharacterSheet(proj?.character2); normalizeSceneDurations(proj); });
+        projects.forEach(proj => { migrateCharacterSheet(proj?.character); migrateCharacterSheet(proj?.character2); migrateDurationSec(proj); normalizeSceneDurations(proj); });
         (Array.isArray(characterLibrary) ? characterLibrary : []).forEach(entry => migrateCharacterSheet(entry?.character));
       } catch (err) {
         console.error("Gagal memuat localStorage:", err);
@@ -6858,7 +6892,7 @@ Tanpa tanda em dash.`;
           : (isSelected ? `<span class="format-badge">Terpilih</span>` : `<span class="format-radio" aria-hidden="true"></span>`);
         const shown = formatFilter === "semua" || formatGroupOf(mode.id) === formatFilter;
         const notes = [
-          mode.recommendedSec ? `Disarankan ${mode.recommendedSec} detik` : "",
+          mode.recommendedSec ? `Disarankan ${DURATION_OPTIONS.find(opt => opt.sec === mode.recommendedSec)?.title || `${mode.recommendedSec} detik`}` : "",
           blocked ? "Khusus 1 orang" : ""
         ].filter(Boolean).join(" · ");
         return `
@@ -6897,7 +6931,7 @@ Tanpa tanda em dash.`;
           : "Aktivitas tiap adegan diisi suasana rumahan. Kamu bisa menggantinya di Langkah 5.");
       }
       if (mode.recommendedSec && mode.recommendedSec !== durationFor(proj).sec) {
-        notes.push(`Format ini paling pas ${mode.recommendedSec} detik. Ganti durasinya di bawah bila mau.`);
+        notes.push(`Format ini paling pas ${DURATION_OPTIONS.find(opt => opt.sec === mode.recommendedSec)?.title || `${mode.recommendedSec} detik`}. Ganti jumlah adegannya di bawah bila mau.`);
       }
       return notes;
     }
@@ -7073,6 +7107,7 @@ Tanpa tanda em dash.`;
         <button type="button" class="duration-card btn-transition" aria-pressed="${opt.sec === current.sec}" onclick="selectDuration(${opt.sec})">
           <strong>${opt.title || opt.label}</strong>
           <span>${opt.desc}</span>
+          <span class="duration-credit" data-duration-credit>${opt.scenes} klip Flow, ± ${FLOW_CREDIT_PER_SCENE * opt.scenes} kredit (720p)</span>
         </button>`).join("");
     }
 
@@ -7086,8 +7121,8 @@ Tanpa tanda em dash.`;
       renderStoryboard();
       const opt = durationFor(proj);
       showToast(proj.script?.trim()
-        ? `Durasi ${opt.label} dipilih. Klik Tulis ulang di Langkah 4 supaya panjang naskah pas ${opt.scenes} adegan.`
-        : `Durasi ${opt.label} dipilih (${opt.scenes} adegan).`);
+        ? `${opt.title} dipilih (±${opt.video} detik). Klik Tulis ulang di Langkah 4 supaya panjang naskah pas ${opt.scenes} adegan.`
+        : `${opt.title} dipilih (±${opt.video} detik).`);
     }
 
     function renderAspectOptions() {
@@ -7130,11 +7165,10 @@ Tanpa tanda em dash.`;
       document.getElementById("script-format-badge").textContent = formatObj.title;
       const duration = durationFor(proj);
       document.querySelectorAll("[data-duration-label]").forEach(el => { el.textContent = duration.label; });
-      const rhythm = duration.sec === 15
-        ? { hook: "0-3d", body: "4-11d", "body-label": "Isi (1 poin):", cta: "12-15d" }
-        : duration.scenes === 8
-          ? { hook: "0-8d", body: "9-56d", "body-label": "Isi (cerita dan 3-4 poin):", cta: "57-64d" }
-          : { hook: "0-5d", body: "6-22d", "body-label": "Isi (2-3 poin):", cta: "23-30d" };
+      const end = duration.scenes * 8;
+      const rhythm = duration.scenes === 4
+        ? { hook: "0-5d", body: "6-22d", "body-label": "Isi (2-3 poin):", cta: "23-30d" }
+        : { hook: "0-8d", body: `9-${end - 8}d`, "body-label": duration.scenes === 6 ? "Isi (cerita pendek dan 3 poin):" : "Isi (cerita dan 3-4 poin):", cta: `${end - 7}-${end}d` };
       Object.entries(rhythm).forEach(([key, text]) => {
         const el = document.querySelector(`[data-rhythm="${key}"]`);
         if (el) el.textContent = text;
@@ -7332,8 +7366,8 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       if (isDuo(proj)) return duoScriptPromptsFor(proj, isRewrite, angle);
       const formatObj = formatOf(proj);
       const duration = durationFor(proj);
-      const isShort = duration.sec === 15;
-      const isLong = duration.scenes === 8;
+      const isShort = false;
+      const isLong = duration.scenes >= 6;
       const c = proj.character || {};
       const voice = voiceProfileOf(proj);
       const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia yang terkenal karena naskahnya tidak pernah terasa template.
@@ -7607,8 +7641,8 @@ ${proj.script}`;
         visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx, proj).promptSuffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, ${aspectFor(proj).promptTag}, ${NO_TEXT_GUARD}`,
         activityText: sceneActivityClause(proj, idx),
         handPosition: defaultHandPosition(count, idx, proj),
-        dialogue: dialogues[idx] || proj.script,
-        onScreenText: fallbackOnScreenText(dialogues[idx] || proj.script),
+        dialogue: dialogues[idx] || "",
+        onScreenText: fallbackOnScreenText(dialogues[idx] || ""),
         cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai.",
         endFrame: defaultEndFrame(count, idx, proj),
         toneId: defaultToneId(proj, count, idx)
@@ -7655,11 +7689,10 @@ ${proj.script}`;
       }
     }
 
-    // Pose bawaan per scene: 2 scene memakai pose setengah badan dan tersenyum.
+    // Pose bawaan per scene: rangkaian 6, 8, dan 10 adegan memutar 4 pose;
+    // adegan terakhir selalu pose 04 (tersenyum ke kamera) untuk ajakan.
     function scenePose(count, idx, proj = getActiveProject()) {
-      // Rangkaian 8 adegan memutar 4 pose dua kali.
-      const poseOrder = count === 2 ? [1, 3] : [0, 1, 2, 3];
-      return resolvePose(POSE_DEFINITIONS[poseOrder[idx % poseOrder.length]] || POSE_DEFINITIONS[0], proj);
+      return resolvePose(POSE_DEFINITIONS[idx === count - 1 ? 3 : idx % 4] || POSE_DEFINITIONS[0], proj);
     }
 
     function defaultHandPosition(count, idx, proj = getActiveProject()) {
@@ -7683,18 +7716,19 @@ ${proj.script}`;
       const match = DURATION_OPTIONS.find(opt => opt.scenes === scenes.length);
       const stats = [
         [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
-        [match ? match.label : `${scenes.length * 8} detik`, "Total durasi video"],
+        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow`],
         [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
-      // 8 adegan dibagi dua baris supaya tiap tombol tetap minimal 44px di HP.
-      tabs.style.gridTemplateColumns = `repeat(${Math.min(scenes.length, 4)}, minmax(0, 1fr))`;
+      // Lebih dari 4 adegan dibagi dua baris (6 = 3+3, 8 = 4+4, 10 = 5+5) supaya
+      // tiap tombol tetap minimal 44px di HP.
+      tabs.style.gridTemplateColumns = `repeat(${scenes.length > 4 ? Math.ceil(scenes.length / 2) : scenes.length}, minmax(0, 1fr))`;
       summary.innerHTML = stats.map(([value, label]) => `
         <div class="story-stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
       if (activeSceneMobile >= scenes.length) activeSceneMobile = 0;
       tabs.innerHTML = scenes.map((scene, index) => `
         <button type="button" class="scene-tab btn-transition" data-active="${index === activeSceneMobile}" data-copied="${Boolean(scene.copied)}"
-          aria-pressed="${index === activeSceneMobile}" aria-label="Adegan ${index + 1}${scene.copied ? ", prompt sudah disalin" : ""}" onclick="showMobileScene(${index})">0${index + 1}</button>`).join("");
+          aria-pressed="${index === activeSceneMobile}" aria-label="Adegan ${index + 1}${scene.copied ? ", prompt sudah disalin" : ""}" onclick="showMobileScene(${index})">${sceneNo(index + 1)}</button>`).join("");
     }
 
     function showMobileScene(index) {
@@ -7718,8 +7752,8 @@ ${proj.script}`;
           : scenes.length && scenes.length !== wanted.scenes
             ? `Storyboard ini berisi ${scenes.length} adegan, sedangkan durasi terpilih ${wanted.label} butuh ${wanted.scenes} adegan. Klik Susun ulang scene supaya pas.`
             : duoBoard
-              ? `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan dialog ${castName(proj, "a")} (kiri) dan ${castName(proj, "b")} (kanan) dalam rasio ${aspectFor(proj).label}. Deskripsi kedua tokoh dan posisinya dikunci di setiap prompt bahasa Inggris.`
-              : `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio ${aspectFor(proj).label}. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
+              ? `${SCENE_COUNT_WORDS[wanted.scenes] || wanted.scenes} adegan dialog ${castName(proj, "a")} (kiri) dan ${castName(proj, "b")} (kanan) dalam rasio ${aspectFor(proj).label}. Deskripsi kedua tokoh dan posisinya dikunci di setiap prompt bahasa Inggris.`
+              : `${SCENE_COUNT_WORDS[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio ${aspectFor(proj).label}. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
       }
 
       renderStoryboardStaleNote(proj);
@@ -7738,7 +7772,7 @@ ${proj.script}`;
           <div class="film-sprocket-col" aria-hidden="true"></div>
           <div class="film-scene-body">
             <div class="film-scene-number">
-              <strong>0${index + 1}</strong>
+              <strong>${sceneNo(index + 1)}</strong>
               <span class="film-num-meta">
                 <span class="film-time">${escapeHtml(scene.duration)}</span>
                 ${scene.copied ? `<span class="film-copied-pill">Prompt disalin</span>` : ""}
@@ -7789,7 +7823,7 @@ ${proj.script}`;
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
-                  <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan 0${index + 1}` : `Salin prompt adegan 0${index + 1}`}</button>
+                  <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}</button>
                 </div>
               </div>
 
@@ -7879,8 +7913,8 @@ ${proj.script}`;
       if (index === 0) return "Adegan pembuka. Gerakan dimulai dari sini, jadi buat langsung menarik perhatian.";
       const previousEnd = sceneEndFrame(proj, index - 1);
       return previousEnd
-        ? `Dibuka dari akhir adegan 0${index}: ${previousEnd}`
-        : `Adegan 0${index} belum punya posisi akhir, jadi adegan ini belum tersambung.`;
+        ? `Dibuka dari akhir adegan ${sceneNo(index)}: ${previousEnd}`
+        : `Adegan ${sceneNo(index)} belum punya posisi akhir, jadi adegan ini belum tersambung.`;
     }
 
     function renderSceneLink(proj, index) {
@@ -7891,7 +7925,7 @@ ${proj.script}`;
           <span class="film-label-strong">Sambungan adegan</span>
           <p class="film-link-from" data-continuity-from="${index}">${escapeHtml(continuityFromText(proj, index))}</p>
           <label class="film-activity">
-            <span class="film-label">${last ? "Posisi akhir, jadi gambar penutup video" : `Posisi akhir, jadi awal adegan 0${index + 2}`}</span>
+            <span class="film-label">${last ? "Posisi akhir, jadi gambar penutup video" : `Posisi akhir, jadi awal adegan ${sceneNo(index + 2)}`}</span>
             <textarea rows="2" oninput="updateSceneField(${index}, 'endFrame', this.value)"
               aria-label="Posisi akhir scene ${index + 1}" placeholder="leaning toward the camera, both hands relaxed, looking into the lens with a relieved smile"
               class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scenes[index]?.endFrame || "")}</textarea>
@@ -8324,7 +8358,7 @@ ${proj.script}`;
         const timing = duoBoard ? duoTiming(sceneLines(s)) : dialogueTiming(s.dialogue);
         const sound = pronunciationNote(proj, s.dialogue);
         lines.push("");
-        lines.push(`[SCENE 0${s.sceneNumber} | ${s.duration}]`);
+        lines.push(`[SCENE ${sceneNo(s.sceneNumber)} | ${s.duration}]`);
         lines.push(`Prompt Visual (Inggris): ${realisticScenePrompt(proj, i)}`);
         if (duoBoard) lines.push("Dialog (Indonesia, urut):", duoDialogLines(proj, s));
         else lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
@@ -8450,7 +8484,7 @@ ${proj.script}`;
         ...readBackupCast(raw),
         productImages: readBackupImages(raw.productImages, PRODUCT_PHOTO_SLOTS),
         sceneImages: readBackupImages(raw.sceneImages, SCENE_IMAGE_SLOTS),
-        durationSec: DURATION_OPTIONS.some(opt => opt.sec === raw.durationSec) ? raw.durationSec : 30,
+        durationSec: DURATION_OPTIONS.some(opt => opt.sec === raw.durationSec) ? raw.durationSec : DEFAULT_DURATION_SEC,
         aspectRatio: aspectFor(raw).id,
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
         script: safeBackupText(raw.script),
@@ -8995,7 +9029,7 @@ ${proj.script}`;
       section.querySelectorAll("[data-flow-scene-count]").forEach(el => { el.textContent = flowSceneCount; });
       section.querySelectorAll("[data-flow-credit-scene-low]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE_LOW; });
       section.querySelectorAll("[data-flow-credit-total-low]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE_LOW * flowSceneCount; });
-      const longRun = flowSceneCount >= 8;
+      const longRun = flowSceneCount >= 6;
       document.getElementById("flow-long-character-note")?.classList.toggle("hidden", !longRun);
       section.querySelector('[data-setup="character"]')?.toggleAttribute("data-emphasis", longRun);
 
@@ -9315,7 +9349,7 @@ ${proj.script}`;
         return `
           <article id="flow-scene-${i}" class="flow-scene bg-paperCard border rounded-card p-4 sm:p-5 space-y-3 ${isNext ? "is-next" : ""} ${state.done ? "is-done" : ""}">
             <div class="flex items-start gap-3 sm:gap-4">
-              <span class="font-display font-bold text-4xl sm:text-5xl leading-none tracking-tight shrink-0 ${state.done ? "text-inkMuted" : "text-ink"}">0${i + 1}</span>
+              <span class="font-display font-bold text-4xl sm:text-5xl leading-none tracking-tight shrink-0 ${state.done ? "text-inkMuted" : "text-ink"}">${sceneNo(i + 1)}</span>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <h3 class="text-lg font-bold">Scene ${i + 1}</h3>

@@ -1,4 +1,4 @@
-// Uji tinjauan iklan 5 Des 2026: pilihan jumlah adegan (2, 4, 8) dan lokasi per adegan.
+// Uji tinjauan iklan 5 Des 2026: pilihan jumlah adegan (4, 6, 8, 10 sejak v1.6.0) dan lokasi per adegan.
 // Lokasi terkunci = semua adegan di satu tempat; tanpa kunci, tiap adegan bisa pindah
 // tempat (kafe, warung, kamar, dan lain-lain). Butuh: npm run build.
 import assert from 'node:assert/strict';
@@ -26,11 +26,11 @@ try {
   // 1. Langkah 3: pilihan ditulis sebagai jumlah adegan.
   await page.evaluate(() => goToStep(3));
   const titles = await page.locator('#duration-options .duration-card strong').allTextContents();
-  assert.deepEqual(titles, ['2 adegan', '4 adegan', '8 adegan'], 'kartu durasi berjudul jumlah adegan');
+  assert.deepEqual(titles, ['4 adegan', '6 adegan', '8 adegan', '10 adegan'], 'kartu durasi berjudul jumlah adegan');
   assert.ok(await page.getByRole('heading', { name: 'Jumlah adegan', exact: true }).isVisible(), 'judul bagian Jumlah adegan');
-  await page.locator('#duration-options .duration-card', { hasText: '8 adegan' }).click();
+  await page.locator('#duration-options .duration-card').filter({ has: page.locator('strong', { hasText: /^8 adegan$/ }) }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 8, 'pilih 8 adegan');
-  await page.locator('#duration-options .duration-card', { hasText: '4 adegan' }).click();
+  await page.locator('#duration-options .duration-card').filter({ has: page.locator('strong', { hasText: /^4 adegan$/ }) }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 4, 'kembali ke 4 adegan');
   assert.ok(await noHorizontalScroll(), 'Langkah 3 tanpa scroll horizontal di 375px');
 
@@ -78,7 +78,7 @@ try {
   assert.equal(await page.evaluate(() => sceneActivityId(getActiveProject(), 2)), 'kafe', 'kafe kembali setelah kunci dibuka');
 
   assert.deepEqual(errors, [], 'tanpa error halaman');
-  console.log('Uji lokasi adegan lolos: kartu 2/4/8 adegan, menu Di lokasi utama dan Pindah tempat, 7 lokasi baru, kunci lokasi menahan pindah tempat lalu kembali, 375px.');
+  console.log('Uji lokasi adegan lolos: kartu 4/6/8/10 adegan, menu Di lokasi utama dan Pindah tempat, 7 lokasi baru, kunci lokasi menahan pindah tempat lalu kembali, 375px.');
 } finally {
   await browser.close();
 }
