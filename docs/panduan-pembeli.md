@@ -1,10 +1,10 @@
 # Panduan pembeli Studio Video Realistis
 
-Versi 1.5.0, 29 November 2026
+Versi 1.6.0, 5 Desember 2026
 
-Panduan ini menemanimu dari pertama membuka aplikasi sampai empat klip video siap digabung untuk TikTok, Instagram Reels, atau Shopee Video. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
+Panduan ini menemanimu dari pertama membuka aplikasi sampai semua klip video (4 sampai 10 adegan) siap digabung untuk TikTok, Instagram Reels, Shopee Video, atau YouTube. Semua langkah ditulis berurutan, jadi kamu bisa mengikuti sambil membuka aplikasi di perangkat lain.
 
-Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 30 detik, dan prompt per adegan. Proses merender video tetap dilakukan di Google Flow memakai akun Google milikmu sendiri.
+Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 30 sampai 75 detik, dan prompt per adegan. Proses merender video tetap dilakukan di Google Flow memakai akun Google milikmu sendiri.
 
 ## Isi panduan
 
@@ -60,11 +60,11 @@ Kalau kunci Gemini dan DeepSeek sama-sama terisi, muncul pilihan **Penyedia untu
 
 **Langkah 2, Karakter.** Pilih cara menyiapkan gambar: **Buat dengan Gemini** atau **Unggah Karakter Manual**. Supaya cepat, klik salah satu **preset** (misalnya Mahasiswi berhijab atau Pekerja kantoran) untuk mengisi kolom secara otomatis. Atur jenis kelamin, rentang usia, gaya pembawaan, ciri wajah, pakaian, dan latar. Lalu klik **Buat Karakter (4 Variasi)**. Hasilnya empat pose dari orang yang sama plus Character Sheet berbahasa Inggris yang otomatis disisipkan ke setiap prompt adegan. Kalau karakternya akan dipakai di proyek lain, klik **Simpan ke Perpustakaan**.
 
-**Langkah 3, Format.** Pilih durasi dulu: **15 detik** (2 adegan, hemat kredit Flow) atau **30 detik** (4 adegan). Lalu pilih satu dari delapan belas pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, komedi ringan, review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, coba langsung, demo produk, review tempat, iklan studio, atau balas komentar. Semua format disiapkan untuk video vertikal 9:16.
+**Langkah 3, Format.** Pilih jumlah adegan dulu: **4 adegan** (±30 detik, bawaan), **6 adegan** (±45 detik), **8 adegan** (±60 detik), atau **10 adegan** (±75 detik). Tiap adegan satu klip 8 detik di Flow, dan kartunya menampilkan perkiraan kredit. Pilih juga rasio **vertikal 9:16** atau **lanskap 16:9**. Lalu pilih satu dari delapan belas pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, komedi ringan, review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, coba langsung, demo produk, review tempat, iklan studio, atau balas komentar. Semua format bisa dibuat vertikal 9:16 atau lanskap 16:9.
 
 **Langkah 4, Naskah.** Klik **Tulis Naskah** untuk membuat naskah sesuai durasi yang dipilih, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya pas. Setelah puas, klik **Pecah ke Storyboard**.
 
-**Langkah 5, Storyboard.** Naskah dipecah menjadi dua atau empat adegan sesuai durasi, masing-masing 8 detik. Setiap adegan punya prompt visual bahasa Inggris, dialog bahasa Indonesia, teks layar untuk subtitle, dan catatan kamera. Tombol **Susun ulang scene** membuat pembagian baru, **Salin semua prompt** menyalin semuanya sekaligus, dan **Unduh Prompt Formula (.txt)** menyimpan seluruh bahan ke satu berkas. Setiap adegan juga punya kotak **Gambar scene** (opsional): klik **Buat gambar scene** bila Gemini API Key dengan billing aktif sudah terpasang, atau klik **Salin prompt gambar**, buat gambarnya di aplikasi Gemini dengan melampirkan foto karakter dan produk, lalu unggah hasilnya.
+**Langkah 5, Storyboard.** Naskah dipecah menjadi 4, 6, 8, atau 10 adegan sesuai pilihanmu, masing-masing 8 detik. Setiap adegan punya prompt visual bahasa Inggris, dialog bahasa Indonesia, teks layar untuk subtitle, dan catatan kamera. Tombol **Susun ulang scene** membuat pembagian baru, **Salin semua prompt** menyalin semuanya sekaligus, dan **Unduh Prompt Formula (.txt)** menyimpan seluruh bahan ke satu berkas. Setiap adegan juga punya kotak **Gambar scene** (opsional): klik **Buat gambar scene** bila Gemini API Key dengan billing aktif sudah terpasang, atau klik **Salin prompt gambar**, buat gambarnya di aplikasi Gemini dengan melampirkan foto karakter dan produk, lalu unggah hasilnya.
 
 **Langkah 6, Google Flow.** Ini meja kerja terakhir. Bagian atas berisi persiapan yang cukup dilakukan sekali: mengunduh foto karakter dan produk, membuka Flow, mendaftarkan karakter, dan mengubah pengaturan video. Bagian bawah berisi kartu untuk setiap adegan dengan tombol salin prompt dan penanda klip yang sudah jadi.
 
@@ -78,9 +78,9 @@ Ikuti urutan ini sekali di awal proyek, lalu ulangi bagian prompt untuk setiap a
 4. Ubah pengaturan video di kolom prompt: **Video**, **Bahan**, rasio **9:16**, model **Omni 1.2 Flash**, resolusi **720p**, durasi **8 detik**, dan **x1**. Pilihan x1 membuat pemakaian kredit separuh dari bawaan x2.
 5. Salin prompt adegan pertama dari aplikasi, tempel di kolom **Apa yang ingin Anda buat?**, lalu klik tombol panah dan tunggu klip selesai.
 6. Setelah klip jadi, centang **Klip sudah jadi** di aplikasi supaya kamu tidak mengulang adegan yang sama. Tombol di bawah layar HP otomatis menunjuk adegan berikutnya.
-7. Ulangi langkah 5 dan 6 untuk adegan kedua sampai keempat. Unduh keempat klip dari Flow, lalu gabungkan berurutan di CapCut atau editor pilihanmu. Teks layar tiap adegan sudah tertulis di kartu adegan.
+7. Ulangi langkah 5 dan 6 untuk adegan berikutnya sampai adegan terakhir. Unduh semua klip dari Flow, lalu gabungkan berurutan di CapCut atau editor pilihanmu. Teks layar tiap adegan sudah tertulis di kartu adegan.
 
-Soal kredit: satu klip 8 detik di 720p memakai sekitar 24 kredit, jadi empat adegan sekitar 96 kredit pada tampilan Flow per 28 November 2026. Angka ini bisa berubah kapan saja. Akun Google gratis punya kuota harian terbatas, jadi empat adegan mungkin perlu diselesaikan dalam dua hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu menekan tombol generate.
+Soal kredit: satu klip 8 detik di 720p memakai sekitar 24 kredit, jadi empat adegan sekitar 96 kredit, enam adegan 144, delapan adegan 192, dan sepuluh adegan 240 pada tampilan Flow per 28 November 2026. Angka ini bisa berubah kapan saja. Akun Google gratis punya kuota harian terbatas, jadi empat adegan mungkin perlu diselesaikan dalam dua hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu menekan tombol generate.
 
 Kalau di akunmu tidak ada menu **Karakter**, aktifkan sakelar **Saya tidak memakai menu Karakter Flow** di Langkah 6. Aplikasi akan menghapus awalan nama karakter dari prompt, dan kamu mengunggah satu sampai tiga foto lewat tombol **+** lalu **Upload media** di setiap adegan.
 
