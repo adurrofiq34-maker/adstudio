@@ -1176,7 +1176,7 @@
           <section id="location-card" aria-labelledby="location-title" class="work-card">
             <div class="work-card-head">
               <h2 id="location-title" class="font-bold">Lokasi adegan</h2>
-              <p>Latar yang sama membuat keempat adegan terasa satu tempat.</p>
+              <p>Kunci latar ini supaya semua adegan terasa satu tempat, atau biarkan terbuka supaya tiap adegan bisa pindah tempat.</p>
             </div>
             <div>
               <label for="char-bg" class="field-label">Latar</label>
@@ -1273,14 +1273,14 @@
     <section id="step-3" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="step-head">
         <div>
-          <h1 class="font-bold">Pilih durasi dan pendekatan cerita</h1>
-          <p class="step-sub">Durasi menentukan jumlah adegan 8 detik di Google Flow. Format mengatur cara karakter bicara dan sudut kamera.</p>
+          <h1 class="font-bold">Pilih jumlah adegan dan pendekatan cerita</h1>
+          <p class="step-sub">Tiap adegan jadi satu klip 8 detik di Google Flow dengan dialog 15 sampai 20 kata. Format mengatur cara karakter bicara dan sudut kamera.</p>
         </div>
       </div>
 
       <div class="space-y-3">
-        <h2 class="text-lg font-bold">Durasi video</h2>
-        <div id="duration-options" class="duration-options" role="group" aria-label="Pilih durasi video"></div>
+        <h2 class="text-lg font-bold">Jumlah adegan</h2>
+        <div id="duration-options" class="duration-options" role="group" aria-label="Pilih jumlah adegan"></div>
       </div>
 
       <div class="space-y-3">
@@ -2492,7 +2492,15 @@
       { id: "lari-pagi", label: "Lari pagi", clause: () => "jogging slowly through a city park in soft early morning light", background: () => "the same city park path in soft early morning light" },
       { id: "gym", label: "Gym", clause: () => "taking a short break between sets in a bright, clean gym", background: () => "the same bright, clean gym" },
       { id: "masak", label: "Masak", clause: () => "cooking at a home kitchen counter, stirring a pan", background: () => "the same home kitchen counter" },
-      { id: "jalan-jalan", label: "Jalan-jalan", clause: () => "strolling through a lively local street market while exploring", background: () => "the same lively local street market" }
+      { id: "jalan-jalan", label: "Jalan-jalan", clause: () => "strolling through a lively local street market while exploring", background: () => "the same lively local street market" },
+      // Lokasi umum konten UGC (tinjauan iklan 5 Des 2026): pindah tempat tanpa harus menulis prompt sendiri.
+      { id: "kafe", label: "Di kafe", clause: () => "sitting by the window of a bright cafe with an iced coffee on the table", background: () => "the same bright cafe window seat" },
+      { id: "warung", label: "Warung makan", clause: () => "sitting at a simple Indonesian warung food stall with white tiled walls", background: () => "the same warung food stall" },
+      { id: "kamar", label: "Kamar tidur", clause: () => "sitting on the edge of a tidy bed in a cozy bedroom with soft window light", background: () => "the same cozy bedroom" },
+      { id: "ruang-tamu", label: "Ruang tamu", clause: () => "sitting on a sofa in a homey living room with natural window light", background: () => "the same homey living room" },
+      { id: "teras", label: "Teras rumah", clause: () => "sitting on a bench on the front porch of an Indonesian house in soft afternoon light", background: () => "the same front porch" },
+      { id: "mobil", label: "Di mobil (parkir)", clause: () => "sitting in the driver's seat of a parked car, talking to a camera mounted on the dashboard", background: () => "the same parked car interior" },
+      { id: "kantor", label: "Kantor atau coworking", clause: () => "sitting at a desk in a bright coworking space with a laptop", background: () => "the same bright coworking space" }
     ];
 
     // Padanan bahasa Inggris untuk isi kolom preset dan contoh Scripta, supaya prompt
@@ -2659,6 +2667,19 @@
     function sceneBackground(proj, index) {
       const activity = SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, index));
       return activity.background(locationTextOf(proj));
+    }
+
+    // Menu aktivitas per adegan dibagi dua: tetap di lokasi utama, atau pindah tempat.
+    // Lokasi terkunci di Langkah 2 berarti semua adegan di satu tempat, jadi grup
+    // pindah tempat dimatikan sampai kuncinya dibuka.
+    function activityOptionsHtml(proj, index) {
+      const current = sceneActivityId(proj, index);
+      const locked = Boolean(locationLockOf(proj));
+      const option = activity => `<option value="${activity.id}" ${activity.id === current ? "selected" : ""}>${escapeHtml(activity.label)}</option>`;
+      const stay = SCENE_ACTIVITIES.filter(activity => activity.usesSetting);
+      const move = SCENE_ACTIVITIES.filter(activity => !activity.usesSetting);
+      return `<optgroup label="Di lokasi utama">${stay.map(option).join("")}</optgroup>`
+        + `<optgroup label="${locked ? "Pindah tempat (buka kunci lokasi di Langkah 2)" : "Pindah tempat"}" ${locked ? "disabled" : ""}>${move.map(option).join("")}</optgroup>`;
     }
 
     // =========================================================================
@@ -3025,9 +3046,9 @@
     // Durasi video: jumlah adegan 8 detik yang dirender di Google Flow
     // Rangkaian panjang (P6-7): label jujur, 8 × 8 detik = 64 detik, bukan 60.
     const DURATION_OPTIONS = [
-      { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", desc: "2 adegan × 8 detik (total klip 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
-      { sec: 30, scenes: 4, words: "70 sampai 85", target: 75, label: "30 detik", desc: "4 adegan × 8 detik (total klip 32 detik). Cukup untuk hook, isi, dan ajakan" },
-      { sec: 64, scenes: 8, words: "130 sampai 155", target: 140, label: "64 detik", title: "Rangkaian panjang ±60 detik", desc: "±60 detik (8 adegan × 8 detik = 64 detik). Untuk vlog atau cerita panjang. Kredit Flow dua kali lipat, dan wajah paling rawan berubah, jadi daftarkan karakter di Flow dulu" }
+      { sec: 15, scenes: 2, words: "35 sampai 45", target: 40, label: "15 detik", title: "2 adegan", desc: "±15 detik (2 adegan × 8 detik, total klip 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
+      { sec: 30, scenes: 4, words: "70 sampai 85", target: 75, label: "30 detik", title: "4 adegan", desc: "±30 detik (4 adegan × 8 detik, total klip 32 detik). Cukup untuk hook, isi, dan ajakan" },
+      { sec: 64, scenes: 8, words: "130 sampai 155", target: 140, label: "64 detik", title: "8 adegan", desc: "±60 detik (8 adegan × 8 detik = 64 detik). Alur lebih longgar untuk vlog atau cerita. Kredit Flow dua kali lipat, jadi daftarkan karakter di Flow dulu supaya wajah tetap sama" }
     ];
     const MAX_SCENES = Math.max(...DURATION_OPTIONS.map(opt => opt.scenes));
 
@@ -5613,7 +5634,7 @@ Tanpa tanda em dash.`;
            <button type="button" onclick="${isChar ? "unlockCharacter()" : "unlockLocation()"}" class="chip-btn btn-transition">Ubah kunci</button>`
         : `<button type="button" onclick="${isChar ? "lockCharacter()" : "lockLocation()"}" class="chip-btn btn-transition">${LOCK_ICON}<span>Kunci ${name}</span></button>
            ${isChar ? "" : `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>`}
-           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Sekali dikunci, prompt semua adegan memakai teks lokasi ini persis sama."}</span>`;
+           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Kunci kalau semua adegan mau di satu tempat. Tanpa kunci, tiap adegan bisa pindah tempat lewat menu Aktivitas atau lokasi di Langkah 5."}</span>`;
     }
 
     function renderLockControls() {
@@ -5632,7 +5653,8 @@ Tanpa tanda em dash.`;
       const charRow = document.getElementById("character-lock-row");
       if (charRow) charRow.innerHTML = lockRowHtml(charLocked, "character", isDuo(proj) ? `Tokoh ${slot === "b" ? 2 : 1}` : "");
       const locRow = document.getElementById("location-lock-row");
-      if (locRow) locRow.innerHTML = `${lockRowHtml(locLocked, "location")}${locLocked ? `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>` : ""}`;
+      if (locRow) locRow.innerHTML = `${lockRowHtml(locLocked, "location")}${locLocked ? `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>
+        <span class="text-xs text-inkMuted">Semua adegan di lokasi ini. Mau ganti tempat per adegan? Klik Ubah kunci.</span>` : ""}`;
       CHARACTER_LOCK_CONTROLS.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = charLocked; });
       document.querySelectorAll("#character-presets button").forEach(btn => { btn.disabled = charLocked; });
       const sheet = document.getElementById("character-sheet-text");
@@ -7684,7 +7706,7 @@ ${proj.script}`;
                     <span class="film-label">Aktivitas atau lokasi adegan</span>
                     <select data-activity-select="${index}" onchange="setSceneActivity(${index}, this.value)" aria-label="Aktivitas atau lokasi scene ${index + 1}"
                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                      ${SCENE_ACTIVITIES.map(activity => `<option value="${activity.id}" ${activity.id === sceneActivityId(proj, index) ? "selected" : ""} ${locationLockOf(proj) && !activity.usesSetting ? "disabled" : ""}>${escapeHtml(activity.label)}</option>`).join("")}
+                      ${activityOptionsHtml(proj, index)}
                     </select>
                   </label>
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"

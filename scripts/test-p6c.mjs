@@ -71,8 +71,8 @@ try {
 
   // ===== P6-7: rangkaian panjang 8 adegan =====
   await page.evaluate(() => goToStep(3));
-  const card = page.locator('#duration-options .duration-card', { hasText: 'Rangkaian panjang' });
-  assert.ok(await card.isVisible(), 'pilihan Rangkaian panjang tampil');
+  const card = page.locator('#duration-options .duration-card', { hasText: '8 adegan' });
+  assert.ok(await card.isVisible(), 'pilihan 8 adegan tampil');
   assert.ok((await card.textContent()).includes('±60 detik (8 adegan × 8 detik = 64 detik)'), 'label jujur 64 detik');
   await card.click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 8, 'rangkaian panjang = 8 adegan');
