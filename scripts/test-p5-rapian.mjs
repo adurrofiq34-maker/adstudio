@@ -70,7 +70,7 @@ try {
   assert.equal(durations.normalized[3], '00:24 - 00:32', 'durasi lama 00:24 - 00:30 disamakan jadi 8 detik');
   assert.ok(!durations.shownOld, 'lembar storyboard tidak lagi menampilkan scene 6 detik');
   assert.deepEqual(durations.two, ['00:00 - 00:08', '00:08 - 00:16'], '2 scene x 8 detik');
-  assert.deepEqual(durations.desc.map(desc => desc.match(/= (\d+) detik/)?.[1]), ['32', '48', '64', '80'], 'kartu durasi menjelaskan total klip');
+  assert.deepEqual(durations.desc.map(desc => desc.match(/= (\d+) detik/)?.[1]), ['16', '32', '48', '64'], 'kartu durasi menjelaskan total klip');
 
   // 4. Prompt Inggris bersih untuk contoh Scripta dan semua preset.
   const outputsFor = presetId => page.evaluate(async presetId => {

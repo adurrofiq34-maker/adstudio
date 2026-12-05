@@ -82,7 +82,7 @@ try {
     const proj = getActiveProject();
     return { script: scriptPromptsFor(proj).systemPrompt, board: storyboardPromptsFor(proj).systemPrompt };
   });
-  assert.ok(prompts.script.includes('64 detik') && prompts.script.includes('8 paragraf untuk 8 scene'), 'penulis naskah diminta 8 paragraf, 64 detik');
+  assert.ok(prompts.script.includes('±60 detik') && prompts.script.includes('8 paragraf untuk 8 scene'), 'penulis naskah diminta 8 paragraf, ±60 detik');
   assert.ok(prompts.board.includes('tepat 8 scene'), 'sutradara diminta tepat 8 scene');
 
   await page.evaluate(text => { getActiveProject().script = text; goToStep(4); }, Array.from({ length: 8 }, () => words(18)).join('\n\n'));
@@ -125,7 +125,7 @@ try {
     const back = readBackupProject(raw, 'uji');
     return { scenes: back.storyboard.length, activities: back.sceneActivities.length, sec: back.durationSec };
   });
-  assert.deepEqual(restored, { scenes: 8, activities: 10, sec: 64 }, 'backup memulihkan rangkaian 8 adegan (pola aktivitas sampai 10 adegan)');
+  assert.deepEqual(restored, { scenes: 8, activities: 8, sec: 64 }, 'backup memulihkan rangkaian 8 adegan');
 
   // Kembali ke 30 detik dan susun ulang: 4 adegan, 96 kredit, tanpa peringatan rangkaian.
   await page.evaluate(async () => { selectDuration(30); await generateStoryboardFromScript(true); goToStep(6); });

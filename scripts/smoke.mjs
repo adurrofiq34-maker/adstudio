@@ -185,7 +185,7 @@ try {
   assert.equal(invalidBodyMessage, await page.evaluate(() => API_MESSAGES.badOutput), 'respons JSON rusak memakai pesan yang sama');
   await page.unroute('https://api.deepseek.com/chat/completions');
 
-  // v1.4: foto produk, preset karakter, 18 format, gambar scene (v1.6: 6 adegan menggantikan 15 detik)
+  // v1.4: foto produk, preset karakter, format, gambar scene (v1.6: jumlah adegan 2/4/6/8, diuji lewat 6 adegan)
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; goToStep(1); });
   assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 4, '4 slot foto produk (depan, belakang, tutup, tulisan label)');
   await page.locator('#product-photo-0').setInputFiles({ name: 'produk.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
@@ -201,13 +201,13 @@ try {
   await page.evaluate(() => goToStep(3));
   assert.equal(await page.locator('#formats-container .format-card').count(), 24, '24 format konten');
   assert.equal(await page.locator('#formats-container .format-num').last().textContent(), '24', 'nomor format dua digit');
-  assert.equal(await page.locator('.duration-card', { hasText: '15 detik' }).count(), 0, 'pilihan 15 detik sudah dihapus');
+  assert.equal(await page.locator('#duration-options .duration-card').count(), 4, 'pilihan 2, 4, 6, 8 adegan');
   await page.locator('.duration-card', { hasText: '6 adegan' }).click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 6, 'pilihan 6 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 3');
   await page.evaluate(() => goToStep(4));
-  assert.equal(await page.locator('#step-4 h1 [data-duration-label]').textContent(), '48 detik', 'judul naskah mengikuti durasi');
+  assert.equal(await page.locator('#step-4 h1 [data-duration-label]').textContent(), '±45 detik', 'judul naskah mengikuti durasi dan sama dengan kartu');
 
   await page.evaluate(() => { goToStep(5); return generateStoryboardFromScript(true); });
   const shortBoard = await page.evaluate(() => getActiveProject().storyboard.map(s => s.duration));
