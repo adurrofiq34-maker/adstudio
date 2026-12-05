@@ -303,11 +303,18 @@
     .duration-card[aria-pressed="true"] { background: var(--lime-soft); box-shadow: var(--sh-md); }
     .duration-card:hover { transform: translate(-1px, -1px); }
     .duration-card:nth-child(3) { grid-column: 1 / -1; }
+    .aspect-card { flex-direction: row; align-items: center; gap: 14px; }
+    .aspect-card .aspect-shape { flex: none; border: 2px solid var(--ink); border-radius: 4px; background: var(--sky); }
+    .aspect-card .aspect-shape[data-ratio="9:16"] { width: 22px; height: 39px; }
+    .aspect-card .aspect-shape[data-ratio="16:9"] { width: 44px; height: 25px; }
+    .aspect-card .aspect-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: inherit; color: var(--ink); }
 
     /* Langkah 5: gambar scene */
     .scene-frame-box { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-paper); }
     .scene-frame-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 9 / 16; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); font-size: 12px; font-weight: 700; text-align: center; padding: 4px; }
     .scene-frame-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .scene-frame-box.is-wide { grid-template-columns: minmax(0, 1fr); }
+    .scene-frame-box.is-wide .scene-frame-thumb { aspect-ratio: 16 / 9; }
     .scene-frame-foot { grid-column: 1 / -1; }
     .scene-frame-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .scene-frame-actions .chip-btn { font-size: 13px; padding: 0 12px; }
@@ -317,6 +324,7 @@
       .scene-frame-box { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto 1fr; }
       .scene-frame-thumb { grid-row: span 2; }
       .scene-frame-foot { grid-column: 2; }
+      .scene-frame-box.is-wide { grid-template-columns: 200px minmax(0, 1fr); }
     }
 
     /* Langkah 3: kartu format */
@@ -505,6 +513,8 @@
       #stepper-nav.is-open .stepper-link { display: none; }
       #stepper-nav.is-open .stepper-chip { width: 100%; }
       .story-summary { display: none; }
+      .aspect-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .aspect-card strong { font-size: 19px; }
       .film-scene:not(.is-active) { display: none; }
       #storyboard-film-sheet textarea { min-height: 144px; }
       .studio-workspace .step-section h1 { font-size: 30px; line-height: 1.1; }
@@ -1284,6 +1294,11 @@
       </div>
 
       <div class="space-y-3">
+        <h2 class="text-lg font-bold">Rasio video</h2>
+        <div id="aspect-options" class="duration-options aspect-options" role="group" aria-label="Pilih rasio video"></div>
+      </div>
+
+      <div class="space-y-3">
         <h2 class="text-lg font-bold">Format konten</h2>
         <label class="multi-toggle">
           <input type="checkbox" id="multi-format-toggle" onchange="setMultiFormatMode(this.checked)">
@@ -1606,14 +1621,14 @@
                   <div class="flex-1 min-w-0 space-y-3">
                     <label for="flow-setup-settings" class="block cursor-pointer">
                       <span class="text-lg font-bold block">4. Ubah pengaturan video</span>
-                      <span class="text-sm text-inkMuted block mt-0.5">Klik chip kecil bertuliskan <strong class="text-ink">Video · 720p · 8 dtk · x2</strong> di kanan kolom prompt Flow. Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Klik chip kecil bertuliskan <strong class="text-ink">Video · 720p · 8 dtk · x2</strong> di kanan kolom prompt Flow. <span data-flow-aspect-note>Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.</span></span>
                     </label>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                       <ul class="text-sm text-ink space-y-1.5">
                         <li><strong>Video</strong>, bukan Gambar</li>
                         <li><strong>Bahan</strong> (Ingredients), bukan Frame</li>
-                        <li><strong>9:16</strong> untuk TikTok, Reels, Shopee Video</li>
+                        <li><strong data-flow-aspect>9:16</strong> <span data-flow-aspect-use>untuk TikTok, Reels, Shopee Video</span></li>
                         <li>Model <strong data-flow-model>Omni 1.2 Flash</strong></li>
                         <li><strong>720p</strong> dan durasi <strong>8 Dtk</strong></li>
                         <li><strong>x1</strong> supaya kredit terpakai separuh dari bawaan x2</li>
@@ -1623,7 +1638,7 @@
                       <figure class="flow-schema" aria-label="Skema panel pengaturan di Google Flow">
                         <div class="flow-schema-row"><span>Gambar</span><span class="is-on">Video</span></div>
                         <div class="flow-schema-row"><span>Frame</span><span class="is-on">Bahan</span></div>
-                        <div class="flow-schema-row"><span>16:9</span><span class="is-on">9:16</span></div>
+                        <div class="flow-schema-row" data-flow-aspect-row><span data-ratio="16:9">16:9</span><span data-ratio="9:16" class="is-on">9:16</span></div>
                         <div class="flow-schema-row flow-schema-single"><span class="is-on" data-flow-model>Omni 1.2 Flash</span></div>
                         <div class="flow-schema-row"><span>360p</span><span class="is-on">720p</span></div>
                         <div class="flow-schema-row flow-schema-four"><span class="is-on">x1</span><span>x2</span><span>x3</span><span>x4</span></div>
@@ -2911,7 +2926,7 @@
       // Teks sambungan ikut diperiksa supaya HP yang disebut di posisi akhir ikut dikunci warnanya.
       const realism = realismClauses(proj, index, [visual, ...links].join(", "));
       const tail = [...links, ...realism];
-      return tail.length ? `${visual}, ${tail.join(", ")}` : visual;
+      return applyAspectToPrompt(tail.length ? `${visual}, ${tail.join(", ")}` : visual, proj);
     }
 
     function realisticScenePrompt(proj, index) {
@@ -3075,6 +3090,36 @@
         if (scene && scene.duration !== range) { scene.duration = range; changed = true; }
       });
       return changed;
+    }
+
+    // Rasio video per proyek (5 Des 2026, dari tinjauan reel sinematik lanskap). Proyek
+    // lama tanpa field ini tetap 9:16. Teks prompt tersimpan memakai penanda rasio di
+    // bawah; prompt akhir selalu ditandai ulang sesuai rasio proyek.
+    const ASPECT_OPTIONS = [
+      { id: "9:16", title: "Vertikal 9:16", desc: "Reels, TikTok, Shorts, dan Shopee Video", label: "vertikal 9:16", use: "Rasio vertikal Reels dan TikTok", flowUse: "untuk TikTok, Reels, Shopee Video", promptTag: "vertical 9:16", sheetTag: "9:16 vertical video aesthetic", imageLine: "vertical 9:16" },
+      { id: "16:9", title: "Lanskap 16:9", desc: "YouTube, iklan sinematik, dan layar laptop atau TV", label: "lanskap 16:9", use: "Rasio lanskap YouTube dan iklan", flowUse: "untuk YouTube, iklan sinematik, dan layar lebar", promptTag: "horizontal 16:9 widescreen", sheetTag: "16:9 widescreen video aesthetic", imageLine: "horizontal 16:9 widescreen" }
+    ];
+    const ASPECT_PROMPT_PATTERN = /vertical 9:16|horizontal 16:9 widescreen/g;
+    const ASPECT_SHEET_PATTERN = /9:16 vertical video aesthetic|16:9 widescreen video aesthetic/g;
+
+    function aspectFor(proj) {
+      return ASPECT_OPTIONS.find(opt => opt.id === proj?.aspectRatio) || ASPECT_OPTIONS[0];
+    }
+
+    // Penanda rasio di prompt scene tersimpan. Character Sheet tidak disentuh supaya
+    // sinkronisasi blok karakter tetap menemukan teksnya.
+    function retagScenePrompt(text, aspect) {
+      return typeof text === "string" ? text.replace(ASPECT_PROMPT_PATTERN, aspect.promptTag) : text;
+    }
+
+    // Prompt akhir (salin, ekspor, gambar scene): semua penanda ikut rasio proyek.
+    // Proyek non-vertikal tanpa penanda sama sekali tetap diberi penanda rasio.
+    function applyAspectToPrompt(text, proj) {
+      if (!text) return text;
+      const aspect = aspectFor(proj);
+      const tagged = text.replace(ASPECT_SHEET_PATTERN, aspect.sheetTag).replace(ASPECT_PROMPT_PATTERN, aspect.promptTag);
+      if (aspect.id === ASPECT_OPTIONS[0].id || tagged.includes(aspect.promptTag) || tagged.includes(aspect.sheetTag)) return tagged;
+      return `${tagged}, ${aspect.promptTag}`;
     }
 
     // Preset ciri karakter (teks saja, tanpa gambar) untuk mengisi formulir Langkah 2 dengan cepat
@@ -4647,6 +4692,7 @@
       if (currentStep === 6) renderFlowWorkbench();
       renderFormats();
       renderDurationOptions();
+      renderAspectOptions();
       updateScriptUI();
       renderStoryboard();
       document.getElementById("project-count").textContent = projects.length;
@@ -7044,6 +7090,37 @@ Tanpa tanda em dash.`;
         : `Durasi ${opt.label} dipilih (${opt.scenes} adegan).`);
     }
 
+    function renderAspectOptions() {
+      const container = document.getElementById("aspect-options");
+      if (!container) return;
+      const current = aspectFor(getActiveProject());
+      container.innerHTML = ASPECT_OPTIONS.map(opt => `
+        <button type="button" class="duration-card aspect-card btn-transition" aria-pressed="${opt.id === current.id}" onclick="selectAspect('${opt.id}')">
+          <span class="aspect-shape" data-ratio="${opt.id}" aria-hidden="true"></span>
+          <span class="aspect-text"><strong>${opt.title}</strong><span>${opt.desc}</span></span>
+        </button>`).join("");
+    }
+
+    // Prompt scene yang sudah ada ikut ditandai ulang, jadi naskah dan storyboard
+    // tidak perlu disusun ulang. Gambar scene lama tetap memakai rasio lamanya.
+    function selectAspect(id) {
+      const proj = getActiveProject();
+      const next = ASPECT_OPTIONS.find(opt => opt.id === id);
+      if (!next || aspectFor(proj).id === next.id) return;
+      proj.aspectRatio = next.id;
+      (proj.storyboard || []).forEach(scene => {
+        if (scene) scene.visualPrompt = retagScenePrompt(scene.visualPrompt, next);
+      });
+      saveToStorage();
+      renderAspectOptions();
+      renderStoryboard();
+      if (currentStep === 6) renderFlowWorkbench();
+      const hasSceneImages = (proj.sceneImages || []).some(img => img.dataUrl);
+      showToast(hasSceneImages
+        ? `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah. Buat ulang gambar scene supaya ukurannya ikut ${next.id}.`
+        : `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah.`);
+    }
+
     // =========================================================================
     // LANGKAH 4: NASKAH (GEMINI TEXT GENERATION)
     // =========================================================================
@@ -7364,11 +7441,11 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
           : "Produk ini barang fisik. Hanya the person on the left yang memegang produk; the person on the right tidak memegang produk.";
       const nameA = castName(proj, "a");
       const nameB = castName(proj, "b");
-      const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo. Video ini dialog dua orang dalam satu frame.
+      const systemPrompt = `Kamu adalah sutradara video pendek ${aspectFor(proj).label} untuk Google Flow / Veo. Video ini dialog dua orang dalam satu frame.
 Susun tepat ${count} scene berurutan (masing-masing 8 detik). Dialog setiap scene SUDAH DITENTUKAN; jangan diubah, dipindah, atau ditukar pembicaranya.
 Posisi tetap di semua scene: "the person on the left" dan "the person on the right", keduanya selalu terlihat dalam frame yang sama (two-shot) dan tidak pernah bertukar tempat.
 Aturan wajib:
-1. Field "visualPrompt" dalam Bahasa Inggris: aksi dan ekspresi kedua orang, framing kamera two-shot, dan "vertical 9:16". Sebut mereka hanya "the person on the left" dan "the person on the right". JANGAN menulis ciri fisik, pakaian, nama, atau lokasi baru; Character Sheet dan lokasi ditempel otomatis. ${productRule}${direction ? `\n   Gaya visual: ${direction}.` : ""}${hasProductPhoto(proj) && !isMentionOnly(proj) ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+1. Field "visualPrompt" dalam Bahasa Inggris: aksi dan ekspresi kedua orang, framing kamera two-shot, dan "${aspectFor(proj).promptTag}". Sebut mereka hanya "the person on the left" dan "the person on the right". JANGAN menulis ciri fisik, pakaian, nama, atau lokasi baru; Character Sheet dan lokasi ditempel otomatis. ${productRule}${direction ? `\n   Gaya visual: ${direction}.` : ""}${hasProductPhoto(proj) && !isMentionOnly(proj) ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "handPosition": posisi tangan kedua orang dalam Bahasa Inggris dengan format persis "the person on the left: ...; the person on the right: ...".
 3. Field "endFrame": posisi akhir kedua orang di detik terakhir klip dalam Bahasa Inggris, 8 sampai 25 kata, dengan format yang sama seperti handPosition ditambah arah pandang. Scene berikutnya dibuka dari posisi itu. Jangan menulis isi endFrame di dalam visualPrompt.
 4. Field "onScreenText": teks singkat 3 sampai 6 kata Bahasa Indonesia untuk headline di layar.
@@ -7393,7 +7470,7 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
       const text = value => String(value || "").replace(/\s+/g, " ").trim();
       const hands = text(ai.handPosition).replace(/[.,;\s]+$/, "") || duoHands(proj, count, idx);
       const visual = stripNoTextGuard(ai.visualPrompt).replace(/[.,\s]+$/, "")
-        || `${duoShot(count, idx).action(proj)}${duoFormatDirection(proj) ? `, ${duoFormatDirection(proj)}` : ""}, vertical 9:16`;
+        || `${duoShot(count, idx).action(proj)}${duoFormatDirection(proj) ? `, ${duoFormatDirection(proj)}` : ""}, ${aspectFor(proj).promptTag}`;
       const dialogue = linesText(lines);
       return {
         sceneNumber: idx + 1,
@@ -7452,10 +7529,10 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
         : isAppProduct(proj)
           ? `\n   Produk ini aplikasi di HP. Saat produk ditunjukkan, karakter memegang HP dengan layar menghadap kamera.`
           : `\n   Produk ini barang fisik. Saat karakter memegang atau memakai sesuatu, yang dipegang adalah produk itu, bukan HP. HP hanya boleh muncul bila gaya format memintanya.`;
-      const systemPrompt = `Kamu adalah sutradara video pendek vertikal (9:16) untuk Google Flow / Veo.
+      const systemPrompt = `Kamu adalah sutradara video pendek ${aspectFor(proj).label} untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
-1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "vertical 9:16". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip.${productKindRule}${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "${aspectFor(proj).promptTag}". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip.${productKindRule}${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).
@@ -7527,7 +7604,7 @@ ${proj.script}`;
       proj.storyboard = Array.from({ length: count }, (_, idx) => ({
         sceneNumber: idx + 1,
         duration: sceneTimeRange(idx, count),
-        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx, proj).promptSuffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, vertical 9:16, ${NO_TEXT_GUARD}`,
+        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx, proj).promptSuffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, ${aspectFor(proj).promptTag}, ${NO_TEXT_GUARD}`,
         activityText: sceneActivityClause(proj, idx),
         handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || proj.script,
@@ -7607,7 +7684,7 @@ ${proj.script}`;
       const stats = [
         [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
         [match ? match.label : `${scenes.length * 8} detik`, "Total durasi video"],
-        ["9:16", "Rasio vertikal Reels dan TikTok"],
+        [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
       // 8 adegan dibagi dua baris supaya tiap tombol tetap minimal 44px di HP.
@@ -7641,8 +7718,8 @@ ${proj.script}`;
           : scenes.length && scenes.length !== wanted.scenes
             ? `Storyboard ini berisi ${scenes.length} adegan, sedangkan durasi terpilih ${wanted.label} butuh ${wanted.scenes} adegan. Klik Susun ulang scene supaya pas.`
             : duoBoard
-              ? `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan dialog ${castName(proj, "a")} (kiri) dan ${castName(proj, "b")} (kanan) dalam rasio vertikal 9:16. Deskripsi kedua tokoh dan posisinya dikunci di setiap prompt bahasa Inggris.`
-              : `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
+              ? `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan dialog ${castName(proj, "a")} (kiri) dan ${castName(proj, "b")} (kanan) dalam rasio ${aspectFor(proj).label}. Deskripsi kedua tokoh dan posisinya dikunci di setiap prompt bahasa Inggris.`
+              : `${({ 2: "Dua", 4: "Empat", 8: "Delapan" })[wanted.scenes] || wanted.scenes} adegan membentuk naskah ${wanted.label} dalam rasio ${aspectFor(proj).label}. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.`;
       }
 
       renderStoryboardStaleNote(proj);
@@ -7945,7 +8022,7 @@ ${proj.script}`;
     }
 
     // -------------------------------------------------------------------------
-    // Gambar scene: foto diam 9:16 gabungan karakter + produk + latar per adegan
+    // Gambar scene: foto diam (rasio proyek) gabungan karakter + produk + latar per adegan
     // -------------------------------------------------------------------------
     const sceneImageBusy = new Set();
 
@@ -7980,8 +8057,8 @@ ${proj.script}`;
       const openingPose = index > 0 ? sceneEndFrame(proj, index - 1) : "";
       const stylized = formatOf(proj).stylized;
       const lines = [stylized
-        ? "Create one stylized 3D animated vertical 9:16 still frame for a short social media video ad."
-        : "Create one photorealistic vertical 9:16 still frame for a short social media video ad."];
+        ? `Create one stylized 3D animated ${aspectFor(proj).imageLine} still frame for a short social media video ad.`
+        : `Create one photorealistic ${aspectFor(proj).imageLine} still frame for a short social media video ad.`];
       if (isDuoStoryboard(proj)) {
         // Blok pemeran kiri dan kanan sudah ada di teks Scene, jadi cukup aturan foto acuannya.
         lines.push("Two people in one frame: the person on the left and the person on the right, both fully visible.");
@@ -8016,7 +8093,7 @@ ${proj.script}`;
       const characterNote = refs.character2 ? (refs.character.length || refs.character2.length ? "foto kedua tokoh" : "") : refs.character.length ? "foto karakter" : "";
       const refNote = [characterNote, refs.product.length ? "foto produk" : ""].filter(Boolean).join(" dan ");
       return `
-        <div class="scene-frame-box">
+        <div class="scene-frame-box${aspectFor(proj).id === "16:9" ? " is-wide" : ""}">
           <div class="scene-frame-thumb">
             ${busy ? `<span>Membuat gambar...</span>`
               : image ? `<img src="${image.dataUrl}" alt="Gambar scene ${index + 1}">`
@@ -8077,7 +8154,7 @@ ${proj.script}`;
       try {
         const result = await requestGeminiImage({
           contents: [{ role: "user", parts }],
-          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "9:16" } }
+          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspectFor(proj).id } }
         });
         const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
         if (!imgPart) throw new Error("Respons gambar kosong dari model.");
@@ -8240,7 +8317,7 @@ ${proj.script}`;
         "--- NASKAH LENGKAP (BAHASA INDONESIA) ---",
         proj.script,
         "",
-        `--- STORYBOARD ${(proj.storyboard || []).length} SCENE (9:16 VERTIKAL, 8 DETIK/SCENE) ---`
+        `--- STORYBOARD ${(proj.storyboard || []).length} SCENE (${aspectFor(proj).label.toUpperCase()}, 8 DETIK/SCENE) ---`
       ];
 
       (proj.storyboard || []).forEach((s, i) => {
@@ -8374,6 +8451,7 @@ ${proj.script}`;
         productImages: readBackupImages(raw.productImages, PRODUCT_PHOTO_SLOTS),
         sceneImages: readBackupImages(raw.sceneImages, SCENE_IMAGE_SLOTS),
         durationSec: DURATION_OPTIONS.some(opt => opt.sec === raw.durationSec) ? raw.durationSec : 30,
+        aspectRatio: aspectFor(raw).id,
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
         script: safeBackupText(raw.script),
         scriptAngle: scriptAngleById(raw.scriptAngle).id,
@@ -8901,6 +8979,15 @@ ${proj.script}`;
 
       document.getElementById("flow-open-link").href = FLOW_URL;
       section.querySelectorAll("[data-flow-model]").forEach(el => { el.textContent = FLOW_MODEL; });
+      const aspect = aspectFor(proj);
+      section.querySelectorAll("[data-flow-aspect]").forEach(el => { el.textContent = aspect.id; });
+      section.querySelectorAll("[data-flow-aspect-use]").forEach(el => { el.textContent = aspect.flowUse; });
+      section.querySelectorAll("[data-flow-aspect-row] [data-ratio]").forEach(el => { el.classList.toggle("is-on", el.dataset.ratio === aspect.id); });
+      section.querySelectorAll("[data-flow-aspect-note]").forEach(el => {
+        el.textContent = aspect.id === "16:9"
+          ? "Bawaan Flow sudah 16:9, cukup ubah x2 ke x1."
+          : "Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.";
+      });
       section.querySelectorAll("[data-flow-date]").forEach(el => { el.textContent = FLOW_INFO_DATE; });
       section.querySelectorAll("[data-flow-credit-scene]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE; });
       const flowSceneCount = (proj.storyboard || []).length || sceneCountFor(proj);
@@ -9213,8 +9300,8 @@ ${proj.script}`;
       const hasProduct = hasProductPhoto(proj);
       const duoFlow = isDuoStoryboard(proj);
       const reminder = (flow.noCharMenu
-        ? (duoFlow ? "Cek: Bahan · 9:16 · x1 · foto Tokoh 1 dan Tokoh 2 sudah diunggah lewat +" : "Cek: Bahan · 9:16 · x1 · foto karakter sudah diunggah lewat +")
-        : (duoFlow ? `Cek: Bahan · 9:16 · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · 9:16 · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
+        ? (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto Tokoh 1 dan Tokoh 2 sudah diunggah lewat +` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto karakter sudah diunggah lewat +`)
+        : (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
       const castNote = castMismatch(proj)
         ? `<p class="soft-warn" role="status" data-cast-mismatch>${isDuo(proj)
           ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."
