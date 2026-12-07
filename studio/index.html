@@ -1182,7 +1182,7 @@
             </div>
           </section>
 
-          <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, dan pencahayaan di tab Tokoh 1.</p>
+          <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, pencahayaan, dan suasana di tab Tokoh 1.</p>
           <section id="location-card" aria-labelledby="location-title" class="work-card">
             <div class="work-card-head">
               <h2 id="location-title" class="font-bold">Lokasi adegan</h2>
@@ -1197,7 +1197,7 @@
             <details id="loc-adv" class="adv-group">
               <summary>
                 <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
-                <span class="adv-text"><span class="adv-title">Properti dan cahaya</span><span class="adv-sum" data-adv-sum></span></span>
+                <span class="adv-text"><span class="adv-title">Properti, cahaya, dan suasana</span><span class="adv-sum" data-adv-sum></span></span>
                 <span class="adv-count" data-adv-count></span>
                 <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </summary>
@@ -1215,13 +1215,19 @@
                       class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
                       placeholder="Contoh: golden hour sore">
                   </div>
-                </div>
-                <div class="space-y-1.5">
-                  <span class="field-label mb-0">Teks lokasi di prompt (bahasa Inggris)</span>
-                  <p id="location-text" class="lock-text" aria-live="polite"></p>
+                  <div class="sm:col-span-2">
+                    <label for="loc-mood" class="field-label">Suasana<span class="opt-tag">opsional</span></label>
+                    <input type="text" id="loc-mood" oninput="updateLocationFields()" value=""
+                      class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                      placeholder="Contoh: tenang dan hangat seperti sore di kampung">
+                  </div>
                 </div>
               </div>
             </details>
+            <div class="space-y-1.5">
+              <span class="field-label mb-0">Location Sheet (bahasa Inggris, masuk ke setiap adegan di lokasi utama)</span>
+              <p id="location-text" class="lock-text" aria-live="polite"></p>
+            </div>
             <div id="location-lock-row" class="lock-row"></div>
             <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -1455,6 +1461,14 @@
           </p>
           <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah. Prompt tiap scene juga bisa kamu edit langsung, misalnya untuk mengganti aktivitas atau lokasi.</p>
           <div id="lock-indicator-5" class="lock-strip hidden mt-3 max-w-[65ch]" role="status"></div>
+          <details id="sheet-panel-5" class="adv-group mt-3 max-w-[65ch]">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Tiga sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
+              <span class="adv-count" data-sheet-count></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div id="sheet-panel-body" class="adv-body"></div>
+          </details>
           <div id="storyboard-stale-note" role="status" class="hidden mt-3 max-w-[65ch] p-3.5 rounded-xl border-2 border-ink bg-paperCard text-sm text-ink flex flex-col sm:flex-row sm:items-center gap-3">
             <p id="storyboard-stale-text" class="flex-1"></p>
             <button type="button" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition shrink-0">Susun ulang scene</button>
@@ -2610,7 +2624,8 @@
     // =========================================================================
     const LOCATION_FIELDS = [
       { key: "props", el: "loc-props", label: "properti" },
-      { key: "lighting", el: "loc-lighting", label: "pencahayaan" }
+      { key: "lighting", el: "loc-lighting", label: "pencahayaan" },
+      { key: "mood", el: "loc-mood", label: "suasana" }
     ];
 
     function ensureLocation(proj) {
@@ -2618,6 +2633,7 @@
       proj.location = {
         props: typeof raw.props === "string" ? raw.props : "",
         lighting: typeof raw.lighting === "string" ? raw.lighting : "",
+        mood: typeof raw.mood === "string" ? raw.mood : "",
         translations: raw.translations && typeof raw.translations === "object" ? raw.translations : {}
       };
       return proj.location;
@@ -2628,13 +2644,16 @@
       return CHARACTER_TEXT_EN[raw] || proj?.location?.translations?.[raw] || raw;
     }
 
-    // Teks lokasi bahasa Inggris dari kolom. Tanpa properti dan pencahayaan hasilnya
+    // Location Sheet (P13a, P8-1 di roadmap): teks lokasi bahasa Inggris dari kolom latar,
+    // properti, pencahayaan, dan suasana. Tanpa properti, pencahayaan, dan suasana hasilnya
     // sama persis dengan latar favorit lama, jadi prompt proyek lama tidak berubah.
     function buildLocationText(proj) {
       const setting = favoriteSettingOf(proj?.character);
       const props = locationFieldEn(proj, proj?.location?.props).replace(/^with\s+/i, "").replace(/[.,\s]+$/, "");
       const lighting = locationFieldEn(proj, proj?.location?.lighting).replace(/[.,\s]+$/, "");
-      return [setting.replace(/[.,\s]+$/, ""), props ? `with ${props}` : "", lighting].filter(Boolean).join(", ");
+      const mood = locationFieldEn(proj, proj?.location?.mood).replace(/[.,\s]+$/, "");
+      const moodText = mood && !/\b(mood|atmosphere|vibe|feel)\b/i.test(mood) ? `${mood} mood` : mood;
+      return [setting.replace(/[.,\s]+$/, ""), props ? `with ${props}` : "", lighting, moodText].filter(Boolean).join(", ");
     }
 
     function characterLockOf(proj) {
@@ -2774,12 +2793,18 @@
     }
 
     // Kalimat kunci produk: tampilan produk dikunci ke foto per sisi dan Product Sheet.
-    // Ditempel saat prompt keluar, seperti kunci realisme lain. Hanya barang fisik berfoto.
+    // Ditempel saat prompt keluar, seperti kunci realisme lain. Product Sheet (P13a, P8-1
+    // di roadmap) ikut dikunci kata per kata walau tanpa foto, supaya ketiga sheet
+    // (karakter, lokasi, produk) selalu ada di setiap prompt adegan. Produk "Cukup
+    // disebut" tidak tampil, jadi tidak dikunci.
     function productLockClause(proj) {
       const sides = productPhotoSides(proj, "en");
-      if (!sides.length) return "";
       const sheet = productSheetOf(proj);
-      return `product appearance locked to the uploaded product reference photos (${sides.join(", ")})${sheet ? `: ${sheet}` : ""}; keep the same label text, cap, and colors in every clip`;
+      if (sides.length) return `product appearance locked to the uploaded product reference photos (${sides.join(", ")})${sheet ? `: ${sheet}` : ""}; keep the same label text, cap, and colors in every clip`;
+      if (!sheet) return "";
+      return isPhysicalProduct(proj)
+        ? `product appearance locked to this product sheet: ${sheet}; keep the same label text, cap, and colors in every clip`
+        : `product appearance locked to this product sheet: ${sheet}; keep it exactly the same in every clip`;
     }
 
     // Daftar bahan Flow di awal prompt gabungan: foto produk per sisi yang diunggah lewat +.
@@ -5411,7 +5436,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
       characterTranslating = true;
       renderCharacterLanguageNote();
       const source = Object.fromEntries(pending.map(field => [field.key, field.raw]));
-      const systemPrompt = "You translate short Indonesian descriptions of a person's facial features, hair or headwear, outfit, and setting (place, props, lighting) into natural English for an AI image prompt. Keep every color, material, pattern, and detail exactly. Keep words that are already English. Reply with JSON only.";
+      const systemPrompt = "You translate short Indonesian descriptions of a person's facial features, hair or headwear, outfit, and setting (place, props, lighting, mood) into natural English for an AI image prompt. Keep every color, material, pattern, and detail exactly. Keep words that are already English. Reply with JSON only.";
       const userQuery = `Translate each value into English. Reply with a JSON object that has exactly the same keys.
 ${JSON.stringify(source)}`;
       try {
@@ -5648,7 +5673,7 @@ Tanpa tanda em dash.`;
     // KUNCI KARAKTER DAN LOKASI (P12)
     // =========================================================================
     const CHARACTER_LOCK_CONTROLS = ["char-gender", "char-age", "char-style", "char-skin", "char-ethnicity", "char-face", "char-build", "char-hair", "char-outfit", "btn-photo-fill"];
-    const LOCATION_LOCK_CONTROLS = ["char-bg", "loc-props", "loc-lighting"];
+    const LOCATION_LOCK_CONTROLS = ["char-bg", "loc-props", "loc-lighting", "loc-mood"];
     const CHARACTER_LOCKED_MESSAGE = "Karakter sedang dikunci. Klik Ubah kunci di Character Sheet, Langkah 2, untuk mengubahnya.";
     const LOCATION_LOCKED_MESSAGE = "Lokasi sedang dikunci. Klik Ubah kunci di bagian Lokasi, Langkah 2, untuk mengubahnya.";
     const LOCK_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
@@ -5774,6 +5799,74 @@ Tanpa tanda em dash.`;
           : `<span class="text-xs text-inkMuted basis-full">Teksnya sama persis di semua prompt adegan.</span>`;
         strip.innerHTML = `${pills.join("")}<button type="button" onclick="goToStep(2)" class="chip-btn btn-transition">Ubah di Langkah 2</button>${note}`;
       });
+      renderSheetPanel();
+    }
+
+    // Panel tiga sheet di Langkah 5 (P13a, P8-1 di roadmap): Character, Location, dan
+    // Product Sheet berdampingan, persis teks yang ditempel ke prompt adegan.
+    function sheetPanelState(proj) {
+      const scenes = proj?.storyboard || [];
+      const atMain = scenes.filter((_, i) => SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, i))?.usesSetting).length;
+      const people = isDuo(proj)
+        ? [{ who: "Tokoh 1", slot: "a" }, { who: "Tokoh 2", slot: "b" }]
+        : [{ who: "", slot: "a" }];
+      const characters = people.map(({ who, slot }) => {
+        const lock = castLockOf(proj, slot);
+        return { who, locked: Boolean(lock), text: lock || String(castCharacter(proj, slot)?.sheet || "").trim() };
+      });
+      const product = isMentionOnly(proj)
+        ? { status: "off", text: "" }
+        : { status: productSheetOf(proj) ? "on" : "empty", text: productSheetOf(proj) };
+      return {
+        characters,
+        location: { locked: Boolean(locationLockOf(proj)), text: locationTextOf(proj), atMain, total: scenes.length },
+        product
+      };
+    }
+
+    function renderSheetPanel() {
+      const proj = getActiveProject();
+      const body = document.getElementById("sheet-panel-body");
+      const panel = document.getElementById("sheet-panel-5");
+      if (!proj || !body || !panel) return;
+      const state = sheetPanelState(proj);
+      const pill = (on, label) => on
+        ? `<span class="lock-pill">${LOCK_ICON}<span>${label}</span></span>`
+        : `<span class="text-xs text-inkMuted">${label}</span>`;
+      const block = (title, head, text, foot, step) => `
+        <div class="space-y-1.5" data-sheet-block="${title}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="field-label mb-0">${escapeHtml(title)}</span>
+            <span class="flex flex-wrap items-center gap-2">${head}<button type="button" onclick="goToStep(${step})" class="chip-btn btn-transition">Ubah di Langkah ${step}</button></span>
+          </div>
+          ${text ? `<p class="lock-text" data-sheet-text>${escapeHtml(text)}</p>` : ""}
+          ${foot ? `<p class="text-xs text-inkMuted">${foot}</p>` : ""}
+        </div>`;
+      const charBlocks = state.characters.map(item => block(
+        item.who ? `Character Sheet ${item.who}` : "Character Sheet",
+        pill(item.locked, item.locked ? "Terkunci" : "Dari kolom karakter"),
+        item.text, "", 2));
+      const loc = state.location;
+      const locFoot = loc.total && loc.atMain < loc.total
+        ? `Dipakai di ${loc.atMain} dari ${loc.total} adegan. Adegan lain memakai lokasi yang dipilih di menu Aktivitas atau lokasi.`
+        : "Dipakai di semua adegan.";
+      const locBlock = block("Location Sheet", pill(loc.locked, loc.locked ? "Terkunci" : "Dari kolom lokasi"), loc.text, locFoot, 2);
+      const prod = state.product;
+      const prodBlock = block("Product Sheet",
+        prod.status === "on" ? pill(true, "Dikunci di semua adegan") : "",
+        prod.text,
+        prod.status === "off" ? "Tidak dipakai: produk hanya dibicarakan, tidak tampil di video."
+          : prod.status === "empty" ? "Belum diisi. Isi Product Sheet di Langkah 1 supaya kemasan, warna, dan label tetap sama di semua adegan." : "",
+        1);
+      body.innerHTML = [...charBlocks, locBlock, prodBlock].join("");
+      const filled = (state.characters.every(item => item.text) ? 1 : 0) + (loc.text ? 1 : 0) + (prod.status === "on" ? 1 : 0);
+      const needed = prod.status === "off" ? 2 : 3;
+      panel.querySelector("[data-sheet-count]").textContent = `${Math.min(filled, needed)} dari ${needed}`;
+      panel.querySelector("[data-sheet-sum]").textContent = [
+        state.characters.some(item => item.locked) ? "karakter terkunci" : "karakter dari kolom",
+        loc.locked ? "lokasi terkunci" : "lokasi dari kolom",
+        prod.status === "on" ? "produk dikunci" : prod.status === "off" ? "produk tidak tampil" : "Product Sheet belum diisi"
+      ].join(", ").replace(/^./, ch => ch.toUpperCase());
     }
 
     function updateLocationFields() {
@@ -5782,6 +5875,7 @@ Tanpa tanda em dash.`;
       const location = ensureLocation(proj);
       location.props = document.getElementById("loc-props").value;
       location.lighting = document.getElementById("loc-lighting").value;
+      location.mood = document.getElementById("loc-mood").value;
       saveToStorage();
       renderLocationText();
       renderManualPrompts();
@@ -5793,7 +5887,8 @@ Tanpa tanda em dash.`;
       const val = id => (document.getElementById(id)?.value || "").trim();
       renderAdvGroup("loc-adv", [
         { label: "properti", filled: Boolean(val("loc-props")) },
-        { label: "pencahayaan", filled: Boolean(val("loc-lighting")) }
+        { label: "pencahayaan", filled: Boolean(val("loc-lighting")) },
+        { label: "suasana", filled: Boolean(val("loc-mood")) }
       ]);
     }
 
@@ -5806,7 +5901,7 @@ Tanpa tanda em dash.`;
     }
 
     function locationEntryText(entry) {
-      return buildLocationText({ character: { bg: entry.setting, translations: entry.translations || {} }, location: { props: entry.props, lighting: entry.lighting, translations: entry.translations || {} } });
+      return buildLocationText({ character: { bg: entry.setting, translations: entry.translations || {} }, location: { props: entry.props, lighting: entry.lighting, mood: entry.mood, translations: entry.translations || {} } });
     }
 
     function saveCurrentLocationToLibrary() {
@@ -5814,7 +5909,7 @@ Tanpa tanda em dash.`;
       const location = ensureLocation(proj);
       const setting = String(proj.character.bg || "").trim();
       if (!setting) { showToast("Isi kolom Latar dulu, lalu simpan lokasinya."); return; }
-      const raws = [setting, location.props, location.lighting].map(value => String(value || "").trim()).filter(Boolean);
+      const raws = [setting, location.props, location.lighting, location.mood].map(value => String(value || "").trim()).filter(Boolean);
       const translations = {};
       raws.forEach(raw => {
         const english = location.translations[raw] || proj.character.translations?.[raw];
@@ -5827,9 +5922,10 @@ Tanpa tanda em dash.`;
         setting,
         props: String(location.props || "").trim(),
         lighting: String(location.lighting || "").trim(),
+        mood: String(location.mood || "").trim(),
         translations
       };
-      const same = locationLibrary.find(item => item.setting === entry.setting && item.props === entry.props && item.lighting === entry.lighting);
+      const same = locationLibrary.find(item => sameLocationEntry(item, entry));
       if (same) { showToast(`Lokasi ini sudah tersimpan sebagai ${locationEntryName(same)}.`); return; }
       locationLibrary.unshift(entry);
       try { persistLocationLibrary(); }
@@ -5840,6 +5936,10 @@ Tanpa tanda em dash.`;
       }
       updateLocationLibCount();
       showToast("Lokasi disimpan. Ganti namanya di Lokasi tersimpan.");
+    }
+
+    function sameLocationEntry(a, b) {
+      return a.setting === b.setting && a.props === b.props && a.lighting === b.lighting && (a.mood || "") === (b.mood || "");
     }
 
     function persistLocationLibrary() {
@@ -5866,7 +5966,7 @@ Tanpa tanda em dash.`;
       const container = document.getElementById("loc-library-list");
       if (!container) return;
       container.innerHTML = locationLibrary.length === 0
-        ? `<p class="text-sm text-inkMuted py-3">Belum ada lokasi tersimpan. Isi Latar, Properti, dan Pencahayaan di Langkah 2, lalu klik Simpan lokasi supaya bisa dipakai lagi di produk lain.</p>`
+        ? `<p class="text-sm text-inkMuted py-3">Belum ada lokasi tersimpan. Isi Latar, Properti, Pencahayaan, dan Suasana di Langkah 2, lalu klik Simpan lokasi supaya bisa dipakai lagi di produk lain.</p>`
         : locationLibrary.map(item => `
         <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-location-entry="${item.id}">
           <div class="space-y-1.5 min-w-0 flex-1">
@@ -5902,12 +6002,14 @@ Tanpa tanda em dash.`;
       proj.character.bg = entry.setting;
       location.props = entry.props;
       location.lighting = entry.lighting;
+      location.mood = entry.mood || "";
       const translations = entry.translations || {};
       if (translations[entry.setting]) proj.character.translations = { ...(proj.character.translations || {}), [entry.setting]: translations[entry.setting] };
       location.translations = { ...location.translations, ...Object.fromEntries(Object.entries(translations).filter(([raw]) => raw !== entry.setting)) };
       document.getElementById("char-bg").value = entry.setting;
       document.getElementById("loc-props").value = entry.props;
       document.getElementById("loc-lighting").value = entry.lighting;
+      document.getElementById("loc-mood").value = entry.mood || "";
       syncStoryboardCharacter(proj);
       saveToStorage();
       renderLocationText();
@@ -5938,6 +6040,7 @@ Tanpa tanda em dash.`;
           setting: item.setting.slice(0, 300),
           props: safeBackupText(item.props).slice(0, 300),
           lighting: safeBackupText(item.lighting).slice(0, 300),
+          mood: safeBackupText(item.mood).slice(0, 300),
           translations: readTranslations(item.translations)
         }));
     }
@@ -6182,6 +6285,7 @@ Tanpa tanda em dash.`;
       document.getElementById("character-sheet-text").value = character.sheet || "";
       document.getElementById("loc-props").value = proj.location?.props || "";
       document.getElementById("loc-lighting").value = proj.location?.lighting || "";
+      document.getElementById("loc-mood").value = proj.location?.mood || "";
       renderCastPanel();
       renderLockControls();
       updateLocationLibCount();
@@ -8521,6 +8625,7 @@ ${proj.script}`;
         location: raw.location && typeof raw.location === "object" && !Array.isArray(raw.location) ? {
           props: safeBackupText(raw.location.props).slice(0, 300),
           lighting: safeBackupText(raw.location.lighting).slice(0, 300),
+          mood: safeBackupText(raw.location.mood).slice(0, 300),
           translations: readTranslations(raw.location.translations)
         } : undefined,
         locks: raw.locks && typeof raw.locks === "object" && !Array.isArray(raw.locks) ? {
@@ -8605,7 +8710,7 @@ ${proj.script}`;
           .map(item => ({ ...item, id: newBackupId("snip") }));
         // Lokasi tersimpan (P12): backup lama belum punya, lokasi yang sama tidak digandakan.
         const importedLocations = readLocationList(backup.locationLibrary)
-          .filter(item => !locationLibrary.some(own => own.setting === item.setting && own.props === item.props && own.lighting === item.lighting))
+          .filter(item => !locationLibrary.some(own => sameLocationEntry(own, item)))
           .map(item => ({ ...item, id: newBackupId("loc") }));
         const nextProjects = [...importedProjects, ...projects];
         const nextLibrary = [...importedLibrary, ...characterLibrary];
@@ -8946,9 +9051,11 @@ ${proj.script}`;
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
       // Barang fisik berfoto sudah membawa kalimat kunci produk di teks visualnya.
-      const productLocked = Boolean(productLockClause(proj));
-      if (hasProductPhoto(proj) && !productLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
-      if (productSheetOf(proj) && !productLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
+      // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
+      const photoLocked = productPhotoSides(proj, "en").length > 0;
+      const sheetLocked = Boolean(productLockClause(proj));
+      if (hasProductPhoto(proj) && !photoLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
+      if (productSheetOf(proj) && !sheetLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
       if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
@@ -8968,9 +9075,11 @@ ${proj.script}`;
       let prompt = flow.noCharMenu
         ? `${visual}.`
         : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
-      const productLocked = Boolean(productLockClause(proj));
-      if (hasProductPhoto(proj) && !productLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
-      if (productSheetOf(proj) && !productLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
+      // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
+      const photoLocked = productPhotoSides(proj, "en").length > 0;
+      const sheetLocked = Boolean(productLockClause(proj));
+      if (hasProductPhoto(proj) && !photoLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
+      if (productSheetOf(proj) && !sheetLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
       const lines = sceneLines(scene);
       if (lines.length) {
         const spoken = lines.map((line, li) => {

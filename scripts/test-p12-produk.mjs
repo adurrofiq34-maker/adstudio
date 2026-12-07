@@ -143,8 +143,11 @@ try {
     };
   });
   assert.deepEqual(app.labels, ['Foto utama', 'Sisi lain', 'Detail atau kemasan', 'Foto tambahan'], 'aplikasi memakai nama slot umum');
-  assert.equal(app.lock, '', 'aplikasi tanpa kunci label dan tutup');
-  assert.ok(app.flow.includes('Show the product exactly as in the uploaded product reference photo') && app.flow.includes(`Product details: ${SHEET}`), 'aplikasi memakai kalimat produk lama');
+  // P13a: Product Sheet aplikasi ikut dikunci di setiap adegan, tapi tanpa kalimat label dan tutup.
+  assert.equal(app.lock, `product appearance locked to this product sheet: ${SHEET}; keep it exactly the same in every clip`, 'aplikasi tanpa kunci label dan tutup');
+  assert.ok(app.flow.includes('Show the product exactly as in the uploaded product reference photo'), 'aplikasi tetap menyebut foto produk');
+  assert.equal(app.flow.split(SHEET).length - 1, 1, 'Product Sheet aplikasi tepat sekali di prompt Flow');
+  assert.ok(!app.flow.includes('Product details:'), 'Product Sheet tidak ditulis dua kali');
   assert.equal(app.warn, '', 'aplikasi tanpa peringatan sisi');
   await page.evaluate(() => setProductKind('fisik'));
 
