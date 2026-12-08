@@ -105,6 +105,24 @@ try {
   await page.locator('#location-lock-row').getByRole('button', { name: 'Ubah kunci' }).click();
   assert.equal(await page.locator('#loc-mood').isDisabled(), false, 'Ubah kunci membuka kolom suasana');
 
+  // Bug 1.7.0: Suasana dikosongkan setelah prompt adegan tersinkron, teks lama tertinggal
+  // karena kalimat baru adalah awal kalimat lama.
+  const hop = async () => {
+    await page.evaluate(() => { goToStep(5); goToStep(2); });
+    await bukaGrup(page, '#loc-adv');
+  };
+  await hop();
+  assert.ok(await page.evaluate(() => getActiveProject().storyboard.some(s => (s.visualPrompt || '').includes('homey mood'))), 'suasana tersimpan di prompt adegan');
+  await page.locator('#loc-mood').fill('');
+  await hop();
+  assert.equal(await page.locator('#location-text').textContent(), LOC_NEW.replace(`, ${MOOD} mood`, ''), 'Location Sheet tanpa suasana');
+  assert.ok(await page.evaluate(() => getActiveProject().storyboard.every(s => !(s.visualPrompt || '').includes('homey'))), 'prompt tersimpan tanpa suasana lama');
+  p = await allPrompts();
+  for (const kind of ['copy', 'flow', 'still']) p[kind].forEach((prompt, i) => assert.ok(!prompt.includes('homey'), `${kind} adegan ${i + 1}: suasana lama hilang`));
+  await page.locator('#loc-mood').fill(MOOD);
+  await hop();
+  assert.equal(await page.locator('#location-text').textContent(), LOC_NEW, 'suasana kembali');
+
   // ===== Product Sheet tanpa foto dikunci ke semua adegan =====
   await page.evaluate(() => goToStep(1));
   await page.evaluate(() => setProductKind('fisik'));
