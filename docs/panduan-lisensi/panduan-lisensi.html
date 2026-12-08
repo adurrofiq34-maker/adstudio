@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="id" data-versi="1.8.1">
+<head>
+<meta charset="utf-8">
+<title>Panduan kode lisensi adstudio</title>
+<style>
+  @font-face { font-family: Fraunces; font-weight: 500 700; src: url('./fonts/fraunces-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 700; src: url('./fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
+  @page { size: A4; margin: 0; }
+  :root {
+    --paper: #F7F5EE; --card: #FDFCF8; --dim: #ECE8DC; --ink: #181815; --muted: #55554D;
+    --lime: #D3F94F; --sky: #BFE3F2; --peach: #F6D3C4; --line: 0.55mm solid #181815;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ddd; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 15mm 16mm 0; background: var(--paper); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+  @media screen { .page { margin: 8mm auto; } }
+  h1, h2, h3, .display { font-family: Fraunces, Georgia, serif; font-weight: 700; letter-spacing: -0.03em; margin: 0; line-height: 1.08; }
+  h2 { font-size: 25pt; margin-bottom: 3mm; }
+  h3 { font-size: 12.5pt; margin-bottom: 1.5mm; }
+  p { margin: 0 0 2.6mm; }
+  strong { font-weight: 700; }
+  .lead { font-size: 10.6pt; color: var(--muted); max-width: 160mm; margin-bottom: 6mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.6pt; }
+  .mt { margin-top: 6mm; }
+
+  .bab { display: flex; align-items: center; gap: 3mm; margin-bottom: 4mm; }
+  .bab-no { font-family: Fraunces, serif; font-weight: 700; font-size: 10pt; min-width: 9mm; height: 9mm; padding: 0 2.4mm; border: var(--line); border-radius: 999px; background: var(--lime); display: grid; place-items: center; box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+  .bab-label { font-weight: 600; font-size: 9pt; }
+
+  .card { background: var(--card); border: var(--line); border-radius: 4.5mm; box-shadow: 1.3mm 1.3mm 0 var(--ink); padding: 5mm; }
+  .card p:last-child { margin-bottom: 0; }
+  .card.dim { background: var(--dim); }
+  .card.sky { background: var(--sky); }
+  .card.peach { background: var(--peach); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.5mm; }
+
+  .key { display: inline-block; font-weight: 700; font-size: 8.4pt; line-height: 1.3; padding: 0.3mm 2mm; border: 0.4mm solid var(--ink); border-radius: 999px; background: var(--card); box-shadow: 0.5mm 0.5mm 0 var(--ink); white-space: nowrap; margin: 0 0.3mm; }
+  .key.lime { background: var(--lime); }
+  .key.ink { background: var(--ink); color: var(--card); }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--dim); border-radius: 1mm; padding: 0 1.2mm; }
+
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 3mm; min-height: 7mm; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -0.3mm; width: 6.6mm; height: 6.6mm; border-radius: 999px; border: 0.45mm solid var(--ink); background: var(--card); display: grid; place-items: center; font-family: Fraunces, serif; font-weight: 700; font-size: 9pt; }
+  ul.dots { margin: 0; padding-left: 4.5mm; }
+  ul.dots li { margin-bottom: 1.6mm; }
+
+  .shot { border: var(--line); border-radius: 4mm; box-shadow: 1.6mm 1.6mm 0 var(--ink); background: var(--card); overflow: hidden; }
+  .shot-bar { display: flex; align-items: center; gap: 2mm; padding: 1.6mm 3mm; border-bottom: var(--line); background: var(--dim); }
+  .shot-url { font-size: 7.4pt; font-weight: 600; padding: 0.2mm 3mm; border: 0.35mm solid var(--ink); border-radius: 999px; background: var(--card); }
+  .shot img { width: 100%; display: block; }
+  .shot.pad { background: var(--paper); padding: 3mm; }
+  .shot.pad img { border-radius: 2.5mm; }
+  .crop { overflow: hidden; position: relative; }
+  .crop img { position: relative; }
+  .cap { font-size: 8pt; color: var(--muted); margin-top: 2.4mm; }
+  .phone { border: 0.8mm solid var(--ink); border-radius: 8mm; padding: 2mm; background: var(--ink); box-shadow: 1.8mm 1.8mm 0 var(--ink); }
+  .phone img { width: 100%; display: block; border-radius: 6mm; }
+
+  .note { display: flex; gap: 3.5mm; align-items: flex-start; border: var(--line); border-radius: 4mm; padding: 3.6mm 4.4mm; background: var(--card); }
+  .note.peach { background: var(--peach); }
+  .note.sky { background: var(--sky); }
+  .note.lime { background: var(--lime); }
+  .note svg { flex: none; width: 5.4mm; height: 5.4mm; margin-top: 0.3mm; }
+  .note p:last-child { margin-bottom: 0; }
+  .note-title { font-weight: 700; margin-bottom: 0.8mm; }
+
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 0.35mm solid var(--ink); padding: 3mm 0 6mm; font-size: 7.8pt; color: var(--muted); }
+  .foot b { font-family: Fraunces, serif; font-size: 10pt; color: var(--ink); }
+
+  /* Sampul */
+  .cover { padding: 16mm 16mm 0; }
+  .logo { display: flex; align-items: center; gap: 2.6mm; font-weight: 700; font-size: 12pt; letter-spacing: -0.03em; }
+  .logo-mark { width: 10mm; height: 10mm; border: var(--line); border-radius: 2.6mm; background: var(--lime); display: grid; place-items: center; font-weight: 800; font-size: 11pt; letter-spacing: -0.06em; box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+  .cover-body { flex: 1; display: grid; grid-template-columns: 1fr 64mm; gap: 10mm; align-items: center; }
+  .cover h1 { font-size: 44pt; line-height: 0.98; margin-bottom: 6mm; }
+  .cover h1 mark { background: var(--lime); padding: 0 1.5mm; border-radius: 2mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; color: inherit; }
+  .cover .phone { transform: rotate(3deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 7mm; }
+  .chip { display: inline-flex; align-items: center; gap: 1.8mm; border: 0.45mm solid var(--ink); border-radius: 999px; padding: 0.8mm 3mm; background: var(--card); font-weight: 600; font-size: 8.6pt; }
+  .chip.on { background: var(--lime); box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+  .cover-foot { display: flex; justify-content: space-between; align-items: flex-end; border-top: var(--line); padding: 4mm 0 10mm; font-size: 8.6pt; }
+  .code-sample { font-family: Consolas, monospace; font-size: 8pt; line-height: 1.4; word-break: break-all; margin-top: 7mm; padding: 3mm 4mm; border: 0.45mm dashed var(--ink); border-radius: 3mm; background: var(--card); color: var(--muted); }
+
+  /* Daftar isi */
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.8mm 0; border-bottom: 0.35mm dashed #B9B4A6; }
+  .toc li:last-child { border-bottom: 0; }
+  .toc .n { font-family: Fraunces, serif; font-weight: 700; font-size: 13pt; width: 9mm; }
+  .toc .t { flex: 1; font-weight: 600; }
+  .toc .t small { display: block; font-weight: 400; color: var(--muted); font-size: 8.4pt; }
+  .toc .p { font-weight: 700; }
+
+  /* Alur */
+  .track { display: grid; gap: 0; }
+  .track-row { display: grid; grid-template-columns: 24mm 1fr; gap: 4mm; align-items: stretch; }
+  .lane { display: flex; flex-direction: column; align-items: center; }
+  .lane .dot { width: 11mm; height: 11mm; border: var(--line); border-radius: 999px; background: var(--card); display: grid; place-items: center; font-family: Fraunces, serif; font-weight: 700; font-size: 13pt; box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+  .lane .dot.on { background: var(--lime); }
+  .lane .rail { flex: 1; width: 0; border-left: 0.55mm dashed var(--ink); min-height: 4mm; }
+  .track-row .card { padding: 3mm 4.4mm; margin-bottom: 2.8mm; display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: center; }
+  .track-row .card h3 { font-size: 11.5pt; margin-bottom: 0.8mm; }
+  .track-row .card p { margin: 0; font-size: 8.8pt; }
+  .tag { display: inline-block; font-size: 7.4pt; font-weight: 700; border: 0.4mm solid var(--ink); border-radius: 999px; padding: 0 2mm; background: var(--card); white-space: nowrap; }
+  .tag.sky { background: var(--sky); }
+  .tag.peach { background: var(--peach); }
+  .tag.dim { background: var(--dim); }
+
+  /* Anatomi kode */
+  .anat { display: grid; grid-template-columns: 22mm 6mm 1fr 6mm 46mm; align-items: stretch; }
+  .anat .seg { border: var(--line); border-radius: 3mm; padding: 2.6mm 3mm; font-family: Consolas, monospace; font-size: 9pt; font-weight: 700; display: grid; align-content: center; }
+  .anat .dot2 { display: grid; place-items: center; font-family: Fraunces, serif; font-weight: 700; font-size: 18pt; }
+  .anat-lbl { display: grid; grid-template-columns: 22mm 6mm 1fr 6mm 46mm; margin-top: 2mm; font-size: 8.2pt; }
+  .anat-lbl div:nth-child(odd) { padding-right: 2mm; }
+  .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; margin-top: 4mm; margin-bottom: 5mm; }
+  .fields .card { padding: 3.4mm; box-shadow: 0.9mm 0.9mm 0 var(--ink); }
+  .fields code { display: inline-block; margin-bottom: 1.2mm; }
+  .fields h3 { font-size: 10.5pt; }
+
+  /* Tabel pesan */
+  .msg { border: var(--line); border-radius: 4mm; overflow: hidden; background: var(--card); box-shadow: 1.3mm 1.3mm 0 var(--ink); }
+  .msg-row { display: grid; grid-template-columns: 38mm 1fr 58mm; border-bottom: 0.4mm solid var(--ink); }
+  .msg-row:last-child { border-bottom: 0; }
+  .msg-row > div { padding: 2.4mm 3.2mm; font-size: 8.6pt; }
+  .msg-row > div + div { border-left: 0.4mm solid var(--ink); }
+  .msg-row > div:nth-child(2) { font-style: italic; }
+  .msg-head { background: var(--dim); font-weight: 700; }
+  .msg-head > div { font-style: normal !important; }
+
+  /* Tanya jawab */
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 4.4mm; }
+  .qa .card { padding: 4mm 4.4mm; box-shadow: 1mm 1mm 0 var(--ink); }
+  .qa h3 { font-size: 11pt; margin-bottom: 1.4mm; }
+  .qa p { font-size: 8.8pt; }
+  .term { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--ink); color: var(--card); border-radius: 3mm; padding: 3.4mm 4mm; line-height: 1.6; white-space: pre-wrap; }
+  .term .c { color: #B9B4A6; }
+</style>
+</head>
+<body>
+
+<!-- 1. Sampul -->
+<section class="page cover">
+  <div class="logo"><span class="logo-mark">ad</span> adstudio</div>
+  <div class="cover-body">
+    <div>
+      <h1>Panduan <mark>kode lisensi</mark> adstudio</h1>
+      <p class="lead" style="margin-bottom:0">Cara menerbitkan, mengirim, mengaktifkan, dan mencabut kode lisensi pembeli. Untuk penjual yang mengurus /admin/, dan bisa dibagikan sebagian ke pembeli yang butuh bantuan aktivasi.</p>
+      <div class="chips">
+        <span class="chip on">Terbitkan</span>
+        <span class="chip">Kirim</span>
+        <span class="chip">Aktifkan</span>
+        <span class="chip">Cabut atau pulihkan</span>
+      </div>
+      <div class="code-sample">ADS1.eyJ2IjoxLCJpZCI6IjZDNFNGRkVRIiwibiI6IlJpbmEgV3VsYW5kYXJpIiwiZCI6IjIwMjYtMTItMDIifQ.sq3k...<br><span style="font-family:'Plus Jakarta Sans',sans-serif;word-break:normal">Contoh bentuk kode. Semua kode di buku ini adalah kode contoh dan tidak bisa membuka studio.</span></div>
+    </div>
+    <div class="phone"><img src="./shots/studio-aktivasi.png" alt="Layar Aktifkan adstudio di HP"></div>
+  </div>
+  <div class="cover-foot">
+    <div><strong>Versi 1.8.1</strong><br><span class="muted">8 Desember 2026</span></div>
+    <div style="text-align:right"><strong>adstudio.stackdevv.com/admin</strong><br><span class="muted">contact@stackdevv.com</span></div>
+  </div>
+</section>
+
+<!-- 2. Daftar isi -->
+<section class="page">
+  <h2>Isi panduan</h2>
+  <p class="lead">Bab 1 dan 2 menjelaskan cara kerjanya. Bab 3 untuk penjual, bab 4 untuk pembeli. Simpan bab 5 untuk saat ada pembeli yang bertanya.</p>
+  <ol class="toc">
+    <li><span class="n">01</span><span class="t">Buat apa kode lisensi<small>Kenapa /studio/ dikunci, dan apa yang tidak berubah</small></span><span class="p">3</span></li>
+    <li><span class="n">02</span><span class="t">Cara kerjanya<small>Alur dari /admin/ sampai studio, dan isi kode ADS1</small></span><span class="p">4</span></li>
+    <li><span class="n">03</span><span class="t">Untuk penjual: menerbitkan dan mengirim kode<small>Masuk /admin/, isi formulir, salin kode, link, atau pesan</small></span><span class="p">5</span></li>
+    <li><span class="n">03</span><span class="t">Untuk penjual: riwayat, CSV, dan pencarian<small>Arsip di browser admin dan cara menemukan kode lama</small></span><span class="p">7</span></li>
+    <li><span class="n">03</span><span class="t">Untuk penjual: mencabut dan memulihkan<small>Dari riwayat atau tempel kode, pilih alasan, klik dua kali</small></span><span class="p">8</span></li>
+    <li><span class="n">04</span><span class="t">Untuk pembeli: mengaktifkan studio<small>Link aktivasi, tempel kode, dan area pembeli</small></span><span class="p">10</span></li>
+    <li><span class="n">04</span><span class="t">Untuk pembeli: arti pesan di layar aktivasi<small>Format, tidak dikenali, tidak berlaku, masa aktif habis, browser lama</small></span><span class="p">11</span></li>
+    <li><span class="n">05</span><span class="t">Tanya jawab dan kasus umum<small>Ganti HP, kode dibagikan, refund, salah nama, offline, CLI cadangan</small></span><span class="p">12</span></li>
+    <li><span class="n">06</span><span class="t">Batasan yang perlu kamu tahu<small>Apa yang dicegah sistem ini, dan apa yang tidak</small></span><span class="p">13</span></li>
+  </ol>
+
+  <div class="grid3" style="margin-top:8mm">
+    <div class="card sky">
+      <h3>Penjual</h3>
+      <p class="small">Kamu, dan admin kedua yang emailnya terdaftar. Bekerja di <strong>/admin/</strong>.</p>
+    </div>
+    <div class="card peach">
+      <h3>Pembeli</h3>
+      <p class="small">Orang yang sudah membayar. Menerima satu kode atas namanya dan membuka <strong>/studio/</strong>.</p>
+    </div>
+    <div class="card">
+      <h3>Server</h3>
+      <p class="small">Cloudflare Pages yang sudah kamu pakai. Menandatangani kode baru dan menyimpan daftar kode yang dicabut.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>02</b></div>
+</section>
+
+<!-- 3. Bab 1 -->
+<section class="page">
+  <div class="bab"><span class="bab-no">01</span><span class="bab-label">Buat apa</span></div>
+  <h2>Kenapa studio dikunci</h2>
+  <p class="lead">adstudio adalah aplikasi web. Tanpa kunci, siapa pun yang tahu alamat adstudio.stackdevv.com/studio bisa memakainya tanpa membeli. Kode lisensi menutup celah itu dengan cara yang ringan.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+      <h3 style="margin-top:2mm">Link publik tidak cukup</h3>
+      <p class="small">Orang yang membuka /studio/ tanpa kode hanya melihat layar <strong>Aktifkan adstudio</strong>. Link yang tersebar di grup tidak lagi berarti akses gratis.</p>
+    </div>
+    <div class="card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <h3 style="margin-top:2mm">Nama pembeli ikut tampil</h3>
+      <p class="small">Setiap kode memuat nama pembeli, dan namanya tampil di kaki halaman studio. Membagikan kode berarti membagikan aplikasi atas nama sendiri, jadi orang jadi sungkan melakukannya.</p>
+    </div>
+    <div class="card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      <h3 style="margin-top:2mm">Tanpa biaya server bulanan</h3>
+      <p class="small">Keaslian kode diperiksa di browser pembeli memakai kunci publik yang dibawa aplikasi. Server hanya dipakai saat kamu menerbitkan kode dan untuk cek pencabutan singkat.</p>
+    </div>
+    <div class="card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+      <h3 style="margin-top:2mm">Tanpa akun dan kata sandi</h3>
+      <p class="small">Pembeli tidak perlu daftar atau login. Satu klik link aktivasi, dan perangkat itu siap dipakai. Tidak ada sandi yang bisa lupa.</p>
+    </div>
+  </div>
+
+  <div class="grid2 mt" style="grid-template-columns:78mm 1fr;align-items:start">
+    <div>
+      <div class="shot"><img src="./shots/studio-kaki-hp.png" alt="Kaki halaman studio dengan tulisan Lisensi atas nama Rina Wulandari"></div>
+      <p class="cap">Kaki halaman studio di HP. Nama pembeli tampil di sebelah email bantuan dan nomor versi.</p>
+    </div>
+    <div class="note sky">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>
+      <div><p class="note-title">Yang tidak berubah untuk pembeli</p><p class="small">Proyek, API Key, dan backup tetap tersimpan di perangkat pembeli seperti sebelumnya. Kode lisensi hanya menentukan apakah studio boleh dibuka, bukan tempat data disimpan.</p></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>03</b></div>
+</section>
+
+<!-- 4. Bab 2 -->
+<section class="page">
+  <div class="bab"><span class="bab-no">02</span><span class="bab-label">Cara kerja</span></div>
+  <h2>Dari /admin/ sampai studio terbuka</h2>
+  <p class="lead">Lima langkah. Hanya langkah 1 yang butuh server untuk membuat sesuatu. Sisanya terjadi di WhatsApp atau email, lalu di browser pembeli.</p>
+
+  <div class="track">
+    <div class="track-row">
+      <div class="lane"><span class="dot on">1</span><span class="rail"></span></div>
+      <div class="card"><div><h3>Penjual menerbitkan kode di /admin/</h3><p>Server menandatangani nama, ID, dan tanggal memakai kunci pribadi yang tersimpan sebagai secret di Cloudflare. Kunci itu tidak pernah sampai ke browser.</p></div><span class="tag sky">Penjual dan server</span></div>
+    </div>
+    <div class="track-row">
+      <div class="lane"><span class="dot">2</span><span class="rail"></span></div>
+      <div class="card"><div><h3>Penjual mengirim pesan ke pembeli</h3><p>Salin pesan siap kirim dari /admin/, lalu tempel di WhatsApp atau email. Isinya link aktivasi, kode, dan langkah pertama.</p></div><span class="tag sky">Penjual</span></div>
+    </div>
+    <div class="track-row">
+      <div class="lane"><span class="dot">3</span><span class="rail"></span></div>
+      <div class="card"><div><h3>Pembeli klik link atau tempel kode</h3><p>Link aktivasi membuka studio dengan kode sudah terbawa. Kalau link tidak bisa diklik, pembeli menempel kode di layar Aktifkan adstudio.</p></div><span class="tag peach">Pembeli</span></div>
+    </div>
+    <div class="track-row">
+      <div class="lane"><span class="dot">4</span><span class="rail"></span></div>
+      <div class="card"><div><h3>Studio memeriksa tanda tangan dan menyimpan lisensi</h3><p>Browser mencocokkan tanda tangan dengan kunci publik di aplikasi. Kalau cocok dan masa aktif belum lewat, lisensi disimpan di perangkat itu dan studio terbuka.</p></div><span class="tag dim">Browser pembeli</span></div>
+    </div>
+    <div class="track-row">
+      <div class="lane"><span class="dot">5</span></div>
+      <div class="card" style="margin-bottom:0"><div><h3>Studio cek status pencabutan di latar belakang</h3><p>Setiap kali dibuka, studio bertanya ke server apakah ID ini dicabut, paling lama 5 detik. Kalau server tidak menjawab, studio tetap terbuka.</p></div><span class="tag dim">Browser dan server</span></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:6mm">Isi kode ADS1, dengan bahasa sederhana</h3>
+  <p class="small muted" style="margin-bottom:3mm">Kode lisensi terdiri dari tiga bagian yang dipisah titik.</p>
+  <div class="anat">
+    <div class="seg" style="background:var(--lime)">ADS1</div><div class="dot2">.</div>
+    <div class="seg" style="background:var(--sky)">eyJ2IjoxLCJpZCI6IjZDNFNGRkVRIiwi...</div><div class="dot2">.</div>
+    <div class="seg" style="background:var(--peach)">sq3kP0x_Vb...</div>
+  </div>
+  <div class="anat-lbl">
+    <div><strong>Penanda</strong><br>versi format kode</div><div></div>
+    <div><strong>Data</strong><br>isi lisensi yang ditulis ulang supaya aman disalin lewat chat. Bukan rahasia, siapa pun bisa membacanya.</div><div></div>
+    <div><strong>Tanda tangan</strong><br>bukti data dibuat oleh penjual. Satu huruf data diubah, tanda tangan tidak cocok lagi.</div>
+  </div>
+
+  <div class="fields">
+    <div class="card"><code>id</code><h3>ID 8 huruf</h3><p class="small">Misal 6C4SFFEQ. Tanpa huruf I, L, O, U supaya tidak tertukar.</p></div>
+    <div class="card"><code>n</code><h3>Nama pembeli</h3><p class="small">Tampil di kaki halaman dan area pembeli.</p></div>
+    <div class="card"><code>d</code><h3>Tanggal terbit</h3><p class="small">Tanggal kode dibuat, waktu Indonesia barat.</p></div>
+    <div class="card"><code>e</code><h3>Tanggal akhir</h3><p class="small">Hanya ada kalau masa aktif dibatasi. Kosong berarti selamanya.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>04</b></div>
+</section>
+
+<!-- 5. Bab 3a: masuk dan isi form -->
+<section class="page">
+  <div class="bab"><span class="bab-no">03</span><span class="bab-label">Untuk penjual</span></div>
+  <h2>Menerbitkan kode di /admin/</h2>
+  <p class="lead">Lakukan setiap kali pesanan baru masuk dan pembayaran sudah kamu pastikan.</p>
+
+  <div class="grid2" style="grid-template-columns:1fr 1.15fr;align-items:start">
+    <div>
+      <h3>Masuk</h3>
+      <ol class="steps" style="margin-top:3mm">
+        <li>Buka <strong>adstudio.stackdevv.com/admin/</strong>.</li>
+        <li>Cloudflare Access menampilkan halaman masuk lebih dulu. Masuk dengan akun admin yang terdaftar.</li>
+        <li>Halaman admin terbuka dan menampilkan email kamu di pojok kanan atas. Email lain akan ditolak meskipun berhasil melewati Cloudflare.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="shot pad"><img src="./shots/admin-kepala.png" alt="Kepala halaman admin dengan email admin"></div>
+      <p class="cap">Kepala halaman setelah masuk. Email di sini contoh.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:6mm">Isi formulir</h3>
+  <div class="grid2" style="grid-template-columns:1.25fr 1fr;align-items:start;margin-top:3mm">
+    <div class="shot pad"><img src="./shots/admin-form.png" alt="Formulir Buat kode lisensi pembeli terisi contoh"></div>
+    <div>
+      <ul class="dots small">
+        <li><strong>Nama pembeli</strong>, wajib, 2 sampai 60 huruf. Masuk ke dalam kode dan tampil di studio. Tulis sesuai nama di pesanan.</li>
+        <li><strong>Email pembeli</strong>, opsional. Hanya untuk riwayat dan tombol Buka di aplikasi email. Tidak masuk ke kode.</li>
+        <li><strong>Catatan order</strong>, opsional, misal nomor invoice Scalev dan cara bayar. Hanya tersimpan di riwayat browser ini.</li>
+        <li><strong>Masa aktif</strong>: Selamanya, 30 hari, 90 hari, atau 1 tahun. Untuk penjualan sekali bayar, pilih Selamanya.</li>
+      </ul>
+      <p class="small">Lalu klik <span class="key lime">Buat kode lisensi</span>. Kode muncul di kartu baru di bawahnya.</p>
+    </div>
+  </div>
+
+  <div class="note peach mt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><p class="note-title">Nama tidak bisa diedit setelah kode terbit</p><p class="small">Nama terkunci oleh tanda tangan. Kalau salah ketik, cabut kode itu dengan alasan Salah nama, lalu terbitkan kode baru. Caranya di halaman 9.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>05</b></div>
+</section>
+
+<!-- 6. Bab 3b: hasil -->
+<section class="page">
+  <div class="bab"><span class="bab-no">03</span><span class="bab-label">Untuk penjual</span></div>
+  <h2>Mengirim kode ke pembeli</h2>
+  <p class="lead">Kartu <strong>Kode untuk (nama)</strong> berisi tiga hal yang bisa kamu salin. Pilih salah satu, yang paling praktis biasanya pesan siap kirim.</p>
+
+  <div class="grid2" style="grid-template-columns:1.3fr 1fr;align-items:start">
+    <div class="shot pad"><img src="./shots/admin-hasil.png" alt="Kartu hasil dengan kode, tombol salin, dan pesan siap kirim"></div>
+    <div>
+      <ol class="steps">
+        <li><span class="key ink">Salin kode</span> menyalin kode ADS1 saja. Cocok kalau pembeli sudah membuka studio dan tinggal menempel.</li>
+        <li><span class="key">Salin link aktivasi</span> menyalin link yang langsung membuka studio dengan kode terpasang.</li>
+        <li><span class="key ink">Salin pesan siap kirim</span> menyalin pesan lengkap: salam, link, kode cadangan, langkah pasang API Key, dan ID lisensi. Kamu boleh mengedit teksnya dulu di kotak pesan.</li>
+        <li><span class="key">Buka di aplikasi email</span> muncul kalau email pembeli diisi. Pesan yang sama terbuka di aplikasi email kamu, tinggal kirim.</li>
+      </ol>
+      <p class="small muted">Tombol yang baru dipakai berubah lime dan bertuliskan Tersalin.</p>
+    </div>
+  </div>
+
+  <div class="grid3 mt">
+    <div class="card dim">
+      <h3>Pill di bawah judul</h3>
+      <p class="small">ID, tanggal terbit, masa aktif, dan catatan order. Cocokkan ID dengan yang ditanyakan pembeli nanti.</p>
+    </div>
+    <div class="card dim">
+      <h3>Kirim ke pembeli saja</h3>
+      <p class="small">Kirim lewat chat pribadi atau email pembeli. Jangan tempel kode di grup, kolom komentar, atau status.</p>
+    </div>
+    <div class="card dim">
+      <h3>Lupa menyalin?</h3>
+      <p class="small">Kode tetap ada di riwayat. Klik <span class="key">Tampilkan lagi</span> untuk membuka kartu ini lagi.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>06</b></div>
+</section>
+
+<!-- 7. Bab 3c: riwayat -->
+<section class="page">
+  <div class="bab"><span class="bab-no">03</span><span class="bab-label">Untuk penjual</span></div>
+  <h2>Riwayat, CSV, dan pencarian</h2>
+  <p class="lead">Riwayat mencatat setiap kode yang kamu buat dari browser ini, lengkap dengan statusnya: Aktif, atau Dicabut beserta tanggalnya.</p>
+
+  <div class="grid2" style="grid-template-columns:1.15fr 1fr;align-items:start">
+    <div class="shot pad"><img src="./shots/admin-riwayat.png" alt="Riwayat berisi empat kode, satu berstatus dicabut"></div>
+    <div>
+      <h3>Yang bisa dilakukan</h3>
+      <ul class="dots small" style="margin-top:2mm">
+        <li><span class="key">Tampilkan lagi</span> membuka kartu kode dan pesan siap kirim.</li>
+        <li><span class="key">Cabut</span> mengisi kode itu ke bagian Cabut kode lisensi.</li>
+        <li><span class="key">Pulihkan</span> muncul di kode yang sudah dicabut.</li>
+        <li>Yang tampil 20 kode terbaru. Ketik di kolom cari untuk menelusuri semuanya, sampai 500 kode.</li>
+      </ul>
+
+      <h3 style="margin-top:5mm">Cari</h3>
+      <p class="small">Ketik nama, ID, email, atau nomor order. Huruf besar kecil tidak berpengaruh.</p>
+      <div class="shot pad"><img src="./shots/admin-riwayat-cari.png" alt="Hasil pencarian INV-10211"></div>
+    </div>
+  </div>
+
+  <div class="note peach mt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><p class="note-title">Riwayat hanya ada di browser ini</p><p class="small">Riwayat tidak disimpan di server. Pindah laptop, pakai browser lain, atau membersihkan data browser berarti riwayat tidak terlihat di sana. Klik <span class="key">Unduh CSV</span> secara berkala, misalnya setiap akhir minggu, dan simpan filenya di tempat aman.</p></div>
+  </div>
+  <div class="card dim" style="margin-top:4mm">
+    <h3>Kolom di file CSV</h3>
+    <p class="small"><code>id</code> <code>nama</code> <code>email</code> <code>tanggal</code> <code>berlaku_sampai</code> <code>catatan</code> <code>diterbitkan_oleh</code> <code>status</code> <code>dicabut_pada</code> <code>kode</code>. File bisa dibuka di Excel atau Google Sheets. Kolom kode berisi kode lengkap, jadi perlakukan file ini seperti data pribadi pembeli.</p>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>07</b></div>
+</section>
+
+<!-- 8. Bab 3d: cabut -->
+<section class="page">
+  <div class="bab"><span class="bab-no">03</span><span class="bab-label">Untuk penjual</span></div>
+  <h2>Mencabut kode</h2>
+  <p class="lead">Kode yang dicabut ditolak saat pembeli membuka studio berikutnya, di semua perangkatnya. Proyek dan API Key pembeli tidak ikut terhapus.</p>
+
+  <div class="grid2" style="grid-template-columns:1fr 1fr;align-items:start">
+    <div>
+      <h3>Dari riwayat</h3>
+      <ol class="steps" style="margin-top:3mm">
+        <li>Cari pembelinya di riwayat, lalu klik <span class="key">Cabut</span>. Halaman bergulir ke bagian Cabut kode lisensi dengan kode sudah terisi.</li>
+        <li>Periksa pill di bawah kolom: ID, nama, tanggal terbit, dan status Aktif. Pastikan ini orang yang benar.</li>
+        <li>Pilih alasan.</li>
+        <li>Klik <span class="key ink">Cabut kode</span>. Tombol berubah menjadi <strong>Yakin cabut (ID)? Klik lagi</strong>. Klik sekali lagi untuk benar-benar mencabut.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="shot pad"><img src="./shots/admin-cabut-yakin.png" alt="Bagian cabut setelah klik pertama, tombol meminta klik lagi"></div>
+      <p class="cap">Setelah klik pertama, tombol persik meminta klik sekali lagi.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns:1fr 1fr;align-items:start;margin-top:5mm">
+    <div>
+      <div class="shot pad"><img src="./shots/admin-cabut-tempel.png" alt="Link aktivasi ditempel, nama Fajar Nugroho terbaca otomatis"></div>
+      <p class="cap">Link aktivasi ditempel. Nama dan tanggal terbit terbaca dari kodenya.</p>
+    </div>
+    <div>
+      <h3>Kode yang tidak ada di riwayat</h3>
+      <p class="small">Misalnya kode dari laptop lain, dari CLI, atau yang kamu temukan tersebar di grup. Tempel salah satu dari ini ke kolom <strong>Kode, link aktivasi, atau ID lisensi</strong>:</p>
+      <ul class="dots small">
+        <li>kode lengkap mulai dari ADS1,</li>
+        <li>link aktivasi yang berisi #aktivasi=,</li>
+        <li>atau ID 8 huruf saja.</li>
+      </ul>
+      <p class="small">Dari kode atau link, nama pembeli terbaca otomatis. Dari ID saja, nama hanya muncul kalau ID itu ada di riwayat browser ini.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm;margin-top:5mm">
+    <div class="card" style="padding:3.2mm"><h3 style="font-size:10pt">Dibagikan ke orang lain</h3><p class="small">Kode atau link terlihat di grup, atau dipakai orang lain.</p></div>
+    <div class="card" style="padding:3.2mm"><h3 style="font-size:10pt">Refund atau batal beli</h3><p class="small">Uang dikembalikan atau pesanan dibatalkan.</p></div>
+    <div class="card" style="padding:3.2mm"><h3 style="font-size:10pt">Salah nama</h3><p class="small">Akan diganti kode baru dengan nama yang benar.</p></div>
+    <div class="card" style="padding:3.2mm"><h3 style="font-size:10pt">Lainnya</h3><p class="small">Alasan lain. Catat detailnya di catatan kamu sendiri.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>08</b></div>
+</section>
+
+<!-- 9. Bab 3e: daftar dicabut dan pulihkan -->
+<section class="page">
+  <div class="bab"><span class="bab-no">03</span><span class="bab-label">Untuk penjual</span></div>
+  <h2>Daftar dicabut dan memulihkan</h2>
+  <p class="lead">Berbeda dengan riwayat, daftar <strong>Kode yang sudah dicabut</strong> diambil dari server. Isinya sama di laptop atau HP admin mana pun.</p>
+
+  <div class="grid2" style="grid-template-columns:1.2fr 1fr;align-items:start">
+    <div class="shot pad"><img src="./shots/admin-cabut-daftar.png" alt="Bagian cabut kode dengan daftar dua kode yang sudah dicabut"></div>
+    <div>
+      <h3>Setiap baris berisi</h3>
+      <p class="small">Nama, ID, tanggal dicabut, alasan, dan email admin yang mencabut.</p>
+      <h3 style="margin-top:5mm">Memulihkan</h3>
+      <ol class="steps" style="margin-top:2mm">
+        <li>Klik <span class="key">Pulihkan</span> di baris kode tersebut, di daftar ini atau di riwayat.</li>
+        <li>Tombol berubah menjadi <strong>Yakin pulihkan?</strong>. Klik sekali lagi.</li>
+        <li>Kode aktif kembali. Pembeli cukup membuka ulang studio, tanpa kode baru.</li>
+      </ol>
+      <div class="shot pad" style="margin-top:3mm"><img src="./shots/admin-pulihkan-yakin.png" alt="Tombol Yakin pulihkan"></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:7mm">Mengganti kode yang salah nama</h3>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="card"><span class="tag">Langkah 1</span><p class="small" style="margin-top:2mm">Cabut kode lama dengan alasan <strong>Salah nama</strong>.</p></div>
+    <div class="card"><span class="tag">Langkah 2</span><p class="small" style="margin-top:2mm">Terbitkan kode baru dengan nama yang benar. Catatan order boleh sama.</p></div>
+    <div class="card"><span class="tag">Langkah 3</span><p class="small" style="margin-top:2mm">Kirim pesan baru. Pembeli klik link baru, dan proyeknya di perangkat itu tetap ada.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>09</b></div>
+</section>
+
+<!-- 10. Bab 4a -->
+<section class="page">
+  <div class="bab"><span class="bab-no">04</span><span class="bab-label">Untuk pembeli</span></div>
+  <h2>Mengaktifkan studio</h2>
+  <p class="lead">Halaman ini bisa kamu kirim ke pembeli yang bingung saat pertama kali membuka adstudio.</p>
+
+  <div class="grid3" style="grid-template-columns:repeat(3, minmax(0, 1fr));align-items:start">
+    <div>
+      <div class="phone"><img src="./shots/studio-aktivasi.png" alt="Layar Aktifkan adstudio"></div>
+      <h3 style="margin-top:5mm">Cara 1: klik link</h3>
+      <p class="small">Buka pesan pembelian, lalu klik link aktivasi yang berisi <strong>#aktivasi=</strong>. Studio langsung terbuka.</p>
+    </div>
+    <div>
+      <div class="phone"><img src="./shots/studio-aktif-hp.png" alt="Studio terbuka dengan pesan Lisensi aktif atas nama Rina Wulandari"></div>
+      <h3 style="margin-top:5mm">Cara 2: tempel kode</h3>
+      <p class="small">Kalau link tidak bisa diklik, buka adstudio.stackdevv.com/studio, tempel kode mulai dari ADS1 di kolom Kode lisensi, lalu klik <span class="key lime">Aktifkan</span>.</p>
+    </div>
+    <div>
+      <div class="phone"><img src="./shots/studio-area-pembeli.png" alt="Area pembeli"></div>
+      <h3 style="margin-top:5mm">Area pembeli</h3>
+      <p class="small">Di kaki halaman, klik <strong>Area pembeli</strong>. Di sana ada nama dan ID lisensi, tombol <span class="key">Salin kode lisensi</span>, dan ekspor backup.</p>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="card dim">
+      <h3>Cukup sekali per perangkat</h3>
+      <p class="small">Setelah aktif, kode tersimpan di browser itu. Studio langsung terbuka saat dibuka lagi. Pesan <strong>Lisensi aktif atas nama (nama)</strong> muncul sebentar sebagai tanda berhasil.</p>
+    </div>
+    <div class="card dim">
+      <h3>Lepas lisensi dari perangkat</h3>
+      <p class="small">Untuk komputer pinjaman atau warnet. Di Area pembeli, klik <strong>Lepas lisensi dari perangkat ini</strong>, lalu klik sekali lagi. Kode dihapus dari browser itu, proyek di sana tidak terhapus.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>10</b></div>
+</section>
+
+<!-- 11. Bab 4b: pesan -->
+<section class="page">
+  <div class="bab"><span class="bab-no">04</span><span class="bab-label">Untuk pembeli</span></div>
+  <h2>Arti pesan di layar aktivasi</h2>
+  <p class="lead">Pesan muncul dengan teks merah di bawah kolom kode. Semuanya punya jalan keluar.</p>
+
+  <div class="msg">
+    <div class="msg-row msg-head"><div>Keadaan</div><div>Pesan di layar</div><div>Yang perlu dilakukan</div></div>
+    <div class="msg-row"><div><strong>Format</strong></div><div>Kodenya belum lengkap. Salin ulang seluruh kode dari pesan pembelian, mulai dari ADS1 sampai huruf terakhir.</div><div>Kode terpotong saat disalin. Salin ulang dari pesan, atau klik link aktivasinya.</div></div>
+    <div class="msg-row"><div><strong>Tidak dikenali</strong></div><div>Kode lisensi tidak dikenali. Pastikan tidak ada huruf yang terpotong saat menyalin.</div><div>Ada huruf yang berubah, atau kode bukan dari penjual. Salin ulang. Kalau tetap gagal, minta bantuan.</div></div>
+    <div class="msg-row"><div><strong>Sudah tidak berlaku</strong></div><div>Kode ini sudah tidak berlaku. Email contact@stackdevv.com dengan nomor pesanan Scalev untuk mendapatkan kode baru.</div><div>Kode sudah dicabut penjual. Pembeli sah cukup mengirim nomor pesanan.</div></div>
+    <div class="msg-row"><div><strong>Masa aktif habis</strong></div><div>Masa aktif kode lisensi ini sudah habis. Email contact@stackdevv.com dengan nomor pesanan Scalev untuk memperpanjang.</div><div>Kode berbatas waktu sudah lewat tanggal akhirnya. Penjual menerbitkan kode baru.</div></div>
+    <div class="msg-row"><div><strong>Browser lama</strong></div><div>Browser ini belum bisa memeriksa kode lisensi. Perbarui Chrome atau Safari ke versi terbaru, lalu buka lagi.</div><div>Perbarui browser, atau buka di Chrome terbaru.</div></div>
+  </div>
+
+  <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:7mm;align-items:start">
+    <div><div class="shot"><div class="crop" style="height:62mm"><img src="./shots/studio-error-format.png" alt="Pesan kode belum lengkap" style="margin-top:-46%"></div></div><p class="cap">Kode terpotong</p></div>
+    <div><div class="shot"><div class="crop" style="height:62mm"><img src="./shots/studio-error-dicabut.png" alt="Pesan kode sudah tidak berlaku" style="margin-top:-46%"></div></div><p class="cap">Kode dicabut</p></div>
+    <div><div class="shot"><div class="crop" style="height:62mm"><img src="./shots/studio-error-habis.png" alt="Pesan masa aktif habis" style="margin-top:-46%"></div></div><p class="cap">Masa aktif habis</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>11</b></div>
+</section>
+
+<!-- 12. Bab 5 -->
+<section class="page">
+  <div class="bab"><span class="bab-no">05</span><span class="bab-label">Tanya jawab</span></div>
+  <h2>Kasus yang sering muncul</h2>
+  <p class="lead">Jawaban singkat untuk penjual, dan apa yang bisa kamu sampaikan ke pembeli.</p>
+
+  <div class="qa">
+    <div class="card"><h3>Pembeli ganti HP atau pakai laptop juga</h3><p>Kode yang sama bisa dipakai di perangkat lain miliknya. Pembeli salin kode dari Area pembeli, lalu tempel di perangkat baru. Proyek tidak ikut pindah: ekspor backup .json di perangkat lama, lalu impor di perangkat baru.</p></div>
+    <div class="card"><h3>Kode terlihat dibagikan</h3><p>Cabut dengan alasan Dibagikan ke orang lain. Semua perangkat yang memakai kode itu terkunci saat studio dibuka lagi. Kalau pemiliknya pembeli sah, terbitkan kode baru untuknya dan minta tidak dibagikan.</p></div>
+    <div class="card"><h3>Refund</h3><p>Cabut dengan alasan Refund atau batal beli setelah uang dikembalikan. Kalau pembeli jadi membeli lagi, cukup pulihkan kode yang sama.</p></div>
+    <div class="card"><h3>Salah nama</h3><p>Nama tidak bisa diubah di kode yang sudah terbit. Cabut kode lama dengan alasan Salah nama, lalu terbitkan kode baru dengan nama yang benar.</p></div>
+    <div class="card"><h3>Pembeli sedang offline</h3><p>Studio yang sudah aktif tetap bisa dibuka tanpa internet. Cek pencabutan dilewati kalau server tidak menjawab dalam 5 detik. Pengecualian: kode yang sudah pernah terbaca dicabut di perangkat itu tetap terkunci walau offline.</p></div>
+    <div class="card"><h3>Sudah dicabut, tapi pembeli masih bisa masuk</h3><p>Hasil cek status disimpan sementara di server sekitar 60 detik. Tunggu sebentar. Studio yang sedang terbuka juga baru terkunci saat dibuka atau dimuat ulang berikutnya.</p></div>
+    <div class="card"><h3>Apakah proyek pembeli hilang saat dicabut?</h3><p>Tidak. Proyek, gambar karakter, dan API Key tetap di perangkat pembeli. Setelah dipulihkan atau diberi kode baru, semuanya muncul lagi seperti semula.</p></div>
+    <div class="card"><h3>/admin/ sedang tidak bisa dibuka</h3><p>Pakai CLI cadangan di laptop penjual yang menyimpan kunci pribadi. Kode dari CLI selalu berlaku selamanya dan tercatat di file log lokal, bukan di riwayat /admin/.</p></div>
+  </div>
+
+  <div class="term" style="margin-top:5mm"><span class="c"># di folder proyek, di laptop yang punya .secrets/lisensi-private.pem</span>
+node scripts/lisensi.mjs buat "Rina Wulandari" "INV-10234"
+node scripts/lisensi.mjs daftar   <span class="c"># lihat kode yang pernah dibuat lewat CLI</span></div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>12</b></div>
+</section>
+
+<!-- 13. Bab 6 -->
+<section class="page">
+  <div class="bab"><span class="bab-no">06</span><span class="bab-label">Batasan</span></div>
+  <h2>Yang dicegah, dan yang tidak</h2>
+  <p class="lead">Kode lisensi adstudio adalah pencegah berbagi kode, bukan DRM. Pemeriksaannya terjadi di browser pembeli, jadi orang yang paham kode web bisa mengakalinya. Lebih baik kamu tahu batasnya dari awal.</p>
+
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <h3>Yang dicegah</h3>
+      <ul class="dots small" style="margin-top:2mm">
+        <li>Orang yang hanya punya link /studio/ tanpa membeli.</li>
+        <li>Membuat kode palsu atau mengganti nama di dalam kode. Tanpa kunci pribadi, tanda tangannya tidak akan cocok.</li>
+        <li>Berbagi kode secara terbuka, karena nama pemiliknya tampil di studio dan kodenya bisa dicabut.</li>
+        <li>Memakai kode setelah refund atau masa aktif habis, untuk pengguna biasa.</li>
+      </ul>
+    </div>
+    <div class="card peach">
+      <h3>Yang tidak dicegah</h3>
+      <ul class="dots small" style="margin-top:2mm">
+        <li>Orang yang menyalin file aplikasi dan menghapus pemeriksaan lisensinya.</li>
+        <li>Memblokir alamat cek status supaya pencabutan tidak pernah terbaca. Studio sengaja tetap terbuka saat server tidak menjawab.</li>
+        <li>Memundurkan jam perangkat untuk kode berbatas waktu.</li>
+        <li>Satu kode dipakai di banyak perangkat. Tidak ada batas jumlah perangkat, yang ada nama di kaki halaman dan tombol cabut.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:8mm">Kenapa tetap dibuat begini</h3>
+  <p class="small" style="max-width:165mm">Sistem yang benar-benar ketat butuh login dan server yang selalu menyala, artinya biaya bulanan dan pembeli yang terkunci saat internet putus. Untuk produk sekali bayar, pilihan ini menjaga pembeli jujur tetap nyaman, sambil membuat berbagi kode terasa canggung dan bisa dihentikan.</p>
+
+  <h3 style="margin-top:6mm">Jaga tiga hal ini</h3>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="card dim"><h3 style="font-size:11pt">Kunci pribadi</h3><p class="small">File <code>.secrets/lisensi-private.pem</code> dan secret LICENSE_PRIVATE_KEY. Simpan cadangan offline. Jangan dibuat ulang, karena semua kode lama akan ditolak.</p></div>
+    <div class="card dim"><h3 style="font-size:11pt">Daftar admin</h3><p class="small">Hanya email yang terdaftar di kode server dan Cloudflare Access yang bisa membuka /admin/. Tambah atau hapus admin lewat developer.</p></div>
+    <div class="card dim"><h3 style="font-size:11pt">File CSV</h3><p class="small">Berisi nama, email, dan kode lengkap pembeli. Simpan di folder pribadi, jangan dibagikan.</p></div>
+  </div>
+
+  <div class="note lime mt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#181815" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/></svg>
+    <div><p class="note-title">Butuh bantuan?</p><p class="small">Pembeli bisa memakai tombol Kirim email bantuan di Area pembeli, yang sudah berisi ID lisensinya. Alamatnya contact@stackdevv.com.</p></div>
+  </div>
+
+  <div class="foot"><span>adstudio, panduan kode lisensi</span><b>13</b></div>
+</section>
+
+</body>
+</html>
