@@ -340,6 +340,13 @@
     .format-radio.is-square { border-radius: 6px; }
     .multi-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); cursor: pointer; font-weight: 700; }
     .multi-toggle input { width: 22px; height: 22px; accent-color: #181815; flex-shrink: 0; }
+    /* Template formula viral (P13b): blok yang dimatikan di satu adegan tampil redup dan dicoret. */
+    .formula-toggle { align-items: flex-start; }
+    .formula-toggle input { margin-top: 2px; }
+    .formula-scene { display: flex; flex-direction: column; gap: 8px; }
+    .formula-chip { font-size: 13px; padding: 0 12px; }
+    .formula-chip[aria-pressed="true"] { background: var(--lime-soft); }
+    .formula-chip[aria-pressed="false"] { background: var(--bg-muted); box-shadow: none; text-decoration: line-through; color: var(--text-muted); }
     .multi-panel { padding: 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: 5px 5px 0 #181815; }
     .multi-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); font-size: 14px; }
     .multi-status[data-state="done"] { background: var(--lime-soft); }
@@ -1468,6 +1475,14 @@
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
             <div id="sheet-panel-body" class="adv-body"></div>
+          </details>
+          <details id="formula-panel-5" class="adv-group mt-3 max-w-[65ch]">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Template formula viral</span><span class="adv-sum" data-formula-sum></span></span>
+              <span class="adv-count" data-formula-count></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div id="formula-panel-body" class="adv-body"></div>
           </details>
           <div id="storyboard-stale-note" role="status" class="hidden mt-3 max-w-[65ch] p-3.5 rounded-xl border-2 border-ink bg-paperCard text-sm text-ink flex flex-col sm:flex-row sm:items-center gap-3">
             <p id="storyboard-stale-text" class="flex-1"></p>
@@ -2943,14 +2958,21 @@
 
     // Prompt visual scene lengkap dengan sambungan adegan dan kunci realisme, tanpa
     // penjaga teks layar. Gambar scene (foto diam) memakai continuity: false.
-    function realisticVisual(proj, index, { continuity = true } = {}) {
+    function sceneVisualCore(proj, index) {
       const scene = (proj?.storyboard || [])[index];
       // Karakter terkunci (P12): teks kunci dipasang sebelum gaya format, supaya semua
       // adegan memuat teks yang sama persis. Dua orang (P7b): blok pemeran kiri dan kanan.
-      const visual = isDuoStoryboard(proj)
+      return isDuoStoryboard(proj)
         ? duoVisualCore(proj, index)
         : applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, ""));
+    }
+
+    function realisticVisual(proj, index, { continuity = true, still = false } = {}) {
+      const visual = sceneVisualCore(proj, index);
       if (!visual) return "";
+      // Template formula viral (P13b): blok berlabel, teks lama dipindah ke bloknya.
+      const fx = formulaPrompt(proj, index, { continuity, still });
+      if (fx) return fx.blocks ? `${fx.main}. ${fx.blocks}` : fx.main;
       const links = continuity ? continuityClauses(proj, index, visual) : [];
       // Teks sambungan ikut diperiksa supaya HP yang disebut di posisi akhir ikut dikunci warnanya.
       const realism = realismClauses(proj, index, [visual, ...links].join(", "));
@@ -2959,7 +2981,140 @@
     }
 
     function realisticScenePrompt(proj, index) {
-      return withNoTextGuard(realisticVisual(proj, index));
+      const text = realisticVisual(proj, index);
+      // Blok formula diakhiri titik, jadi penjaga teks layar jadi kalimat sendiri bila
+      // Catatan akhir (yang sudah memuatnya) dimatikan.
+      if (formulaPrompt(proj, index) && text && !/no on-screen text/i.test(text)) return `${text} No on-screen text, no subtitles, no watermark.`;
+      return withNoTextGuard(text);
+    }
+
+    // =========================================================================
+    // TEMPLATE FORMULA VIRAL (P13b, P8-2 di roadmap, analisis Aksara 7 Des 2026).
+    // Lima blok berlabel ditambah Catatan akhir di setiap prompt adegan. Bawaan mati,
+    // jadi proyek lama tidak berubah. Saat menyala, teks yang sudah ada DIPINDAH ke
+    // bloknya, tidak ditulis dua kali: kalimat lokasi adegan dan kunci latar (P13a)
+    // ke 03 Setting, kunci tangan dan kulit (P3) ke 04 Anti-AI, gaya foto dan rasio ke
+    // 01 Global Style. Blok yang dimatikan hanya melepas label dan tambahannya; kunci
+    // P3 dan lokasi kembali ke prompt seperti tanpa formula. Semua teks dirakit dari
+    // data proyek, tanpa AI.
+    // =========================================================================
+    const FORMULA_BLOCKS = [
+      { id: "global", no: "01", en: "Global Style", label: "01 Gaya global", desc: "Gaya foto, rasio, dan warna yang sama di semua klip." },
+      { id: "camera", no: "02", en: "Camera Movement", label: "02 Gerak kamera", desc: "Gerak kamera tiap adegan, mengikuti pose dan format. Tidak dipakai di gambar scene." },
+      { id: "setting", no: "03", en: "Setting", label: "03 Lokasi", desc: "Lokasi adegan dari Location Sheet, dikunci sepanjang klip." },
+      { id: "antiAi", no: "04", en: "Anti-AI", label: "04 Anti-AI", desc: "Kunci tangan dan kulit, ditambah penangkal wajah plastik dan gambar meleleh." },
+      { id: "instruction", no: "05", en: "Camera Instruction", label: "05 Instruksi kamera", desc: "Lensa, fokus, dan cahaya seperti kamera HP." },
+      { id: "endNote", no: "", en: "End Note", label: "Catatan akhir", desc: "Wajah, pakaian, dan produk sama di semua klip, tanpa teks di layar." }
+    ];
+    const FORMULA_BLOCK_IDS = FORMULA_BLOCKS.map(block => block.id);
+    const FORMULA_CAMERA = {
+      closeup: "slow, subtle push-in toward the face",
+      medium: "gentle handheld sway at chest height, following the hand gestures",
+      holding: "slow push-in toward the product in hand, then easing back",
+      smiling: "steady frame with a slight drift, holding on the smile"
+    };
+
+    // Bentuk aman dari proj.formula (juga untuk backup): blok bawaan menyala semua.
+    function formulaOf(proj) {
+      const raw = proj?.formula && typeof proj.formula === "object" && !Array.isArray(proj.formula) ? proj.formula : {};
+      const blocks = raw.blocks && typeof raw.blocks === "object" ? raw.blocks : {};
+      const sceneOff = Array.isArray(raw.sceneOff) ? raw.sceneOff : [];
+      return {
+        on: raw.on === true,
+        imageFirst: raw.imageFirst === true,
+        blocks: Object.fromEntries(FORMULA_BLOCK_IDS.map(id => [id, blocks[id] !== false])),
+        sceneOff: Array.from({ length: MAX_SCENES }, (_, i) => (Array.isArray(sceneOff[i]) ? sceneOff[i] : []).filter(id => FORMULA_BLOCK_IDS.includes(id)))
+      };
+    }
+
+    function ensureFormula(proj) {
+      proj.formula = formulaOf(proj);
+      return proj.formula;
+    }
+
+    // Blok yang menyala di satu adegan: saklar proyek dikurangi blok yang dimatikan di adegan itu.
+    function formulaBlocksOn(proj, index) {
+      const formula = formulaOf(proj);
+      if (!formula.on) return new Set();
+      return new Set(FORMULA_BLOCK_IDS.filter(id => formula.blocks[id] && !formula.sceneOff[index]?.includes(id)));
+    }
+
+    // Buang satu kalimat dari teks prompt lalu rapikan koma yang tersisa.
+    function tidyClauses(text) {
+      return String(text || "")
+        .replace(/\s*,(\s*,)+/g, ",")
+        .replace(/\s+,/g, ",")
+        .replace(/^[\s,.;:]+/, "")
+        .replace(/[.,;\s]+$/, "")
+        .trim();
+    }
+
+    function cutClause(text, part) {
+      const clean = String(part || "").trim();
+      if (!clean || !text.includes(clean)) return text;
+      return tidyClauses(text.split(clean).join(""));
+    }
+
+    function formulaCameraMove(proj, index) {
+      const count = (proj?.storyboard || []).length || sceneCountFor(proj);
+      const move = isDuoStoryboard(proj)
+        ? "steady two-shot with a slight handheld drift, both people stay in frame"
+        : FORMULA_CAMERA[scenePose(count, index, proj)?.id] || FORMULA_CAMERA.medium;
+      return proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${move}` : move;
+    }
+
+    // Prompt adegan berformula: main = subjek dan aksi, blocks = blok berlabel.
+    // null bila formula mati atau semua blok adegan ini dimatikan (prompt biasa dipakai).
+    function formulaPrompt(proj, index, { continuity = true, still = false } = {}) {
+      const on = formulaBlocksOn(proj, index);
+      if (!on.size) return null;
+      const visual = sceneVisualCore(proj, index);
+      if (!visual) return null;
+      const stylized = formatOf(proj).stylized;
+      const duo = isDuoStoryboard(proj);
+      const aspect = aspectFor(proj);
+      const hands = duo ? DUO_HAND_GUARD : HAND_GUARD;
+      const background = backgroundLockClause(proj, index);
+      const activity = sceneActivityClause(proj, index);
+      let core = visual;
+      if (on.has("global")) {
+        [PHOTO_STYLE_TEXT, "natural lighting, photorealistic", ANIMATED_STYLE_TEXT, "stylized 3D animation render"].forEach(part => { core = cutClause(core, part); });
+        core = tidyClauses(core.replace(ASPECT_SHEET_PATTERN, "").replace(ASPECT_PROMPT_PATTERN, ""));
+      }
+      // Kalimat lokasi tersimpan (activityText) ikut dibuang walau belum disamakan, supaya tidak dobel.
+      if (on.has("setting")) [activity, (proj.storyboard || [])[index]?.activityText, background].forEach(part => { core = cutClause(core, part); });
+      if (on.has("antiAi")) [hands, SKIN_GUARD].forEach(part => { core = cutClause(core, part); });
+      const links = continuity ? continuityClauses(proj, index, visual) : [];
+      // Kunci yang dipindah ke blok tidak ikut di ekor prompt.
+      const moved = new Set([
+        ...(on.has("setting") ? [background] : []),
+        ...(on.has("antiAi") ? [hands, SKIN_GUARD] : [])
+      ]);
+      const realism = realismClauses(proj, index, [visual, ...links].join(", ")).filter(clause => !moved.has(clause));
+      let main = [core, ...links, ...realism].filter(Boolean).join(", ");
+      if (!on.has("global")) main = applyAspectToPrompt(main, proj);
+      const items = {
+        global: stylized
+          ? [ANIMATED_STYLE_TEXT, aspect.promptTag, "clean consistent 3D animation look with one soft color palette across the whole video"]
+          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video"],
+        camera: still ? [] : [formulaCameraMove(proj, index)],
+        // Kalimat aktivitas sudah menyebut lokasinya, jadi kunci latar cukup tanpa mengulang nama tempat.
+        setting: [activity, "the background stays exactly the same for the whole clip, no location change"],
+        antiAi: stylized
+          ? [hands, still ? "clean consistent character proportions" : "no morphing or warping between frames"]
+          : [hands, SKIN_GUARD, still
+            ? "no waxy over-smoothed face, subtle natural film grain"
+            : "natural blinking and micro-expressions, no waxy over-smoothed face, no morphing, warping, or melting between frames, subtle natural film grain"],
+        instruction: stylized
+          ? ["virtual camera at eye level with soft depth of field"]
+          : [`eye-level camera, 35mm lens, natural autofocus locked on the face, balanced exposure${still ? "" : ", smooth 30fps motion"}`],
+        // Gambar scene sudah menutup dengan larangan teks sendiri, jadi tidak diulang di sini.
+        endNote: still ? ["keep the same face, outfit, and product as in the reference photos"] : ["keep the same face, outfit, and product in every clip", NO_TEXT_GUARD]
+      };
+      const blocks = FORMULA_BLOCKS
+        .filter(block => on.has(block.id) && items[block.id].length)
+        .map(block => `${block.no ? `${block.no} ` : ""}${block.en}: ${items[block.id].join(", ")}.`);
+      return { main, blocks: blocks.join(" "), noText: on.has("endNote") };
     }
 
     // Ejaan bunyi nama produk, hanya bila nama itu diucapkan di dialog scene.
@@ -5806,6 +5961,94 @@ Tanpa tanda em dash.`;
         strip.innerHTML = `${pills.join("")}<button type="button" onclick="goToStep(2)" class="chip-btn btn-transition">Ubah di Langkah 2</button>${note}`;
       });
       renderSheetPanel();
+      renderFormulaPanel();
+    }
+
+    // Panel Template formula viral di Langkah 5 (P13b, P8-2 di roadmap).
+    function renderFormulaPanel() {
+      const proj = getActiveProject();
+      const body = document.getElementById("formula-panel-body");
+      const panel = document.getElementById("formula-panel-5");
+      if (!proj || !body || !panel) return;
+      const formula = formulaOf(proj);
+      const onCount = FORMULA_BLOCK_IDS.filter(id => formula.blocks[id]).length;
+      const toggle = (id, checked, onchange, title, desc) => `
+        <label class="multi-toggle formula-toggle" for="${id}">
+          <input type="checkbox" id="${id}" ${checked ? "checked" : ""} onchange="${onchange}">
+          <span class="min-w-0"><span class="block">${escapeHtml(title)}</span><span class="block text-xs font-normal text-inkMuted mt-0.5">${escapeHtml(desc)}</span></span>
+        </label>`;
+      body.innerHTML = `
+        ${toggle("formula-on", formula.on, "setFormulaOn(this.checked)", "Pakai template di semua prompt adegan",
+          "Lima blok berlabel ditambahkan ke setiap prompt. Lokasi dan kunci realisme dipindah ke bloknya, tidak ditulis dua kali.")}
+        ${formula.on ? `
+        <fieldset class="space-y-2" data-formula-blocks>
+          <legend class="field-label">Blok yang dipakai di semua adegan</legend>
+          ${FORMULA_BLOCKS.map(block => toggle(`formula-block-${block.id}`, formula.blocks[block.id], `setFormulaBlock('${block.id}', this.checked)`, block.label, block.desc)).join("")}
+          <p class="text-xs text-inkMuted">Blok bisa dimatikan per adegan lewat tombol blok di kartu adegan.</p>
+        </fieldset>` : ""}
+        ${toggle("formula-image-first", formula.imageFirst, "setFormulaImageFirst(this.checked)", "Mode gambar dulu (image-first)",
+          "Buat gambar scene dulu, lalu di Flow jadikan video dengan gambar itu sebagai frame awal. Prompt Flow ikut menyebut frame awalnya.")}`;
+      panel.querySelector("[data-formula-count]").textContent = formula.on ? `${onCount} dari ${FORMULA_BLOCKS.length}` : "Mati";
+      panel.querySelector("[data-formula-sum]").textContent = formula.on
+        ? `Menyala, ${onCount} blok${formula.imageFirst ? ", gambar dulu" : ""}`
+        : formula.imageFirst ? "Template mati, gambar dulu menyala" : "Lima blok prompt ala formula viral, bawaan mati";
+    }
+
+    function refreshFormula(proj) {
+      saveToStorage();
+      renderStoryboard();
+      if (currentStep === 6) renderFlowWorkbench();
+    }
+
+    function setFormulaOn(checked) {
+      const proj = getActiveProject();
+      ensureFormula(proj).on = Boolean(checked);
+      refreshFormula(proj);
+      showToast(checked ? "Template formula viral menyala di semua prompt adegan." : "Template formula viral dimatikan. Prompt kembali seperti semula.");
+    }
+
+    function setFormulaBlock(id, checked) {
+      const proj = getActiveProject();
+      if (!FORMULA_BLOCK_IDS.includes(id)) return;
+      ensureFormula(proj).blocks[id] = Boolean(checked);
+      refreshFormula(proj);
+    }
+
+    function setFormulaImageFirst(checked) {
+      const proj = getActiveProject();
+      ensureFormula(proj).imageFirst = Boolean(checked);
+      refreshFormula(proj);
+    }
+
+    function toggleSceneFormulaBlock(index, id) {
+      const proj = getActiveProject();
+      if (!FORMULA_BLOCK_IDS.includes(id) || !proj.storyboard?.[index]) return;
+      const off = ensureFormula(proj).sceneOff[index];
+      const at = off.indexOf(id);
+      if (at >= 0) off.splice(at, 1); else off.push(id);
+      refreshFormula(proj);
+    }
+
+    // Tombol blok per adegan dan pratinjau prompt lengkap di kartu adegan Langkah 5.
+    function formulaSceneHtml(proj, index) {
+      const formula = formulaOf(proj);
+      if (!formula.on) return "";
+      const blocks = FORMULA_BLOCKS.filter(block => formula.blocks[block.id]);
+      if (!blocks.length) return "";
+      return `
+                  <div class="formula-scene" role="group" aria-label="Blok formula adegan ${index + 1}">
+                    <span class="film-label">Blok formula di adegan ini</span>
+                    <div class="flex flex-wrap gap-2">
+                      ${blocks.map(block => {
+                        const on = !formula.sceneOff[index]?.includes(block.id);
+                        return `<button type="button" class="chip-btn formula-chip btn-transition" aria-pressed="${on}" data-formula-chip="${block.id}" onclick="toggleSceneFormulaBlock(${index}, '${block.id}')">${escapeHtml(block.label)}</button>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                  <details class="film-realism">
+                    <summary>Lihat prompt lengkap dengan blok formula</summary>
+                    <p data-formula-preview="${index}" style="overflow-wrap:anywhere">${escapeHtml(realisticScenePrompt(proj, index))}</p>
+                  </details>`;
     }
 
     // Panel tiga sheet di Langkah 5 (P13a, P8-1 di roadmap): Character, Location, dan
@@ -7947,6 +8190,7 @@ ${proj.script}`;
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
+                  ${formulaSceneHtml(proj, index)}
                   <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}</button>
                 </div>
               </div>
@@ -8211,7 +8455,7 @@ ${proj.script}`;
       const refs = sceneReferenceImages(proj);
       // Foto diam: kalimat "klip dibuka/ditutup" diganti satu momen, yaitu posisi awal
       // yang menyambung dari akhir adegan sebelumnya.
-      const visual = realisticVisual(proj, index, { continuity: false });
+      const visual = realisticVisual(proj, index, { continuity: false, still: true });
       const openingPose = index > 0 ? sceneEndFrame(proj, index - 1) : "";
       const stylized = formatOf(proj).stylized;
       const lines = [stylized
@@ -8237,7 +8481,7 @@ ${proj.script}`;
       else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
       else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
       if (productSheetOf(proj) && !productLockClause(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
-      lines.push(`Scene: ${visual}.`);
+      lines.push(`Scene: ${visual.replace(/[.\s]+$/, "")}.`);
       if (openingPose) lines.push(`Show the opening moment of this scene, in the same pose the previous scene ended on: ${openingPose}.`);
       lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : `Natural candid lighting, ${PHOTO_LOOK}, no text, no subtitles, no watermark.`);
       return lines.join(" ");
@@ -8616,6 +8860,8 @@ ${proj.script}`;
         scriptAngleUsed: SCRIPT_ANGLES.some(angle => angle.id === raw.scriptAngleUsed) ? raw.scriptAngleUsed : undefined,
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
+        // Template formula viral (P13b): backup lama tanpa field ini tetap mati.
+        formula: raw.formula && typeof raw.formula === "object" && !Array.isArray(raw.formula) ? formulaOf(raw) : undefined,
         fromMultiFormat: raw.fromMultiFormat === true,
         caption: raw.caption && typeof raw.caption === "object" && !Array.isArray(raw.caption) ? {
           text: safeBackupText(raw.caption.text).slice(0, CAPTION_MAX * 2),
@@ -9048,14 +9294,19 @@ ${proj.script}`;
     function buildFlowPrompt(proj, scene) {
       const flow = ensureFlowState(proj);
       const index = (proj.storyboard || []).indexOf(scene);
-      const visual = index >= 0
-        ? realisticVisual(proj, index)
-        : stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
-      if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual);
+      // Formula viral (P13b): subjek dan aksi di depan, dialog di tengah, blok berlabel di akhir.
+      const fx = index >= 0 ? formulaPrompt(proj, index) : null;
+      const visual = fx
+        ? fx.main
+        : index >= 0
+          ? realisticVisual(proj, index)
+          : stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
+      if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual, fx);
       const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
       const parts = [];
       parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
+      if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
       // Barang fisik berfoto sudah membawa kalimat kunci produk di teks visualnya.
       // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
       const photoLocked = productPhotoSides(proj, "en").length > 0;
@@ -9065,8 +9316,19 @@ ${proj.script}`;
       if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
-      prompt += " No on-screen text, no subtitles.";
-      return prompt;
+      return finishFlowPrompt(prompt, fx);
+    }
+
+    // Gambar dulu (P13b): gambar scene jadi frame awal klip di Flow.
+    const IMAGE_FIRST_EN = "Start from the uploaded scene image as the first frame and bring it to life: keep the same person, outfit, product, and location exactly as in the image.";
+
+    // Penutup prompt Flow: blok formula (bila ada), lalu larangan teks layar bila
+    // Catatan akhir yang sudah memuatnya tidak menyala.
+    function finishFlowPrompt(prompt, fx) {
+      let text = prompt;
+      if (fx?.blocks) text += ` ${fx.blocks}`;
+      if (!fx?.noText) text += " No on-screen text, no subtitles.";
+      return text;
     }
 
     function sceneToneFor(proj, scene, index) {
@@ -9076,11 +9338,12 @@ ${proj.script}`;
 
     // Prompt Flow dialog dua orang (P7b): kedua nama Flow di depan, posisi kiri dan
     // kanan, lalu dialog bernomor dengan penanda pembicara dan suara masing-masing.
-    function buildDuoFlowPrompt(proj, scene, index, visual) {
+    function buildDuoFlowPrompt(proj, scene, index, visual, fx = null) {
       const flow = ensureFlowState(proj);
       let prompt = flow.noCharMenu
         ? `${visual}.`
         : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
+      if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
       // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
       const photoLocked = productPhotoSides(proj, "en").length > 0;
       const sheetLocked = Boolean(productLockClause(proj));
@@ -9099,8 +9362,7 @@ ${proj.script}`;
       }
       const sound = pronunciationNote(proj, linesText(lines));
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
-      prompt += " No on-screen text, no subtitles.";
-      return prompt;
+      return finishFlowPrompt(prompt, fx);
     }
 
     const FLOW_UPLOAD_GUIDE_SOLO = "Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.";
@@ -9460,6 +9722,7 @@ ${proj.script}`;
       }
 
       const nextIdx = flowSceneNextIndex(proj);
+      const imageFirst = formulaOf(proj).imageFirst;
       const hasProduct = hasProductPhoto(proj);
       const duoFlow = isDuoStoryboard(proj);
       const reminder = (flow.noCharMenu
@@ -9511,8 +9774,14 @@ ${proj.script}`;
             ${sceneImageFor(proj, i) ? `
             <div class="flex items-center gap-3 bg-paper border border-borderWarm rounded-xl p-2.5">
               <img src="${sceneImageFor(proj, i).dataUrl}" alt="Gambar scene ${i + 1}" class="w-12 aspect-[9/16] object-cover rounded-md border border-borderWarm shrink-0" loading="lazy">
-              <p class="text-xs text-inkMuted flex-1 min-w-0">Ada gambar scene. Unggah juga lewat <strong class="text-ink">+</strong> sebagai bahan supaya komposisi klip mengikuti gambar ini.</p>
+              <p class="text-xs text-inkMuted flex-1 min-w-0" data-image-first-note="${imageFirst ? "ready" : "off"}">${imageFirst
+                ? `Mode gambar dulu: unduh gambar ini, lalu di Flow pilih mode frame awal (Frames to Video) dan unggah gambar ini sebagai frame awal sebelum menempel prompt.`
+                : `Ada gambar scene. Unggah juga lewat <strong class="text-ink">+</strong> sebagai bahan supaya komposisi klip mengikuti gambar ini.`}</p>
               <button type="button" onclick="downloadSceneImage(${i})" class="min-h-[44px] px-3 rounded-full border border-ink text-xs font-semibold shrink-0 btn-transition">Unduh</button>
+            </div>` : imageFirst ? `
+            <div class="soft-warn space-y-2" role="status" data-image-first-note="missing">
+              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 5 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
+              <button type="button" onclick="goToStep(5)" class="chip-btn btn-transition">Buka Langkah 5</button>
             </div>` : ""}
 
             ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>` : ""}
