@@ -103,12 +103,13 @@ try {
 
   // Prompt Formula ikut membawa sambungan, tanpa em dash.
   const formula = await page.evaluate(() => {
-    let text = '';
+    // Tunggu isi blob benar-benar terbaca; jeda tetap 50 ms kadang kurang saat semua tes jalan beruntun.
+    let reading = Promise.resolve('');
     const orig = URL.createObjectURL;
-    URL.createObjectURL = blob => { blob.text().then(t => { text = t; }); return 'blob:x'; };
+    URL.createObjectURL = blob => { reading = blob.text(); return 'blob:x'; };
     downloadPromptFormulaTxt();
     URL.createObjectURL = orig;
-    return new Promise(r => setTimeout(() => r(text), 50));
+    return reading;
   });
   assert.ok(formula.includes('opens in the exact pose the previous clip ended on'), 'Prompt Formula memuat sambungan');
   assert.ok(!/\u2014/.test(formula), 'Prompt Formula tanpa em dash');

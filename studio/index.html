@@ -95,13 +95,6 @@
       }
     }
 
-    /* Stabilo Lime Marker Effect */
-    .lime-highlight {
-      background-color: #D3F94F;
-      padding: 0.1em 0.35em;
-      border-radius: 6px;
-    }
-
     /* Custom Scrollbar halus */
     ::-webkit-scrollbar {
       width: 6px;
@@ -380,7 +373,6 @@
     .film-scene-content { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 16px; }
     .film-prompt { display: flex; flex-direction: column; gap: 10px; }
     .film-activity { display: flex; flex-direction: column; gap: 6px; }
-    .film-prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .film-label-strong { font-size: 15px; font-weight: 700; }
     .film-scene.is-copied .film-copy { background: var(--lime-soft); }
     .film-details { display: grid; gap: 16px; }
@@ -631,7 +623,6 @@
     .film-layers { display: grid; grid-template-columns: minmax(0, 1fr); }
     .film-layer { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; }
     .film-layer + .film-layer { border-top: 2px solid var(--border-warm); }
-    .film-layer-title { font-size: 14px; font-weight: 700; }
     .film-copy { width: 100%; min-height: 48px; }
     .film-adv { padding: 0 16px 16px; }
     .film-adv .adv-body { gap: 16px; }
@@ -1824,7 +1815,8 @@
         <a id="support-mailto" href="mailto:contact@stackdevv.com" onclick="this.href = buildSupportMailto()" class="footer-link footer-link-strong">Butuh bantuan?</a>
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.8.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.8.1 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -1839,7 +1831,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
         <div>
           <h2 id="legal-title" class="text-2xl font-bold">Privasi &amp; ketentuan</h2>
-          <p class="text-sm text-inkMuted mt-1">Terakhir diperbarui 26 November 2026.</p>
+          <p class="text-sm text-inkMuted mt-1">Terakhir diperbarui 8 Desember 2026.</p>
         </div>
         <button type="button" onclick="closeLegalModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup privasi dan ketentuan">&times;</button>
       </div>
@@ -1854,6 +1846,7 @@
             <li>Kami memakai Cloudflare Web Analytics untuk menghitung jumlah kunjungan halaman. Layanan ini tidak memakai cookie dan tidak mencatat isi proyek atau API Key.</li>
             <li>Menghapus data browser, memakai mode penyamaran, atau berganti perangkat bisa menghilangkan proyekmu. Ekspor backup secara rutin dari panel Proyek tersimpan.</li>
             <li>Saat menghubungi bantuan lewat email, kami hanya menerima informasi yang kamu tulis di email tersebut.</li>
+            <li>Formulir Usul fitur atau laporkan kendala mengirim tulisanmu, ID dan nama lisensi, dan (bila dicentang) versi aplikasi, browser, langkah yang dibuka, serta nama penyedia AI ke server adstudio. Isi proyek, foto, dan API Key tidak ikut terkirim.</li>
           </ul>
         </section>
         <section class="space-y-2 border-t border-borderWarm pt-5">
@@ -1877,21 +1870,57 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.8.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.8.1</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Usul fitur atau laporkan kendala langsung dari aplikasi: buka tautannya di bawah halaman atau di menu HP, tulis ceritamu, lalu kirim. Kalau internet sedang putus, ada tombol kirim lewat email.</li>
+        <li>Pesan gagal yang lebih jelas: API Key Gemini yang salah, saldo DeepSeek habis, permintaan yang ditolak aturan keamanan AI, jawaban AI kosong, foto terlalu besar, dan server AI sibuk kini masing-masing punya pesan dan langkah perbaikannya sendiri.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.8.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Template formula viral di Langkah 5: nyalakan saklarnya, lalu tiap prompt adegan disusun jadi blok berlabel (gaya, gerak kamera, latar, anti tampilan AI, instruksi kamera, dan catatan akhir). Bawaannya mati, jadi proyek lama tidak berubah.</li>
         <li>Struktur naskah di Langkah 4: pilih Bebas, 5 bagian (Hook, Problem, Solution, Proof, CTA), atau PAS. Kamu juga bisa memilih jenis hook untuk adegan pertama dan seberapa kenal penonton dengan produkmu.</li>
         <li>Panduan uji A/B di Langkah 6: ubah satu hal saja per versi supaya kamu tahu bagian mana yang berpengaruh.</li>
         <li>Perbaikan: saat kolom Suasana dikosongkan, teks suasana lama tidak lagi tertinggal di prompt adegan.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.7.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Kolom Suasana di kartu Lokasi (Langkah 2): isi suasana tempat, misalnya pagi yang tenang atau warung yang ramai. Suasana ikut tertulis di Location Sheet, tersimpan bersama lokasi, dan ikut di backup JSON.</li>
-        <li>Panel Tiga sheet di setiap prompt adegan (Langkah 5): Character Sheet, Location Sheet, dan Product Sheet tampil bersama teks yang ditempel ke prompt, lengkap dengan status kuncinya.</li>
-        <li>Product Sheet sekarang dikunci ke semua prompt adegan, walau tanpa foto produk (kecuali produk yang cukup disebut), jadi bentuk dan nama produk tetap sama dari adegan pertama sampai terakhir.</li>
-      </ul>
+          </div>
+  </div>
+
+  <div id="feedback-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div class="fixed inset-0 bg-ink/40" onclick="closeFeedbackModal()"></div>
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
+        <div>
+          <h2 id="feedback-title" class="text-2xl font-bold">Usul fitur atau laporkan kendala</h2>
+          <p class="text-sm text-inkMuted mt-1">Masukanmu dibaca langsung oleh pembuat adstudio dan dipakai menentukan pembaruan berikutnya.</p>
+        </div>
+        <button type="button" onclick="closeFeedbackModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup formulir masukan">&times;</button>
+      </div>
+      <form id="feedback-form" class="pt-5 space-y-4" onsubmit="event.preventDefault(); submitFeedback();" novalidate>
+        <div>
+          <p class="field-label" id="feedback-kind-label">Jenis masukan</p>
+          <div class="flex flex-wrap gap-2" role="group" aria-labelledby="feedback-kind-label">
+            <button type="button" class="filter-chip" data-feedback-kind="usul" aria-pressed="true" onclick="setFeedbackKind('usul')">Usul fitur</button>
+            <button type="button" class="filter-chip" data-feedback-kind="kendala" aria-pressed="false" onclick="setFeedbackKind('kendala')">Laporan kendala</button>
+          </div>
+        </div>
+        <div>
+          <label for="feedback-text" class="field-label">Ceritakan di sini</label>
+          <textarea id="feedback-text" rows="5" maxlength="1000" aria-describedby="feedback-count feedback-status" oninput="renderFeedbackCount()"
+            class="w-full p-3 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm"></textarea>
+          <p id="feedback-count" class="text-xs text-inkMuted mt-1">0 dari 1.000 huruf</p>
+        </div>
+        <label class="flex items-start gap-3 min-h-[44px] text-sm cursor-pointer">
+          <input type="checkbox" id="feedback-info" checked class="mt-0.5 shrink-0" style="width: 22px; height: 22px; accent-color: #181815;">
+          <span>Sertakan info teknis: versi aplikasi, browser, langkah yang sedang dibuka, dan penyedia AI. API Key tidak pernah ikut terkirim.</span>
+        </label>
+        <p id="feedback-status" class="text-sm text-inkMuted" role="status" aria-live="polite"></p>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" id="feedback-submit" class="min-h-[44px] px-5 py-2 rounded-full bg-ink text-paperCard text-sm font-semibold">Kirim masukan</button>
+          <a id="feedback-mail" href="mailto:contact@stackdevv.com" onclick="this.href = feedbackMailto()" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-borderWarm text-sm inline-flex items-center">Kirim lewat email</a>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2001,6 +2030,10 @@
         <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); openBuyerModal();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           <span>Area pembeli</span>
+        </button>
+        <button type="button" class="app-menu-item" onclick="toggleAppMenu(false); openFeedbackModal();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Usul fitur atau laporkan kendala</span>
         </button>
       </div>
     </div>
@@ -2225,7 +2258,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.8.0";
+    const APP_VERSION = "1.8.1";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -2263,6 +2296,18 @@
       timeout: "AI terlalu lama merespons. Periksa koneksi internet lalu coba klik lagi. Drafmu tetap tersimpan.",
       badOutput: "Jawaban AI terpotong atau tidak sesuai format. Klik tombol lagi untuk membuat ulang. Naskahmu tetap tersimpan.",
       other: "Layanan AI sedang sulit dihubungi. Coba lagi sebentar. Drafmu tetap tersimpan.",
+      keyGemini: "API Key Gemini belum diisi atau tidak valid. Klik Pengaturan API di pojok kanan atas untuk memeriksa kembali.",
+      keyDeepseek: "API Key DeepSeek belum diisi atau tidak valid. Klik Pengaturan API di pojok kanan atas untuk memeriksa kembali.",
+      balance: "Saldo akun DeepSeek kamu habis. Isi ulang saldo di platform.deepseek.com, atau pilih Gemini di Pengaturan API, lalu coba klik lagi.",
+      blocked: "AI menolak permintaan ini karena aturan keamanannya. Ubah sedikit kata di naskah atau deskripsi, atau pakai foto lain, lalu klik lagi.",
+      empty: "AI tidak mengirim hasil kali ini. Klik tombolnya lagi untuk mencoba ulang. Drafmu tetap tersimpan.",
+      imageEmpty: "Gemini tidak mengirim gambar kali ini. Klik lagi, atau ubah sedikit deskripsinya lalu coba ulang.",
+      model: "Model AI ini belum tersedia untuk akunmu. Coba lagi nanti, atau pilih penyedia lain di Pengaturan API.",
+      imageModel: "Model gambar Gemini belum tersedia untuk akunmu. Pakai mode Unggah Karakter Manual dulu, lalu coba lagi nanti.",
+      tooLarge: "Permintaan terlalu besar untuk diproses AI. Pakai foto yang lebih kecil atau lebih sedikit, atau pendekkan teksnya, lalu coba lagi.",
+      badRequest: "AI tidak bisa memproses permintaan ini. Coba pakai foto lain atau pendekkan teksnya, lalu klik lagi. Drafmu tetap tersimpan.",
+      region: "Gemini belum bisa dipakai dari lokasi jaringanmu. Matikan VPN bila ada, atau pakai DeepSeek untuk naskah dan storyboard.",
+      busy: "Server AI sedang sibuk. Tunggu beberapa menit lalu coba klik lagi. Drafmu tetap tersimpan.",
       freeTier: "Model ini tidak tersedia di paket gratis akun Google kamu. Aktifkan penagihan (billing) di Google AI Studio, lalu coba lagi.",
       imageFreeTier: "Pembuatan gambar Gemini tidak tersedia di paket gratis. Aktifkan penagihan (billing) di Google AI Studio, atau pilih mode Unggah Karakter Manual."
     };
@@ -4813,6 +4858,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       else if (topModal.id === "projects-drawer") toggleProjectsDrawer();
       else if (topModal.id === "whats-new-modal") closeWhatsNewModal();
       else if (topModal.id === "buyer-modal") closeBuyerModal();
+      else if (topModal.id === "feedback-modal") closeFeedbackModal();
     });
 
     function saveApiSettings() {
@@ -4838,11 +4884,29 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       updateProviderChoice();
     }
 
+    // Semua kegagalan AI lewat sini, jadi pembeli tidak pernah melihat kode HTTP atau pesan mentah.
+    // context "image": pesan khusus pembuatan gambar (paket gratis, model, gambar kosong).
     function apiErrorMessage(error, context) {
-      if (error?.detail === "invalid-json") return API_MESSAGES.badOutput;
-      if (error?.status === 401 || error?.status === 403 || error?.code === "missing-key") return API_MESSAGES.key;
-      if (error?.freeTierBlocked) return context === "image" ? API_MESSAGES.imageFreeTier : API_MESSAGES.freeTier;
-      if (error?.status === 429) return API_MESSAGES.quota;
+      const image = context === "image";
+      const status = error?.status;
+      const detail = typeof error?.detail === "string" ? error.detail : "";
+      const keyMessage = error?.provider === "gemini" ? API_MESSAGES.keyGemini
+        : error?.provider === "deepseek" ? API_MESSAGES.keyDeepseek
+        : API_MESSAGES.key;
+      if (detail === "invalid-json" || error instanceof SyntaxError) return API_MESSAGES.badOutput;
+      if (error?.code === "missing-key" || status === 401 || status === 403) return keyMessage;
+      // Google menjawab kunci salah dengan 400, bukan 401.
+      if (status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(detail)) return keyMessage;
+      if (status === 400 && /location is not supported/i.test(detail)) return API_MESSAGES.region;
+      if (status === 402 || /insufficient balance/i.test(detail)) return API_MESSAGES.balance;
+      if (error?.freeTierBlocked) return image ? API_MESSAGES.imageFreeTier : API_MESSAGES.freeTier;
+      if (status === 429) return API_MESSAGES.quota;
+      if (error?.blocked) return API_MESSAGES.blocked;
+      if (error?.empty) return image ? API_MESSAGES.imageEmpty : API_MESSAGES.empty;
+      if (status === 404) return image ? API_MESSAGES.imageModel : API_MESSAGES.model;
+      if (status === 413) return API_MESSAGES.tooLarge;
+      if (status === 400 || status === 422) return API_MESSAGES.badRequest;
+      if (status >= 500) return API_MESSAGES.busy;
       if (error?.timeout) return API_MESSAGES.timeout;
       if (error?.network || error instanceof TypeError || !navigator.onLine) return API_MESSAGES.network;
       return API_MESSAGES.other;
@@ -4900,7 +4964,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
             { role: "user", content: userQuery }
           ], ...(jsonMode ? { response_format: { type: "json_object" } } : {}) })
         });
-        return result?.choices?.[0]?.message?.content?.trim();
+        const content = result?.choices?.[0]?.message?.content?.trim();
+        if (!content) throw { empty: true, provider };
+        return content;
       }
       const payload = {
         contents: [{ parts: [{ text: userQuery }] }],
@@ -4912,7 +4978,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(payload)
       });
-      return result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+      const text = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+      if (!text) throw { empty: true, provider };
+      return text;
     }
 
     // =========================================================================
@@ -5223,7 +5291,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // -------------------------------------------------------------------------
     const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
     const STORY_MAX_SECONDS = 180;
-    const STORY_STATUS_DEFAULT = "Mengisi otomatis memakai API Key DeepSeek atau Gemini milikmu. Suara diubah jadi teks oleh layanan pengenal suara browser, rekamannya tidak disimpan.";
     const story = { active: false, rec: null, recorder: null, stream: null, chunks: [], base: "", finals: "", timer: null, startedAt: 0, error: "" };
 
     function storyStatus(text) {
@@ -6591,7 +6658,28 @@ Tanpa tanda em dash.`;
       renderCharacterHint();
     }
 
+    // Gemini menjawab 200 tetapi tanpa isi saat permintaan diblokir filter keamanannya.
+    const GEMINI_BLOCK_REASONS = ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT", "RECITATION"];
+    function geminiBlocked(json) {
+      if (json?.promptFeedback?.blockReason) return true;
+      const candidate = json?.candidates?.[0];
+      const hasParts = (candidate?.content?.parts || []).some(part => part.text || part.inlineData?.data);
+      return !hasParts && GEMINI_BLOCK_REASONS.includes(candidate?.finishReason);
+    }
+
     async function fetchWithBackoff(url, options, maxRetries = 3, timeoutMs = TEXT_TIMEOUT_MS) {
+      const provider = String(url).includes("deepseek.com") ? "deepseek" : "gemini";
+      try {
+        const json = await fetchWithBackoffRaw(url, options, maxRetries, timeoutMs);
+        if (provider === "gemini" && geminiBlocked(json)) throw { blocked: true };
+        return json;
+      } catch (err) {
+        if (err && typeof err === "object" && !(err instanceof Error)) err.provider = provider;
+        throw err;
+      }
+    }
+
+    async function fetchWithBackoffRaw(url, options, maxRetries, timeoutMs) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         let response;
@@ -6986,7 +7074,7 @@ Tanpa tanda em dash.`;
           statusText.textContent = slot === "b" ? "2 foto Tokoh 2 berhasil dibuat." : "4 variasi karakter konsisten berhasil dibuat.";
           showToast(slot === "b" ? "Tokoh 2 berhasil dibuat dengan 2 pose." : "Karakter berhasil dibuat dengan 4 variasi pose.");
         } else {
-          throw new Error("Respons gambar kosong dari model.");
+          throw { empty: true, provider: "gemini" };
         }
       } catch (err) {
         console.error("Kesalahan image generation:", err);
@@ -8127,7 +8215,6 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
       const formatObj = formatOf(proj);
       const duration = durationFor(proj);
       const count = duration.scenes;
-      const productHasPhoto = hasProductPhoto(proj);
       const productSheet = productSheetOf(proj);
       const productKindRule = isMentionOnly(proj)
         ? `\n   Produk ini tidak tampil di video (jasa, layanan, atau cukup disebut). Jangan menampilkan, memegang, atau menunjuk produk, kemasan, maupun HP. Karakter cukup menyebut nama produk di dialog; tangan kosong atau bergerak saat menjelaskan.`
@@ -8774,7 +8861,7 @@ ${proj.script}`;
           generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspectFor(proj).id } }
         });
         const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-        if (!imgPart) throw new Error("Respons gambar kosong dari model.");
+        if (!imgPart) throw { empty: true, provider: "gemini" };
         const raw = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
         // Proyek aktif bisa berganti selama menunggu, jadi simpan ke proyek asal
         await saveSceneImage(proj, index, await compressImageSource(raw, 1280, 0.85));
@@ -9437,6 +9524,148 @@ ${proj.script}`;
       const modal = document.getElementById('whats-new-modal');
       modal.classList.add('hidden');
       releaseFocus(modal);
+    }
+
+    // -------------------------------------------------------------------------
+    // Usul fitur dan laporan kendala (1.8.1): dikirim ke /api/masukan, dibaca di /admin/.
+    // Gagal terkirim (offline, dibuka dari file, server belum siap) tetap bisa lewat email.
+    // -------------------------------------------------------------------------
+    const FEEDBACK_URL = "/api/masukan";
+    const FEEDBACK_TIMEOUT_MS = 15000;
+    const FEEDBACK_MIN = 10;
+    const FEEDBACK_MAX = 1000;
+    const FEEDBACK_PLACEHOLDERS = {
+      usul: "Contoh: Saya ingin bisa memilih 3 adegan, karena iklan saya biasanya 20 detik.",
+      kendala: "Contoh: Di Langkah 5, tombol Salin prompt tidak bereaksi di HP Samsung saya."
+    };
+    let feedbackKind = "usul";
+    let feedbackSending = false;
+
+    function openFeedbackModal(kind) {
+      const modal = document.getElementById("feedback-modal");
+      setFeedbackKind(kind === "kendala" ? "kendala" : feedbackKind);
+      feedbackStatus("");
+      document.getElementById("feedback-mail").classList.add("hidden");
+      renderFeedbackCount();
+      modal.classList.remove("hidden");
+      trapFocus(modal);
+      document.getElementById("feedback-text").focus();
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById("feedback-modal");
+      modal.classList.add("hidden");
+      releaseFocus(modal);
+    }
+
+    function setFeedbackKind(kind) {
+      feedbackKind = kind === "kendala" ? "kendala" : "usul";
+      document.querySelectorAll("[data-feedback-kind]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.feedbackKind === feedbackKind));
+      });
+      document.getElementById("feedback-text").placeholder = FEEDBACK_PLACEHOLDERS[feedbackKind];
+    }
+
+    function renderFeedbackCount() {
+      const length = document.getElementById("feedback-text").value.trim().length;
+      document.getElementById("feedback-count").textContent = `${length.toLocaleString("id-ID")} dari ${FEEDBACK_MAX.toLocaleString("id-ID")} huruf`;
+    }
+
+    function feedbackStatus(message) {
+      document.getElementById("feedback-status").textContent = message;
+    }
+
+    // Info teknis tanpa API Key: hanya nama penyedia yang dipakai.
+    function feedbackInfo() {
+      const step = STEPS.find(item => item.num === currentStep);
+      const provider = apiSettings.deepseek || apiSettings.gemini
+        ? (selectedTextProvider() === "deepseek" ? "DeepSeek" : "Gemini")
+        : "belum ada API Key";
+      return {
+        versi: APP_VERSION,
+        perangkat: describeDevice(),
+        langkah: `Langkah ${currentStep}${step ? ` ${step.label}` : ""}`,
+        penyedia: provider
+      };
+    }
+
+    function feedbackMailto() {
+      const text = document.getElementById("feedback-text").value.trim();
+      const withInfo = document.getElementById("feedback-info").checked;
+      const info = feedbackInfo();
+      const subject = feedbackKind === "kendala" ? "Laporan kendala adstudio" : "Usul fitur adstudio";
+      const body = [
+        text || "(tulis di sini)",
+        "",
+        "---",
+        `ID lisensi: ${licenseInfo?.id || "belum aktif"}`,
+        ...(withInfo ? [`Versi aplikasi: ${info.versi}`, `Browser/perangkat: ${info.perangkat}`, `Posisi: ${info.langkah}`, `Penyedia AI: ${info.penyedia}`] : [])
+      ].join("\n");
+      return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function feedbackFailed(message) {
+      feedbackStatus(message);
+      document.getElementById("feedback-mail").classList.remove("hidden");
+    }
+
+    async function submitFeedback() {
+      if (feedbackSending) return;
+      const box = document.getElementById("feedback-text");
+      const text = box.value.trim();
+      if (text.length < FEEDBACK_MIN) {
+        feedbackStatus(`Ceritakan sedikit lebih lengkap, minimal ${FEEDBACK_MIN} huruf.`);
+        box.focus();
+        return;
+      }
+      if (!licenseInfo?.id) {
+        feedbackFailed("Lisensi di perangkat ini belum aktif, jadi masukan belum bisa dikirim dari sini. Klik Kirim lewat email.");
+        return;
+      }
+      const button = document.getElementById("feedback-submit");
+      feedbackSending = true;
+      button.disabled = true;
+      button.textContent = "Mengirim...";
+      feedbackStatus("");
+      document.getElementById("feedback-mail").classList.add("hidden");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), FEEDBACK_TIMEOUT_MS);
+      try {
+        const response = await fetch(FEEDBACK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: licenseInfo.id,
+            nama: licenseInfo.name || "",
+            jenis: feedbackKind,
+            pesan: text.slice(0, FEEDBACK_MAX),
+            info: document.getElementById("feedback-info").checked ? feedbackInfo() : null
+          }),
+          signal: controller.signal
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          // Pesan dari server sudah berbahasa Indonesia; selain itu pakai pesan umum.
+          feedbackFailed(typeof data?.pesan === "string" && data.pesan.length < 300
+            ? data.pesan
+            : "Masukan belum terkirim. Coba lagi sebentar lagi, atau klik Kirim lewat email.");
+          return;
+        }
+        box.value = "";
+        renderFeedbackCount();
+        feedbackStatus("Terima kasih, masukanmu sudah terkirim.");
+        showToast("Terima kasih, masukanmu sudah terkirim.");
+      } catch (err) {
+        console.warn("Masukan belum terkirim:", err);
+        feedbackFailed(controller.signal.aborted
+          ? "Pengiriman terlalu lama. Periksa koneksi internet lalu coba lagi, atau klik Kirim lewat email. Tulisanmu masih ada di kotak."
+          : "Koneksi internet terganggu, jadi masukan belum terkirim. Tulisanmu masih ada di kotak. Coba lagi, atau klik Kirim lewat email.");
+      } finally {
+        clearTimeout(timer);
+        feedbackSending = false;
+        button.disabled = false;
+        button.textContent = "Kirim masukan";
+      }
     }
 
     // =========================================================================
@@ -10233,7 +10462,7 @@ ${proj.script}`;
 
     // Pesan gagal yang bisa dibereskan lewat panduan API Key ikut membawa tombolnya.
     function apiGuideHelps(message) {
-      return [API_MESSAGES.key, API_MESSAGES.quota, API_MESSAGES.freeTier, API_MESSAGES.imageFreeTier].includes(message);
+      return [API_MESSAGES.key, API_MESSAGES.keyGemini, API_MESSAGES.keyDeepseek, API_MESSAGES.quota, API_MESSAGES.balance, API_MESSAGES.freeTier, API_MESSAGES.imageFreeTier].includes(message);
     }
 
     function showStatusWithGuide(status, message) {
