@@ -338,6 +338,26 @@
     .formula-toggle input { margin-top: 2px; }
     .formula-scene { display: flex; flex-direction: column; gap: 8px; }
     .formula-chip { font-size: 13px; padding: 0 12px; }
+    /* Panel ide (P13d, P8-7): kartu ide bernomor, yang dibuka dan yang dipakai lime lembut. */
+    .idea-list { display: flex; flex-direction: column; gap: 10px; }
+    .idea-card { border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: var(--sh-sm); overflow: hidden; }
+    .idea-card[data-open="true"], .idea-card[data-used="true"] { background: var(--lime-soft); }
+    .idea-pick { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 12px 14px 4px; text-align: left; }
+    .idea-no { font-family: "Fraunces", serif; font-weight: 700; font-size: 22px; line-height: 1; letter-spacing: -0.03em; flex-shrink: 0; }
+    .idea-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+    .idea-title { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .idea-hook { padding: 0 14px 12px 46px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+    .idea-detail { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; border-top: 2px solid var(--ink); background: var(--bg-card); }
+    .idea-beats { list-style: decimal; padding-left: 20px; font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 2px; }
+    .idea-used { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--lime-soft); }
+    /* Pemilih engine video (P13d): chip stiker, yang aktif lime lembut. */
+    .engine-panel { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: var(--sh-lg); }
+    .engine-line { display: flex; flex-direction: column; gap: 8px; }
+    .engine-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+    .engine-chip[aria-pressed="true"] { background: var(--lime-soft); }
+    .engine-compare-list { display: flex; flex-direction: column; gap: 4px; }
+    .engine-compare-list li { padding: 10px 0; border-top: 1px solid var(--border-warm); }
+    .engine-compare-list li p + p { margin-top: 4px; }
     .formula-chip[aria-pressed="true"] { background: var(--lime-soft); }
     .formula-chip[aria-pressed="false"] { background: var(--bg-muted); box-shadow: none; text-decoration: line-through; color: var(--text-muted); }
     /* Struktur naskah (P13b): label bagian per adegan di Langkah 4 dan 5. */
@@ -1386,6 +1406,36 @@
             </p>
           </div>
 
+          <!-- Ide dulu (P13d, P8-7): opsional, tanpa nomor langkah baru -->
+          <details id="idea-panel" class="adv-group">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Cari ide dulu (opsional)</span><span class="adv-sum" data-idea-sum></span></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="adv-body space-y-3">
+              <p class="text-sm text-inkMuted">Isi target, masalah, dan solusi. adstudio menyusun 10 ide, lalu ide yang kamu pakai jadi naskah dan storyboard.</p>
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Target market</span>
+                <input id="idea-target" type="text" maxlength="200" oninput="updateIdeaBrief('target', this.value)" placeholder="Contoh: ibu bekerja yang sering begadang"
+                  class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Masalah</span>
+                <textarea id="idea-problem" rows="2" maxlength="300" oninput="updateIdeaBrief('problem', this.value)" placeholder="Contoh: wajah kusam dan susah fokus di pagi hari"
+                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Solusi</span>
+                <textarea id="idea-solution" rows="2" maxlength="300" oninput="updateIdeaBrief('solution', this.value)" placeholder="Contoh: serum ringan yang cepat meresap sebelum berangkat"
+                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+              </label>
+              <button type="button" id="btn-ideas" onclick="generateIdeas()" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2"><span>Buat 10 ide</span></button>
+              <div id="idea-status"></div>
+              <p id="idea-source-note" class="text-xs text-inkMuted hidden"></p>
+              <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
+            </div>
+          </details>
+
           <div id="structure-card" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <label for="script-structure" class="block text-base font-bold">Struktur naskah</label>
             <select id="script-structure" onchange="setScriptStructure(this.value)"
@@ -1528,6 +1578,10 @@
           </p>
           <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah. Prompt tiap scene juga bisa kamu edit langsung, misalnya untuk mengganti aktivitas atau lokasi.</p>
           <div id="lock-indicator-5" class="lock-strip hidden mt-3 max-w-[65ch]" role="status"></div>
+          <div id="engine-line-5" class="engine-line mt-3 max-w-[65ch]">
+            <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
+            <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
+          </div>
           <details id="sheet-panel-5" class="adv-group mt-3 max-w-[65ch]">
             <summary>
               <span class="adv-text"><span class="adv-title">Tiga sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
@@ -1577,7 +1631,7 @@
           Kembali ke Naskah
         </button>
         <button type="button" onclick="goToStep(6)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
-          <span>Lanjut ke Google Flow</span>
+          <span>Lanjut ke <span data-engine-name>Google Flow</span></span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
@@ -1589,14 +1643,20 @@
     <!-- ==================== LANGKAH 6: RENDER DI GOOGLE FLOW (MEJA KERJA) ==================== -->
     <section id="step-6" class="step-section hidden space-y-7 sm:space-y-8">
       <div>
-        <h1 class="text-2xl sm:text-4xl font-bold">Render <span data-flow-scene-count>4</span> scene di Google Flow</h1>
+        <h1 class="text-2xl sm:text-4xl font-bold">Render <span data-flow-scene-count>4</span> scene di <span data-engine-name>Google Flow</span></h1>
         <p class="text-inkMuted text-base mt-2 max-w-[68ch]">
           Kerjakan dari atas ke bawah. Persiapan cukup sekali per proyek, lalu salin prompt scene satu per satu ke Flow. Semua bahan ada di halaman ini, jadi kamu tidak perlu kembali ke Langkah 2 atau 5.
         </p>
         <p class="hidden md:block text-sm text-inkMuted mt-2 max-w-[68ch]">
-          Tips: buka adstudio dan Google Flow berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
+          Tips: buka adstudio dan <span data-engine-name>Google Flow</span> berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
         </p>
         <div id="lock-indicator-6" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
+        <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel mt-4 max-w-[68ch]">
+          <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
+          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 5 dan 6 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
+          <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
+          <div id="engine-notes" class="space-y-2"></div>
+        </section>
       </div>
 
       <div class="flow-column">
@@ -1605,7 +1665,7 @@
           <!-- ========== BAGIAN A: PERSIAPAN SEKALI ========== -->
           <section aria-labelledby="flow-setup-title" class="space-y-4">
             <div class="flex items-end justify-between gap-3 flex-wrap">
-              <h2 id="flow-setup-title" class="text-xl sm:text-2xl font-bold">Persiapan sekali di Flow</h2>
+              <h2 id="flow-setup-title" class="text-xl sm:text-2xl font-bold">Persiapan sekali di <span data-engine-short>Flow</span></h2>
               <span id="flow-setup-progress" class="text-sm font-semibold text-inkMuted">0 dari 4 selesai</span>
             </div>
 
@@ -1620,6 +1680,35 @@
                       <span class="text-sm text-inkMuted block mt-0.5">Simpan ke HP atau laptop. Foto ini jadi acuan supaya wajah karakter dan kemasan produk tidak berubah antar scene.</span>
                     </label>
                     <div id="flow-character-thumbs"></div>
+                  </div>
+                </div>
+              </li>
+
+              <!-- A2 engine lain (P13d): panduan umum, nama menu tiap tool berbeda -->
+              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5 hidden" data-setup="engine">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="flow-setup-engine" class="flow-check" onchange="toggleFlowSetup('engine', this.checked)">
+                  <div class="flex-1 min-w-0 space-y-3">
+                    <label for="flow-setup-engine" class="block cursor-pointer">
+                      <span class="text-lg font-bold block">2. Buka <span data-engine-name>Kling</span> dan siapkan klip</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Nama menu di tiap tool berbeda dan sering berubah, jadi langkah ini sengaja ditulis umum.</span>
+                    </label>
+                    <ul class="text-sm text-ink space-y-1.5 list-disc pl-5">
+                      <li>Pilih mode video dengan gambar acuan (biasanya disebut image to video atau reference).</li>
+                      <li>Unggah foto karakter, dan foto produk bila ada, dari langkah 1 sebagai acuan di setiap scene.</li>
+                      <li>Rasio <strong data-engine-aspect>9:16</strong>, durasi paling dekat dengan 8 detik per scene.</li>
+                      <li>Kalau klip keluar tanpa suara bicara, pakai rekaman suara dari panel Audio dan suara di bawah.</li>
+                    </ul>
+                    <a id="engine-open-link" href="https://klingai.com" target="_blank" rel="noopener noreferrer" onclick="toggleFlowSetup('engine', true)"
+                      class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">
+                      <span>Buka <span data-engine-name>Kling</span> (<span data-engine-host>klingai.com</span>)</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </a>
+                    <p class="flow-credit-line text-sm" data-engine-cost-setup><strong>Biaya:</strong> belum kami verifikasi. Cek di situs resminya sebelum generate.</p>
                   </div>
                 </div>
               </li>
@@ -1765,7 +1854,7 @@
             <div class="flex items-end justify-between gap-3 flex-wrap">
               <div>
                 <h2 id="flow-scenes-title" class="text-xl sm:text-2xl font-bold">Salin dan generate scene 1 sampai <span data-flow-scene-count>4</span></h2>
-                <p class="text-sm text-inkMuted mt-1">Tempel prompt di kolom <strong class="text-ink">Apa yang ingin Anda buat?</strong> (What do you want to create?) lalu klik tombol panah. Tunggu klip jadi, baru lanjut ke scene berikutnya.</p>
+                <p id="flow-scenes-hint" class="text-sm text-inkMuted mt-1">Tempel prompt di kolom <strong class="text-ink">Apa yang ingin Anda buat?</strong> (What do you want to create?) lalu klik tombol panah. Tunggu klip jadi, baru lanjut ke scene berikutnya.</p>
               </div>
             </div>
             <div class="flex items-center justify-between gap-3 flex-wrap bg-paperMuted border border-borderWarm rounded-xl px-4 py-2.5">
@@ -1779,7 +1868,7 @@
           <section id="merge-panel" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <h2 class="text-lg font-bold">Gabungkan semua klip</h2>
             <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
-              <li>Di Flow, buka setiap klip lalu klik ikon unduh.</li>
+              <li>Di <span data-engine-short>Flow</span>, buka setiap klip lalu klik ikon unduh.</li>
               <li>Susun semua scene berurutan dari Scene 1 di CapCut atau editor video pilihanmu.</li>
               <li>Tambahkan teks di layar dari catatan tiap scene di atas.</li>
               <li>Saat mengunggah ke TikTok, Reels, atau Shopee Video, aktifkan label <strong>"Dibuat dengan AI"</strong> sesuai aturan platform.</li>
@@ -1945,7 +2034,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.9.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.10.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -1999,19 +2088,19 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.9.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.10.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Pilih tool render di Langkah 5 atau 6: Google Flow, Kling, Higgsfield, atau Seedance. Prompt adegan menyesuaikan, misalnya kamera lebih tenang untuk Kling dan nuansa sinematik untuk Higgsfield. Panduan Langkah 6 ikut berubah, dan catatan perbandingan menjelaskan kekuatan tiap tool. Biaya hanya ditulis untuk Flow, untuk tool lain cek di situs resminya.</li>
+        <li>Cari ide dulu di Langkah 4: isi target market, masalah, dan solusi, lalu dapatkan 10 ide video. Pakai satu ide, naskah ditulis mengikuti ide itu dan storyboard langsung disusun. Bisa ditambah latar khusus dan gaya visual. Tanpa API Key, 10 ide disusun dari templat.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.9.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Voice Sheet di Langkah 4: kata asing, singkatan seperti BPOM, dan campuran angka huruf di dialog muncul otomatis dengan saran cara bacanya. Ejaan yang kamu isi ikut ke prompt Flow di adegan yang mengucapkannya.</li>
         <li>Audio dan suara di Langkah 6: checklist 5 layer audio untuk CapCut (dialog, ambience, musik, SFX, room tone), titik awal setting ElevenLabs sesuai karakter suara, dan pengingat etika clone suara.</li>
         <li>Finishing dan QC di Langkah 6: samakan warna, cek 6 kesalahan gambar AI di kecepatan 0.5x beserta cara menutupinya, setting export, dan QC 7 poin sebelum posting. Semua centang tersimpan per proyek.</li>
         <li>Bagian Gabungkan semua klip kini ada tepat setelah daftar scene, sesuai urutan kerja.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.8.1</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Usul fitur atau laporkan kendala langsung dari aplikasi: buka tautannya di bawah halaman atau di menu HP, tulis ceritamu, lalu kirim. Kalau internet sedang putus, ada tombol kirim lewat email.</li>
-        <li>Pesan gagal yang lebih jelas: API Key Gemini yang salah, saldo DeepSeek habis, permintaan yang ditolak aturan keamanan AI, jawaban AI kosong, foto terlalu besar, dan server AI sibuk kini masing-masing punya pesan dan langkah perbaikannya sendiri.</li>
       </ul>
           </div>
   </div>
@@ -2387,7 +2476,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.9.0";
+    const APP_VERSION = "1.10.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -2998,7 +3087,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     function locationTextOf(proj) {
-      return locationLockOf(proj) || buildLocationText(proj);
+      // Latar khusus dari ide (P13d) menggantikan lokasi utama, kunci lokasi P12 tetap menang.
+      return locationLockOf(proj) || ideaBackgroundOf(proj) || buildLocationText(proj);
     }
 
     // Blok karakter di prompt adegan diganti teks kunci. Prompt yang tidak memuat blok
@@ -3296,8 +3386,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const text = realisticVisual(proj, index);
       // Blok formula diakhiri titik, jadi penjaga teks layar jadi kalimat sendiri bila
       // Catatan akhir (yang sudah memuatnya) dimatikan.
-      if (formulaPrompt(proj, index) && text && !/no on-screen text/i.test(text)) return `${text} No on-screen text, no subtitles, no watermark.`;
-      return withNoTextGuard(text);
+      // Engine selain Flow (P13d): kalimat penekanan engine di akhir. Flow tidak berubah.
+      if (formulaPrompt(proj, index) && text && !/no on-screen text/i.test(text)) return withEngineEmphasis(`${text} No on-screen text, no subtitles, no watermark.`, proj);
+      return withEngineEmphasis(withNoTextGuard(text), proj);
     }
 
     // =========================================================================
@@ -3372,7 +3463,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const move = isDuoStoryboard(proj)
         ? "steady two-shot with a slight handheld drift, both people stay in frame"
         : FORMULA_CAMERA[scenePose(count, index, proj)?.id] || FORMULA_CAMERA.medium;
-      return proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${move}` : move;
+      return engineCameraMove(proj, proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${move}` : move);
     }
 
     // Prompt adegan berformula: main = subjek dan aksi, blocks = blok berlabel.
@@ -5548,7 +5639,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         2: "Lanjut ke Format",
         3: "Lanjut ke Naskah",
         4: "Pecah ke Storyboard",
-        5: "Lanjut ke Flow",
+        5: `Lanjut ke ${engineOf(getActiveProject()).short}`,
         6: "Kembali ke Awal"
       };
       nextLabel.textContent = nextLabels[currentStep] || "Lanjut";
@@ -5604,7 +5695,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         target.classList.add("step-animate");
       }
       if (stepNum === 5 || stepNum === 6) syncStoryboardCharacter(getActiveProject());
-      if (stepNum === 5) renderStoryboard();
+      if (stepNum === 5) { renderStoryboard(); renderEngineUi(); }
       if (stepNum === 6) renderFlowWorkbench();
       renderStepper();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -8257,6 +8348,7 @@ Tanpa tanda em dash.`;
     // =========================================================================
     function updateScriptUI() {
       const proj = getActiveProject();
+      renderIdeaPanel();
       const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
       document.getElementById("script-format-badge").textContent = formatObj.title;
       const duration = durationFor(proj);
@@ -8518,11 +8610,388 @@ Aturan ketat:
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
     // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 4 dan multi-format P6-4).
+    // =========================================================================
+    // IDE DAN STORYBOARD DARI IDE (P13d, P8-7 di roadmap, analisis Aksara 7 Des 2026).
+    // Panel opsional di atas Langkah 4, tanpa nomor langkah baru. Target, masalah, dan
+    // solusi jadi 10 ide (AI, atau templat tanpa API Key). Ide yang dipakai ikut ke prompt
+    // naskah dan storyboard (juga multi-format P6-4 karena proyek disalin utuh), menyetel
+    // Sudut cerita, dan boleh membawa latar khusus (lewat jalur lokasi, jadi kunci lokasi
+    // P12 tetap menang) serta gaya visual. Tanpa ide terpakai, prompt sama seperti dulu.
+    // =========================================================================
+    const IDEA_COUNT = 10;
+    const IDEA_ANGLE_IDS = ["masalah", "pertanyaan", "mitos", "kesalahan", "hasil", "daftar", "curhat", "pov", "perbandingan", "rahasia"];
+    const IDEA_STYLES = [
+      { id: "ikut", label: "Ikuti format", en: "" },
+      { id: "candid", label: "Candid HP", en: "casual phone-camera look with natural handheld framing" },
+      { id: "studio", label: "Iklan studio rapi", en: "clean studio-style ad look with a tidy set and soft even lighting" },
+      { id: "sinematik", label: "Sinematik", en: "cinematic look with smooth camera moves and soft contrast lighting" }
+    ];
+    const JSON_HINT_IDEAS = " Jawab hanya JSON valid berbentuk objek dengan properti ideas berisi tepat 10 ide. Tanpa markdown.";
+    // Templat tanpa AI: judul dan kalimat pembuka per sudut cerita.
+    const IDEA_HOOKS = {
+      masalah: { title: "Mulai dari masalahnya", hook: p => `Jujur, ${p.problem} itu bikin hari terasa lebih berat dari seharusnya.` },
+      pertanyaan: { title: "Pertanyaan yang langsung kena", hook: p => `Kamu termasuk ${p.target} yang masih pusing soal ${p.problem}?` },
+      mitos: { title: "Mitos lawan fakta", hook: p => `Banyak yang kira ${p.problem} itu wajar dan nggak bisa diubah. Faktanya beda.` },
+      kesalahan: { title: "Kesalahan yang sering terjadi", hook: p => `Kalau kamu masih membiarkan ${p.problem}, pantesan hasilnya begitu-begitu saja.` },
+      hasil: { title: "Tunjukkan hasilnya dulu", hook: p => `Bayangin ${p.solution}, tanpa drama tiap hari. Begini caranya.` },
+      daftar: { title: "Tiga alasan singkat", hook: p => `Tiga alasan ${p.target} perlu tahu soal ${p.name}, nomor tiga paling sering dilupakan.` },
+      curhat: { title: "Curhat yang relate", hook: p => `Jujur aku capek sama ${p.problem}, dan ternyata banyak ${p.target} merasakan hal yang sama.` },
+      pov: { title: "POV situasi sehari-hari", hook: p => `POV: kamu ${p.target} dan ${p.problem} muncul lagi di saat paling nggak tepat.` },
+      perbandingan: { title: "Cara lama lawan cara baru", hook: p => `Cara lama menghadapi ${p.problem} itu ribet. Cara barunya jauh lebih simpel.` },
+      rahasia: { title: "Bocoran yang jarang dibahas", hook: p => `Ini tips yang jarang dibahas buat ${p.target} yang lagi berurusan dengan ${p.problem}.` }
+    };
+    const IDEA_PARTS = {
+      problem: { beat: "Tunjukkan masalahnya dan akibatnya untuk target.", line: p => `Buat ${p.target}, ${p.problem} itu bukan hal kecil karena waktu dan tenaga ikut terkuras.` },
+      imagine: { beat: "Ajak penonton membayangkan hari tanpa masalah itu.", line: p => `Coba bayangin harimu tanpa ${p.problem}, pasti lebih santai dan bisa fokus ke hal penting.` },
+      solution: { beat: "Perkenalkan produk sebagai jalan keluar.", line: p => `Di sinilah ${p.name} membantu: ${p.solution}, jadi rutinitasmu terasa lebih ringan.` },
+      how: { beat: "Tunjukkan cara pakai yang singkat.", line: p => `Pakainya gampang, cukup sesuaikan ${p.name} dengan kebutuhanmu lalu rasakan sendiri bedanya.` },
+      fit: { beat: "Jelaskan kenapa cocok untuk target.", line: p => `Yang bikin cocok, ${p.name} dibuat untuk ${p.target} yang maunya praktis tanpa ribet.` },
+      recap: { beat: "Ringkas manfaat utama dalam satu kalimat.", line: p => `Jadi intinya sederhana: ${p.solution}, tanpa harus mengubah kebiasaanmu terlalu banyak.` },
+      cta: { beat: "Tutup dengan satu ajakan.", line: p => `Cek ${p.name} di keranjang kuning, dan simpan video ini supaya nggak lupa.` },
+      short: { beat: "Perkenalkan produk sebagai jalan keluar, lalu tutup dengan satu ajakan.", line: p => `${p.name} membantu: ${p.solution}. Cek di keranjang kuning sekarang.` }
+    };
+    const IDEA_PLANS = {
+      2: ["hook", "short"],
+      4: ["hook", "problem", "solution", "cta"],
+      6: ["hook", "problem", "imagine", "solution", "how", "cta"],
+      8: ["hook", "problem", "imagine", "solution", "how", "fit", "recap", "cta"]
+    };
+    let ideaPicked = -1; // ide yang sedang dibuka sebelum dipakai, tidak disimpan
+
+    function cleanIdeaText(value, max) {
+      return String(value ?? "").replace(/\u2014/g, ",").replace(/\s+/g, " ").trim().slice(0, max);
+    }
+
+    // Isian ide; kolom kosong diisi awal dari data produk sampai pengguna mengubahnya.
+    function ideaBriefOf(proj) {
+      const raw = proj?.ideaBrief && typeof proj.ideaBrief === "object" ? proj.ideaBrief : {};
+      return {
+        target: cleanIdeaText(raw.target ?? proj?.product?.audience, 200),
+        problem: cleanIdeaText(raw.problem ?? proj?.product?.problem, 300),
+        solution: cleanIdeaText(raw.solution ?? proj?.product?.benefit, 300)
+      };
+    }
+
+    function normalizeIdea(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const title = cleanIdeaText(raw.title, 90);
+      const hook = cleanIdeaText(raw.hook, 240);
+      if (!title || !hook) return null;
+      const list = value => (Array.isArray(value) ? value : []).map(item => cleanIdeaText(item, 240)).filter(Boolean).slice(0, MAX_SCENES);
+      const lines = list(raw.lines);
+      return {
+        title,
+        hook,
+        angleId: SCRIPT_ANGLES.some(angle => angle.id === raw.angleId && angle.id !== "acak") ? raw.angleId : "masalah",
+        beats: list(raw.beats),
+        ...(lines.length ? { lines } : {}),
+        source: raw.source === "ai" ? "ai" : "templat"
+      };
+    }
+
+    // Ide yang sedang dipakai proyek ini, atau null.
+    function ideaOf(proj) {
+      const base = normalizeIdea(proj?.idea);
+      if (!base) return null;
+      return {
+        ...base,
+        background: cleanIdeaText(proj.idea.background, 200),
+        backgroundEn: cleanIdeaText(proj.idea.backgroundEn, 200),
+        styleId: IDEA_STYLES.some(style => style.id === proj.idea.styleId) ? proj.idea.styleId : "ikut"
+      };
+    }
+
+    function ideaBackgroundOf(proj) {
+      const idea = ideaOf(proj);
+      return idea ? idea.backgroundEn || idea.background : "";
+    }
+
+    function ideaStyleOf(proj) {
+      const idea = ideaOf(proj);
+      return IDEA_STYLES.find(style => style.id === idea?.styleId) || IDEA_STYLES[0];
+    }
+
+    // Sesuaikan daftar alur dengan jumlah adegan: digabung bila lebih, diulang bila kurang.
+    function fitIdeaList(list, count) {
+      if (!list.length) return [];
+      if (list.length === count) return list.slice();
+      if (list.length > count) return Array.from({ length: count }, (_, i) => list.slice(Math.floor(i * list.length / count), Math.floor((i + 1) * list.length / count)).join(" "));
+      return Array.from({ length: count }, (_, i) => list[Math.floor(i * list.length / count)]);
+    }
+
+    function ideaScriptLines(proj, count) {
+      const idea = ideaOf(proj);
+      if (!idea) return "";
+      const beats = fitIdeaList(idea.beats, count);
+      return `Ide terpilih (wajib diikuti, naskah harus terasa sebagai ide ini):
+- Judul ide: ${idea.title}
+- Kalimat pembuka yang diinginkan: ${idea.hook}
+${beats.length ? `- Alur per paragraf:\n${beats.map((beat, i) => `  ${i + 1}. ${beat}`).join("\n")}\n` : ""}`;
+    }
+
+    function ideaStoryboardLines(proj, count) {
+      const idea = ideaOf(proj);
+      if (!idea) return "";
+      const beats = fitIdeaList(idea.beats, count);
+      const style = ideaStyleOf(proj);
+      return `Ide cerita: ${idea.title}. Aksi dan ekspresi tiap scene mengikuti alur ide ini:
+${beats.map((beat, i) => `- Scene ${i + 1}: ${beat}`).join("\n")}
+${style.en ? `Gaya visual semua scene (tulis di setiap visualPrompt): ${style.en}.\n` : ""}`;
+    }
+
+    // Frasa isian di tengah kalimat: titik akhir dibuang, huruf awal dikecilkan kecuali singkatan.
+    function ideaPhrase(value) {
+      const text = cleanIdeaText(value, 300).replace(/[.!?;,\s]+$/, "");
+      return /^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+    }
+
+    function templateIdeas(proj, count = sceneCountFor(proj)) {
+      const brief = ideaBriefOf(proj);
+      const p = {
+        target: ideaPhrase(brief.target) || "kamu",
+        problem: ideaPhrase(brief.problem) || "masalah sehari-hari",
+        solution: ideaPhrase(brief.solution) || "semuanya terasa lebih praktis",
+        name: String(proj?.product?.name || "").trim() || "produk ini"
+      };
+      const plan = IDEA_PLANS[count] || IDEA_PLANS[4];
+      return IDEA_ANGLE_IDS.map(angleId => {
+        const angle = scriptAngleById(angleId);
+        const hook = IDEA_HOOKS[angleId].hook(p);
+        return {
+          title: IDEA_HOOKS[angleId].title,
+          hook,
+          angleId,
+          beats: plan.map(part => part === "hook" ? angle.desc : IDEA_PARTS[part].beat),
+          lines: plan.map(part => part === "hook" ? hook : IDEA_PARTS[part].line(p)),
+          source: "templat"
+        };
+      });
+    }
+
+    function ideaPromptsFor(proj) {
+      const brief = ideaBriefOf(proj);
+      const count = sceneCountFor(proj);
+      const angles = SCRIPT_ANGLES.filter(angle => angle.id !== "acak");
+      const systemPrompt = `Kamu adalah perencana konten video pendek jualan (TikTok, Reels, Shopee Video) untuk pasar Indonesia.
+Buat tepat ${IDEA_COUNT} ide video yang berbeda satu sama lain untuk satu produk.
+Aturan:
+1. "title": judul ide 3 sampai 8 kata, Bahasa Indonesia, huruf kapital hanya di awal.
+2. "angleId": pilih SATU id sudut cerita dari daftar: ${angles.map(angle => `${angle.id} (${angle.label})`).join(", ")}. Usahakan 10 ide memakai sudut yang berbeda.
+3. "hook": kalimat pembuka yang diucapkan di detik pertama, maksimal 15 kata, tanpa sapaan basa-basi.
+4. "beats": tepat ${count} kalimat pendek Bahasa Indonesia, satu per adegan 8 detik, menjelaskan apa yang terjadi dan apa yang dikatakan di adegan itu. Adegan terakhir berisi satu ajakan.
+5. Jujur: jangan membuat klaim hasil, angka, testimoni, atau pengalaman memakai yang tidak ada di data. Jangan memakai tanda em dash dan kata klise iklan.
+Bentuk jawaban: {"ideas": [{"title": "...", "angleId": "...", "hook": "...", "beats": ["..."]}]}`;
+      const userQuery = `Produk: ${proj.product?.name || "-"}
+Format video: ${formatOf(proj).title}
+Target market: ${brief.target}
+Masalah: ${brief.problem}
+Solusi: ${brief.solution}
+Harga: ${proj.product?.price || "-"}
+Jumlah adegan per video: ${count}`;
+      return { systemPrompt, userQuery, count };
+    }
+
+    function hasTextKey() {
+      return Boolean(apiSettings[selectedTextProvider()]);
+    }
+
+    async function aiIdeasFor(proj) {
+      const { systemPrompt, userQuery } = ideaPromptsFor(proj);
+      const raw = await requestText(systemPrompt, userQuery, true, JSON_HINT_IDEAS);
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { throw { detail: "invalid-json" }; }
+      const list = (Array.isArray(parsed) ? parsed : parsed?.ideas) || [];
+      const ideas = (Array.isArray(list) ? list : []).map(item => normalizeIdea({ ...item, lines: undefined, source: "ai" })).filter(Boolean);
+      if (ideas.length < IDEA_COUNT) throw { detail: "invalid-json" };
+      return ideas.slice(0, IDEA_COUNT);
+    }
+
+    function updateIdeaBrief(field, value) {
+      const proj = getActiveProject();
+      if (!proj || !["target", "problem", "solution"].includes(field)) return;
+      proj.ideaBrief = { ...ideaBriefOf(proj), [field]: cleanIdeaText(value, field === "target" ? 200 : 300) };
+      saveToStorage();
+    }
+
+    async function generateIdeas() {
+      const proj = getActiveProject();
+      const brief = ideaBriefOf(proj);
+      if (!brief.target || !brief.problem) {
+        showToast("Isi target market dan masalah dulu, lalu klik Buat 10 ide.");
+        return;
+      }
+      const btn = document.getElementById("btn-ideas");
+      const label = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "<span>Menyusun 10 ide...</span>";
+      try {
+        if (hasTextKey()) {
+          proj.ideas = await aiIdeasFor(proj);
+          showToast("10 ide siap. Buka satu yang paling cocok, lalu pakai.");
+        } else {
+          proj.ideas = templateIdeas(proj);
+          showToast("Belum ada API Key. 10 ide disusun dari templat; buka Pengaturan API untuk ide dari AI.");
+        }
+        ideaPicked = -1;
+        saveToStorage();
+        renderIdeaPanel();
+      } catch (err) {
+        console.error("Gagal menyusun ide:", err);
+        showToast(apiErrorMessage(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = label;
+      }
+    }
+
+    function pickIdea(index) {
+      ideaPicked = ideaPicked === index ? -1 : index;
+      renderIdeaPanel();
+    }
+
+    // Naskah tanpa AI dari ide: baris templat, atau kalimat pembuka dan alur bila ide dari AI.
+    function ideaTemplateScript(proj) {
+      const idea = ideaOf(proj);
+      if (!idea) return proj.script || "";
+      const count = sceneCountFor(proj);
+      let lines = idea.lines?.length === count ? idea.lines : null;
+      if (!lines && idea.source === "templat") lines = templateIdeas(proj, count).find(item => item.angleId === idea.angleId)?.lines;
+      if (!lines) lines = fitIdeaList([idea.hook, ...idea.beats.slice(1)], count);
+      if (!isDuo(proj)) return lines.join("\n\n");
+      return lines.map((line, i) => `${castName(proj, i % 2 === 0 ? "a" : "b")}: ${line}`).join("\n\n");
+    }
+
+    async function translateIdeaBackground(text) {
+      try {
+        const out = await requestText("Terjemahkan deskripsi latar video berikut ke frasa bahasa Inggris singkat untuk prompt video. Jawab hanya frasanya, tanpa tanda kutip dan tanpa kalimat lain.", text);
+        return cleanIdeaText(out.replace(/^["']|["']$/g, ""), 200);
+      } catch {
+        return "";
+      }
+    }
+
+    async function useIdea(index) {
+      const proj = getActiveProject();
+      const picked = normalizeIdea((proj.ideas || [])[index]);
+      if (!picked) return;
+      const background = cleanIdeaText(document.getElementById("idea-background")?.value, 200);
+      const styleValue = document.getElementById("idea-style")?.value;
+      const styleId = IDEA_STYLES.some(style => style.id === styleValue) ? styleValue : "ikut";
+      const btn = document.getElementById("btn-use-idea");
+      if (btn) { btn.disabled = true; btn.textContent = "Menulis naskah dari ide..."; }
+      const previous = { idea: proj.idea, scriptAngle: proj.scriptAngle };
+      const keyReady = hasTextKey();
+      try {
+        const backgroundEn = background && keyReady ? await translateIdeaBackground(background) : "";
+        proj.idea = { ...picked, background, backgroundEn, styleId };
+        proj.scriptAngle = picked.angleId;
+        proj.script = keyReady ? await writeScriptFor(proj, false) : ideaTemplateScript(proj);
+        proj.storyboard = [];
+        saveToStorage();
+        ideaPicked = -1;
+        updateScriptUI();
+        renderScriptAngle();
+        goToStep(5);
+        await generateStoryboardFromScript(false);
+      } catch (err) {
+        console.error("Gagal memakai ide:", err);
+        proj.idea = previous.idea;
+        proj.scriptAngle = previous.scriptAngle;
+        if (!proj.idea) delete proj.idea;
+        saveToStorage();
+        renderIdeaPanel();
+        showToast(apiErrorMessage(err));
+      } finally {
+        if (btn?.isConnected) { btn.disabled = false; btn.textContent = "Pakai ide ini"; }
+      }
+    }
+
+    function clearIdea() {
+      const proj = getActiveProject();
+      if (!proj?.idea) return;
+      delete proj.idea;
+      saveToStorage();
+      renderIdeaPanel();
+      showToast("Ide dilepas, latar khusus ikut dilepas. Naskah dan storyboard yang sudah ada tidak diubah.");
+    }
+
+    // Gaya visual ide ditempel di prompt adegan saat storyboard disusun (AI maupun cadangan).
+    function applyIdeaStyle(proj) {
+      const style = ideaStyleOf(proj);
+      if (!style.en) return;
+      (proj.storyboard || []).forEach(scene => {
+        const prompt = String(scene.visualPrompt || "");
+        if (!prompt || prompt.includes(style.en)) return;
+        scene.visualPrompt = withNoTextGuard(`${stripNoTextGuard(prompt).replace(/[.,\s]+$/, "")}, ${style.en}`);
+      });
+    }
+
+    function renderIdeaPanel() {
+      const panel = document.getElementById("idea-panel");
+      const proj = getActiveProject();
+      if (!panel || !proj) return;
+      const brief = ideaBriefOf(proj);
+      [["idea-target", brief.target], ["idea-problem", brief.problem], ["idea-solution", brief.solution]].forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = value;
+      });
+      const used = ideaOf(proj);
+      const ideas = (proj.ideas || []).map(normalizeIdea).filter(Boolean);
+      const sum = panel.querySelector("[data-idea-sum]");
+      if (sum) sum.textContent = used ? `Dipakai: ${used.title}` : ideas.length ? `${ideas.length} ide tersimpan` : "Target, masalah, dan solusi jadi 10 ide";
+      const status = document.getElementById("idea-status");
+      if (status) status.innerHTML = used ? `
+        <div class="idea-used" role="status">
+          <p class="text-sm"><strong>Ide dipakai:</strong> ${escapeHtml(used.title)}${used.background ? `. Latar khusus: ${escapeHtml(used.background)}` : ""}${used.styleId !== "ikut" ? `. Gaya: ${escapeHtml(ideaStyleOf(proj).label)}` : ""}.</p>
+          ${used.background && locationLockOf(proj) ? `<p class="soft-warn">Kunci lokasi di Langkah 2 sedang aktif, jadi latar khusus dari ide tidak dipakai.</p>` : ""}
+          <button type="button" onclick="clearIdea()" class="chip-btn btn-transition">Lepas ide</button>
+        </div>` : "";
+      const fromTemplate = ideas.length && ideas.every(idea => idea.source === "templat");
+      const note = document.getElementById("idea-source-note");
+      if (note) {
+        note.textContent = fromTemplate ? "Ide di bawah disusun dari templat, tanpa AI. Pasang API Key untuk ide yang lebih beragam." : "";
+        note.classList.toggle("hidden", !fromTemplate);
+      }
+      const list = document.getElementById("idea-list");
+      if (!list) return;
+      if (ideaPicked >= ideas.length) ideaPicked = -1;
+      list.innerHTML = ideas.map((idea, i) => {
+        const open = i === ideaPicked;
+        const isUsed = used && used.title === idea.title && used.hook === idea.hook;
+        return `
+        <li class="idea-card" data-idea="${i}" data-open="${open}" data-used="${Boolean(isUsed)}">
+          <button type="button" class="idea-pick btn-transition" onclick="pickIdea(${i})" aria-expanded="${open}">
+            <span class="idea-no">${sceneNo(i + 1)}</span>
+            <span class="idea-head"><span class="idea-title">${escapeHtml(idea.title)}</span><span class="part-chip">${escapeHtml(scriptAngleById(idea.angleId).label)}</span></span>
+          </button>
+          <p class="idea-hook">"${escapeHtml(idea.hook)}"</p>
+          ${open ? `
+          <div class="idea-detail">
+            ${idea.beats.length ? `<p class="text-xs font-bold">Alur per adegan</p><ol class="idea-beats">${idea.beats.map(beat => `<li>${escapeHtml(beat)}</li>`).join("")}</ol>` : ""}
+            <label class="block space-y-1.5">
+              <span class="text-xs font-bold text-inkMuted block">Latar khusus (opsional)</span>
+              <input id="idea-background" type="text" maxlength="200" value="${escapeHtml(isUsed ? used.background : "")}" placeholder="Contoh: dapur rumah minimalis pagi hari"
+                class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+              <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Kunci lokasi di Langkah 2 tetap menang.</span>
+            </label>
+            <label class="block space-y-1.5">
+              <span class="text-xs font-bold text-inkMuted block">Gaya visual</span>
+              <select id="idea-style" class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                ${IDEA_STYLES.map(style => `<option value="${style.id}" ${(isUsed ? used.styleId : "ikut") === style.id ? "selected" : ""}>${style.label}</option>`).join("")}
+              </select>
+            </label>
+            <button type="button" id="btn-use-idea" onclick="useIdea(${i})" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Pakai ide ini</button>
+            <p class="text-xs text-inkMuted">Naskah di bawah akan ditulis ulang mengikuti ide ini, lalu storyboard langsung disusun di Langkah 5.</p>
+          </div>` : ""}
+        </li>`;
+      }).join("");
+    }
+
     function scriptPromptsFor(proj, isRewrite = false, angle = pickScriptAngle(proj)) {
       if (isDuo(proj)) return duoScriptPromptsFor(proj, isRewrite, angle);
       const formatObj = formatOf(proj);
@@ -8560,7 +9029,7 @@ Aturan ketat:
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
@@ -8660,7 +9129,7 @@ Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup diseb
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}The person on the left adalah ${nameA}, ${scenario.roleA}. The person on the right adalah ${nameB}, ${scenario.roleB}.
 Aktivitas/lokasi per scene (ditempel otomatis, aksi harus cocok dengan aktivitas ini):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
-${structureStoryboardLines(proj, count)}Dialog per scene (tetap):
+${structureStoryboardLines(proj, count)}${ideaStoryboardLines(proj, count)}Dialog per scene (tetap):
 ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line => `- ${line.speaker === "b" ? "the person on the right" : "the person on the left"}: "${line.text}"`).join("\n") : "- (tanpa dialog, keduanya bereaksi tanpa bicara)"}`).join("\n")}`;
       return { systemPrompt, userQuery, count, scenes };
     }
@@ -8747,7 +9216,7 @@ ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Cha
 Karakter suara: ${voiceProfileOf(proj)?.label || "natural dan ekspresif"}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
-${structureStoryboardLines(proj, count)}Naskah lengkap:
+${structureStoryboardLines(proj, count)}${ideaStoryboardLines(proj, count)}Naskah lengkap:
 ${proj.script}`;
       return { systemPrompt, userQuery, count };
     }
@@ -8807,7 +9276,7 @@ ${proj.script}`;
         handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || "",
         onScreenText: fallbackOnScreenText(dialogues[idx] || ""),
-        cameraNotes: "Medium close-up, pencahayaan natural, suasana percakapan santai.",
+        cameraNotes: ideaOf(proj)?.beats.length ? `Alur ide: ${fitIdeaList(ideaOf(proj).beats, count)[idx]}` : "Medium close-up, pencahayaan natural, suasana percakapan santai.",
         endFrame: defaultEndFrame(count, idx, proj),
         toneId: defaultToneId(proj, count, idx)
       }));
@@ -8882,7 +9351,7 @@ ${proj.script}`;
       const match = DURATION_OPTIONS.find(opt => opt.scenes === scenes.length);
       const stats = [
         [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
-        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow`],
+        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
         [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
@@ -8979,7 +9448,7 @@ ${proj.script}`;
                 </div>
 
                 <div class="film-layer film-prompt">
-                  <span class="film-label-strong">Prompt visual untuk Google Flow</span>
+                  <span class="film-label-strong">Prompt visual untuk ${escapeHtml(engineOf(proj).name)}</span>
                   <label class="film-activity">
                     <span class="film-label">Aktivitas atau lokasi adegan</span>
                     <select data-activity-select="${index}" onchange="setSceneActivity(${index}, this.value)" aria-label="Aktivitas atau lokasi scene ${index + 1}"
@@ -9001,6 +9470,7 @@ ${proj.script}`;
         </article>
       `).join("");
       renderStoryboardSummary();
+      renderEngineUi();
     }
 
     // Grup lanjutan "Atur adegan" (v4): sambungan, gambar scene, cuplikan, dan
@@ -9103,15 +9573,18 @@ ${proj.script}`;
     }
 
     function realismNoteText(proj, index) {
+      // Penekanan engine (P13d) disebut terpisah; Flow tidak punya, jadi teksnya tetap.
+      const emphasis = engineEmphasis(proj);
+      const engineNote = emphasis ? ` Penekanan ${engineOf(proj).name}: ${emphasis}.` : "";
       if (isDuoStoryboard(proj)) {
         const clauses = realismClauses(proj, index, duoVisualCore(proj, index));
-        return `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di Google Flow: ${duoCastBlock(proj)}${clauses.length ? ` Lalu ${clauses.join(", ")}.` : ""}`;
+        return `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di ${engineOf(proj).name}: ${duoCastBlock(proj)}${clauses.length ? ` Lalu ${clauses.join(", ")}.` : ""}${engineNote}`;
       }
       const visual = stripNoTextGuard((proj.storyboard || [])[index]?.visualPrompt);
       const clauses = realismClauses(proj, index, visual);
       return clauses.length
-        ? `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di Google Flow: ${clauses.join(", ")}.`
-        : "Semua kunci realisme sudah tertulis di prompt ini.";
+        ? `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di ${engineOf(proj).name}: ${clauses.join(", ")}.${engineNote}`
+        : `Semua kunci realisme sudah tertulis di prompt ini.${engineNote}`;
     }
 
     function setSceneTone(index, value) {
@@ -9207,6 +9680,7 @@ ${proj.script}`;
     }
 
     function markStoryboardFresh(proj) {
+      applyIdeaStyle(proj);
       proj.storyboardSheet = (proj.character.sheet || "").trim();
       proj.storyboardStaleScenes = [];
       // Struktur naskah saat storyboard disusun (P13b), untuk label bagian di kartu adegan.
@@ -9508,7 +9982,8 @@ ${proj.script}`;
 
       const lines = [
         "==========================================================",
-        "STUDIO VIDEO REALISTIS - PROMPT FORMULA UNTUK GOOGLE FLOW",
+        `STUDIO VIDEO REALISTIS - PROMPT FORMULA UNTUK ${engineOf(proj).name.toUpperCase()}`,
+        ...(isFlowEngine(proj) ? [] : [`Engine video: ${engineOf(proj).name} (${engineOf(proj).strength.toLowerCase()}), prompt sudah diberi penekanan untuk engine ini`]),
         "==========================================================",
         `Produk: ${proj.product.name}`,
         `Manfaat: ${proj.product.benefit}`,
@@ -9699,6 +10174,16 @@ ${proj.script}`;
           location: safeBackupText(raw.locks.location).slice(0, 1000),
           ...(typeof raw.locks.character2 === "string" ? { character2: raw.locks.character2.slice(0, 2000) } : {})
         } : undefined,
+        // Ide (P13d, P8-7): backup lama tanpa field ini tetap tanpa ide.
+        ideaBrief: raw.ideaBrief && typeof raw.ideaBrief === "object" && !Array.isArray(raw.ideaBrief) ? {
+          target: cleanIdeaText(raw.ideaBrief.target, 200),
+          problem: cleanIdeaText(raw.ideaBrief.problem, 300),
+          solution: cleanIdeaText(raw.ideaBrief.solution, 300)
+        } : undefined,
+        ideas: Array.isArray(raw.ideas) ? raw.ideas.map(normalizeIdea).filter(Boolean).slice(0, IDEA_COUNT) : undefined,
+        idea: normalizeIdea(raw.idea) ? ideaOf({ idea: raw.idea }) : undefined,
+        // Engine video (P13d): backup lama tanpa field ini tetap Flow.
+        engine: ENGINE_IDS.includes(raw.engine) ? raw.engine : undefined,
         flow: raw.flow && typeof raw.flow === "object" && !Array.isArray(raw.flow) ? {
           charName: safeBackupText(raw.flow.charName),
           charNameB: safeBackupText(raw.flow.charNameB),
@@ -10223,7 +10708,128 @@ ${proj.script}`;
     const FLOW_CREDIT_PER_SCENE = 24;
     const FLOW_CREDIT_PER_SCENE_LOW = 8; // 360p
     const FLOW_INFO_DATE = "28 November 2026";
-    const FLOW_SETUP_KEYS = ["photos", "project", "character", "settings"];
+    // "engine" = persiapan umum untuk engine selain Flow (P13d).
+    const FLOW_SETUP_KEYS = ["photos", "project", "character", "settings", "engine"];
+
+    // =========================================================================
+    // PEMILIH ENGINE VIDEO (P13d, P8-6 di roadmap). Hanya mengubah teks prompt dan
+    // panduan. Render tetap dikerjakan pengguna di tool masing-masing dengan akunnya
+    // sendiri, tanpa API video. Flow bawaan dan teks promptnya sama persis seperti
+    // sebelum P13d. Biaya hanya ditulis untuk Flow (dicek dari tampilan Flow); untuk
+    // engine lain, sumber per Desember 2026 saling bertentangan, jadi angka sengaja
+    // tidak ditampilkan. Kekuatan tiap engine dari perbandingan Aksara, belum diuji adstudio.
+    // =========================================================================
+    const VIDEO_ENGINES = [
+      { id: "flow", name: "Google Flow", short: "Flow", url: FLOW_URL, host: "flow.google.com", strength: "Paling realistis",
+        note: "Prompt memanggil karakter lewat nama @ dari menu Karakter Flow." },
+      { id: "kling", name: "Kling", short: "Kling", url: "https://klingai.com", host: "klingai.com", strength: "Paling stabil",
+        note: "Prompt diberi penekanan stabil: wajah dan produk dijaga sama, kamera tenang, tanpa potongan." },
+      { id: "higgsfield", name: "Higgsfield", short: "Higgsfield", url: "https://higgsfield.ai", host: "higgsfield.ai", strength: "Paling sinematik",
+        note: "Prompt diberi penekanan sinematik: gerak kamera halus, latar sedikit blur, cahaya dan warna seperti film." },
+      { id: "seedance", name: "Seedance", short: "Seedance", url: "https://dreamina.capcut.com", host: "dreamina.capcut.com", strength: "Dipakai di 6 dari 7 studi kasus Aksara",
+        note: "Prompt menekankan foto acuan (wajah, pakaian, produk) dan satu shot tanpa potongan." }
+    ];
+    const ENGINE_IDS = VIDEO_ENGINES.map(engine => engine.id);
+    // Format yang sengaja terlihat direkam HP: penekanan sinematik tidak mengubah gerak kameranya.
+    const HANDHELD_FORMATS = ["vlog-candid", "daily-vlog", "day-in-life"];
+    const ENGINE_REFERENCE_SOLO = "Use the uploaded reference photos for the person's face, hair, and outfit.";
+    const ENGINE_REFERENCE_DUO = "Use the uploaded reference photos: the first person is on the left and the second person is on the right.";
+
+    const FLOW_SCENES_HINT = `Tempel prompt di kolom <strong class="text-ink">Apa yang ingin Anda buat?</strong> (What do you want to create?) lalu klik tombol panah. Tunggu klip jadi, baru lanjut ke scene berikutnya.`;
+
+    function flowSetupKeysFor(proj) {
+      return isFlowEngine(proj) ? ["photos", "project", "character", "settings"] : ["photos", "engine"];
+    }
+
+    function engineOf(proj) {
+      return VIDEO_ENGINES.find(engine => engine.id === proj?.engine) || VIDEO_ENGINES[0];
+    }
+
+    function isFlowEngine(proj) {
+      return engineOf(proj).id === "flow";
+    }
+
+    // Kalimat penekanan per engine (bahasa Inggris, ditaruh di akhir prompt adegan). Flow kosong.
+    function engineEmphasis(proj) {
+      const id = engineOf(proj).id;
+      const handheld = HANDHELD_FORMATS.includes(proj?.formatId);
+      if (id === "kling") return "Stability: keep the same face, body, outfit, and product shape from the first to the last frame, steady camera with minimal movement, no sudden cuts, natural physics";
+      if (id === "higgsfield") return handheld
+        ? "Cinematic look: soft contrast lighting and a gentle filmic color grade, keep the handheld phone feel"
+        : "Cinematic look: smooth motivated camera move, shallow depth of field, soft contrast lighting, gentle filmic color grade";
+      if (id === "seedance") return "Reference lock: follow the uploaded reference photos closely for face, outfit, and product, one continuous shot with no cuts";
+      return "";
+    }
+
+    function withEngineEmphasis(text, proj) {
+      const emphasis = engineEmphasis(proj);
+      if (!text || !emphasis) return text;
+      return `${String(text).replace(/[.,\s]+$/, "")}. ${emphasis}.`;
+    }
+
+    // Gerak kamera di blok 02 formula ikut engine: Kling ditenangkan, Higgsfield dibuat sinematik.
+    function engineCameraMove(proj, move) {
+      const id = engineOf(proj).id;
+      const handheld = HANDHELD_FORMATS.includes(proj?.formatId);
+      if (id === "kling") return handheld ? "light handheld feel with steady framing, minimal camera movement" : "steady camera with minimal movement, at most a very slow push-in";
+      if (id === "higgsfield" && !handheld) return `smooth cinematic camera, ${move}`;
+      return move;
+    }
+
+    function setVideoEngine(id) {
+      const proj = getActiveProject();
+      if (!proj || !ENGINE_IDS.includes(id) || engineOf(proj).id === id) return;
+      proj.engine = id;
+      saveToStorage();
+      if (document.getElementById("step-5") && (proj.storyboard || []).length) renderStoryboard();
+      renderFlowWorkbench();
+      renderEngineUi();
+      showToast(`Prompt adegan disesuaikan untuk ${engineOf(proj).name}.`);
+    }
+
+    function engineChipsHtml(proj) {
+      const active = engineOf(proj).id;
+      return VIDEO_ENGINES.map(engine => `
+        <button type="button" class="chip-btn engine-chip btn-transition" data-engine="${engine.id}" aria-pressed="${engine.id === active}" onclick="setVideoEngine('${engine.id}')">${engine.short}</button>`).join("");
+    }
+
+    function engineCostText(engine) {
+      return engine.id === "flow"
+        ? `± ${FLOW_CREDIT_PER_SCENE} kredit per scene (720p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}.`
+        : "Belum kami verifikasi. Angkanya berubah menurut model, resolusi, dan paket, jadi cek di situs resminya.";
+    }
+
+    // Pemilih di Langkah 5 dan 6, catatan perbandingan, dan semua label nama engine.
+    function renderEngineUi() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const engine = engineOf(proj);
+      document.querySelectorAll("[data-engine-picker]").forEach(el => { el.innerHTML = engineChipsHtml(proj); });
+      document.querySelectorAll("[data-engine-name]").forEach(el => { el.textContent = engine.name; });
+      document.querySelectorAll("[data-engine-short]").forEach(el => { el.textContent = engine.short; });
+      document.querySelectorAll("[data-engine-strength]").forEach(el => { el.textContent = engine.strength; });
+      const notes = document.getElementById("engine-notes");
+      if (notes) {
+        notes.innerHTML = `
+          <p class="text-sm text-ink" data-engine-current><strong>${escapeHtml(engine.name)}: ${escapeHtml(engine.strength.toLowerCase())}.</strong> ${escapeHtml(engine.note)}</p>
+          <details class="engine-compare">
+            <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold list-none">
+              <span>Bandingkan 4 engine</span>
+              <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <ul class="engine-compare-list">
+              ${VIDEO_ENGINES.map(item => `
+              <li data-engine-row="${item.id}">
+                <p class="font-bold">${escapeHtml(item.name)} <span class="flow-chip">${escapeHtml(item.strength)}</span></p>
+                <p class="text-sm text-ink">${escapeHtml(item.note)}</p>
+                <p class="text-sm text-inkMuted" data-engine-cost="${item.id}"><strong class="text-ink">Biaya:</strong> ${escapeHtml(engineCostText(item))}</p>
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-4">Situs resmi (${item.host})</a>
+              </li>`).join("")}
+            </ul>
+            <p class="text-xs text-inkMuted">Kekuatan tiap engine diambil dari perbandingan kreator (analisis Aksara), belum diuji sendiri oleh adstudio. Hasil dan harga tiap tool bisa berubah sewaktu-waktu. Langganan dan kredit dibayar langsung ke penyedia tool, bukan lewat adstudio.</p>
+          </details>`;
+      }
+    }
 
     function slugFlowName(value) {
       return String(value || "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
@@ -10272,7 +10878,8 @@ ${proj.script}`;
       if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual, fx);
       const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
       const parts = [];
-      parts.push(flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
+      // Engine lain (P13d) tidak mengenal nama @ dari menu Karakter Flow, jadi karakter dipanggil lewat foto acuan.
+      parts.push(!isFlowEngine(proj) ? `${ENGINE_REFERENCE_SOLO} ${visual}` : flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
       if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
       // Barang fisik berfoto sudah membawa kalimat kunci produk di teks visualnya.
@@ -10284,7 +10891,7 @@ ${proj.script}`;
       if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
-      return finishFlowPrompt(prompt, fx);
+      return finishFlowPrompt(prompt, fx, proj);
     }
 
     // Gambar dulu (P13b): gambar scene jadi frame awal klip di Flow.
@@ -10292,8 +10899,11 @@ ${proj.script}`;
 
     // Penutup prompt Flow: blok formula (bila ada), lalu larangan teks layar bila
     // Catatan akhir yang sudah memuatnya tidak menyala.
-    function finishFlowPrompt(prompt, fx) {
+    function finishFlowPrompt(prompt, fx, proj = null) {
       let text = prompt;
+      // Penekanan engine (P13d) sebelum blok formula; Flow kosong, jadi teksnya tetap.
+      const emphasis = engineEmphasis(proj);
+      if (emphasis) text += ` ${emphasis}.`;
       if (fx?.blocks) text += ` ${fx.blocks}`;
       if (!fx?.noText) text += " No on-screen text, no subtitles.";
       return text;
@@ -10308,9 +10918,11 @@ ${proj.script}`;
     // kanan, lalu dialog bernomor dengan penanda pembicara dan suara masing-masing.
     function buildDuoFlowPrompt(proj, scene, index, visual, fx = null) {
       const flow = ensureFlowState(proj);
-      let prompt = flow.noCharMenu
-        ? `${visual}.`
-        : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
+      let prompt = !isFlowEngine(proj)
+        ? `${ENGINE_REFERENCE_DUO} ${visual}.`
+        : flow.noCharMenu
+          ? `${visual}.`
+          : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
       if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
       // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
       const photoLocked = productPhotoSides(proj, "en").length > 0;
@@ -10330,7 +10942,7 @@ ${proj.script}`;
       }
       const sound = pronunciationNote(proj, linesText(lines));
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
-      return finishFlowPrompt(prompt, fx);
+      return finishFlowPrompt(prompt, fx, proj);
     }
 
     const FLOW_UPLOAD_GUIDE_SOLO = "Di setiap scene nanti, klik tombol <strong>+</strong> di kiri kolom prompt Flow, pilih <strong>Upload media</strong>, lalu unggah 1 sampai 3 foto karakter (dan foto produk bila ada) sebagai acuan sebelum menempel prompt.";
@@ -10398,14 +11010,27 @@ ${proj.script}`;
       document.getElementById("flow-long-character-note")?.classList.toggle("hidden", !longRun);
       section.querySelector('[data-setup="character"]')?.toggleAttribute("data-emphasis", longRun);
 
-      // Persiapan
+      // Persiapan: Flow 4 langkah, engine lain (P13d) foto + satu langkah umum.
+      const engine = engineOf(proj);
+      const setupKeys = flowSetupKeysFor(proj);
       FLOW_SETUP_KEYS.forEach(key => {
         const box = document.getElementById(`flow-setup-${key}`);
         if (box) box.checked = flow.setup[key];
-        section.querySelector(`[data-setup="${key}"]`)?.classList.toggle("is-done", flow.setup[key]);
+        const item = section.querySelector(`[data-setup="${key}"]`);
+        item?.classList.toggle("is-done", flow.setup[key]);
+        item?.classList.toggle("hidden", !setupKeys.includes(key));
       });
-      const setupDone = FLOW_SETUP_KEYS.filter(key => flow.setup[key]).length;
-      document.getElementById("flow-setup-progress").textContent = `${setupDone} dari 4 selesai`;
+      const setupDone = setupKeys.filter(key => flow.setup[key]).length;
+      document.getElementById("flow-setup-progress").textContent = `${setupDone} dari ${setupKeys.length} selesai`;
+      const engineLink = document.getElementById("engine-open-link");
+      if (engineLink) engineLink.href = engine.url;
+      section.querySelectorAll("[data-engine-host]").forEach(el => { el.textContent = engine.host; });
+      section.querySelectorAll("[data-engine-aspect]").forEach(el => { el.textContent = aspect.id; });
+      const scenesHint = document.getElementById("flow-scenes-hint");
+      if (scenesHint) scenesHint.innerHTML = engine.id === "flow"
+        ? FLOW_SCENES_HINT
+        : `Unggah foto acuan, tempel prompt di kolom prompt ${escapeHtml(engine.name)}, lalu buat klipnya. Tunggu klip jadi, baru lanjut ke scene berikutnya.`;
+      renderEngineUi();
 
       const nameInput = document.getElementById("flow-char-name");
       if (document.activeElement !== nameInput) nameInput.value = flow.charName;
@@ -10699,7 +11324,10 @@ ${proj.script}`;
       const imageFirst = formulaOf(proj).imageFirst;
       const hasProduct = hasProductPhoto(proj);
       const duoFlow = isDuoStoryboard(proj);
-      const reminder = (flow.noCharMenu
+      const engineName = engineOf(proj).name;
+      const reminder = !isFlowEngine(proj)
+        ? `Cek: ${aspectFor(proj).id} · ${duoFlow ? "foto Tokoh 1 dan Tokoh 2" : "foto karakter"} sudah diunggah sebagai acuan` + (hasProduct ? " · foto produk juga diunggah" : "")
+        : (flow.noCharMenu
         ? (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto Tokoh 1 dan Tokoh 2 sudah diunggah lewat +` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto karakter sudah diunggah lewat +`)
         : (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
       const castNote = castMismatch(proj)
@@ -10749,7 +11377,7 @@ ${proj.script}`;
             <div class="flex items-center gap-3 bg-paper border border-borderWarm rounded-xl p-2.5">
               <img src="${sceneImageFor(proj, i).dataUrl}" alt="Gambar scene ${i + 1}" class="w-12 aspect-[9/16] object-cover rounded-md border border-borderWarm shrink-0" loading="lazy">
               <p class="text-xs text-inkMuted flex-1 min-w-0" data-image-first-note="${imageFirst ? "ready" : "off"}">${imageFirst
-                ? `Mode gambar dulu: unduh gambar ini, lalu di Flow pilih mode frame awal (Frames to Video) dan unggah gambar ini sebagai frame awal sebelum menempel prompt.`
+                ? !isFlowEngine(proj) ? `Mode gambar dulu: unduh gambar ini, lalu di ${escapeHtml(engineName)} pilih mode gambar ke video dan unggah gambar ini sebagai frame awal sebelum menempel prompt.` : `Mode gambar dulu: unduh gambar ini, lalu di Flow pilih mode frame awal (Frames to Video) dan unggah gambar ini sebagai frame awal sebelum menempel prompt.`
                 : `Ada gambar scene. Unggah juga lewat <strong class="text-ink">+</strong> sebagai bahan supaya komposisi klip mengikuti gambar ini.`}</p>
               <button type="button" onclick="downloadSceneImage(${i})" class="min-h-[44px] px-3 rounded-full border border-ink text-xs font-semibold shrink-0 btn-transition">Unduh</button>
             </div>` : imageFirst ? `
