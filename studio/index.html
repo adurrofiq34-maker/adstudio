@@ -347,6 +347,11 @@
     .formula-chip { font-size: 13px; padding: 0 12px; }
     .formula-chip[aria-pressed="true"] { background: var(--lime-soft); }
     .formula-chip[aria-pressed="false"] { background: var(--bg-muted); box-shadow: none; text-decoration: line-through; color: var(--text-muted); }
+    /* Struktur naskah (P13b): label bagian per adegan di Langkah 4 dan 5. */
+    .part-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 12px; font-weight: 700; color: var(--ink); }
+    .scene-timing li .part-chip { grid-column: 2 / -1; justify-self: start; }
+    .structure-plan { display: grid; gap: 6px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); }
+    .structure-plan li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
     .multi-panel { padding: 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: 5px 5px 0 #181815; }
     .multi-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); font-size: 14px; }
     .multi-status[data-state="done"] { background: var(--lime-soft); }
@@ -1363,7 +1368,26 @@
             </p>
           </div>
 
-          <div class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+          <div id="structure-card" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+            <label for="script-structure" class="block text-base font-bold">Struktur naskah</label>
+            <select id="script-structure" onchange="setScriptStructure(this.value)"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+            <p id="script-structure-desc" class="text-xs text-inkMuted" aria-live="polite"></p>
+            <div id="structure-options" class="hidden space-y-2 pt-2">
+              <label for="script-hook" class="block text-sm font-bold">Jenis hook di adegan 1</label>
+              <select id="script-hook" onchange="setHookType(this.value)"
+                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+              <p id="script-hook-desc" class="text-xs text-inkMuted" aria-live="polite"></p>
+              <label for="script-awareness" class="block text-sm font-bold pt-1">Level awareness penonton</label>
+              <select id="script-awareness" onchange="setAwareness(this.value)"
+                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+              <p id="script-awareness-desc" class="text-xs text-inkMuted" aria-live="polite"></p>
+              <ol id="structure-plan" class="structure-plan" aria-label="Bagian struktur per adegan"></ol>
+              <p class="text-xs text-inkMuted">Sudut cerita disembunyikan selama struktur ini dipakai, karena jenis hook yang menentukan pembuka.</p>
+            </div>
+          </div>
+
+          <div id="angle-card" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <label for="script-angle" class="block text-base font-bold">Sudut cerita</label>
             <select id="script-angle" onchange="setScriptAngle(this.value)"
               class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
@@ -1743,7 +1767,20 @@
             </div>
           </section>
 
-          <!-- ========== PENUTUP: GABUNGKAN ========== -->
+          <!-- ========== UJI A/B (P13b, P8-3) ========== -->
+        <section id="ab-guide" aria-labelledby="ab-title" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+          <h2 id="ab-title" class="text-lg font-bold">Uji A/B: ubah satu hal saja</h2>
+          <p class="text-sm text-inkMuted">Supaya tahu bagian mana yang bikin video lebih ditonton, buat versi B yang hanya beda satu hal dari versi ini.</p>
+          <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
+            <li>Pilih satu hal yang diuji: jenis hook di adegan 1, ajakan di adegan terakhir, atau adegan pembuka. Karakter, produk, lokasi, musik, dan jam posting dibiarkan sama.</li>
+            <li>Duplikat proyek ini di Proyek tersimpan, lalu di Langkah 4 ganti satu hal itu (misalnya jenis hook) dan klik Tulis ulang.</li>
+            <li>Unggah kedua versi di hari dan jam yang mirip. Setelah 2 sampai 3 hari, bandingkan berapa banyak yang menonton lewat 3 detik pertama, yang menyimpan, dan yang berkomentar.</li>
+            <li>Pakai versi yang lebih baik sebagai dasar video berikutnya, lalu uji satu hal lain.</li>
+          </ol>
+          <p id="ab-current" class="text-xs text-inkMuted" data-ab-current></p>
+        </section>
+
+        <!-- ========== PENUTUP: GABUNGKAN ========== -->
           <section class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <h2 class="text-lg font-bold">Gabungkan semua klip</h2>
             <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
@@ -2501,6 +2538,109 @@
       const hasPrice = String(proj.product?.price || "").trim() !== "";
       const pool = SCRIPT_ANGLES.filter(angle => angle.id !== "acak" && angle.id !== proj.scriptAngleUsed && (hasPrice || !angle.needsPrice));
       return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // =========================================================================
+    // STRUKTUR KONVERSI NASKAH (P13b, P8-3 di roadmap, analisis Aksara 7 Des 2026).
+    // "bebas" = seperti sebelumnya (Sudut cerita). "lima" dan "pas" membagi naskah per
+    // adegan 8 detik: tiap adegan membawa satu atau dua bagian. Pola "Hook 0-3 detik"
+    // jadi kalimat pertama adegan 1 selesai dalam 3 detik. Jenis hook menentukan
+    // adegan 1, level awareness menentukan seberapa banyak masalah dijelaskan.
+    // =========================================================================
+    const SCRIPT_STRUCTURES = [
+      { id: "bebas", label: "Bebas, ikuti sudut cerita", desc: "Seperti biasa: AI menulis memakai Sudut cerita yang kamu pilih." },
+      { id: "lima", label: "5 bagian: Hook, Problem, Solution, Proof, CTA", desc: "Struktur jualan: buka dengan hook, tunjukkan masalah, beri jalan keluar, buktikan, lalu ajak bertindak." },
+      { id: "pas", label: "PAS: Problem, Agitate, Solution", desc: "Angkat masalah, pertajam rasa tidak enaknya, lalu tawarkan jalan keluar dan satu ajakan." }
+    ];
+    const SCRIPT_PARTS = {
+      hook: { label: "Hook", rule: "kalimat pertama selesai dibaca dalam 3 detik dan memakai jenis hook yang diminta" },
+      problem: { label: "Problem", rule: "masalah target pembeli yang spesifik dan bisa dibayangkan" },
+      agitate: { label: "Agitate", rule: "pertajam akibat masalahnya (waktu, uang, atau perasaan), tetap jujur dan tidak menakut-nakuti berlebihan" },
+      solution: { label: "Solution", rule: "produk muncul sebagai jalan keluar dan manfaat utamanya disebut" },
+      proof: { label: "Proof", rule: "bukti yang jujur: data dari produk atau sesuatu yang bisa ditunjukkan langsung di video (cara pakai, hasil yang terlihat). DILARANG mengarang angka, testimoni, jumlah pengguna, atau klaim hasil yang tidak ada di data produk" },
+      cta: { label: "CTA", rule: "satu ajakan yang jelas dan cocok dengan cerita" }
+    };
+    // Bagian per adegan untuk 2, 4, 6, dan 8 adegan.
+    const STRUCTURE_MAPS = {
+      lima: {
+        2: [["hook", "problem"], ["solution", "proof", "cta"]],
+        4: [["hook"], ["problem"], ["solution"], ["proof", "cta"]],
+        6: [["hook"], ["problem"], ["solution"], ["solution"], ["proof"], ["cta"]],
+        8: [["hook"], ["problem"], ["problem"], ["solution"], ["solution"], ["proof"], ["proof"], ["cta"]]
+      },
+      pas: {
+        2: [["problem", "agitate"], ["solution", "cta"]],
+        4: [["problem"], ["agitate"], ["solution"], ["cta"]],
+        6: [["problem"], ["agitate"], ["agitate"], ["solution"], ["solution"], ["cta"]],
+        8: [["problem"], ["problem"], ["agitate"], ["agitate"], ["solution"], ["solution"], ["solution"], ["cta"]]
+      }
+    };
+    const HOOK_TYPES = [
+      { id: "pattern", label: "Pattern Interrupt: kejutan yang memutus scroll", desc: "Buka dengan ucapan atau gerakan yang tidak terduga, supaya jempol berhenti menggulir.", rule: "Kalimat pertama adegan 1 adalah kejutan yang memutus pola scroll: pernyataan atau aksi yang tidak terduga dan langsung terasa, bukan sapaan." },
+      { id: "problem", label: "Problem: langsung sebut masalahnya", desc: "Kalimat pertama menyebut masalah yang dirasakan target pembeli.", rule: "Kalimat pertama adegan 1 langsung menyebut masalah target pembeli dengan situasi yang spesifik, tanpa basa-basi." },
+      { id: "curiosity", label: "Curiosity Gap: pancing rasa penasaran", desc: "Sebut hasil atau rahasianya tanpa langsung menjelaskan. Jawabannya baru muncul di tengah video.", rule: "Kalimat pertama adegan 1 membuka celah penasaran: sebut hasil, temuan, atau rahasia tanpa langsung menjelaskan caranya. Jawabannya baru dibuka di bagian Solution. Jangan berupa pertanyaan umum seperti 'kalian pernah nggak'." },
+      { id: "bold", label: "Bold Claim: pernyataan berani yang jujur", desc: "Pendapat atau pernyataan tegas yang bisa dipertanggungjawabkan dari data produk.", rule: "Kalimat pertama adegan 1 adalah pernyataan tegas dan berani, tapi harus jujur dan bisa dibuktikan dari data produk. Tanpa angka, persentase, atau klaim hasil yang tidak ada di data." },
+      { id: "relatable", label: "Relatable: situasi yang bikin 'aku banget'", desc: "Situasi sehari-hari yang langsung dikenali penonton.", rule: "Kalimat pertama adegan 1 menggambarkan situasi sehari-hari yang sangat dikenali target pembeli sampai mereka merasa 'ini aku banget'." }
+    ];
+    const AWARENESS_LEVELS = [
+      { id: "unaware", label: "Unaware: belum sadar punya masalah", desc: "Mulai dari keseharian, sadarkan masalahnya pelan-pelan, produk baru disebut di bagian jalan keluar.", rule: "Penonton belum sadar punya masalah ini. Mulai dari situasi sehari-hari, sadarkan masalahnya pelan-pelan, dan nama produk baru disebut di bagian Solution." },
+      { id: "problem", label: "Problem-aware: sadar masalah, belum tahu solusinya", desc: "Masalah cukup disebut singkat, lebih banyak waktu untuk jalan keluarnya.", rule: "Penonton sudah sadar masalahnya tapi belum tahu jalan keluarnya. Masalah cukup disebut singkat, beri lebih banyak kalimat untuk jalan keluar dan cara kerjanya." },
+      { id: "solution", label: "Solution-aware: tahu solusinya, belum kenal produkmu", desc: "Tunjukkan kenapa produk ini berbeda dari cara lain yang sudah mereka tahu.", rule: "Penonton sudah tahu jenis solusinya tapi belum kenal produk ini. Tunjukkan apa yang membuat produk ini berbeda dari cara lain, tanpa menjelekkan merek lain." },
+      { id: "product", label: "Product-aware: sudah kenal produkmu", desc: "Langsung ke alasan beli sekarang: manfaat, harga, dan ajakan yang jelas.", rule: "Penonton sudah kenal produk ini. Bagian masalah cukup singkat, langsung ke alasan membeli sekarang: manfaat utama, harga bila ada, dan ajakan yang jelas." }
+    ];
+    const DEFAULT_HOOK_TYPE = "problem";
+    const DEFAULT_AWARENESS = "problem";
+
+    function scriptStructureOf(proj) {
+      return SCRIPT_STRUCTURES.find(item => item.id === proj?.scriptStructure) || SCRIPT_STRUCTURES[0];
+    }
+
+    function isStructured(proj) {
+      return scriptStructureOf(proj).id !== "bebas";
+    }
+
+    function hookTypeOf(proj) {
+      return HOOK_TYPES.find(item => item.id === proj?.hookType) || HOOK_TYPES.find(item => item.id === DEFAULT_HOOK_TYPE);
+    }
+
+    function awarenessOf(proj) {
+      return AWARENESS_LEVELS.find(item => item.id === proj?.awareness) || AWARENESS_LEVELS.find(item => item.id === DEFAULT_AWARENESS);
+    }
+
+    // Bagian tiap adegan; jumlah adegan lain (data lama) dibagi rata dari peta 8 adegan.
+    function structurePartsFor(structureId, count) {
+      const maps = Object.hasOwn(STRUCTURE_MAPS, structureId ?? "") ? STRUCTURE_MAPS[structureId] : null;
+      if (!maps || !count) return [];
+      if (maps[count]) return maps[count];
+      const base = maps[8];
+      return Array.from({ length: count }, (_, i) => count === 1 ? ["hook", "cta"] : base[Math.round(i * (base.length - 1) / (count - 1))]);
+    }
+
+    function partsLabel(parts) {
+      return (parts || []).map(id => SCRIPT_PARTS[id]?.label || id).join(" + ");
+    }
+
+    // Aturan struktur untuk penulis naskah (1 orang dan dialog 2 orang).
+    function structureScriptRules(proj, count, unit = "Paragraf") {
+      const structure = scriptStructureOf(proj);
+      const parts = structurePartsFor(structure.id, count);
+      const hook = hookTypeOf(proj);
+      const awareness = awarenessOf(proj);
+      const used = [...new Set(parts.flat())];
+      return `Struktur naskah wajib: ${structure.label}. Setiap ${unit.toLowerCase()} membawa bagiannya sendiri:
+${parts.map((list, i) => `   - ${unit} ${i + 1}${unit === "Paragraf" ? ` (adegan ${i + 1})` : ""}: ${partsLabel(list)}`).join("\n")}
+   Arti tiap bagian: ${used.map(id => `${SCRIPT_PARTS[id].label} = ${SCRIPT_PARTS[id].rule}`).join("; ")}.
+   Jenis hook adegan 1: ${hook.label}. ${hook.rule}
+   Level kesadaran penonton: ${awareness.label}. ${awareness.rule}`;
+    }
+
+    // Petunjuk bagian per scene untuk penyusun storyboard (visual mengikuti bagiannya).
+    function structureStoryboardLines(proj, count) {
+      const parts = structurePartsFor(scriptStructureOf(proj).id, count);
+      if (!parts.length) return "";
+      return `Struktur naskah (${scriptStructureOf(proj).label}), visual tiap scene mendukung bagiannya (Hook: framing kuat yang menghentikan scroll; Problem dan Agitate: ekspresi dan situasi masalah; Solution: produk dipakai; Proof: hasil atau cara pakai terlihat jelas; CTA: menatap kamera dengan ajakan):
+${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
+`;
     }
 
     // Pola aktivitas format diulang sampai jumlah adegan terpanjang (rangkaian 8 adegan).
@@ -7543,6 +7683,7 @@ Tanpa tanda em dash.`;
       renderScriptDuoHint(proj);
       updateWordCounter(editor.value);
       renderScriptAngle();
+      renderScriptStructure();
     }
 
     const SOLO_SCRIPT_PLACEHOLDER = "Klik tombol 'Tulis Naskah' untuk membuat naskah otomatis dari data produkmu, atau ketik langsung di sini...";
@@ -7596,6 +7737,60 @@ Tanpa tanda em dash.`;
       renderScriptAngle();
     }
 
+    // Kartu Struktur naskah di Langkah 4 (P13b, P8-3).
+    function renderScriptStructure() {
+      const proj = getActiveProject();
+      const select = document.getElementById("script-structure");
+      if (!select || !proj) return;
+      const fill = (el, list) => {
+        if (el && !el.options.length) el.innerHTML = list.map(item => `<option value="${item.id}">${escapeHtml(item.label)}</option>`).join("");
+      };
+      const hookSelect = document.getElementById("script-hook");
+      const awarenessSelect = document.getElementById("script-awareness");
+      fill(select, SCRIPT_STRUCTURES);
+      fill(hookSelect, HOOK_TYPES);
+      fill(awarenessSelect, AWARENESS_LEVELS);
+      const structure = scriptStructureOf(proj);
+      const hook = hookTypeOf(proj);
+      const awareness = awarenessOf(proj);
+      select.value = structure.id;
+      hookSelect.value = hook.id;
+      awarenessSelect.value = awareness.id;
+      document.getElementById("script-structure-desc").textContent = structure.desc;
+      document.getElementById("script-hook-desc").textContent = hook.desc;
+      document.getElementById("script-awareness-desc").textContent = awareness.desc;
+      const structured = isStructured(proj);
+      document.getElementById("structure-options").classList.toggle("hidden", !structured);
+      document.getElementById("angle-card").classList.toggle("hidden", structured);
+      const parts = structurePartsFor(structure.id, sceneCountFor(proj));
+      document.getElementById("structure-plan").innerHTML = parts
+        .map((list, i) => `<li data-structure-plan="${i}"><strong>Adegan ${i + 1}</strong><span class="part-chip">${escapeHtml(partsLabel(list))}</span></li>`).join("");
+      renderScriptSceneTiming(proj.script);
+    }
+
+    function setScriptStructure(value) {
+      const proj = getActiveProject();
+      proj.scriptStructure = SCRIPT_STRUCTURES.some(item => item.id === value) ? value : "bebas";
+      saveToStorage();
+      renderScriptStructure();
+    }
+
+    function setHookType(value) {
+      const proj = getActiveProject();
+      if (!HOOK_TYPES.some(item => item.id === value)) return;
+      proj.hookType = value;
+      saveToStorage();
+      renderScriptStructure();
+    }
+
+    function setAwareness(value) {
+      const proj = getActiveProject();
+      if (!AWARENESS_LEVELS.some(item => item.id === value)) return;
+      proj.awareness = value;
+      saveToStorage();
+      renderScriptStructure();
+    }
+
     function handleScriptEdit(val) {
       const proj = getActiveProject();
       proj.script = val;
@@ -7627,6 +7822,12 @@ Tanpa tanda em dash.`;
       return names.length === 1 ? `${names[0]}` : `${names.slice(0, -1).join(", ")} dan ${names[names.length - 1]}`;
     }
 
+    // Label bagian struktur (P13b) di daftar panjang dialog Langkah 4.
+    function scriptPartChipHtml(proj, count, i) {
+      const parts = structurePartsFor(scriptStructureOf(proj).id, count)[i];
+      return parts ? `<span class="part-chip" data-scene-part="${i}">${escapeHtml(partsLabel(parts))}</span>` : "";
+    }
+
     // Langkah 4: panjang dialog tiap scene. Satu klip Flow hanya 8 detik.
     function renderScriptSceneTiming(text) {
       const box = document.getElementById("script-scene-timing");
@@ -7647,7 +7848,7 @@ Tanpa tanda em dash.`;
       box.innerHTML = `
         <p class="text-xs font-semibold text-ink">Panjang dialog per scene (satu klip 8 detik, idealnya 15 sampai 20 kata)</p>
         <ul>
-          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1}</strong><span class="text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}</li>`).join("")}
+          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1}</strong><span class="text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}${scriptPartChipHtml(proj, count, i)}</li>`).join("")}
         </ul>
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
@@ -7676,7 +7877,7 @@ Tanpa tanda em dash.`;
       box.innerHTML = `
         <p class="text-xs font-semibold text-ink">Panjang dialog per scene (satu klip 8 detik untuk berdua, idealnya 12 sampai 18 kata dan paling banyak 2 giliran)</p>
         <ul>
-          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1}</strong><span class="text-inkMuted">${t.words} kata, ${t.turns} giliran, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}</li>`).join("")}
+          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1}</strong><span class="text-inkMuted">${t.words} kata, ${t.turns} giliran, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}${scriptPartChipHtml(proj, count, i)}</li>`).join("")}
         </ul>
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
@@ -7701,7 +7902,7 @@ Pemeran:
 - ${nameB} (Tokoh 2, di kanan layar): ${scenario.roleB}.
 Aturan ketat:
 1. Skenario ${scenario.label}: ${scenario.scriptHint}
-2. Sudut cerita wajib: ${angle.label}. ${angle.rule}
+2. ${isStructured(proj) ? structureScriptRules(proj, duration.scenes, "Adegan") : `Sudut cerita wajib: ${angle.label}. ${angle.rule}`}
 3. Gaya format ${formatObj.title}: ${formatObj.scriptHint || formatObj.desc}. Bila bertabrakan dengan skenario, skenario menentukan siapa bicara apa.
 4. Format penulisan WAJIB:
    - Setiap baris diawali nama pembicara dan titik dua, persis "${nameA}:" atau "${nameB}:". Tanpa nama lain, keterangan aksi, atau tanda kurung.
@@ -7735,14 +7936,18 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       const isLong = duration.scenes >= 6;
       const c = proj.character || {};
       const voice = voiceProfileOf(proj);
+      // Struktur konversi (P13b): menggantikan sudut cerita dan pola poin isi.
+      const structured = isStructured(proj);
       const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia yang terkenal karena naskahnya tidak pernah terasa template.
 Tulis naskah berdurasi ${duration.label} (sekitar ${duration.words} kata) dalam Bahasa Indonesia lisan yang hidup, natural, dan jujur.
 Aturan ketat:
-1. Sudut cerita wajib: ${angle.label}. ${angle.rule}
-2. Gaya format ${formatObj.title}: ${formatObj.scriptHint || formatObj.desc}. Bila gaya format dan sudut cerita bertabrakan, gaya format menentukan bentuk keseluruhan dan sudut cerita menentukan kalimat pembuka.
+1. ${structured ? structureScriptRules(proj, duration.scenes) : `Sudut cerita wajib: ${angle.label}. ${angle.rule}`}
+2. Gaya format ${formatObj.title}: ${formatObj.scriptHint || formatObj.desc}. ${structured
+  ? "Bila gaya format dan struktur naskah bertabrakan, struktur menentukan isi tiap paragraf dan gaya format menentukan cara bicaranya."
+  : "Bila gaya format dan sudut cerita bertabrakan, gaya format menentukan bentuk keseluruhan dan sudut cerita menentukan kalimat pembuka."}
 3. Alur:
-   - Kalimat pertama adalah hook yang selesai dibaca dalam ${isShort ? "3" : isLong ? "8" : "5"} detik. DILARANG membuka dengan sapaan atau basa-basi seperti "Hai guys", "Halo semuanya", "Di video ini", atau "Kalian pernah nggak"${angle.id === "pertanyaan" ? " (pertanyaan harus spesifik, bukan pola itu)" : ""}.
-   - ${isShort ? "1 poin isi" : isLong ? "Cerita yang mengalir dengan 3 sampai 4 poin isi" : "2 sampai 3 poin isi"} yang konkret. Buka satu rasa penasaran di awal dan baru jawab di tengah atau akhir.${isLong ? `
+   - Kalimat pertama adalah hook yang selesai dibaca dalam ${structured || isShort ? "3" : isLong ? "8" : "5"} detik. DILARANG membuka dengan sapaan atau basa-basi seperti "Hai guys", "Halo semuanya", "Di video ini", atau "Kalian pernah nggak"${angle.id === "pertanyaan" ? " (pertanyaan harus spesifik, bukan pola itu)" : ""}.
+   - ${structured ? "Isi tiap paragraf mengikuti bagian struktur di aturan 1, berurutan" : `${isShort ? "1 poin isi" : isLong ? "Cerita yang mengalir dengan 3 sampai 4 poin isi" : "2 sampai 3 poin isi"} yang konkret`}. Buka satu rasa penasaran di awal dan baru jawab di tengah atau akhir.${isLong ? `
    - Rangkaian 8 klip: setiap paragraf boleh momen atau kegiatan yang berbeda, tapi ceritanya tetap satu alur.` : ""}
    - Emosi setiap paragraf harus berbeda dan terasa naik turun (misalnya penasaran, kesal, lega, semangat), jangan datar dari awal sampai akhir.
    - Penutup: satu ajakan yang paling cocok dengan cerita, pilih salah satu dan jangan selalu sama: komentar kata kunci, simpan video, tag teman yang butuh, cek keranjang kuning, klik link di bio, atau kirim DM. Bila bisa, kalimat terakhir menyambung lagi ke kalimat pertama supaya video enak ditonton ulang.
@@ -7860,7 +8065,7 @@ Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup diseb
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}The person on the left adalah ${nameA}, ${scenario.roleA}. The person on the right adalah ${nameB}, ${scenario.roleB}.
 Aktivitas/lokasi per scene (ditempel otomatis, aksi harus cocok dengan aktivitas ini):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
-Dialog per scene (tetap):
+${structureStoryboardLines(proj, count)}Dialog per scene (tetap):
 ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line => `- ${line.speaker === "b" ? "the person on the right" : "the person on the left"}: "${line.text}"`).join("\n") : "- (tanpa dialog, keduanya bereaksi tanpa bicara)"}`).join("\n")}`;
       return { systemPrompt, userQuery, count, scenes };
     }
@@ -7948,7 +8153,7 @@ ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Cha
 Karakter suara: ${voiceProfileOf(proj)?.label || "natural dan ekspresif"}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
-Naskah lengkap:
+${structureStoryboardLines(proj, count)}Naskah lengkap:
 ${proj.script}`;
       return { systemPrompt, userQuery, count };
     }
@@ -8142,6 +8347,7 @@ ${proj.script}`;
               <strong>${sceneNo(index + 1)}</strong>
               <span class="film-num-meta">
                 <span class="film-time">${escapeHtml(scene.duration)}</span>
+                ${storyboardPartsOf(proj)[index] ? `<span class="part-chip" data-scene-part="${index}">${escapeHtml(partsLabel(storyboardPartsOf(proj)[index]))}</span>` : ""}
                 ${scene.copied ? `<span class="film-copied-pill">Prompt disalin</span>` : ""}
               </span>
             </div>
@@ -8409,6 +8615,14 @@ ${proj.script}`;
     function markStoryboardFresh(proj) {
       proj.storyboardSheet = (proj.character.sheet || "").trim();
       proj.storyboardStaleScenes = [];
+      // Struktur naskah saat storyboard disusun (P13b), untuk label bagian di kartu adegan.
+      if (isStructured(proj)) proj.storyboardStructure = scriptStructureOf(proj).id;
+      else delete proj.storyboardStructure;
+    }
+
+    // Bagian struktur tiap adegan storyboard; kosong bila storyboard disusun tanpa struktur.
+    function storyboardPartsOf(proj) {
+      return structurePartsFor(proj?.storyboardStructure, (proj?.storyboard || []).length);
     }
 
     function renderStoryboardStaleNote(proj) {
@@ -8858,6 +9072,11 @@ ${proj.script}`;
         script: safeBackupText(raw.script),
         scriptAngle: scriptAngleById(raw.scriptAngle).id,
         scriptAngleUsed: SCRIPT_ANGLES.some(angle => angle.id === raw.scriptAngleUsed) ? raw.scriptAngleUsed : undefined,
+        // Struktur naskah (P13b): backup lama tanpa field ini tetap Bebas.
+        scriptStructure: SCRIPT_STRUCTURES.some(item => item.id === raw.scriptStructure) ? raw.scriptStructure : undefined,
+        hookType: HOOK_TYPES.some(item => item.id === raw.hookType) ? raw.hookType : undefined,
+        awareness: AWARENESS_LEVELS.some(item => item.id === raw.awareness) ? raw.awareness : undefined,
+        storyboardStructure: Object.hasOwn(STRUCTURE_MAPS, raw.storyboardStructure ?? "") ? raw.storyboardStructure : undefined,
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
         // Template formula viral (P13b): backup lama tanpa field ini tetap mati.
@@ -9403,6 +9622,10 @@ ${proj.script}`;
       const flow = ensureFlowState(proj);
 
       document.getElementById("flow-open-link").href = FLOW_URL;
+      const abCurrent = document.getElementById("ab-current");
+      if (abCurrent) abCurrent.textContent = isStructured(proj)
+        ? `Versi ini: struktur ${scriptStructureOf(proj).label}, hook ${hookTypeOf(proj).label.split(":")[0]}, awareness ${awarenessOf(proj).label.split(":")[0]}. Untuk versi B, cukup ganti salah satunya.`
+        : "Versi ini memakai struktur Bebas. Untuk versi B, coba struktur 5 bagian atau PAS dengan jenis hook tertentu di Langkah 4.";
       section.querySelectorAll("[data-flow-model]").forEach(el => { el.textContent = FLOW_MODEL; });
       const aspect = aspectFor(proj);
       section.querySelectorAll("[data-flow-aspect]").forEach(el => { el.textContent = aspect.id; });
