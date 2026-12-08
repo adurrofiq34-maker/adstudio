@@ -396,6 +396,33 @@
     .film-realism summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; font-weight: 700; list-style: none; }
     .film-realism summary::-webkit-details-marker { display: none; }
     .film-realism p { padding: 0 12px 12px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+    .voice-list { display: grid; gap: 10px; }
+    .audio-layers { display: grid; gap: 8px; }
+    .audio-layer { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); cursor: pointer; }
+    .audio-layer-text { display: grid; gap: 2px; min-width: 0; }
+    .audio-layer-text span { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+    .audio-details { border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); }
+    .audio-details summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
+    .audio-details summary::-webkit-details-marker { display: none; }
+    .audio-details[open] .flow-chevron { transform: rotate(180deg); }
+    .audio-details-body { padding: 0 14px 14px; }
+    .eleven-card { padding: 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); }
+    .eleven-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .eleven-grid div { display: grid; gap: 2px; font-size: 12px; color: var(--text-muted); }
+    .eleven-grid strong { font-size: 15px; color: var(--text-ink); }
+    .finish-cover { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--text-ink); }
+    .finish-done { padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--accent-lime); font-size: 14px; font-weight: 700; }
+    .audio-ethics { padding: 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--blush); font-size: 13px; line-height: 1.5; }
+    .voice-row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); }
+    .voice-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; overflow-wrap: anywhere; }
+    .voice-tag { font-size: 12px; color: var(--text-muted); }
+    .voice-input { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-size: 16px; width: 100%; }
+    .voice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .voice-actions:empty { display: none; }
+    .voice-add { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border-warm); }
+    @media (min-width: 768px) {
+      .voice-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 230px; align-items: center; }
+    }
     .scene-timing { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-warm); }
     .scene-timing ul { display: grid; gap: 6px; }
     .scene-timing li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; }
@@ -1457,6 +1484,24 @@
 
       </div>
 
+      <!-- ========== VOICE SHEET (P13c, P8-4) ========== -->
+      <section id="voice-sheet-card" aria-labelledby="voice-sheet-title" class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <h2 id="voice-sheet-title" class="text-lg sm:text-xl font-bold">Voice Sheet: cara baca kata sulit</h2>
+          <span id="voice-sheet-count" class="text-xs font-semibold text-inkMuted" aria-live="polite"></span>
+        </div>
+        <p class="text-sm text-inkMuted max-w-[68ch]">Suara AI sering salah membaca kata asing, singkatan, dan angka. Tulis ejaan sesuai bunyinya, suku kata yang ditekan pakai huruf besar. Ejaan yang terisi otomatis ikut ke prompt Flow di adegan yang mengucapkan kata itu.</p>
+        <ul id="voice-sheet-list" class="voice-list"></ul>
+        <p id="voice-sheet-empty" class="text-sm text-inkMuted hidden">Belum ada kata sulit di dialog. Kata asing, singkatan seperti BPOM, dan campuran angka huruf seperti 5x akan muncul di sini.</p>
+        <div class="voice-add">
+          <label for="voice-add-word" class="text-sm font-bold">Tambah kata lain</label>
+          <div class="flex gap-2 items-stretch">
+            <input id="voice-add-word" type="text" maxlength="40" autocomplete="off" spellcheck="false" class="voice-input flex-1 min-w-0" placeholder="Contoh: Hyaluronic" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addVoiceWord(); }">
+            <button type="button" onclick="addVoiceWord()" class="chip-btn btn-transition shrink-0">Tambah</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Navigasi Bawah Langkah 4 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
@@ -1730,6 +1775,109 @@
             <div id="flow-scenes" class="space-y-4"></div>
           </section>
 
+          <!-- ========== GABUNGKAN KLIP (dipindah ke setelah scene, P13c) ========== -->
+          <section id="merge-panel" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
+            <h2 class="text-lg font-bold">Gabungkan semua klip</h2>
+            <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
+              <li>Di Flow, buka setiap klip lalu klik ikon unduh.</li>
+              <li>Susun semua scene berurutan dari Scene 1 di CapCut atau editor video pilihanmu.</li>
+              <li>Tambahkan teks di layar dari catatan tiap scene di atas.</li>
+              <li>Saat mengunggah ke TikTok, Reels, atau Shopee Video, aktifkan label <strong>"Dibuat dengan AI"</strong> sesuai aturan platform.</li>
+              <li>Jangan mengaku sebagai pelanggan sungguhan. Karakter AI hanya penyampai informasi produk, jadi hindari klaim palsu.</li>
+            </ol>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                Unduh semua bahan (.txt)
+              </button>
+              <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
+                Salin semua prompt
+              </button>
+            </div>
+          </section>
+
+          <!-- ========== AUDIO DAN SUARA (P13c, P8-4) ========== -->
+          <section id="audio-panel" aria-labelledby="audio-title" class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-5">
+            <div>
+              <h2 id="audio-title" class="text-xl sm:text-2xl font-bold">Audio dan suara</h2>
+              <p class="text-sm text-inkMuted mt-1 max-w-[68ch]">Suara dialog sudah ikut di klip Flow. Bagian ini untuk merapikan audionya di CapCut setelah semua klip diunduh.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <h3 class="text-base font-bold">Voice Sheet proyek ini</h3>
+                <button type="button" id="btn-copy-voice-sheet" onclick="copyVoiceSheet(this)" class="chip-btn btn-transition">Salin Voice Sheet</button>
+              </div>
+              <ul id="audio-voice-summary" class="text-sm text-ink space-y-1"></ul>
+              <p class="text-xs text-inkMuted">Ubah ejaan kata sulit di Langkah 4, karakter suara di Langkah 2.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <h3 class="text-base font-bold">Checklist 5 layer audio di CapCut</h3>
+                <span id="audio-layer-progress" class="text-sm font-semibold text-inkMuted" aria-live="polite">0 dari 5 selesai</span>
+              </div>
+              <ul id="audio-layers" class="audio-layers"></ul>
+            </div>
+
+            <details class="audio-details">
+              <summary>
+                <span>Setting ElevenLabs bila suara dari Flow kurang pas</span>
+                <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="audio-details-body space-y-3">
+                <p class="text-sm text-inkMuted">Opsional. Rekam ulang atau buat suara di ElevenLabs, lalu ganti audio dialog di CapCut. Gerak bibir di klip mengikuti suara asli Flow, jadi pakai kalimat dan panjang ucapan yang sama.</p>
+                <div id="audio-eleven-settings" class="space-y-3"></div>
+                <ul class="text-sm text-ink space-y-1.5 list-disc pl-5">
+                  <li><strong>Stability</strong> rendah membuat nada lebih hidup tapi kadang tidak rata. Naikkan bila suaranya goyah.</li>
+                  <li><strong>Similarity</strong> tinggi membuat suara mirip sumbernya. Terlalu tinggi bisa ikut menyalin bising rekaman asli.</li>
+                  <li><strong>Style</strong> menambah gaya bicara. Makin tinggi makin ekspresif, tapi bisa kurang stabil. Mulai dari angka kecil.</li>
+                </ul>
+                <p class="text-xs text-inkMuted">Angka di atas titik awal, bukan patokan. Dengarkan hasilnya lalu geser sedikit demi sedikit. Nama slider bisa berubah mengikuti pembaruan ElevenLabs.</p>
+              </div>
+            </details>
+
+            <p id="audio-ethics" class="audio-ethics" role="note"><strong>Etika suara.</strong> Clone hanya suaramu sendiri atau suara orang yang sudah memberi izin tertulis. Jangan meniru suara artis, tokoh publik, atau orang lain tanpa izin, dan tetap aktifkan label "Dibuat dengan AI" saat mengunggah.</p>
+          </section>
+
+          <!-- ========== FINISHING DAN QC (P13c, P8-5) ========== -->
+          <section id="finishing-panel" aria-labelledby="finishing-title" class="bg-paperCard border border-borderWarm rounded-card p-5 sm:p-6 space-y-6">
+            <div>
+              <h2 id="finishing-title" class="text-xl sm:text-2xl font-bold">Finishing dan QC</h2>
+              <p class="text-sm text-inkMuted mt-1 max-w-[68ch]">Dikerjakan di CapCut setelah klip digabung. adstudio hanya menyimpan daftar ceknya per proyek, editing tetap di CapCut.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <h3 class="text-base font-bold">1. Samakan warna semua klip</h3>
+                <span data-finish-progress="color" class="text-sm font-semibold text-inkMuted" aria-live="polite"></span>
+              </div>
+              <ul id="finish-color" class="audio-layers"></ul>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <h3 class="text-base font-bold">2. Cek 6 artifact di kecepatan 0.5x</h3>
+                <span data-finish-progress="artifacts" class="text-sm font-semibold text-inkMuted" aria-live="polite"></span>
+              </div>
+              <p class="text-sm text-inkMuted max-w-[68ch]">Di CapCut, atur kecepatan klip ke 0.5x lalu tonton satu per satu. Kesalahan kecil yang lolos di kecepatan normal jadi kelihatan. Centang bila klip aman atau bagian rusaknya sudah ditutupi.</p>
+              <ul id="finish-artifacts" class="audio-layers"></ul>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-base font-bold">3. Export</h3>
+              <ul id="finish-export" class="audio-layers"></ul>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <h3 class="text-base font-bold">4. QC 7 poin sebelum posting</h3>
+                <span data-finish-progress="qc" class="text-sm font-semibold text-inkMuted" aria-live="polite"></span>
+              </div>
+              <ul id="finish-qc" class="audio-layers"></ul>
+              <p id="finish-qc-done" class="finish-done hidden" role="status">Semua 7 poin QC sudah dicentang. Video siap diunggah.</p>
+            </div>
+          </section>
+
           <!-- ========== CAPTION DAN HASHTAG (P6-5) ========== -->
           <section id="caption-panel" aria-labelledby="caption-title" class="multi-panel space-y-3">
             <div>
@@ -1771,25 +1919,6 @@
           <p id="ab-current" class="text-xs text-inkMuted" data-ab-current></p>
         </section>
 
-        <!-- ========== PENUTUP: GABUNGKAN ========== -->
-          <section class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
-            <h2 class="text-lg font-bold">Gabungkan semua klip</h2>
-            <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
-              <li>Di Flow, buka setiap klip lalu klik ikon unduh.</li>
-              <li>Susun semua scene berurutan dari Scene 1 di CapCut atau editor video pilihanmu.</li>
-              <li>Tambahkan teks di layar dari catatan tiap scene di atas.</li>
-              <li>Saat mengunggah ke TikTok, Reels, atau Shopee Video, aktifkan label <strong>"Dibuat dengan AI"</strong> sesuai aturan platform.</li>
-              <li>Jangan mengaku sebagai pelanggan sungguhan. Karakter AI hanya penyampai informasi produk, jadi hindari klaim palsu.</li>
-            </ol>
-            <div class="flex flex-wrap gap-2 pt-2">
-              <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                Unduh semua bahan (.txt)
-              </button>
-              <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                Salin semua prompt
-              </button>
-            </div>
-          </section>
         </div>
 
       </div>
@@ -1816,7 +1945,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.8.1 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.9.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -1870,19 +1999,19 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.8.1</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.9.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Voice Sheet di Langkah 4: kata asing, singkatan seperti BPOM, dan campuran angka huruf di dialog muncul otomatis dengan saran cara bacanya. Ejaan yang kamu isi ikut ke prompt Flow di adegan yang mengucapkannya.</li>
+        <li>Audio dan suara di Langkah 6: checklist 5 layer audio untuk CapCut (dialog, ambience, musik, SFX, room tone), titik awal setting ElevenLabs sesuai karakter suara, dan pengingat etika clone suara.</li>
+        <li>Finishing dan QC di Langkah 6: samakan warna, cek 6 kesalahan gambar AI di kecepatan 0.5x beserta cara menutupinya, setting export, dan QC 7 poin sebelum posting. Semua centang tersimpan per proyek.</li>
+        <li>Bagian Gabungkan semua klip kini ada tepat setelah daftar scene, sesuai urutan kerja.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.8.1</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Usul fitur atau laporkan kendala langsung dari aplikasi: buka tautannya di bawah halaman atau di menu HP, tulis ceritamu, lalu kirim. Kalau internet sedang putus, ada tombol kirim lewat email.</li>
         <li>Pesan gagal yang lebih jelas: API Key Gemini yang salah, saldo DeepSeek habis, permintaan yang ditolak aturan keamanan AI, jawaban AI kosong, foto terlalu besar, dan server AI sibuk kini masing-masing punya pesan dan langkah perbaikannya sendiri.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.8.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Template formula viral di Langkah 5: nyalakan saklarnya, lalu tiap prompt adegan disusun jadi blok berlabel (gaya, gerak kamera, latar, anti tampilan AI, instruksi kamera, dan catatan akhir). Bawaannya mati, jadi proyek lama tidak berubah.</li>
-        <li>Struktur naskah di Langkah 4: pilih Bebas, 5 bagian (Hook, Problem, Solution, Proof, CTA), atau PAS. Kamu juga bisa memilih jenis hook untuk adegan pertama dan seberapa kenal penonton dengan produkmu.</li>
-        <li>Panduan uji A/B di Langkah 6: ubah satu hal saja per versi supaya kamu tahu bagian mana yang berpengaruh.</li>
-        <li>Perbaikan: saat kolom Suasana dikosongkan, teks suasana lama tidak lagi tertinggal di prompt adegan.</li>
       </ul>
           </div>
   </div>
@@ -2258,7 +2387,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.8.1";
+    const APP_VERSION = "1.9.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3300,12 +3429,387 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return { main, blocks: blocks.join(" "), noText: on.has("endNote") };
     }
 
-    // Ejaan bunyi nama produk, hanya bila nama itu diucapkan di dialog scene.
+    // Ejaan bunyi untuk Flow: nama produk (P3(f)) lalu kata sulit dari Voice Sheet (P13c, P8-4),
+    // hanya yang benar-benar diucapkan di dialog scene. Voice Sheet kosong = teks sama seperti dulu.
     function pronunciationNote(proj, dialogue) {
+      const text = String(dialogue || "");
+      const notes = [];
       const name = String(proj?.product?.name || "").trim();
       const sound = String(proj?.product?.pronunciation || "").trim();
-      if (!name || !sound || !String(dialogue || "").toLowerCase().includes(name.toLowerCase())) return "";
-      return `${name}, pronounced ${sound}`;
+      if (name && sound && text.toLowerCase().includes(name.toLowerCase())) notes.push(`${name}, pronounced ${sound}`);
+      voiceSheetOf(proj).forEach(entry => {
+        if (entry.sound && wordInText(entry.word, text)) notes.push(`${entry.word}, pronounced ${entry.sound}`);
+      });
+      return notes.join("; ");
+    }
+
+    // ===== Voice Sheet (P13c, P8-4): ejaan bunyi semua kata sulit di dialog =====
+    const VOICE_SHEET_MAX = 30;
+    // Kata asing yang sering dibaca salah oleh suara AI berbahasa Indonesia. Ejaan ditulis
+    // sesuai bunyi, suku kata yang ditekan huruf besar (aturan sama dengan Cara baca nama produk).
+    const HARD_WORD_SUGGESTIONS = {
+      aesthetic: "es-TE-tik", acne: "AK-ni", app: "EP", booking: "BU-king", brand: "BREN",
+      blueprint: "BLU-print", budget: "BA-jet", bundling: "BAN-dling", cashback: "KES-bek",
+      checkout: "CEK-aut", coffee: "KO-fi", collagen: "KO-la-jen", content: "KON-ten",
+      cozy: "KO-zi", cream: "KRIM", creator: "kri-EI-ter", cushion: "KU-syen", delivery: "de-LI-ve-ri",
+      discount: "DIS-kaun", download: "DAUN-lod", fashion: "FE-syen", feed: "FID",
+      followers: "FO-lo-wers", foundation: "faun-DEI-syen", free: "FRI", fresh: "FRES",
+      glowing: "GLO-wing", healing: "HI-ling", healthy: "HEL-ti", latte: "LA-te", limited: "LI-mi-ted",
+      link: "LINGK", live: "LAIF", makeup: "MEK-ap", moisturizer: "MOIS-tju-rai-zer",
+      niacinamide: "nai-a-SI-na-maid", online: "ON-lain", outfit: "AUT-fit", packaging: "PE-ke-jing",
+      review: "ri-VYU", sale: "SEIL", skincare: "SKIN-ker", smooth: "SMUT", story: "STO-ri",
+      style: "STAIL", sunscreen: "SAN-skrin", unboxing: "an-BOK-sing", update: "AP-deit",
+      upgrade: "AP-greid", vibes: "VAIBS", voucher: "VAU-cer", website: "WEB-sait", worth: "WERT",
+      carousel: "KE-ro-sel", rb: "ribu", jt: "juta", yg: "yang", bgt: "banget", cod: "ce-o-de", ootd: "o-o-te-de"
+    };
+    const LETTER_SOUNDS = { a: "a", b: "be", c: "ce", d: "de", e: "e", f: "ef", g: "ge", h: "ha", i: "i", j: "je", k: "ka", l: "el", m: "em", n: "en", o: "o", p: "pe", q: "ki", r: "er", s: "es", t: "te", u: "u", v: "fe", w: "we", x: "eks", y: "ye", z: "zet" };
+    // Pola huruf yang hampir tidak ada di kata Indonesia, tanda kata asing.
+    const FOREIGN_PATTERN = /th|ph|sh|ee|oo|ck|ght|q|x|ou|w$/;
+
+    function cleanVoiceText(value, max) {
+      return String(value || "").replace(/["\n\r]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
+    }
+
+    function voiceSheetOf(proj) {
+      if (!Array.isArray(proj?.voiceSheet)) return [];
+      const seen = new Set();
+      return proj.voiceSheet.map(entry => ({ word: cleanVoiceText(entry?.word, 40), sound: cleanVoiceText(entry?.sound, 40) }))
+        .filter(entry => {
+          const key = entry.word.toLowerCase();
+          if (!entry.word || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).slice(0, VOICE_SHEET_MAX);
+    }
+
+    function wordInText(word, text) {
+      if (!word) return false;
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(word)}(?=$|[^\\p{L}\\p{N}])`, "iu").test(String(text || ""));
+    }
+
+    // Saran ejaan otomatis: kamus dulu, lalu singkatan dieja per huruf.
+    function suggestSound(word) {
+      const lower = word.toLowerCase();
+      if (HARD_WORD_SUGGESTIONS[lower]) return HARD_WORD_SUGGESTIONS[lower];
+      if (/^[A-Z]{2,5}$/.test(word)) return lower.split("").map(ch => LETTER_SOUNDS[ch] || ch).join("-");
+      return "";
+    }
+
+    function isAcronym(word) {
+      if (!/^[A-Z]{2,5}$/.test(word)) return false;
+      return !/[AIUEO]/.test(word) || /^[^AIUEO]{2}/.test(word) && !/^(NG|NY|KR|TR|PR|BR|GR|DR|KL|PL|BL|SK|ST|SP)/.test(word) || /[^AIUEO]{2}$/.test(word) && !/(NG)$/.test(word);
+    }
+
+    function isHardWord(word) {
+      const lower = word.toLowerCase();
+      if (HARD_WORD_SUGGESTIONS[lower]) return true;
+      if (/\d/.test(word) && /\p{L}/u.test(word)) return true;
+      if (isAcronym(word)) return true;
+      return /^\p{L}+$/u.test(word) && word.length > 2 && FOREIGN_PATTERN.test(lower);
+    }
+
+    // Semua teks yang diucapkan: naskah Langkah 4 (tanpa label nama) dan dialog storyboard.
+    function spokenTextOf(proj) {
+      const fromScript = stripSpeakerLabels(proj, proj?.script || "");
+      const fromBoard = (proj?.storyboard || []).map(scene => isDuoStoryboard(proj) ? linesText(sceneLines(scene)) : String(scene?.dialogue || "")).join("\n");
+      return `${fromScript}\n${fromBoard}`;
+    }
+
+    // Kata sulit yang terdeteksi di dialog, tanpa kata dari nama produk (punya baris sendiri).
+    function detectHardWords(proj) {
+      const productWords = new Set(String(proj?.product?.name || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+      const castWords = new Set([castName(proj, "a"), isDuo(proj) ? castName(proj, "b") : ""].join(" ").toLowerCase().split(/\s+/).filter(Boolean));
+      const found = new Map();
+      (spokenTextOf(proj).match(/[\p{L}\p{N}][\p{L}\p{N}%/+]*/gu) || []).forEach(raw => {
+        const word = raw.replace(/[/+]+$/, "");
+        const key = word.toLowerCase();
+        if (found.has(key) || productWords.has(key) || castWords.has(key) || !isHardWord(word)) return;
+        found.set(key, { word, suggestion: suggestSound(word) });
+      });
+      return [...found.values()].slice(0, VOICE_SHEET_MAX);
+    }
+
+    // Baris kartu Voice Sheet: kata terdeteksi, lalu kata tersimpan yang tidak lagi ada di dialog.
+    function voiceSheetRows(proj) {
+      const saved = voiceSheetOf(proj);
+      const savedBy = new Map(saved.map(entry => [entry.word.toLowerCase(), entry]));
+      const spoken = spokenTextOf(proj);
+      const rows = detectHardWords(proj).map(item => ({ ...item, sound: savedBy.get(item.word.toLowerCase())?.sound || "", inDialog: true }));
+      const listed = new Set(rows.map(row => row.word.toLowerCase()));
+      saved.forEach(entry => {
+        if (listed.has(entry.word.toLowerCase())) return;
+        rows.push({ word: entry.word, suggestion: suggestSound(entry.word), sound: entry.sound, inDialog: wordInText(entry.word, spoken), manual: true });
+      });
+      return rows.slice(0, VOICE_SHEET_MAX);
+    }
+
+    function setVoiceSound(word, sound) {
+      const proj = getActiveProject();
+      const clean = cleanVoiceText(word, 40);
+      if (!proj || !clean) return;
+      const list = voiceSheetOf(proj).filter(entry => entry.word.toLowerCase() !== clean.toLowerCase());
+      const value = cleanVoiceText(sound, 40);
+      const existed = voiceSheetOf(proj).some(entry => entry.word.toLowerCase() === clean.toLowerCase());
+      // Kata terdeteksi tanpa ejaan tidak perlu disimpan; kata tambahan manual tetap disimpan.
+      if (value || existed) list.push({ word: clean, sound: value });
+      proj.voiceSheet = list.slice(0, VOICE_SHEET_MAX);
+      saveToStorage();
+    }
+
+    function removeVoiceWord(word) {
+      const proj = getActiveProject();
+      proj.voiceSheet = voiceSheetOf(proj).filter(entry => entry.word.toLowerCase() !== String(word).toLowerCase());
+      saveToStorage();
+      renderVoiceSheet();
+    }
+
+    function addVoiceWord() {
+      const input = document.getElementById("voice-add-word");
+      const word = cleanVoiceText(input?.value, 40);
+      const proj = getActiveProject();
+      if (!word || !proj) return;
+      if (voiceSheetOf(proj).length >= VOICE_SHEET_MAX) { showToast(`Voice Sheet sudah berisi ${VOICE_SHEET_MAX} kata.`); return; }
+      if (!voiceSheetOf(proj).some(entry => entry.word.toLowerCase() === word.toLowerCase())) {
+        proj.voiceSheet = [...voiceSheetOf(proj), { word, sound: suggestSound(word) }];
+        saveToStorage();
+      }
+      input.value = "";
+      renderVoiceSheet();
+      document.querySelector(`[data-voice-input="${CSS.escape(word.toLowerCase())}"]`)?.focus();
+    }
+
+    // Baris nama produk memakai field Langkah 1 yang sama, jadi tidak ada data ganda.
+    function setProductSoundFromSheet(value) {
+      const field = document.getElementById("prod-pronunciation");
+      if (!field) return;
+      field.value = cleanVoiceText(value, 60);
+      syncProductFromInputs();
+    }
+
+    let voiceSheetRowCache = [];
+    function renderVoiceSheet() {
+      const box = document.getElementById("voice-sheet-list");
+      const proj = getActiveProject();
+      if (!box || !proj) return;
+      const name = String(proj.product?.name || "").trim();
+      const rows = voiceSheetRows(proj);
+      voiceSheetRowCache = rows;
+      const productRow = name ? `
+        <li class="voice-row" data-voice-row="produk">
+          <div class="voice-word"><strong>${escapeHtml(name)}</strong><span class="voice-tag">Nama produk, sama dengan Langkah 1</span></div>
+          <label class="sr-only" for="voice-product-sound">Ejaan bunyi ${escapeHtml(name)}</label>
+          <input id="voice-product-sound" type="text" maxlength="60" autocomplete="off" spellcheck="false" class="voice-input"
+            value="${escapeHtml(proj.product.pronunciation || "")}" placeholder="Contoh: SKRIP-ta" oninput="setProductSoundFromSheet(this.value)">
+        </li>` : "";
+      const wordRows = rows.map((row, i) => {
+        const key = row.word.toLowerCase();
+        const tag = !row.inDialog ? "Tidak ada di dialog saat ini" : row.manual ? "Ditambahkan sendiri" : "";
+        return `
+        <li class="voice-row" data-voice-row="${escapeHtml(key)}">
+          <div class="voice-word"><strong>${escapeHtml(row.word)}</strong>${tag ? `<span class="voice-tag">${tag}</span>` : ""}</div>
+          <label class="sr-only" for="voice-sound-${i}">Ejaan bunyi ${escapeHtml(row.word)}</label>
+          <input id="voice-sound-${i}" type="text" maxlength="40" autocomplete="off" spellcheck="false" class="voice-input" data-voice-input="${escapeHtml(key)}"
+            value="${escapeHtml(row.sound)}" placeholder="${row.suggestion ? `Saran: ${escapeHtml(row.suggestion)}` : "Tulis sesuai bunyi"}" oninput="setVoiceSound(voiceSheetRowCache[${i}].word, this.value)">
+          <div class="voice-actions">
+            ${row.suggestion && row.suggestion !== row.sound ? `<button type="button" class="chip-btn btn-transition" data-voice-suggest="${escapeHtml(key)}" onclick="useVoiceSuggestion(${i})">Pakai saran ${escapeHtml(row.suggestion)}</button>` : ""}
+            ${row.manual ? `<button type="button" class="chip-btn btn-transition" onclick="removeVoiceWord(voiceSheetRowCache[${i}].word)" aria-label="Hapus ${escapeHtml(row.word)} dari Voice Sheet">Hapus</button>` : ""}
+          </div>
+        </li>`;
+      }).join("");
+      box.innerHTML = productRow + wordRows;
+      const empty = document.getElementById("voice-sheet-empty");
+      if (empty) empty.classList.toggle("hidden", rows.length > 0);
+      const count = document.getElementById("voice-sheet-count");
+      const filled = voiceSheetOf(proj).filter(entry => entry.sound).length + (name && proj.product.pronunciation ? 1 : 0);
+      if (count) count.textContent = rows.length ? `${rows.length} kata sulit ditemukan, ${filled} sudah berejaan` : "";
+    }
+
+    function useVoiceSuggestion(index) {
+      const row = voiceSheetRowCache[index];
+      if (!row?.suggestion) return;
+      setVoiceSound(row.word, row.suggestion);
+      renderVoiceSheet();
+    }
+
+    let voiceSheetTimer = null;
+    function scheduleVoiceSheetRender() {
+      clearTimeout(voiceSheetTimer);
+      voiceSheetTimer = setTimeout(renderVoiceSheet, 400);
+    }
+
+    // Teks Voice Sheet untuk disalin atau diunduh (Langkah 6 dan .txt).
+    function voiceSheetLines(proj) {
+      const lines = [];
+      const name = String(proj?.product?.name || "").trim();
+      if (name && proj.product.pronunciation) lines.push(`${name} = ${proj.product.pronunciation}`);
+      voiceSheetOf(proj).filter(entry => entry.sound).forEach(entry => lines.push(`${entry.word} = ${entry.sound}`));
+      return lines;
+    }
+
+    // ===== Audio di Langkah 6 (P13c, P8-4): 5 layer CapCut dan setting ElevenLabs =====
+    const AUDIO_LAYERS = [
+      { id: "dialog", label: "Dialog", desc: "Suara karakter dari klip Flow. Jadikan layer paling jelas, layer lain diatur di bawahnya." },
+      { id: "ambience", label: "Ambience", desc: "Suara suasana lokasi yang tipis (kafe, jalan, kamar). Pakai satu suasana yang sama untuk semua adegan di tempat yang sama." },
+      { id: "musik", label: "Musik", desc: "Sesuai mood video, dari pustaka musik CapCut atau musik bebas royalti. Kecilkan saat ada dialog." },
+      { id: "sfx", label: "SFX dan foley", desc: "Bunyi aksi seperti tutup botol, kemasan dibuka, atau ketukan di momen produk tampil. Secukupnya saja." },
+      { id: "roomtone", label: "Room tone", desc: "Dengung ruangan yang sangat pelan di sela potongan, supaya tidak ada hening mendadak di sambungan antar klip." }
+    ];
+    const AUDIO_LAYER_KEYS = AUDIO_LAYERS.map(layer => layer.id);
+    // Titik awal slider ElevenLabs (persen) per karakter suara, untuk didengar lalu disesuaikan.
+    const ELEVEN_SETTINGS = {
+      ceria: { stability: "35-45", similarity: "75-85", style: "30-45" },
+      santai: { stability: "40-50", similarity: "75-85", style: "20-35" },
+      kocak: { stability: "30-40", similarity: "70-80", style: "40-55" },
+      dramatis: { stability: "30-40", similarity: "75-85", style: "35-50" },
+      tegas: { stability: "55-65", similarity: "80-90", style: "10-25" },
+      hangat: { stability: "55-65", similarity: "80-90", style: "15-25" },
+      berat: { stability: "60-70", similarity: "80-90", style: "5-20" },
+      lembut: { stability: "65-75", similarity: "80-90", style: "0-15" },
+      lain: { stability: "45-55", similarity: "75-85", style: "15-30" }
+    };
+
+    function ensureFinishingState(proj) {
+      const raw = proj.finishing && typeof proj.finishing === "object" && !Array.isArray(proj.finishing) ? proj.finishing : {};
+      const audio = raw.audio && typeof raw.audio === "object" ? raw.audio : {};
+      const pick = (group, keys) => {
+        const src = raw[group] && typeof raw[group] === "object" && !Array.isArray(raw[group]) ? raw[group] : {};
+        return Object.fromEntries(keys.map(key => [key, src[key] === true]));
+      };
+      proj.finishing = {
+        audio: Object.fromEntries(AUDIO_LAYER_KEYS.map(key => [key, audio[key] === true])),
+        ...Object.fromEntries(Object.entries(FINISH_GROUPS).map(([group, items]) => [group, pick(group, items.map(item => item.id))]))
+      };
+      return proj.finishing;
+    }
+
+    // ===== Finishing dan QC di Langkah 6 (P13c, P8-5). Daftar cek saja, editing tetap di CapCut =====
+    const FINISH_GROUPS = {
+      color: [
+        { id: "suhu", label: "Suhu warna dulu", desc: "Di menu Sesuaikan (Adjust), geser Suhu sampai kuning atau birunya sama di semua klip. Ini yang paling terasa beda antar klip AI." },
+        { id: "terang", label: "Terang dan kontras", desc: "Samakan kecerahan dan kontras supaya tidak ada klip yang tiba-tiba lebih gelap." },
+        { id: "saturasi", label: "Saturasi", desc: "Samakan kepekatan warna. Bila mau pakai filter, pakai satu filter tipis yang sama untuk semua klip." },
+        { id: "sambungan", label: "Cek di titik sambungan", desc: "Putar bagian sebelum dan sesudah tiap potongan. Warna kulit dan warna produk harus terlihat sama." }
+      ],
+      artifacts: [
+        { id: "flicker", label: "Flicker", desc: "Terang, gelap, atau warna berkedip cepat antar frame.", cover: "Pakai satu filter yang sama dan turunkan sedikit kontras, atau potong bagian yang berkedip lalu ganti cutaway produk." },
+        { id: "warping", label: "Warping", desc: "Tangan, jari, wajah, atau benda melengkung dan berubah bentuk.", cover: "Crop atau zoom ke bagian yang aman, atau potong lalu ganti cutaway." },
+        { id: "melting", label: "Texture Melting", desc: "Tekstur kulit, kain, atau label produk meleleh dan kabur saat bergerak.", cover: "Percepat bagian itu 1.2x sampai 1.5x, atau tutup label yang rusak dengan teks di layar." },
+        { id: "lipsync", label: "Lipsync Drift", desc: "Gerak bibir makin tidak cocok dengan suara, biasanya di akhir klip.", cover: "Potong ujung klip yang meleset, atau tampilkan cutaway produk sementara suaranya tetap jalan." },
+        { id: "ghosting", label: "Ghosting", desc: "Bayangan tembus atau sisa gambar tertinggal di belakang objek yang bergerak.", cover: "Potong frame yang berbayang, atau percepat bagian itu supaya tidak tertangkap mata." },
+        { id: "light", label: "Inconsistent Light", desc: "Arah atau warna cahaya berubah di tengah klip atau antar klip.", cover: "Samakan dengan langkah warna di atas, atau sisipkan cutaway supaya perubahannya tidak terasa." }
+      ],
+      export: [
+        { id: "spec", label: "", desc: "" }
+      ],
+      qc: [
+        { id: "warna", label: "Warna seragam", desc: "Semua klip terlihat diambil di tempat dan waktu yang sama." },
+        { id: "rusak", label: "Tidak ada bagian rusak", desc: "6 artifact di atas sudah dicek atau ditutupi." },
+        { id: "lipsync", label: "Lipsync pas", desc: "Gerak bibir cocok dengan suara dari awal sampai akhir." },
+        { id: "suara", label: "Suara jelas", desc: "Dialog terdengar jelas di speaker HP, musik tidak menutupi suara." },
+        { id: "ukuran", label: "Ukuran sesuai platform", desc: "" },
+        { id: "hook", label: "3 detik pertama menarik", desc: "Video langsung masuk ke hook, tanpa pembuka basa-basi atau layar hitam." },
+        { id: "cta", label: "CTA jelas", desc: "Ajakan di akhir terdengar dan terbaca, teks di layar sama dengan yang diucapkan." }
+      ]
+    };
+
+    function exportSpecFor(proj) {
+      const vertical = aspectFor(proj).id === "9:16";
+      return { size: vertical ? "1080x1920" : "1920x1080", ratio: aspectFor(proj).id, use: aspectFor(proj).flowUse };
+    }
+
+    function finishItemsFor(proj, group) {
+      const spec = exportSpecFor(proj);
+      return FINISH_GROUPS[group].map(item => {
+        if (group === "export") return { ...item, label: `Export ${spec.size}, ${spec.ratio}, 30fps`, desc: `Di CapCut klik Ekspor, pilih resolusi 1080p dan frame rate 30. Klip Flow berukuran 720p, jadi export 1080p hanya memperbesar gambar, bukan menambah detail.` };
+        if (group === "qc" && item.id === "ukuran") return { ...item, desc: `Hasil export ${spec.size} (${spec.ratio}) ${spec.use}.` };
+        return item;
+      });
+    }
+
+    function toggleFinish(group, key, checked) {
+      const proj = getActiveProject();
+      if (!proj || !FINISH_GROUPS[group]?.some(item => item.id === key)) return;
+      ensureFinishingState(proj)[group][key] = !!checked;
+      saveToStorage();
+      renderFinishingPanel();
+    }
+
+    function renderFinishingPanel() {
+      const proj = getActiveProject();
+      if (!proj || !document.getElementById("finishing-panel")) return;
+      const finishing = ensureFinishingState(proj);
+      Object.keys(FINISH_GROUPS).forEach(group => {
+        const list = document.getElementById(`finish-${group}`);
+        const items = finishItemsFor(proj, group);
+        if (list) list.innerHTML = items.map((item, i) => `
+          <li><label class="audio-layer" for="finish-${group}-${item.id}">
+            <input type="checkbox" id="finish-${group}-${item.id}" class="flow-check" data-finish="${group}:${item.id}" ${finishing[group][item.id] ? "checked" : ""} onchange="toggleFinish('${group}', '${item.id}', this.checked)">
+            <span class="audio-layer-text"><strong>${group === "export" ? "" : `${i + 1}. `}${escapeHtml(item.label)}</strong><span>${escapeHtml(item.desc)}</span>${item.cover ? `<span class="finish-cover"><strong>Cara menutupi:</strong> ${escapeHtml(item.cover)}</span>` : ""}</span>
+          </label></li>`).join("");
+        const progress = document.querySelector(`[data-finish-progress="${group}"]`);
+        const done = items.filter(item => finishing[group][item.id]).length;
+        if (progress) progress.textContent = `${done} dari ${items.length} selesai`;
+      });
+      const allQc = FINISH_GROUPS.qc.every(item => finishing.qc[item.id]);
+      document.getElementById("finish-qc-done")?.classList.toggle("hidden", !allQc);
+    }
+
+    function toggleAudioLayer(key, checked) {
+      const proj = getActiveProject();
+      if (!proj || !AUDIO_LAYER_KEYS.includes(key)) return;
+      ensureFinishingState(proj).audio[key] = !!checked;
+      saveToStorage();
+      renderAudioPanel();
+    }
+
+    function audioCastSlots(proj) {
+      return isDuoStoryboard(proj) || isDuo(proj) ? ["a", "b"] : ["a"];
+    }
+
+    function copyVoiceSheet(btn) {
+      const proj = getActiveProject();
+      const voices = audioCastSlots(proj).map(slot => `Karakter suara ${castName(proj, slot)}: ${castVoiceProfile(proj, slot)?.label || "Natural dan ekspresif"}`);
+      const words = voiceSheetLines(proj);
+      copyTextValue([...voices, "", "Cara baca:", ...(words.length ? words : ["(belum ada ejaan)"])].join("\n"), btn);
+    }
+
+    function renderAudioPanel() {
+      const proj = getActiveProject();
+      const list = document.getElementById("audio-layers");
+      if (!proj || !list) return;
+      const finishing = ensureFinishingState(proj);
+      list.innerHTML = AUDIO_LAYERS.map((layer, i) => `
+        <li><label class="audio-layer" for="audio-layer-${layer.id}">
+          <input type="checkbox" id="audio-layer-${layer.id}" class="flow-check" data-audio-layer="${layer.id}" ${finishing.audio[layer.id] ? "checked" : ""} onchange="toggleAudioLayer('${layer.id}', this.checked)">
+          <span class="audio-layer-text"><strong>${i + 1}. ${layer.label}</strong><span>${layer.desc}</span></span>
+        </label></li>`).join("");
+      const done = AUDIO_LAYER_KEYS.filter(key => finishing.audio[key]).length;
+      const progress = document.getElementById("audio-layer-progress");
+      if (progress) progress.textContent = `${done} dari ${AUDIO_LAYERS.length} selesai`;
+
+      const slots = audioCastSlots(proj);
+      const words = voiceSheetLines(proj);
+      const summary = document.getElementById("audio-voice-summary");
+      if (summary) summary.innerHTML = [
+        ...slots.map(slot => `<li>Karakter suara <strong>${escapeHtml(castName(proj, slot))}</strong>: ${escapeHtml(castVoiceProfile(proj, slot)?.label || "Natural dan ekspresif")}</li>`),
+        ...(words.length
+          ? words.map(line => `<li data-voice-summary>${escapeHtml(line)}</li>`)
+          : ["<li class=\"text-inkMuted\">Belum ada ejaan kata sulit. Isi di Voice Sheet Langkah 4 bila ada kata asing atau singkatan.</li>"])
+      ].join("");
+
+      const eleven = document.getElementById("audio-eleven-settings");
+      if (eleven) eleven.innerHTML = slots.map(slot => {
+        const profile = castVoiceProfile(proj, slot);
+        const set = ELEVEN_SETTINGS[profile?.id] || ELEVEN_SETTINGS.lain;
+        return `<div class="eleven-card" data-eleven="${slot}">
+          <p class="text-sm"><strong>${escapeHtml(castName(proj, slot))}</strong>, ${escapeHtml(profile?.label || "Natural dan ekspresif")}</p>
+          <div class="eleven-grid">
+            <div>Stability<strong>${set.stability}%</strong></div>
+            <div>Similarity<strong>${set.similarity}%</strong></div>
+            <div>Style<strong>${set.style}%</strong></div>
+          </div>
+        </div>`;
+      }).join("");
     }
 
     // Panjang dialog per scene: satu klip Flow 8 detik, kecepatan bicara ~2,5 kata per detik.
@@ -7773,6 +8277,7 @@ Tanpa tanda em dash.`;
       updateWordCounter(editor.value);
       renderScriptAngle();
       renderScriptStructure();
+      renderVoiceSheet();
     }
 
     const SOLO_SCRIPT_PLACEHOLDER = "Klik tombol 'Tulis Naskah' untuk membuat naskah otomatis dari data produkmu, atau ketik langsung di sini...";
@@ -7885,6 +8390,7 @@ Tanpa tanda em dash.`;
       proj.script = val;
       saveToStorage();
       updateWordCounter(val);
+      scheduleVoiceSheetRender();
     }
 
     function updateWordCounter(text) {
@@ -9016,6 +9522,7 @@ ${proj.script}`;
         "",
         ...(isAppProduct(proj) ? [`Warna HP di video: ${phoneColorOf(proj.product).label}`] : []),
         ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
+        ...(voiceSheetOf(proj).some(entry => entry.sound) ? ["", "--- VOICE SHEET (CARA BACA KATA SULIT) ---", ...voiceSheetOf(proj).filter(entry => entry.sound).map(entry => `${entry.word} = ${entry.sound}`)] : []),
         "",
         ...(productSheetOf(proj) ? ["--- PRODUCT SHEET (CIRI FISIK PRODUK) ---", productSheetOf(proj), ""] : []),
         "--- NASKAH LENGKAP (BAHASA INDONESIA) ---",
@@ -9198,6 +9705,16 @@ ${proj.script}`;
           noCharMenu: raw.flow.noCharMenu === true,
           setup: raw.flow.setup && typeof raw.flow.setup === "object" ? raw.flow.setup : {},
           scenes: Array.isArray(raw.flow.scenes) ? raw.flow.scenes.slice(0, MAX_SCENES) : []
+        } : undefined,
+        // Voice Sheet dan checklist finishing (P13c): backup lama tanpa field ini tetap kosong.
+        voiceSheet: Array.isArray(raw.voiceSheet) ? voiceSheetOf({ voiceSheet: raw.voiceSheet.filter(entry => entry && typeof entry === "object") }) : undefined,
+        finishing: raw.finishing && typeof raw.finishing === "object" && !Array.isArray(raw.finishing) ? {
+          audio: raw.finishing.audio && typeof raw.finishing.audio === "object" && !Array.isArray(raw.finishing.audio)
+            ? Object.fromEntries(AUDIO_LAYER_KEYS.map(key => [key, raw.finishing.audio[key] === true])) : {},
+          ...Object.fromEntries(Object.entries(FINISH_GROUPS).map(([group, items]) => {
+            const src = raw.finishing[group] && typeof raw.finishing[group] === "object" && !Array.isArray(raw.finishing[group]) ? raw.finishing[group] : {};
+            return [group, Object.fromEntries(items.map(item => [item.id, src[item.id] === true]))];
+          }))
         } : undefined
       };
     }
@@ -9417,6 +9934,8 @@ ${proj.script}`;
       const copy = JSON.parse(JSON.stringify(source));
       copy.id = "proj_" + Date.now();
       copy.product.name = (copy.product.name || "Proyek") + " (Salinan)";
+      // Salinan = video baru (misalnya versi B uji A/B): checklist audio dan finishing mulai kosong (P13c).
+      delete copy.finishing;
       try { await writeProjectImages(copy); }
       catch (err) {
         await clearProjectImages(copy.id).catch(console.error);
@@ -9852,6 +10371,8 @@ ${proj.script}`;
       const flow = ensureFlowState(proj);
 
       document.getElementById("flow-open-link").href = FLOW_URL;
+      renderAudioPanel();
+      renderFinishingPanel();
       const abCurrent = document.getElementById("ab-current");
       if (abCurrent) abCurrent.textContent = isStructured(proj)
         ? `Versi ini: struktur ${scriptStructureOf(proj).label}, hook ${hookTypeOf(proj).label.split(":")[0]}, awareness ${awarenessOf(proj).label.split(":")[0]}. Untuk versi B, cukup ganti salah satunya.`
