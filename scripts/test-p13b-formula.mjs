@@ -57,18 +57,18 @@ try {
     before[kind].forEach((text, i) => LABELS.forEach(label => assert.ok(!text.includes(label), `${kind} adegan ${i + 1} tanpa blok saat mati`)));
   }
 
-  // ===== Langkah 5: nyalakan lewat panel =====
-  await page.evaluate(() => goToStep(5));
-  await bukaGrup(page, '#formula-panel-5');
-  assert.equal(await page.locator('#formula-panel-5 [data-formula-count]').textContent(), 'Mati', 'panel menulis Mati');
+  // ===== Langkah 6: nyalakan lewat panel =====
+  await page.evaluate(() => goToStep(6));
+  await bukaGrup(page, '#formula-panel-6');
+  assert.equal(await page.locator('#formula-panel-6 [data-formula-count]').textContent(), 'Mati', 'panel menulis Mati');
   await page.locator('#formula-on').check();
   assert.equal(await page.evaluate(() => getActiveProject().formula.on), true, 'saklar tersimpan di proyek');
-  assert.equal(await page.locator('#formula-panel-5 [data-formula-blocks] input').count(), 6, 'enam saklar blok');
-  assert.equal(await page.locator('#formula-panel-5 [data-formula-count]').textContent(), '6 dari 6');
+  assert.equal(await page.locator('#formula-panel-6 [data-formula-blocks] input').count(), 6, 'enam saklar blok');
+  assert.equal(await page.locator('#formula-panel-6 [data-formula-count]').textContent(), '6 dari 6');
   const count = await page.evaluate(() => getActiveProject().storyboard.length);
   assert.equal(await page.locator('[data-formula-chip]').count(), count * 6, 'tombol blok di setiap kartu adegan');
   assert.equal(await page.locator('[data-formula-preview]').count(), count, 'pratinjau prompt lengkap di setiap adegan');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px saat formula menyala');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px saat formula menyala');
 
   // ===== Semua prompt memuat kelima blok + Catatan akhir, tanpa teks dobel =====
   let p = await allPrompts();
@@ -116,7 +116,7 @@ try {
     assert.equal(countOf(p.copy[i], SKIN), 1, `adegan ${i + 1}: kunci kulit P3 tetap ada`);
     assert.ok(p.copy[i].indexOf(HAND) < p.copy[i].indexOf('01 Global Style:'), `adegan ${i + 1}: kunci tangan kembali ke badan prompt`);
   }
-  assert.equal(await page.locator('#formula-panel-5 [data-formula-count]').textContent(), '5 dari 6');
+  assert.equal(await page.locator('#formula-panel-6 [data-formula-count]').textContent(), '5 dari 6');
   assert.equal(await page.locator('[data-formula-chip="antiAi"]').count(), 0, 'tombol blok yang mati tidak tampil di kartu adegan');
   await page.locator('#formula-block-antiAi').check();
 
@@ -153,9 +153,9 @@ try {
   await page.locator('#formula-image-first').check();
   p = await allPrompts();
   p.flow.forEach((text, i) => assert.equal(countOf(text, IMAGE_FIRST), 1, `flow adegan ${i + 1}: kalimat frame awal`));
-  await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('[data-image-first-note="missing"]').count(), count, 'Langkah 6: pengingat buat gambar scene dulu');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
+  await page.evaluate(() => goToStep(7));
+  assert.equal(await page.locator('[data-image-first-note="missing"]').count(), count, 'Langkah 7: pengingat buat gambar scene dulu');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // ===== Backup: formula ikut; backup lama tanpa formula tetap mati =====
   const backup = await page.evaluate(() => {
@@ -176,12 +176,12 @@ try {
   for (const kind of ['copy', 'flow', 'still']) assert.deepEqual(after[kind], before[kind], `${kind}: kembali sama seperti sebelum formula`);
 
   // Paling akhir, karena mengosongkan Suasana lagi belum membersihkan teks lama (temuan P13a terpisah).
-  await page.evaluate(() => { const proj = getActiveProject(); proj.formula.on = true; proj.formula.sceneOff = []; goToStep(5); });
+  await page.evaluate(() => { const proj = getActiveProject(); proj.formula.on = true; proj.formula.sceneOff = []; goToStep(6); });
   // ===== Ubah satu kata di Location Sheet: blok 03 semua adegan lokasi utama ikut =====
   await page.evaluate(() => goToStep(2));
   await bukaGrup(page, '#loc-adv');
   await page.locator('#loc-mood').fill('calm and homey');
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   p = await allPrompts();
   const main = p.activity.map((a, i) => [a, i]).filter(([a]) => a.includes('calm and homey mood')).map(([, i]) => i);
   assert.ok(main.length >= 3, 'suasana baru ikut kalimat lokasi adegan lokasi utama');

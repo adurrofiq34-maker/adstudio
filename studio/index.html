@@ -302,7 +302,7 @@
     .aspect-card .aspect-shape[data-ratio="16:9"] { width: 44px; height: 25px; }
     .aspect-card .aspect-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: inherit; color: var(--ink); }
 
-    /* Langkah 5: gambar scene */
+    /* Langkah 6: gambar scene */
     .scene-frame-box { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-paper); }
     .scene-frame-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 9 / 16; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); font-size: 12px; font-weight: 700; text-align: center; padding: 4px; }
     .scene-frame-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -349,6 +349,8 @@
     .idea-hook { padding: 0 14px 12px 46px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
     .idea-detail { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; border-top: 2px solid var(--ink); background: var(--bg-card); }
     .idea-beats { list-style: decimal; padding-left: 20px; font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 2px; }
+    .visual-style-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .visual-style-row > p { flex-basis: 100%; }
     .idea-used { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--lime-soft); }
     /* Pemilih engine video (P13d): chip stiker, yang aktif lime lembut. */
     .engine-panel { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: var(--sh-lg); }
@@ -360,7 +362,7 @@
     .engine-compare-list li p + p { margin-top: 4px; }
     .formula-chip[aria-pressed="true"] { background: var(--lime-soft); }
     .formula-chip[aria-pressed="false"] { background: var(--bg-muted); box-shadow: none; text-decoration: line-through; color: var(--text-muted); }
-    /* Struktur naskah (P13b): label bagian per adegan di Langkah 4 dan 5. */
+    /* Struktur naskah (P13b): label bagian per adegan di Langkah 5 dan 6. */
     .part-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 12px; font-weight: 700; color: var(--ink); }
     .scene-timing li .part-chip { grid-column: 2 / -1; justify-self: start; }
     .structure-plan { display: grid; gap: 6px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); }
@@ -371,7 +373,7 @@
     .multi-status[data-state="failed"] { background: #F6D3C4; }
     .caption-count[data-over="true"] { color: #9A2B12; font-weight: 700; }
 
-    /* Langkah 5: ringkasan, pemilih adegan, lembar naskah film */
+    /* Langkah 6: ringkasan, pemilih adegan, lembar naskah film */
     .story-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .story-summary:empty { display: none; }
     .story-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
@@ -493,7 +495,7 @@
     .flow-name-field:focus-within { box-shadow: 4px 4px 0 var(--accent-lime), 4px 4px 0 2px var(--ink); }
     body .flow-name-field input#flow-char-name, body .flow-name-field input#flow-char-name-b { border: 0; background: transparent; box-shadow: none; }
 
-    /* Langkah 6: meja kerja Google Flow */
+    /* Langkah 7: meja kerja Google Flow */
     .studio-workspace input.flow-check, .studio-workspace input.flow-check-sm { border-color: var(--text-ink); }
     .studio-workspace input.flow-check { border-radius: 8px; }
     .studio-workspace input.flow-check-sm { border-radius: 6px; }
@@ -665,7 +667,7 @@
     .studio-workspace .format-badge { flex-shrink: 0; background: var(--ink); color: var(--accent-lime); transform: none; }
     .duration-options { max-width: none; }
 
-    /* Langkah 5: kartu adegan tiga lapis */
+    /* Langkah 6: kartu adegan tiga lapis */
     .studio-workspace .film-scene-content { gap: 0; padding: 0; }
     .film-layers { display: grid; grid-template-columns: minmax(0, 1fr); }
     .film-layer { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; }
@@ -794,7 +796,7 @@
       </div>
     </div>
 
-    <!-- Kemajuan 6 langkah: chip di desktop, bilah kemajuan di HP -->
+    <!-- Kemajuan 7 langkah: chip di desktop, bilah kemajuan di HP -->
     <nav aria-label="Tahapan produksi video" id="stepper-scroll-container" class="app-stepper">
       <div id="stepper-nav">
         <!-- Diisi oleh JS -->
@@ -823,7 +825,7 @@
             <button type="button" onclick="dismissSampleNotice()" class="sample-notice-close" aria-label="Tutup penjelasan proyek contoh">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
-            <p>Semua kolom sudah terisi, jadi kamu bisa klik Lanjut sampai Langkah 6 tanpa API Key untuk melihat hasil akhirnya: prompt siap tempel di Google Flow.</p>
+            <p>Semua kolom sudah terisi, jadi kamu bisa klik Lanjut sampai Langkah 7 tanpa API Key untuk melihat hasil akhirnya: prompt siap tempel di Google Flow.</p>
             <div class="sample-notice-actions">
               <button type="button" onclick="startOwnProject()" class="min-h-[48px] px-5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition inline-flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="color: #D3F94F"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1384,6 +1386,72 @@
           Kembali ke Karakter
         </button>
         <button type="button" onclick="goToStep(4)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+          <span>Lanjut ke Ide</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 4: IDE (P13e, opsional) ==================== -->
+    <section id="step-4" class="step-section hidden space-y-6 sm:space-y-7">
+      <div class="step-head">
+        <div>
+          <h1 class="font-bold">Cari ide video dulu</h1>
+          <p class="step-sub">Isi target, masalah, dan solusi. adstudio menyusun 10 ide, lalu ide yang kamu pakai jadi naskah dan storyboard. Langkah ini boleh dilewati kalau kamu sudah punya naskah.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5 min-w-0">
+          <section id="idea-panel" class="work-card space-y-3" aria-labelledby="idea-brief-title">
+            <h2 id="idea-brief-title" class="text-lg font-bold">Bahan ide</h2>
+            <label class="block space-y-1.5">
+              <span class="text-sm font-bold block">Target market</span>
+              <input id="idea-target" type="text" maxlength="200" oninput="updateIdeaBrief('target', this.value)" placeholder="Contoh: ibu bekerja yang sering begadang"
+                class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+            </label>
+            <label class="block space-y-1.5">
+              <span class="text-sm font-bold block">Masalah</span>
+              <textarea id="idea-problem" rows="2" maxlength="300" oninput="updateIdeaBrief('problem', this.value)" placeholder="Contoh: wajah kusam dan susah fokus di pagi hari"
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+            </label>
+            <label class="block space-y-1.5">
+              <span class="text-sm font-bold block">Solusi</span>
+              <textarea id="idea-solution" rows="2" maxlength="300" oninput="updateIdeaBrief('solution', this.value)" placeholder="Contoh: serum ringan yang cepat meresap sebelum berangkat"
+                class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+            </label>
+            <button type="button" id="btn-ideas" onclick="generateIdeas()" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2"><span>Buat 10 ide</span></button>
+          </section>
+
+          <section class="work-card space-y-2" aria-labelledby="visual-style-title-4">
+            <label id="visual-style-title-4" for="visual-style-4" class="block text-base font-bold">Gaya visual</label>
+            <select id="visual-style-4" data-visual-style onchange="setVisualStyle(this.value)"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+            <p class="text-xs text-inkMuted" data-visual-style-desc aria-live="polite"></p>
+          </section>
+
+          <button type="button" onclick="goToStep(5)" class="chip-btn btn-transition">Lewati, saya sudah punya naskah</button>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3 min-w-0">
+          <h2 class="text-lg font-bold">10 ide video</h2>
+          <div id="idea-status"></div>
+          <p id="idea-source-note" class="text-xs text-inkMuted hidden"></p>
+          <p id="idea-empty" class="text-sm text-inkMuted">Belum ada ide. Isi bahan ide, lalu klik Buat 10 ide.</p>
+          <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah Langkah 4 (Desktop) -->
+      <div class="step-actions hidden md:flex items-center justify-between">
+        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
+        <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Format
+        </button>
+        <button type="button" onclick="goToStep(5)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Lanjut ke Naskah</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1393,8 +1461,8 @@
       </div>
     </section>
 
-    <!-- ==================== LANGKAH 4: NASKAH ==================== -->
-    <section id="step-4" class="step-section hidden space-y-7 sm:space-y-8">
+    <!-- ==================== LANGKAH 5: NASKAH ==================== -->
+    <section id="step-5" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         
         <!-- Kolom Kiri (4 col): Kontrol & Panduan Struktur -->
@@ -1406,35 +1474,8 @@
             </p>
           </div>
 
-          <!-- Ide dulu (P13d, P8-7): opsional, tanpa nomor langkah baru -->
-          <details id="idea-panel" class="adv-group">
-            <summary>
-              <span class="adv-text"><span class="adv-title">Cari ide dulu (opsional)</span><span class="adv-sum" data-idea-sum></span></span>
-              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </summary>
-            <div class="adv-body space-y-3">
-              <p class="text-sm text-inkMuted">Isi target, masalah, dan solusi. adstudio menyusun 10 ide, lalu ide yang kamu pakai jadi naskah dan storyboard.</p>
-              <label class="block space-y-1.5">
-                <span class="text-sm font-bold block">Target market</span>
-                <input id="idea-target" type="text" maxlength="200" oninput="updateIdeaBrief('target', this.value)" placeholder="Contoh: ibu bekerja yang sering begadang"
-                  class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-              </label>
-              <label class="block space-y-1.5">
-                <span class="text-sm font-bold block">Masalah</span>
-                <textarea id="idea-problem" rows="2" maxlength="300" oninput="updateIdeaBrief('problem', this.value)" placeholder="Contoh: wajah kusam dan susah fokus di pagi hari"
-                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
-              </label>
-              <label class="block space-y-1.5">
-                <span class="text-sm font-bold block">Solusi</span>
-                <textarea id="idea-solution" rows="2" maxlength="300" oninput="updateIdeaBrief('solution', this.value)" placeholder="Contoh: serum ringan yang cepat meresap sebelum berangkat"
-                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
-              </label>
-              <button type="button" id="btn-ideas" onclick="generateIdeas()" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2"><span>Buat 10 ide</span></button>
-              <div id="idea-status"></div>
-              <p id="idea-source-note" class="text-xs text-inkMuted hidden"></p>
-              <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
-            </div>
-          </details>
+          <!-- Ide yang dipakai (P13e): ide sekarang punya langkah sendiri, Langkah 4 -->
+          <div id="idea-script-note" class="hidden"></div>
 
           <div id="structure-card" class="bg-paperCard border border-borderWarm rounded-card p-5 space-y-2">
             <label for="script-structure" class="block text-base font-bold">Struktur naskah</label>
@@ -1552,11 +1593,11 @@
         </div>
       </section>
 
-      <!-- Navigasi Bawah Langkah 4 (Desktop) -->
+      <!-- Navigasi Bawah Langkah 5 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
-          Kembali ke Format
+        <button type="button" onclick="goToStep(4)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Ide
         </button>
         <button type="button" onclick="proceedToStoryboard()" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Pecah ke Storyboard</span>
@@ -1568,21 +1609,27 @@
       </div>
     </section>
 
-    <!-- ==================== LANGKAH 5: STORYBOARD (Lembar Naskah Film) ==================== -->
-    <section id="step-5" class="step-section hidden space-y-6">
+    <!-- ==================== LANGKAH 6: STORYBOARD (Lembar Naskah Film) ==================== -->
+    <section id="step-6" class="step-section hidden space-y-6">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-4xl font-bold">Lembar naskah film per adegan</h1>
           <p id="storyboard-intro" class="text-inkMuted text-base max-w-[65ch] mt-1.5">
             Empat adegan membentuk naskah 30 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
-          <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah. Prompt tiap scene juga bisa kamu edit langsung, misalnya untuk mengganti aktivitas atau lokasi.</p>
-          <div id="lock-indicator-5" class="lock-strip hidden mt-3 max-w-[65ch]" role="status"></div>
-          <div id="engine-line-5" class="engine-line mt-3 max-w-[65ch]">
+          <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah, atau pilih Custom Background untuk menulis latarmu sendiri. Prompt tiap scene juga bisa kamu edit langsung.</p>
+          <div id="lock-indicator-6" class="lock-strip hidden mt-3 max-w-[65ch]" role="status"></div>
+          <div id="engine-line-6" class="engine-line mt-3 max-w-[65ch]">
             <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
             <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
           </div>
-          <details id="sheet-panel-5" class="adv-group mt-3 max-w-[65ch]">
+          <div class="visual-style-row mt-3 max-w-[65ch]">
+            <label for="visual-style-6" class="text-sm font-bold">Gaya visual</label>
+            <select id="visual-style-6" data-visual-style onchange="setVisualStyle(this.value)"
+              class="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+            <p class="text-xs text-inkMuted" data-visual-style-desc aria-live="polite"></p>
+          </div>
+          <details id="sheet-panel-6" class="adv-group mt-3 max-w-[65ch]">
             <summary>
               <span class="adv-text"><span class="adv-title">Tiga sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
               <span class="adv-count" data-sheet-count></span>
@@ -1590,7 +1637,7 @@
             </summary>
             <div id="sheet-panel-body" class="adv-body"></div>
           </details>
-          <details id="formula-panel-5" class="adv-group mt-3 max-w-[65ch]">
+          <details id="formula-panel-6" class="adv-group mt-3 max-w-[65ch]">
             <summary>
               <span class="adv-text"><span class="adv-title">Template formula viral</span><span class="adv-sum" data-formula-sum></span></span>
               <span class="adv-count" data-formula-count></span>
@@ -1624,13 +1671,13 @@
         <!-- Diisi oleh JS -->
       </div>
 
-      <!-- Navigasi Bawah Langkah 5 (Desktop) -->
+      <!-- Navigasi Bawah Langkah 6 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(4)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+        <button type="button" onclick="goToStep(5)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Naskah
         </button>
-        <button type="button" onclick="goToStep(6)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
+        <button type="button" onclick="goToStep(7)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Lanjut ke <span data-engine-name>Google Flow</span></span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1640,8 +1687,8 @@
       </div>
     </section>
 
-    <!-- ==================== LANGKAH 6: RENDER DI GOOGLE FLOW (MEJA KERJA) ==================== -->
-    <section id="step-6" class="step-section hidden space-y-7 sm:space-y-8">
+    <!-- ==================== LANGKAH 7: RENDER DI GOOGLE FLOW (MEJA KERJA) ==================== -->
+    <section id="step-7" class="step-section hidden space-y-7 sm:space-y-8">
       <div>
         <h1 class="text-2xl sm:text-4xl font-bold">Render <span data-flow-scene-count>4</span> scene di <span data-engine-name>Google Flow</span></h1>
         <p class="text-inkMuted text-base mt-2 max-w-[68ch]">
@@ -1650,10 +1697,10 @@
         <p class="hidden md:block text-sm text-inkMuted mt-2 max-w-[68ch]">
           Tips: buka adstudio dan <span data-engine-name>Google Flow</span> berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
         </p>
-        <div id="lock-indicator-6" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
+        <div id="lock-indicator-7" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
         <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel mt-4 max-w-[68ch]">
           <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
-          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 5 dan 6 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
+          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 6 dan 7 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
           <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
           <div id="engine-notes" class="space-y-2"></div>
         </section>
@@ -1897,7 +1944,7 @@
                 <button type="button" id="btn-copy-voice-sheet" onclick="copyVoiceSheet(this)" class="chip-btn btn-transition">Salin Voice Sheet</button>
               </div>
               <ul id="audio-voice-summary" class="text-sm text-ink space-y-1"></ul>
-              <p class="text-xs text-inkMuted">Ubah ejaan kata sulit di Langkah 4, karakter suara di Langkah 2.</p>
+              <p class="text-xs text-inkMuted">Ubah ejaan kata sulit di Langkah 5, karakter suara di Langkah 2.</p>
             </div>
 
             <div class="space-y-2">
@@ -2001,7 +2048,7 @@
           <p class="text-sm text-inkMuted">Supaya tahu bagian mana yang bikin video lebih ditonton, buat versi B yang hanya beda satu hal dari versi ini.</p>
           <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
             <li>Pilih satu hal yang diuji: jenis hook di adegan 1, ajakan di adegan terakhir, atau adegan pembuka. Karakter, produk, lokasi, musik, dan jam posting dibiarkan sama.</li>
-            <li>Duplikat proyek ini di Proyek tersimpan, lalu di Langkah 4 ganti satu hal itu (misalnya jenis hook) dan klik Tulis ulang.</li>
+            <li>Duplikat proyek ini di Proyek tersimpan, lalu di Langkah 5 ganti satu hal itu (misalnya jenis hook) dan klik Tulis ulang.</li>
             <li>Unggah kedua versi di hari dan jam yang mirip. Setelah 2 sampai 3 hari, bandingkan berapa banyak yang menonton lewat 3 detik pertama, yang menyimpan, dan yang berkomentar.</li>
             <li>Pakai versi yang lebih baik sebagai dasar video berikutnya, lalu uji satu hal lain.</li>
           </ol>
@@ -2012,10 +2059,10 @@
 
       </div>
 
-      <!-- Navigasi Bawah Langkah 6 (Desktop) -->
+      <!-- Navigasi Bawah Langkah 7 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(5)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+        <button type="button" onclick="goToStep(6)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Storyboard
         </button>
         <button type="button" onclick="goToStep(1)" class="min-h-[46px] px-6 py-2.5 rounded-full bg-ink text-paperCard text-sm font-semibold hover:opacity-90 btn-transition">
@@ -2088,19 +2135,19 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.10.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.11.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
-        <li>Pilih tool render di Langkah 5 atau 6: Google Flow, Kling, Higgsfield, atau Seedance. Prompt adegan menyesuaikan, misalnya kamera lebih tenang untuk Kling dan nuansa sinematik untuk Higgsfield. Panduan Langkah 6 ikut berubah, dan catatan perbandingan menjelaskan kekuatan tiap tool. Biaya hanya ditulis untuk Flow, untuk tool lain cek di situs resminya.</li>
-        <li>Cari ide dulu di Langkah 4: isi target market, masalah, dan solusi, lalu dapatkan 10 ide video. Pakai satu ide, naskah ditulis mengikuti ide itu dan storyboard langsung disusun. Bisa ditambah latar khusus dan gaya visual. Tanpa API Key, 10 ide disusun dari templat.</li>
+        <li>Ide sekarang punya langkah sendiri, Langkah 4, sebelum Naskah. Isi target market, masalah, dan solusi, lalu dapatkan 10 ide. Pakai satu ide, naskah ditulis mengikuti ide itu dan storyboard langsung disusun. Langkah ini boleh dilewati kalau kamu sudah punya naskah. Aplikasi kini punya 7 langkah, jadi Naskah ada di Langkah 5, Storyboard di Langkah 6, dan Render di Langkah 7.</li>
+        <li>Custom Background per adegan: di menu Aktivitas atau lokasi Langkah 6, pilih Custom Background lalu tulis latarmu sendiri. Hanya adegan itu yang pindah tempat. Kunci lokasi di Langkah 2 tetap menang.</li>
+        <li>Gaya visual untuk semua adegan, dengan 8 pilihan seperti Candid HP, Hangat natural, dan Malam temaram. Atur di Langkah 4 atau 6, dan gaya tetap berlaku walaupun ide dilepas.</li>
+        <li>Langkah terakhir berganti nama menjadi Render, karena isinya bisa untuk Google Flow, Kling, Higgsfield, atau Seedance.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.9.0</p>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.10.0</p>
       <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Voice Sheet di Langkah 4: kata asing, singkatan seperti BPOM, dan campuran angka huruf di dialog muncul otomatis dengan saran cara bacanya. Ejaan yang kamu isi ikut ke prompt Flow di adegan yang mengucapkannya.</li>
-        <li>Audio dan suara di Langkah 6: checklist 5 layer audio untuk CapCut (dialog, ambience, musik, SFX, room tone), titik awal setting ElevenLabs sesuai karakter suara, dan pengingat etika clone suara.</li>
-        <li>Finishing dan QC di Langkah 6: samakan warna, cek 6 kesalahan gambar AI di kecepatan 0.5x beserta cara menutupinya, setting export, dan QC 7 poin sebelum posting. Semua centang tersimpan per proyek.</li>
-        <li>Bagian Gabungkan semua klip kini ada tepat setelah daftar scene, sesuai urutan kerja.</li>
+        <li>Pilih tool render: Google Flow, Kling, Higgsfield, atau Seedance. Prompt adegan menyesuaikan, misalnya kamera lebih tenang untuk Kling dan nuansa sinematik untuk Higgsfield. Biaya hanya ditulis untuk Flow, untuk tool lain cek di situs resminya.</li>
+        <li>Cari ide dulu dari target market, masalah, dan solusi, lalu dapatkan 10 ide video. Tanpa API Key, 10 ide disusun dari templat.</li>
       </ul>
           </div>
   </div>
@@ -2476,7 +2523,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.10.0";
+    const APP_VERSION = "1.11.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -2543,9 +2590,10 @@
       { num: 1, label: "Produk" },
       { num: 2, label: "Karakter" },
       { num: 3, label: "Format" },
-      { num: 4, label: "Naskah" },
-      { num: 5, label: "Storyboard" },
-      { num: 6, label: "Google Flow" }
+      { num: 4, label: "Ide" },
+      { num: 5, label: "Naskah" },
+      { num: 6, label: "Storyboard" },
+      { num: 7, label: "Render" }
     ];
 
     const FORMAT_MODES = [
@@ -2674,7 +2722,7 @@
         direction: "reply-to-comment video style, the character reacts to a viewer question and answers it casually while showing the product, leave empty space at the top of the frame for a comment bubble added later in editing"
       },
       // Lima format P6-1. recommendedSec hanya saran di kartu, durasi tetap dipilih
-      // pengguna. scriptHint masuk ke prompt penulis naskah Langkah 4.
+      // pengguna. scriptHint masuk ke prompt penulis naskah Langkah 5.
       {
         id: "ai-viral",
         title: "AI viral",
@@ -2949,7 +2997,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       { id: "ruang-tamu", label: "Ruang tamu", clause: () => "sitting on a sofa in a homey living room with natural window light", background: () => "the same homey living room" },
       { id: "teras", label: "Teras rumah", clause: () => "sitting on a bench on the front porch of an Indonesian house in soft afternoon light", background: () => "the same front porch" },
       { id: "mobil", label: "Di mobil (parkir)", clause: () => "sitting in the driver's seat of a parked car, talking to a camera mounted on the dashboard", background: () => "the same parked car interior" },
-      { id: "kantor", label: "Kantor atau coworking", clause: () => "sitting at a desk in a bright coworking space with a laptop", background: () => "the same bright coworking space" }
+      { id: "kantor", label: "Kantor atau coworking", clause: () => "sitting at a desk in a bright coworking space with a laptop", background: () => "the same bright coworking space" },
+      // Custom Background (P13e): latar tulisan sendiri per adegan, kosong berarti lokasi utama.
+      { id: "custom", label: "Custom Background", custom: true, clause: (setting, custom) => `set in ${custom || setting}`, background: (setting, custom) => custom || setting }
     ];
 
     // Padanan bahasa Inggris untuk isi kolom preset dan contoh Scripta, supaya prompt
@@ -3116,12 +3166,25 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     function sceneActivityClause(proj, index) {
       const activity = SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, index));
-      return activity.clause(locationTextOf(proj));
+      return activity.clause(locationTextOf(proj), customBackgroundText(proj, index));
     }
 
     function sceneBackground(proj, index) {
       const activity = SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, index));
-      return activity.background(locationTextOf(proj));
+      return activity.background(locationTextOf(proj), customBackgroundText(proj, index));
+    }
+
+    // Custom Background per adegan (P13e): { text, en }. Prompt memakai terjemahan
+    // bahasa Inggris bila ada (dengan API Key), selain itu teks apa adanya.
+    function customBackgroundOf(proj, index) {
+      const raw = (proj?.sceneBackgrounds || [])[index];
+      if (!raw || typeof raw !== "object") return { text: "", en: "" };
+      return { text: cleanIdeaText(raw.text, 200), en: cleanIdeaText(raw.en, 200) };
+    }
+
+    function customBackgroundText(proj, index) {
+      const bg = customBackgroundOf(proj, index);
+      return (bg.en || bg.text).replace(/[.,\s]+$/, "");
     }
 
     // Menu aktivitas per adegan dibagi dua: tetap di lokasi utama, atau pindah tempat.
@@ -3132,9 +3195,27 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const locked = Boolean(locationLockOf(proj));
       const option = activity => `<option value="${activity.id}" ${activity.id === current ? "selected" : ""}>${escapeHtml(activity.label)}</option>`;
       const stay = SCENE_ACTIVITIES.filter(activity => activity.usesSetting);
-      const move = SCENE_ACTIVITIES.filter(activity => !activity.usesSetting);
+      const move = SCENE_ACTIVITIES.filter(activity => !activity.usesSetting && !activity.custom);
+      const own = SCENE_ACTIVITIES.filter(activity => activity.custom);
       return `<optgroup label="Di lokasi utama">${stay.map(option).join("")}</optgroup>`
-        + `<optgroup label="${locked ? "Pindah tempat (buka kunci lokasi di Langkah 2)" : "Pindah tempat"}" ${locked ? "disabled" : ""}>${move.map(option).join("")}</optgroup>`;
+        + `<optgroup label="${locked ? "Pindah tempat (buka kunci lokasi di Langkah 2)" : "Pindah tempat"}" ${locked ? "disabled" : ""}>${move.map(option).join("")}</optgroup>`
+        + `<optgroup label="${locked ? "Tulis sendiri (buka kunci lokasi di Langkah 2)" : "Tulis sendiri"}" ${locked ? "disabled" : ""}>${own.map(option).join("")}</optgroup>`;
+    }
+
+    // Isian Custom Background di bawah menu aktivitas, hanya saat pilihan itu aktif.
+    function customBackgroundHtml(proj, index) {
+      if (sceneActivityId(proj, index) !== "custom") return "";
+      const bg = customBackgroundOf(proj, index);
+      return `
+        <label class="film-activity">
+          <span class="film-label">Custom Background adegan ${sceneNo(index + 1)}</span>
+          <input type="text" maxlength="200" data-custom-bg="${index}" value="${escapeHtml(bg.text)}" onchange="setSceneBackground(${index}, this.value)"
+            aria-label="Custom Background scene ${index + 1}" placeholder="Contoh: rooftop garden at sunset"
+            class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+          <span class="text-xs text-inkMuted block">${bg.text
+            ? bg.en && bg.en !== bg.text ? `Masuk prompt sebagai: ${escapeHtml(bg.en)}` : "Masuk ke prompt adegan ini saja."
+            : "Kosong berarti adegan ini memakai lokasi utama."} ${hasTextKey() ? "Tulisan bahasa Indonesia diterjemahkan otomatis." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."}</span>
+        </label>`;
     }
 
     // =========================================================================
@@ -3364,9 +3445,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const scene = (proj?.storyboard || [])[index];
       // Karakter terkunci (P12): teks kunci dipasang sebelum gaya format, supaya semua
       // adegan memuat teks yang sama persis. Dua orang (P7b): blok pemeran kiri dan kanan.
-      return isDuoStoryboard(proj)
+      // Gaya visual proyek (P13e) dipasang saat prompt keluar, jadi ganti gaya langsung berlaku.
+      return withVisualStyle(proj, isDuoStoryboard(proj)
         ? duoVisualCore(proj, index)
-        : applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, ""));
+        : applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, "")));
     }
 
     function realisticVisual(proj, index, { continuity = true, still = false } = {}) {
@@ -3599,7 +3681,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return /^\p{L}+$/u.test(word) && word.length > 2 && FOREIGN_PATTERN.test(lower);
     }
 
-    // Semua teks yang diucapkan: naskah Langkah 4 (tanpa label nama) dan dialog storyboard.
+    // Semua teks yang diucapkan: naskah Langkah 5 (tanpa label nama) dan dialog storyboard.
     function spokenTextOf(proj) {
       const fromScript = stripSpeakerLabels(proj, proj?.script || "");
       const fromBoard = (proj?.storyboard || []).map(scene => isDuoStoryboard(proj) ? linesText(sceneLines(scene)) : String(scene?.dialogue || "")).join("\n");
@@ -3728,7 +3810,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       voiceSheetTimer = setTimeout(renderVoiceSheet, 400);
     }
 
-    // Teks Voice Sheet untuk disalin atau diunduh (Langkah 6 dan .txt).
+    // Teks Voice Sheet untuk disalin atau diunduh (Langkah 7 dan .txt).
     function voiceSheetLines(proj) {
       const lines = [];
       const name = String(proj?.product?.name || "").trim();
@@ -3737,7 +3819,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return lines;
     }
 
-    // ===== Audio di Langkah 6 (P13c, P8-4): 5 layer CapCut dan setting ElevenLabs =====
+    // ===== Audio di Langkah 7 (P13c, P8-4): 5 layer CapCut dan setting ElevenLabs =====
     const AUDIO_LAYERS = [
       { id: "dialog", label: "Dialog", desc: "Suara karakter dari klip Flow. Jadikan layer paling jelas, layer lain diatur di bawahnya." },
       { id: "ambience", label: "Ambience", desc: "Suara suasana lokasi yang tipis (kafe, jalan, kamar). Pakai satu suasana yang sama untuk semua adegan di tempat yang sama." },
@@ -3773,7 +3855,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return proj.finishing;
     }
 
-    // ===== Finishing dan QC di Langkah 6 (P13c, P8-5). Daftar cek saja, editing tetap di CapCut =====
+    // ===== Finishing dan QC di Langkah 7 (P13c, P8-5). Daftar cek saja, editing tetap di CapCut =====
     const FINISH_GROUPS = {
       color: [
         { id: "suhu", label: "Suhu warna dulu", desc: "Di menu Sesuaikan (Adjust), geser Suhu sampai kuning atau birunya sama di semua klip. Ini yang paling terasa beda antar klip AI." },
@@ -3885,7 +3967,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         ...slots.map(slot => `<li>Karakter suara <strong>${escapeHtml(castName(proj, slot))}</strong>: ${escapeHtml(castVoiceProfile(proj, slot)?.label || "Natural dan ekspresif")}</li>`),
         ...(words.length
           ? words.map(line => `<li data-voice-summary>${escapeHtml(line)}</li>`)
-          : ["<li class=\"text-inkMuted\">Belum ada ejaan kata sulit. Isi di Voice Sheet Langkah 4 bila ada kata asing atau singkatan.</li>"])
+          : ["<li class=\"text-inkMuted\">Belum ada ejaan kata sulit. Isi di Voice Sheet Langkah 5 bila ada kata asing atau singkatan.</li>"])
       ].join("");
 
       const eleven = document.getElementById("audio-eleven-settings");
@@ -3933,7 +4015,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return "Pas";
     }
 
-    // Paragraf naskah dibagi ke scene. Dipakai peringatan Langkah 4 dan storyboard cadangan.
+    // Paragraf naskah dibagi ke scene. Dipakai peringatan Langkah 5 dan storyboard cadangan.
     // Paragraf kurang dari jumlah adegan: dipecah per kalimat. Masih kurang: adegan sisa
     // dibiarkan kosong (bukan diisi ulang seluruh naskah) supaya pengguna melengkapinya.
     function splitScriptToScenes(script, count) {
@@ -4013,6 +4095,20 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (lost) showToast(`Prompt scene ${index + 1} sudah kamu edit, jadi aktivitas baru ditambahkan di awal. Cek lagi supaya tidak bertabrakan dengan aktivitas lama.`);
     }
 
+    async function setSceneBackground(index, value) {
+      const proj = getActiveProject();
+      if (!proj || !Number.isInteger(index) || index < 0 || index >= MAX_SCENES) return;
+      const text = cleanIdeaText(value, 200);
+      const en = text && hasTextKey() ? await translateIdeaBackground(text) : "";
+      const list = Array.from({ length: MAX_SCENES }, (_, i) => (proj.sceneBackgrounds || [])[i] || null);
+      list[index] = text ? { text, en } : null;
+      proj.sceneBackgrounds = list;
+      applySceneActivity(proj, index);
+      saveToStorage();
+      renderStoryboard();
+      showToast(text ? `Custom Background adegan ${index + 1} dipakai di prompt adegan itu.` : `Adegan ${index + 1} kembali ke lokasi utama.`);
+    }
+
     // Sheet lama menanam lokasi ("set in ..." atau "sitting at a wooden desk").
     // Sekarang lokasi datang dari aktivitas per scene, jadi bagian itu dibuang.
     function migrateCharacterSheet(character) {
@@ -4035,7 +4131,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Rangkaian panjang (P6-7): label jujur, 8 × 8 detik = 64 detik, bukan 60.
     // v1.6.0 (6 Des 2026): pilihan 2/4/6/8 adegan. sec adalah kunci tersimpan
     // (total klip), video adalah perkiraan video jadi. Label memakai video jadi
-    // supaya judul Langkah 4 sama dengan kartu Langkah 3.
+    // supaya judul Langkah 5 sama dengan kartu Langkah 3.
     const DURATION_OPTIONS = [
       { sec: 15, scenes: 2, video: 15, words: "35 sampai 45", target: 40, label: "±15 detik", title: "2 adegan", desc: "±15 detik (2 adegan × 8 detik = 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
       { sec: 30, scenes: 4, video: 30, words: "70 sampai 85", target: 75, label: "±30 detik", title: "4 adegan", desc: "±30 detik (4 adegan × 8 detik = 32 detik). Cukup untuk hook, isi, dan ajakan" },
@@ -4054,7 +4150,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     // Kunci durasi yang tidak dikenal dipindah ke pilihan yang ada: 10 adegan jadi
-    // 8 adegan, selain itu 4 adegan. Storyboard lama tidak dihapus; Langkah 5 meminta
+    // 8 adegan, selain itu 4 adegan. Storyboard lama tidak dihapus; Langkah 6 meminta
     // Susun ulang scene bila jumlahnya tidak cocok.
     function knownDurationSec(sec) {
       if (DURATION_OPTIONS.some(opt => opt.sec === sec)) return sec;
@@ -5637,19 +5733,20 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const nextLabels = {
         1: "Lanjut ke Karakter",
         2: "Lanjut ke Format",
-        3: "Lanjut ke Naskah",
-        4: "Pecah ke Storyboard",
-        5: `Lanjut ke ${engineOf(getActiveProject()).short}`,
-        6: "Kembali ke Awal"
+        3: "Lanjut ke Ide",
+        4: "Lanjut ke Naskah",
+        5: "Pecah ke Storyboard",
+        6: `Lanjut ke ${engineOf(getActiveProject()).short}`,
+        7: "Kembali ke Awal"
       };
       nextLabel.textContent = nextLabels[currentStep] || "Lanjut";
-      if (currentStep === 6) {
+      if (currentStep === 7) {
         const proj = getActiveProject();
         const next = proj ? flowSceneNextIndex(proj) : -1;
         if (next !== -1) nextLabel.textContent = `Ke scene ${next + 1}`;
       }
 
-      if (currentStep === 6 && nextLabel.textContent === nextLabels[6]) {
+      if (currentStep === 7 && nextLabel.textContent === nextLabels[7]) {
         nextBtn.classList.remove("bg-limeAccent", "text-ink");
         nextBtn.classList.add("bg-ink", "text-paperCard");
       } else {
@@ -5672,9 +5769,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           return;
         }
         goToStep(2);
-      } else if (currentStep === 4) {
+      } else if (currentStep === 5) {
         proceedToStoryboard();
-      } else if (currentStep < 6) {
+      } else if (currentStep < 7) {
         goToStep(currentStep + 1);
       } else {
         scrollToNextFlowScene();
@@ -5694,9 +5791,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         void target.offsetWidth;
         target.classList.add("step-animate");
       }
-      if (stepNum === 5 || stepNum === 6) syncStoryboardCharacter(getActiveProject());
-      if (stepNum === 5) { renderStoryboard(); renderEngineUi(); }
-      if (stepNum === 6) renderFlowWorkbench();
+      if (stepNum === 4) renderIdeaPanel();
+      if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
+      if (stepNum === 6) { renderStoryboard(); renderEngineUi(); renderVisualStyleControls(); }
+      if (stepNum === 7) renderFlowWorkbench();
       renderStepper();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -5723,7 +5821,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderProductPhotos();
       renderProductHint();
       renderSampleNotice();
-      if (currentStep === 6) renderFlowWorkbench();
+      if (currentStep === 7) renderFlowWorkbench();
       renderFormats();
       renderDurationOptions();
       renderAspectOptions();
@@ -5860,7 +5958,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderProductKind();
       renderProductPhotos();
       renderCharacterPoses();
-      if (changed && (proj.storyboard || []).length) showToast("Jenis produk diganti. Klik Susun ulang scene di Langkah 5 supaya adegannya ikut berubah.");
+      if (changed && (proj.storyboard || []).length) showToast("Jenis produk diganti. Klik Susun ulang scene di Langkah 6 supaya adegannya ikut berubah.");
     }
 
     function renderPhoneColorOptions() {
@@ -6654,8 +6752,8 @@ Tanpa tanda em dash.`;
       saveToStorage();
       renderLockControls();
       renderManualPrompts();
-      if (currentStep === 5) renderStoryboard();
-      if (currentStep === 6) renderFlowWorkbench();
+      if (currentStep === 6) renderStoryboard();
+      if (currentStep === 7) renderFlowWorkbench();
     }
 
     function lockCharacter() {
@@ -6713,7 +6811,7 @@ Tanpa tanda em dash.`;
            <button type="button" onclick="${isChar ? "unlockCharacter()" : "unlockLocation()"}" class="chip-btn btn-transition">Ubah kunci</button>`
         : `<button type="button" onclick="${isChar ? "lockCharacter()" : "lockLocation()"}" class="chip-btn btn-transition">${LOCK_ICON}<span>Kunci ${name}</span></button>
            ${isChar ? "" : `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>`}
-           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Kunci kalau semua adegan mau di satu tempat. Tanpa kunci, tiap adegan bisa pindah tempat lewat menu Aktivitas atau lokasi di Langkah 5."}</span>`;
+           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Kunci kalau semua adegan mau di satu tempat. Tanpa kunci, tiap adegan bisa pindah tempat lewat menu Aktivitas atau lokasi di Langkah 6."}</span>`;
     }
 
     function renderLockControls() {
@@ -6743,7 +6841,7 @@ Tanpa tanda em dash.`;
       renderLockIndicators();
     }
 
-    // Indikator Terkunci di Langkah 5 dan 6.
+    // Indikator Terkunci di Langkah 6 dan 7.
     function renderLockIndicators() {
       const proj = getActiveProject();
       if (!proj) return;
@@ -6753,12 +6851,12 @@ Tanpa tanda em dash.`;
         duo && castLockOf(proj, "b") ? `<span class="lock-pill" data-lock-indicator="character2">${LOCK_ICON}<span>Tokoh 2 terkunci</span></span>` : "",
         locationLockOf(proj) ? `<span class="lock-pill" data-lock-indicator="location">${LOCK_ICON}<span>Lokasi terkunci</span></span>` : ""
       ].filter(Boolean);
-      [5, 6].forEach(step => {
+      [6, 7].forEach(step => {
         const strip = document.getElementById(`lock-indicator-${step}`);
         if (!strip) return;
         strip.classList.toggle("hidden", pills.length === 0);
         if (!pills.length) { strip.innerHTML = ""; return; }
-        const note = step === 5 && locationLockOf(proj)
+        const note = step === 6 && locationLockOf(proj)
           ? `<span class="text-xs text-inkMuted basis-full">Teksnya sama persis di semua adegan. Selama lokasi terkunci, aktivitas yang pindah tempat dimatikan dulu.</span>`
           : `<span class="text-xs text-inkMuted basis-full">Teksnya sama persis di semua prompt adegan.</span>`;
         strip.innerHTML = `${pills.join("")}<button type="button" onclick="goToStep(2)" class="chip-btn btn-transition">Ubah di Langkah 2</button>${note}`;
@@ -6767,11 +6865,11 @@ Tanpa tanda em dash.`;
       renderFormulaPanel();
     }
 
-    // Panel Template formula viral di Langkah 5 (P13b, P8-2 di roadmap).
+    // Panel Template formula viral di Langkah 6 (P13b, P8-2 di roadmap).
     function renderFormulaPanel() {
       const proj = getActiveProject();
       const body = document.getElementById("formula-panel-body");
-      const panel = document.getElementById("formula-panel-5");
+      const panel = document.getElementById("formula-panel-6");
       if (!proj || !body || !panel) return;
       const formula = formulaOf(proj);
       const onCount = FORMULA_BLOCK_IDS.filter(id => formula.blocks[id]).length;
@@ -6800,7 +6898,7 @@ Tanpa tanda em dash.`;
     function refreshFormula(proj) {
       saveToStorage();
       renderStoryboard();
-      if (currentStep === 6) renderFlowWorkbench();
+      if (currentStep === 7) renderFlowWorkbench();
     }
 
     function setFormulaOn(checked) {
@@ -6832,7 +6930,7 @@ Tanpa tanda em dash.`;
       refreshFormula(proj);
     }
 
-    // Tombol blok per adegan dan pratinjau prompt lengkap di kartu adegan Langkah 5.
+    // Tombol blok per adegan dan pratinjau prompt lengkap di kartu adegan Langkah 6.
     function formulaSceneHtml(proj, index) {
       const formula = formulaOf(proj);
       if (!formula.on) return "";
@@ -6854,7 +6952,7 @@ Tanpa tanda em dash.`;
                   </details>`;
     }
 
-    // Panel tiga sheet di Langkah 5 (P13a, P8-1 di roadmap): Character, Location, dan
+    // Panel tiga sheet di Langkah 6 (P13a, P8-1 di roadmap): Character, Location, dan
     // Product Sheet berdampingan, persis teks yang ditempel ke prompt adegan.
     function sheetPanelState(proj) {
       const scenes = proj?.storyboard || [];
@@ -6879,7 +6977,7 @@ Tanpa tanda em dash.`;
     function renderSheetPanel() {
       const proj = getActiveProject();
       const body = document.getElementById("sheet-panel-body");
-      const panel = document.getElementById("sheet-panel-5");
+      const panel = document.getElementById("sheet-panel-6");
       if (!proj || !body || !panel) return;
       const state = sheetPanelState(proj);
       const pill = (on, label) => on
@@ -7455,7 +7553,7 @@ Tanpa tanda em dash.`;
         activeCastSlot = "a";
         notes.push("Kembali ke 1 orang. Data Tokoh 2 tetap tersimpan kalau nanti mau dipakai lagi.");
       }
-      if (castMismatch(proj)) notes.push("Storyboard disusun ulang saat kamu lanjut ke Langkah 5.");
+      if (castMismatch(proj)) notes.push("Storyboard disusun ulang saat kamu lanjut ke Langkah 6.");
       saveToStorage();
       loadActiveProjectIntoUI();
       showToast(notes.join(" "));
@@ -7491,7 +7589,7 @@ Tanpa tanda em dash.`;
       saveToStorage();
       renderCastPanel();
       updateScriptUI();
-      if (currentStep === 5) renderStoryboard();
+      if (currentStep === 6) renderStoryboard();
     }
 
     function setCastSlot(slot) {
@@ -7904,7 +8002,7 @@ Tanpa tanda em dash.`;
       snippetTargetScene = Number.isInteger(sceneIndex) ? sceneIndex : null;
       const note = document.getElementById("snippet-target-note");
       note.textContent = snippetTargetScene === null
-        ? "Kelola cuplikan prompt. Sisipkan dari tombol di setiap scene Langkah 5."
+        ? "Kelola cuplikan prompt. Sisipkan dari tombol di setiap scene Langkah 6."
         : `Pilih cuplikan untuk scene ${snippetTargetScene + 1}. Teksnya ditambahkan di akhir prompt scene dan ikut ke prompt Google Flow.`;
       resetSnippetForm();
       renderSnippetList();
@@ -8114,8 +8212,8 @@ Tanpa tanda em dash.`;
         proj.sceneActivities = formatActivitiesFor(mode);
         (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index, true));
         notes.push(mode.id === "day-in-life"
-          ? "Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 5."
-          : "Aktivitas tiap adegan diisi suasana rumahan. Kamu bisa menggantinya di Langkah 5.");
+          ? "Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 6."
+          : "Aktivitas tiap adegan diisi suasana rumahan. Kamu bisa menggantinya di Langkah 6.");
       }
       if (mode.recommendedSec && mode.recommendedSec !== durationFor(proj).sec) {
         notes.push(`Format ini paling pas ${DURATION_OPTIONS.find(opt => opt.sec === mode.recommendedSec)?.title || `${mode.recommendedSec} detik`}. Ganti jumlah adegannya di bawah bila mau.`);
@@ -8191,7 +8289,7 @@ Tanpa tanda em dash.`;
       }[item.state];
       return `<li class="multi-status" data-multi-status="${item.formatId}" data-state="${item.state}">
         <span><strong>${escapeHtml(item.title)}</strong> <span class="text-inkMuted">${escapeHtml(label)}</span></span>
-        ${item.state === "done" ? `<button type="button" class="chip-btn btn-transition" onclick="openProjectAtStep('${item.projectId}', 5)">Buka</button>` : ""}
+        ${item.state === "done" ? `<button type="button" class="chip-btn btn-transition" onclick="openProjectAtStep('${item.projectId}', 6)">Buka</button>` : ""}
       </li>`;
     }
 
@@ -8235,7 +8333,7 @@ Tanpa tanda em dash.`;
       const source = getActiveProject();
       const hasKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       if (!hasKey && !String(source.script || "").trim()) {
-        showToast("Belum ada API Key dan naskah. Tulis naskah dulu di Langkah 4, atau pasang API Key lewat Pengaturan API.");
+        showToast("Belum ada API Key dan naskah. Tulis naskah dulu di Langkah 5, atau pasang API Key lewat Pengaturan API.");
         return;
       }
       multiFormatBusy = true;
@@ -8308,7 +8406,7 @@ Tanpa tanda em dash.`;
       renderStoryboard();
       const opt = durationFor(proj);
       showToast(proj.script?.trim()
-        ? `${opt.title} dipilih (±${opt.video} detik). Klik Tulis ulang di Langkah 4 supaya panjang naskah pas ${opt.scenes} adegan.`
+        ? `${opt.title} dipilih (±${opt.video} detik). Klik Tulis ulang di Langkah 5 supaya panjang naskah pas ${opt.scenes} adegan.`
         : `${opt.title} dipilih (±${opt.video} detik).`);
     }
 
@@ -8336,7 +8434,7 @@ Tanpa tanda em dash.`;
       saveToStorage();
       renderAspectOptions();
       renderStoryboard();
-      if (currentStep === 6) renderFlowWorkbench();
+      if (currentStep === 7) renderFlowWorkbench();
       const hasSceneImages = (proj.sceneImages || []).some(img => img.dataUrl);
       showToast(hasSceneImages
         ? `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah. Buat ulang gambar scene supaya ukurannya ikut ${next.id}.`
@@ -8344,7 +8442,7 @@ Tanpa tanda em dash.`;
     }
 
     // =========================================================================
-    // LANGKAH 4: NASKAH (GEMINI TEXT GENERATION)
+    // LANGKAH 5: NASKAH (GEMINI TEXT GENERATION)
     // =========================================================================
     function updateScriptUI() {
       const proj = getActiveProject();
@@ -8423,7 +8521,7 @@ Tanpa tanda em dash.`;
       renderScriptAngle();
     }
 
-    // Kartu Struktur naskah di Langkah 4 (P13b, P8-3).
+    // Kartu Struktur naskah di Langkah 5 (P13b, P8-3).
     function renderScriptStructure() {
       const proj = getActiveProject();
       const select = document.getElementById("script-structure");
@@ -8509,13 +8607,13 @@ Tanpa tanda em dash.`;
       return names.length === 1 ? `${names[0]}` : `${names.slice(0, -1).join(", ")} dan ${names[names.length - 1]}`;
     }
 
-    // Label bagian struktur (P13b) di daftar panjang dialog Langkah 4.
+    // Label bagian struktur (P13b) di daftar panjang dialog Langkah 5.
     function scriptPartChipHtml(proj, count, i) {
       const parts = structurePartsFor(scriptStructureOf(proj).id, count)[i];
       return parts ? `<span class="part-chip" data-scene-part="${i}">${escapeHtml(partsLabel(parts))}</span>` : "";
     }
 
-    // Langkah 4: panjang dialog tiap scene. Satu klip Flow hanya 8 detik.
+    // Langkah 5: panjang dialog tiap scene. Satu klip Flow hanya 8 detik.
     function renderScriptSceneTiming(text) {
       const box = document.getElementById("script-scene-timing");
       if (!box) return;
@@ -8540,7 +8638,7 @@ Tanpa tanda em dash.`;
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
 
-    // Langkah 4 dialog dua orang: adegan dipisah baris kosong, label nama per baris.
+    // Langkah 5 dialog dua orang: adegan dipisah baris kosong, label nama per baris.
     function renderDuoScriptTiming(box, proj, text, count) {
       const { blocks, issues } = parseDuoScript(proj, text);
       box.classList.toggle("hidden", blocks.length === 0);
@@ -8614,22 +8712,28 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       return { systemPrompt, userQuery, angle };
     }
 
-    // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 4 dan multi-format P6-4).
+    // Inti penulis naskah untuk proyek mana pun (dipakai Langkah 5 dan multi-format P6-4).
     // =========================================================================
     // IDE DAN STORYBOARD DARI IDE (P13d, P8-7 di roadmap, analisis Aksara 7 Des 2026).
-    // Panel opsional di atas Langkah 4, tanpa nomor langkah baru. Target, masalah, dan
-    // solusi jadi 10 ide (AI, atau templat tanpa API Key). Ide yang dipakai ikut ke prompt
+    // Sejak P13e punya langkah sendiri (Langkah 4, opsional, boleh dilewati). Target, masalah,
+    // dan solusi jadi 10 ide (AI, atau templat tanpa API Key). Ide yang dipakai ikut ke prompt
     // naskah dan storyboard (juga multi-format P6-4 karena proyek disalin utuh), menyetel
-    // Sudut cerita, dan boleh membawa latar khusus (lewat jalur lokasi, jadi kunci lokasi
-    // P12 tetap menang) serta gaya visual. Tanpa ide terpakai, prompt sama seperti dulu.
+    // Sudut cerita, dan boleh membawa Custom Background semua adegan (lewat jalur lokasi, jadi
+    // kunci lokasi P12 tetap menang). Gaya visual sekarang milik proyek (visualStyleOf),
+    // Custom Background per adegan ada di menu aktivitas Langkah 6. Tanpa ide, prompt tetap.
     // =========================================================================
     const IDEA_COUNT = 10;
     const IDEA_ANGLE_IDS = ["masalah", "pertanyaan", "mitos", "kesalahan", "hasil", "daftar", "curhat", "pov", "perbandingan", "rahasia"];
-    const IDEA_STYLES = [
-      { id: "ikut", label: "Ikuti format", en: "" },
-      { id: "candid", label: "Candid HP", en: "casual phone-camera look with natural handheld framing" },
-      { id: "studio", label: "Iklan studio rapi", en: "clean studio-style ad look with a tidy set and soft even lighting" },
-      { id: "sinematik", label: "Sinematik", en: "cinematic look with smooth camera moves and soft contrast lighting" }
+    // Gaya visual proyek (P13e): satu pilihan untuk semua adegan, diatur di Langkah 4 atau 6.
+    const VISUAL_STYLES = [
+      { id: "ikut", label: "Ikuti format", desc: "Tanpa tambahan gaya, prompt mengikuti format konten.", en: "" },
+      { id: "candid", label: "Candid HP", desc: "Seperti direkam sendiri pakai HP, framing santai.", en: "casual phone-camera look with natural handheld framing" },
+      { id: "studio", label: "Iklan studio rapi", desc: "Set rapi dan cahaya rata seperti iklan studio.", en: "clean studio-style ad look with a tidy set and soft even lighting" },
+      { id: "sinematik", label: "Sinematik", desc: "Gerak kamera halus dan kontras lembut.", en: "cinematic look with smooth camera moves and soft contrast lighting" },
+      { id: "hangat", label: "Hangat natural", desc: "Cahaya pagi dari jendela, warna kulit hangat.", en: "warm natural look with soft morning window light and gentle warm tones" },
+      { id: "ceria", label: "Terang ceria", desc: "Terang, warna cerah, suasana riang.", en: "bright cheerful look with high-key lighting and vivid but natural colors" },
+      { id: "temaram", label: "Malam temaram", desc: "Suasana malam dengan lampu hangat yang redup.", en: "cozy night look with dim warm practical lamps and soft shadows" },
+      { id: "dokumenter", label: "Dokumenter jujur", desc: "Apa adanya, seperti liputan sehari-hari.", en: "honest documentary look with available light and unpolished everyday framing" }
     ];
     const JSON_HINT_IDEAS = " Jawab hanya JSON valid berbentuk objek dengan properti ideas berisi tepat 10 ide. Tanpa markdown.";
     // Templat tanpa AI: judul dan kalimat pembuka per sudut cerita.
@@ -8680,9 +8784,11 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
     function normalizeIdea(raw) {
       if (!raw || typeof raw !== "object") return null;
       const title = cleanIdeaText(raw.title, 90);
-      const hook = cleanIdeaText(raw.hook, 240);
+      // Batas 600 (P13e): kalimat templat menggabungkan target (200) dan masalah (300),
+      // batas lama 240 memotong paragraf pertama naskah di tengah kalimat.
+      const hook = cleanIdeaText(raw.hook, 600);
       if (!title || !hook) return null;
-      const list = value => (Array.isArray(value) ? value : []).map(item => cleanIdeaText(item, 240)).filter(Boolean).slice(0, MAX_SCENES);
+      const list = value => (Array.isArray(value) ? value : []).map(item => cleanIdeaText(item, 600)).filter(Boolean).slice(0, MAX_SCENES);
       const lines = list(raw.lines);
       return {
         title,
@@ -8702,7 +8808,7 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
         ...base,
         background: cleanIdeaText(proj.idea.background, 200),
         backgroundEn: cleanIdeaText(proj.idea.backgroundEn, 200),
-        styleId: IDEA_STYLES.some(style => style.id === proj.idea.styleId) ? proj.idea.styleId : "ikut"
+        styleId: VISUAL_STYLES.some(style => style.id === proj.idea.styleId) ? proj.idea.styleId : "ikut"
       };
     }
 
@@ -8711,9 +8817,47 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       return idea ? idea.backgroundEn || idea.background : "";
     }
 
-    function ideaStyleOf(proj) {
-      const idea = ideaOf(proj);
-      return IDEA_STYLES.find(style => style.id === idea?.styleId) || IDEA_STYLES[0];
+    // Proyek 1.10.0 menyimpan gaya di ide yang dipakai; dipakai sampai gaya proyek diatur.
+    function visualStyleOf(proj) {
+      const id = proj?.visualStyle ?? ideaOf(proj)?.styleId;
+      return VISUAL_STYLES.find(style => style.id === id) || VISUAL_STYLES[0];
+    }
+
+    // Kalimat gaya lama dibuang dulu (termasuk yang tertanam di prompt versi 1.10.0),
+    // lalu gaya yang dipilih dipasang sekali di akhir.
+    function withVisualStyle(proj, text) {
+      let value = String(text || "");
+      if (!value) return value;
+      VISUAL_STYLES.forEach(style => {
+        if (style.en) value = value.split(`, ${style.en}`).join("").split(style.en).join("");
+      });
+      value = value.replace(/,\s*,/g, ",").replace(/[.,\s]+$/, "");
+      const style = visualStyleOf(proj);
+      return style.en ? `${value}, ${style.en}` : value;
+    }
+
+    function setVisualStyle(id) {
+      const proj = getActiveProject();
+      if (!proj || !VISUAL_STYLES.some(style => style.id === id)) return;
+      proj.visualStyle = id;
+      saveToStorage();
+      // Daftar ide tidak digambar ulang, supaya isian Custom Background yang sedang diketik tidak hilang.
+      renderVisualStyleControls();
+      if (currentStep === 6) renderStoryboard();
+      if (currentStep === 7) renderFlowWorkbench();
+      const style = visualStyleOf(proj);
+      showToast(style.en ? `Gaya visual ${style.label} dipasang di prompt semua adegan.` : "Gaya visual mengikuti format konten.");
+    }
+
+    function renderVisualStyleControls() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const current = visualStyleOf(proj);
+      document.querySelectorAll("[data-visual-style]").forEach(select => {
+        select.innerHTML = VISUAL_STYLES.map(style => `<option value="${style.id}" ${style.id === current.id ? "selected" : ""}>${escapeHtml(style.label)}</option>`).join("");
+      });
+      document.querySelectorAll("[data-visual-style-desc]").forEach(el => { el.textContent = current.desc; });
+      document.querySelectorAll("[data-visual-style-label]").forEach(el => { el.textContent = current.label; });
     }
 
     // Sesuaikan daftar alur dengan jumlah adegan: digabung bila lebih, diulang bila kurang.
@@ -8738,10 +8882,9 @@ ${beats.length ? `- Alur per paragraf:\n${beats.map((beat, i) => `  ${i + 1}. ${
       const idea = ideaOf(proj);
       if (!idea) return "";
       const beats = fitIdeaList(idea.beats, count);
-      const style = ideaStyleOf(proj);
       return `Ide cerita: ${idea.title}. Aksi dan ekspresi tiap scene mengikuti alur ide ini:
 ${beats.map((beat, i) => `- Scene ${i + 1}: ${beat}`).join("\n")}
-${style.en ? `Gaya visual semua scene (tulis di setiap visualPrompt): ${style.en}.\n` : ""}`;
+`;
     }
 
     // Frasa isian di tengah kalimat: titik akhir dibuang, huruf awal dikecilkan kecuali singkatan.
@@ -8880,15 +9023,13 @@ Jumlah adegan per video: ${count}`;
       const picked = normalizeIdea((proj.ideas || [])[index]);
       if (!picked) return;
       const background = cleanIdeaText(document.getElementById("idea-background")?.value, 200);
-      const styleValue = document.getElementById("idea-style")?.value;
-      const styleId = IDEA_STYLES.some(style => style.id === styleValue) ? styleValue : "ikut";
       const btn = document.getElementById("btn-use-idea");
       if (btn) { btn.disabled = true; btn.textContent = "Menulis naskah dari ide..."; }
       const previous = { idea: proj.idea, scriptAngle: proj.scriptAngle };
       const keyReady = hasTextKey();
       try {
         const backgroundEn = background && keyReady ? await translateIdeaBackground(background) : "";
-        proj.idea = { ...picked, background, backgroundEn, styleId };
+        proj.idea = { ...picked, background, backgroundEn };
         proj.scriptAngle = picked.angleId;
         proj.script = keyReady ? await writeScriptFor(proj, false) : ideaTemplateScript(proj);
         proj.storyboard = [];
@@ -8896,7 +9037,7 @@ Jumlah adegan per video: ${count}`;
         ideaPicked = -1;
         updateScriptUI();
         renderScriptAngle();
-        goToStep(5);
+        goToStep(6);
         await generateStoryboardFromScript(false);
       } catch (err) {
         console.error("Gagal memakai ide:", err);
@@ -8914,27 +9055,19 @@ Jumlah adegan per video: ${count}`;
     function clearIdea() {
       const proj = getActiveProject();
       if (!proj?.idea) return;
+      // Gaya dari ide versi 1.10.0 dipindah ke gaya proyek supaya tidak ikut hilang.
+      if (!proj.visualStyle && ideaOf(proj)?.styleId !== "ikut") proj.visualStyle = ideaOf(proj).styleId;
       delete proj.idea;
       saveToStorage();
       renderIdeaPanel();
-      showToast("Ide dilepas, latar khusus ikut dilepas. Naskah dan storyboard yang sudah ada tidak diubah.");
-    }
-
-    // Gaya visual ide ditempel di prompt adegan saat storyboard disusun (AI maupun cadangan).
-    function applyIdeaStyle(proj) {
-      const style = ideaStyleOf(proj);
-      if (!style.en) return;
-      (proj.storyboard || []).forEach(scene => {
-        const prompt = String(scene.visualPrompt || "");
-        if (!prompt || prompt.includes(style.en)) return;
-        scene.visualPrompt = withNoTextGuard(`${stripNoTextGuard(prompt).replace(/[.,\s]+$/, "")}, ${style.en}`);
-      });
+      showToast("Ide dilepas, Custom Background semua adegan ikut dilepas. Naskah, storyboard, dan gaya visual tidak diubah.");
     }
 
     function renderIdeaPanel() {
       const panel = document.getElementById("idea-panel");
       const proj = getActiveProject();
       if (!panel || !proj) return;
+      renderVisualStyleControls();
       const brief = ideaBriefOf(proj);
       [["idea-target", brief.target], ["idea-problem", brief.problem], ["idea-solution", brief.solution]].forEach(([id, value]) => {
         const el = document.getElementById(id);
@@ -8942,21 +9075,33 @@ Jumlah adegan per video: ${count}`;
       });
       const used = ideaOf(proj);
       const ideas = (proj.ideas || []).map(normalizeIdea).filter(Boolean);
-      const sum = panel.querySelector("[data-idea-sum]");
-      if (sum) sum.textContent = used ? `Dipakai: ${used.title}` : ideas.length ? `${ideas.length} ide tersimpan` : "Target, masalah, dan solusi jadi 10 ide";
+      const usedLine = used ? `<strong>Ide dipakai:</strong> ${escapeHtml(used.title)}${used.background ? `. Custom Background semua adegan: ${escapeHtml(used.background)}` : ""}.` : "";
+      const lockWarn = used?.background && locationLockOf(proj) ? `<p class="soft-warn">Kunci lokasi di Langkah 2 sedang aktif, jadi Custom Background dari ide tidak dipakai.</p>` : "";
       const status = document.getElementById("idea-status");
       if (status) status.innerHTML = used ? `
         <div class="idea-used" role="status">
-          <p class="text-sm"><strong>Ide dipakai:</strong> ${escapeHtml(used.title)}${used.background ? `. Latar khusus: ${escapeHtml(used.background)}` : ""}${used.styleId !== "ikut" ? `. Gaya: ${escapeHtml(ideaStyleOf(proj).label)}` : ""}.</p>
-          ${used.background && locationLockOf(proj) ? `<p class="soft-warn">Kunci lokasi di Langkah 2 sedang aktif, jadi latar khusus dari ide tidak dipakai.</p>` : ""}
+          <p class="text-sm">${usedLine}</p>
+          ${lockWarn}
           <button type="button" onclick="clearIdea()" class="chip-btn btn-transition">Lepas ide</button>
         </div>` : "";
+      // Catatan singkat di Langkah 5 supaya naskah yang mengikuti ide tetap kelihatan asalnya.
+      const scriptNote = document.getElementById("idea-script-note");
+      if (scriptNote) {
+        scriptNote.classList.toggle("hidden", !used);
+        scriptNote.innerHTML = used ? `
+          <div class="idea-used" role="status">
+            <p class="text-sm">${usedLine}</p>
+            ${lockWarn}
+            <button type="button" onclick="goToStep(4)" class="chip-btn btn-transition">Ubah di Langkah 4</button>
+          </div>` : "";
+      }
       const fromTemplate = ideas.length && ideas.every(idea => idea.source === "templat");
       const note = document.getElementById("idea-source-note");
       if (note) {
         note.textContent = fromTemplate ? "Ide di bawah disusun dari templat, tanpa AI. Pasang API Key untuk ide yang lebih beragam." : "";
         note.classList.toggle("hidden", !fromTemplate);
       }
+      document.getElementById("idea-empty")?.classList.toggle("hidden", ideas.length > 0);
       const list = document.getElementById("idea-list");
       if (!list) return;
       if (ideaPicked >= ideas.length) ideaPicked = -1;
@@ -8974,19 +9119,14 @@ Jumlah adegan per video: ${count}`;
           <div class="idea-detail">
             ${idea.beats.length ? `<p class="text-xs font-bold">Alur per adegan</p><ol class="idea-beats">${idea.beats.map(beat => `<li>${escapeHtml(beat)}</li>`).join("")}</ol>` : ""}
             <label class="block space-y-1.5">
-              <span class="text-xs font-bold text-inkMuted block">Latar khusus (opsional)</span>
+              <span class="text-xs font-bold text-inkMuted block">Custom Background semua adegan (opsional)</span>
               <input id="idea-background" type="text" maxlength="200" value="${escapeHtml(isUsed ? used.background : "")}" placeholder="Contoh: dapur rumah minimalis pagi hari"
                 class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-              <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Kunci lokasi di Langkah 2 tetap menang.</span>
+              <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Latar per adegan bisa diubah lagi di Langkah 6. Kunci lokasi di Langkah 2 tetap menang.</span>
             </label>
-            <label class="block space-y-1.5">
-              <span class="text-xs font-bold text-inkMuted block">Gaya visual</span>
-              <select id="idea-style" class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                ${IDEA_STYLES.map(style => `<option value="${style.id}" ${(isUsed ? used.styleId : "ikut") === style.id ? "selected" : ""}>${style.label}</option>`).join("")}
-              </select>
-            </label>
+            <p class="text-xs text-inkMuted">Gaya visual: <strong data-visual-style-label>${escapeHtml(visualStyleOf(proj).label)}</strong>. Ganti di kartu Gaya visual.</p>
             <button type="button" id="btn-use-idea" onclick="useIdea(${i})" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Pakai ide ini</button>
-            <p class="text-xs text-inkMuted">Naskah di bawah akan ditulis ulang mengikuti ide ini, lalu storyboard langsung disusun di Langkah 5.</p>
+            <p class="text-xs text-inkMuted">Naskah di Langkah 5 akan ditulis ulang mengikuti ide ini, lalu storyboard langsung disusun di Langkah 6.</p>
           </div>` : ""}
         </li>`;
       }).join("");
@@ -9055,7 +9195,7 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
 
       try {
         proj.script = await writeScriptFor(proj, isRewrite);
-        // Reset storyboard agar tersinkronisasi saat pindah ke langkah 5
+        // Reset storyboard agar tersinkronisasi saat pindah ke langkah 6
         proj.storyboard = [];
         saveToStorage();
         updateScriptUI();
@@ -9081,7 +9221,7 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
       proj.script = currentScript;
       saveToStorage();
 
-      goToStep(5);
+      goToStep(6);
       // Pemeran berubah (1 orang ke 2 orang atau sebaliknya): storyboard disusun ulang.
       if (!proj.storyboard || proj.storyboard.length !== sceneCountFor(proj) || castMismatch(proj)) {
         await generateStoryboardFromScript(false);
@@ -9089,7 +9229,7 @@ ${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}$
     }
 
     // =========================================================================
-    // LANGKAH 5: STORYBOARD (LEMBAR NASKAH FILM 4 SCENE)
+    // LANGKAH 6: STORYBOARD (LEMBAR NASKAH FILM 4 SCENE)
     // =========================================================================
     // Storyboard dialog dua orang (P7b). Dialog tiap adegan sudah dibagi kode dari
     // naskah, jadi AI hanya menyusun aksi, tangan, posisi akhir, dan nada. Ciri fisik
@@ -9184,7 +9324,7 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
       finishDuoStoryboard(proj);
     }
 
-    // Inti penyusun storyboard untuk proyek mana pun (Langkah 5 dan multi-format P6-4).
+    // Inti penyusun storyboard untuk proyek mana pun (Langkah 6 dan multi-format P6-4).
     // Aturan P1 sampai P3 (blok karakter, aktivitas per scene, tangan) tetap di sini.
     function storyboardPromptsFor(proj) {
       const formatObj = formatOf(proj);
@@ -9456,6 +9596,7 @@ ${proj.script}`;
                       ${activityOptionsHtml(proj, index)}
                     </select>
                   </label>
+                  ${customBackgroundHtml(proj, index)}
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
@@ -9529,7 +9670,7 @@ ${proj.script}`;
                       </select>
                       <p>&ldquo;${escapeHtml(line.text)}&rdquo;</p>
                     </li>`).join("")}
-                  </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 4, lalu klik Susun ulang scene.</p>`}
+                  </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 5, lalu klik Susun ulang scene.</p>`}
                   ${duoTimingWarnings(t).map(text => `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(text)}</p>`).join("")}`;
     }
 
@@ -9680,7 +9821,6 @@ ${proj.script}`;
     }
 
     function markStoryboardFresh(proj) {
-      applyIdeaStyle(proj);
       proj.storyboardSheet = (proj.character.sheet || "").trim();
       proj.storyboardStaleScenes = [];
       // Struktur naskah saat storyboard disusun (P13b), untuk label bagian di kartu adegan.
@@ -9883,7 +10023,7 @@ ${proj.script}`;
       proj.sceneImages = next;
       saveToStorage();
       renderStoryboard();
-      if (currentStep === 6) renderFlowWorkbench();
+      if (currentStep === 7) renderFlowWorkbench();
     }
 
     function copySceneImagePrompt(index, btn) {
@@ -10160,6 +10300,11 @@ ${proj.script}`;
         sceneActivities: Array.isArray(raw.sceneActivities)
           ? raw.sceneActivities.slice(0, MAX_SCENES).map(id => SCENE_ACTIVITIES.some(activity => activity.id === id) ? id : "latar")
           : undefined,
+        sceneBackgrounds: Array.isArray(raw.sceneBackgrounds)
+          ? raw.sceneBackgrounds.slice(0, MAX_SCENES).map(item => item && typeof item === "object" && cleanIdeaText(item.text, 200)
+            ? { text: cleanIdeaText(item.text, 200), en: typeof item.en === "string" ? cleanIdeaText(item.en, 200) : "" } : null)
+          : undefined,
+        visualStyle: VISUAL_STYLES.some(style => style.id === raw.visualStyle) ? raw.visualStyle : undefined,
         storyboardStaleScenes: Array.isArray(raw.storyboardStaleScenes)
           ? raw.storyboardStaleScenes.filter(index => Number.isInteger(index) && index >= 0 && index < storyboard.length)
           : [],
@@ -10540,7 +10685,7 @@ ${proj.script}`;
     const FEEDBACK_MAX = 1000;
     const FEEDBACK_PLACEHOLDERS = {
       usul: "Contoh: Saya ingin bisa memilih 3 adegan, karena iklan saya biasanya 20 detik.",
-      kendala: "Contoh: Di Langkah 5, tombol Salin prompt tidak bereaksi di HP Samsung saya."
+      kendala: "Contoh: Di Langkah 6, tombol Salin prompt tidak bereaksi di HP Samsung saya."
     };
     let feedbackKind = "usul";
     let feedbackSending = false;
@@ -10701,7 +10846,7 @@ ${proj.script}`;
     }
 
     // =========================================================================
-    // LANGKAH 6: MEJA KERJA GOOGLE FLOW
+    // LANGKAH 7: MEJA KERJA RENDER
     // =========================================================================
     const FLOW_URL = "https://flow.google.com";
     const FLOW_MODEL = "Omni 1.2 Flash";
@@ -10781,7 +10926,7 @@ ${proj.script}`;
       if (!proj || !ENGINE_IDS.includes(id) || engineOf(proj).id === id) return;
       proj.engine = id;
       saveToStorage();
-      if (document.getElementById("step-5") && (proj.storyboard || []).length) renderStoryboard();
+      if (document.getElementById("step-6") && (proj.storyboard || []).length) renderStoryboard();
       renderFlowWorkbench();
       renderEngineUi();
       showToast(`Prompt adegan disesuaikan untuk ${engineOf(proj).name}.`);
@@ -10799,7 +10944,7 @@ ${proj.script}`;
         : "Belum kami verifikasi. Angkanya berubah menurut model, resolusi, dan paket, jadi cek di situs resminya.";
     }
 
-    // Pemilih di Langkah 5 dan 6, catatan perbandingan, dan semua label nama engine.
+    // Pemilih di Langkah 6 dan 7, catatan perbandingan, dan semua label nama engine.
     function renderEngineUi() {
       const proj = getActiveProject();
       if (!proj) return;
@@ -10976,7 +11121,7 @@ ${proj.script}`;
     }
 
     function renderFlowWorkbench() {
-      const section = document.getElementById("step-6");
+      const section = document.getElementById("step-7");
       if (!section) return;
       const proj = getActiveProject();
       if (!proj) return;
@@ -10988,7 +11133,7 @@ ${proj.script}`;
       const abCurrent = document.getElementById("ab-current");
       if (abCurrent) abCurrent.textContent = isStructured(proj)
         ? `Versi ini: struktur ${scriptStructureOf(proj).label}, hook ${hookTypeOf(proj).label.split(":")[0]}, awareness ${awarenessOf(proj).label.split(":")[0]}. Untuk versi B, cukup ganti salah satunya.`
-        : "Versi ini memakai struktur Bebas. Untuk versi B, coba struktur 5 bagian atau PAS dengan jenis hook tertentu di Langkah 4.";
+        : "Versi ini memakai struktur Bebas. Untuk versi B, coba struktur 5 bagian atau PAS dengan jenis hook tertentu di Langkah 5.";
       section.querySelectorAll("[data-flow-model]").forEach(el => { el.textContent = FLOW_MODEL; });
       const aspect = aspectFor(proj);
       section.querySelectorAll("[data-flow-aspect]").forEach(el => { el.textContent = aspect.id; });
@@ -11176,7 +11321,7 @@ ${proj.script}`;
     async function generateCaption() {
       const proj = getActiveProject();
       if (!(proj.storyboard || []).length) {
-        showToast("Susun storyboard dulu di Langkah 5, lalu buat caption.");
+        showToast("Susun storyboard dulu di Langkah 6, lalu buat caption.");
         return;
       }
       const btn = document.getElementById("btn-make-caption");
@@ -11314,8 +11459,8 @@ ${proj.script}`;
       if (scenes.length === 0) {
         container.innerHTML = `
           <div class="bg-paperMuted border border-borderWarm rounded-card p-5 space-y-2">
-            <p class="text-sm text-ink">Storyboard belum dibuat. Pecah naskah menjadi beberapa scene di Langkah 5 dulu.</p>
-            <button type="button" onclick="goToStep(5)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 5</button>
+            <p class="text-sm text-ink">Storyboard belum dibuat. Pecah naskah menjadi beberapa scene di Langkah 6 dulu.</p>
+            <button type="button" onclick="goToStep(6)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 6</button>
           </div>`;
         return;
       }
@@ -11332,8 +11477,8 @@ ${proj.script}`;
         : (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
       const castNote = castMismatch(proj)
         ? `<p class="soft-warn" role="status" data-cast-mismatch>${isDuo(proj)
-          ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."
-          : "Pemeran sudah diganti ke 1 orang, tapi storyboard masih untuk dialog 2 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."}</p>`
+          ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 6 lalu klik Susun ulang scene sebelum menyalin prompt."
+          : "Pemeran sudah diganti ke 1 orang, tapi storyboard masih untuk dialog 2 orang. Buka Langkah 6 lalu klik Susun ulang scene sebelum menyalin prompt."}</p>`
         : "";
 
       container.innerHTML = castNote + scenes.map((scene, i) => {
@@ -11382,8 +11527,8 @@ ${proj.script}`;
               <button type="button" onclick="downloadSceneImage(${i})" class="min-h-[44px] px-3 rounded-full border border-ink text-xs font-semibold shrink-0 btn-transition">Unduh</button>
             </div>` : imageFirst ? `
             <div class="soft-warn space-y-2" role="status" data-image-first-note="missing">
-              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 5 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
-              <button type="button" onclick="goToStep(5)" class="chip-btn btn-transition">Buka Langkah 5</button>
+              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 6 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
+              <button type="button" onclick="goToStep(6)" class="chip-btn btn-transition">Buka Langkah 6</button>
             </div>` : ""}
 
             ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>` : ""}

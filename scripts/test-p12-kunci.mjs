@@ -101,7 +101,7 @@ try {
     proj.storyboard[2].visualPrompt = `${proj.locks.character.replace('photorealistic', 'photo-realistic')}, medium shot smiling at the camera, vertical 9:16`;
     saveToStorage();
   });
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   let p = await allPrompts();
   const LOCK = p.lock;
   assert.ok(LOCK.length > 40, 'teks kunci karakter tersimpan');
@@ -120,16 +120,16 @@ try {
   const formula = await formulaText();
   assert.ok(countOf(formula, `background locked to ${LOC}`) >= 4, 'Prompt Formula: lokasi kunci di semua adegan');
 
-  // ===== Indikator Terkunci di Langkah 5 dan 6 =====
-  assert.equal(await page.locator('#lock-indicator-5').isVisible(), true, 'indikator Langkah 5 tampil');
-  assert.equal(await page.locator('#lock-indicator-5 [data-lock-indicator]').count(), 2, 'Langkah 5: karakter dan lokasi terkunci');
+  // ===== Indikator Terkunci di Langkah 6 dan 7 =====
+  assert.equal(await page.locator('#lock-indicator-6').isVisible(), true, 'indikator Langkah 6 tampil');
+  assert.equal(await page.locator('#lock-indicator-6 [data-lock-indicator]').count(), 2, 'Langkah 6: karakter dan lokasi terkunci');
   assert.equal(await page.locator('select[data-activity-select="1"]').inputValue(), 'latar', 'adegan 02 memakai lokasi kunci');
   assert.equal(await page.locator('select[data-activity-select="1"] option[value="jalan-santai"]').isDisabled(), true, 'aktivitas pindah tempat dimatikan');
   assert.equal(await page.locator('select[data-activity-select="1"] option[value="duduk"]').isDisabled(), false, 'duduk di lokasi kunci tetap bisa');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
-  await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('#lock-indicator-6 [data-lock-indicator]').count(), 2, 'Langkah 6: karakter dan lokasi terkunci');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
+  await page.evaluate(() => goToStep(7));
+  assert.equal(await page.locator('#lock-indicator-7 [data-lock-indicator]').count(), 2, 'Langkah 7: karakter dan lokasi terkunci');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // ===== Ubah satu kata lewat Ubah kunci: semua prompt ikut =====
   await page.evaluate(() => goToStep(2));
@@ -140,7 +140,7 @@ try {
   const NEW_LOCK = LOCK.replace('cream', 'sage green');
   await page.locator('#character-sheet-text').fill(NEW_LOCK);
   await page.locator('#character-lock-row').getByRole('button', { name: 'Kunci karakter' }).click();
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   p = await allPrompts();
   assert.equal(p.lock, NEW_LOCK, 'teks kunci baru tersimpan');
   [...p.copy, ...p.flow, ...p.still].forEach((prompt, i) => {
@@ -212,7 +212,7 @@ try {
   assert.equal(kept.locked, 1, 'status kunci tampil lagi setelah muat ulang');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P12 kunci lolos: kartu Lokasi, kunci karakter dan lokasi (teks identik di salin, Flow, Formula, gambar scene; prompt tangan dan salinan AI), penjaga preset dan kolom, Ubah kunci satu kata, aktivitas ditahan lalu kembali, indikator Langkah 5 dan 6, lokasi tersimpan di proyek lain, backup lama dan baru, muat ulang, 375px.');
+  console.log('Uji P12 kunci lolos: kartu Lokasi, kunci karakter dan lokasi (teks identik di salin, Flow, Formula, gambar scene; prompt tangan dan salinan AI), penjaga preset dan kolom, Ubah kunci satu kata, aktivitas ditahan lalu kembali, indikator Langkah 6 dan 7, lokasi tersimpan di proyek lain, backup lama dan baru, muat ulang, 375px.');
 } finally {
   await browser.close();
 }

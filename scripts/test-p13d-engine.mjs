@@ -58,13 +58,13 @@ try {
   assert.ok(flowBefore.flow.every(text => text.startsWith('@')), 'Flow tetap memanggil karakter lewat @');
   assert.ok(txtFlow.includes('PROMPT FORMULA UNTUK GOOGLE FLOW') && !txtFlow.includes('Engine video:'), 'file .txt Flow tetap');
 
-  // ===== Langkah 6: pemilih dan catatan perbandingan =====
-  await page.evaluate(() => goToStep(6));
+  // ===== Langkah 7: pemilih dan catatan perbandingan =====
+  await page.evaluate(() => goToStep(7));
   assert.equal(await page.locator('#engine-picker [data-engine]').count(), 4, '4 pilihan engine');
   assert.equal(await page.locator('#engine-picker [data-engine="flow"]').getAttribute('aria-pressed'), 'true', 'Flow aktif');
   assert.equal(await page.locator('#flow-setup-progress').innerText(), '0 dari 4 selesai', 'persiapan Flow tetap 4 langkah');
   assert.equal(await page.locator('[data-setup="engine"]').isVisible(), false, 'langkah umum tersembunyi saat Flow');
-  assert.ok((await page.locator('#step-6 h1').innerText()).includes('Google Flow'), 'judul Flow');
+  assert.ok((await page.locator('#step-7 h1').innerText()).includes('Google Flow'), 'judul Flow');
   await page.locator('#engine-notes details summary').click();
   const notes = await page.locator('#engine-notes').innerText();
   ['Paling realistis', 'Paling stabil', 'Paling sinematik', '6 dari 7 studi kasus Aksara', 'belum diuji sendiri oleh adstudio'].forEach(part =>
@@ -90,7 +90,7 @@ try {
     now.flow.forEach((text, i) => {
       assert.ok(text.startsWith(REFERENCE), `${id}: adegan ${i + 1} memanggil karakter lewat foto acuan`);
       assert.ok(!/(^|\s)@\w/.test(text), `${id}: adegan ${i + 1} tanpa nama @ Flow`);
-      assert.ok(text.includes(EMPHASIS[id]), `${id}: prompt Langkah 6 adegan ${i + 1} diberi penekanan`);
+      assert.ok(text.includes(EMPHASIS[id]), `${id}: prompt Langkah 7 adegan ${i + 1} diberi penekanan`);
     });
     assert.deepEqual(now.still, flowBefore.still, `${id}: prompt gambar scene tidak berubah`);
     const setupVisible = await page.locator('[data-setup="engine"]').isVisible();
@@ -100,7 +100,7 @@ try {
     }
     assert.equal(await page.locator('#flow-setup-progress').innerText(), '0 dari 2 selesai', `${id}: progres persiapan 2 langkah`);
     const engineName = await page.evaluate(() => engineOf(getActiveProject()).name);
-    assert.ok((await page.locator('#step-6 h1').innerText()).includes(engineName), `${id}: judul Langkah 6 ikut engine`);
+    assert.ok((await page.locator('#step-7 h1').innerText()).includes(engineName), `${id}: judul Langkah 7 ikut engine`);
     assert.equal(await page.locator('#engine-open-link').getAttribute('href'), await page.evaluate(() => engineOf(getActiveProject()).url), `${id}: tautan situs resmi`);
     const sceneText = await page.locator('#flow-scenes').innerText();
     assert.ok(!sceneText.includes('x1 ·'), `${id}: pengingat scene tanpa setelan khusus Flow`);
@@ -129,19 +129,19 @@ try {
   assert.ok(camera.higgsVlog.startsWith('handheld follow camera'), 'Higgsfield + vlog: gerak kamera HP tetap');
   assert.ok(camera.higgsVlogEmphasis.includes('keep the handheld phone feel') && !camera.higgsVlogEmphasis.includes('shallow depth'), 'Higgsfield + vlog: hanya cahaya dan warna');
 
-  // File .txt dan Langkah 5 ikut engine
+  // File .txt dan Langkah 6 ikut engine
   const txtSeedance = await formulaText();
   assert.ok(txtSeedance.includes('PROMPT FORMULA UNTUK SEEDANCE') && txtSeedance.includes('Engine video: Seedance'), '.txt ikut engine');
   assert.ok(txtSeedance.includes(EMPHASIS.seedance), '.txt memuat penekanan engine');
-  await page.evaluate(() => goToStep(5));
-  assert.equal(await page.locator('#engine-line-5 [data-engine="seedance"]').getAttribute('aria-pressed'), 'true', 'Langkah 5 menampilkan engine aktif');
+  await page.evaluate(() => goToStep(6));
+  assert.equal(await page.locator('#engine-line-6 [data-engine="seedance"]').getAttribute('aria-pressed'), 'true', 'Langkah 6 menampilkan engine aktif');
   assert.ok((await page.locator('#storyboard-summary').innerText()).includes('biaya cek di Seedance'), 'ringkasan tanpa kredit Flow');
   assert.equal(await page.locator('#mobile-next-label').innerText(), 'Lanjut ke Seedance', 'bilah HP ikut engine');
-  assert.ok((await page.locator('.film-prompt .film-label-strong').first().innerText()).includes('Seedance'), 'label prompt Langkah 5 ikut engine');
-  // Ganti dari Langkah 5
-  await page.locator('#engine-line-5 [data-engine="kling"]').click();
-  assert.equal(await page.evaluate(() => getActiveProject().engine), 'kling', 'ganti engine dari Langkah 5');
-  assert.equal(await noHorizontalScroll(), true, 'Langkah 5 375px tanpa scroll horizontal');
+  assert.ok((await page.locator('.film-prompt .film-label-strong').first().innerText()).includes('Seedance'), 'label prompt Langkah 6 ikut engine');
+  // Ganti dari Langkah 6
+  await page.locator('#engine-line-6 [data-engine="kling"]').click();
+  assert.equal(await page.evaluate(() => getActiveProject().engine), 'kling', 'ganti engine dari Langkah 6');
+  assert.equal(await noHorizontalScroll(), true, 'Langkah 6 375px tanpa scroll horizontal');
 
   // ===== Backup membawa engine, backup lama tetap Flow =====
   const [backupDl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => exportBackup())]);
@@ -160,10 +160,10 @@ try {
   assert.deepEqual(sanitized, { kept: 'kling', old: 'flow', bad: 'flow' }, 'impor backup: engine dibawa, lama dan rusak jadi Flow');
 
   // ===== Kembali ke Flow: prompt persis seperti semula =====
-  await page.locator('#engine-line-5 [data-engine="flow"]').click();
+  await page.locator('#engine-line-6 [data-engine="flow"]').click();
   assert.deepEqual(await prompts(), flowBefore, 'kembali ke Flow, prompt sama persis');
   assert.equal(await formulaText(), txtFlow, 'kembali ke Flow, file .txt sama persis');
-  await page.evaluate(() => goToStep(6));
+  await page.evaluate(() => goToStep(7));
   assert.equal(await page.locator('#flow-setup-progress').innerText(), '0 dari 4 selesai', 'persiapan Flow kembali 4 langkah');
 
   assert.deepEqual(errors, [], 'tanpa error halaman');

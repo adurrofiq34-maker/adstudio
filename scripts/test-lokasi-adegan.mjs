@@ -34,13 +34,13 @@ try {
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 4, 'kembali ke 4 adegan');
   assert.ok(await noHorizontalScroll(), 'Langkah 3 tanpa scroll horizontal di 375px');
 
-  // 2. Langkah 5: menu dibagi Di lokasi utama dan Pindah tempat, lokasi baru masuk prompt.
-  await page.evaluate(() => goToStep(5));
+  // 2. Langkah 6: menu dibagi Di lokasi utama dan Pindah tempat, lokasi baru masuk prompt.
+  await page.evaluate(() => goToStep(6));
   const select = page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 3' });
   await page.locator('#storyboard-scene-tabs .scene-tab').nth(2).click();
   await select.waitFor();
   const groups = await select.locator('optgroup').evaluateAll(list => list.map(g => ({ label: g.label, disabled: g.disabled })));
-  assert.deepEqual(groups, [{ label: 'Di lokasi utama', disabled: false }, { label: 'Pindah tempat', disabled: false }], 'dua grup menu tanpa kunci');
+  assert.deepEqual(groups, [{ label: 'Di lokasi utama', disabled: false }, { label: 'Pindah tempat', disabled: false }, { label: 'Tulis sendiri', disabled: false }], 'tiga grup menu tanpa kunci (P13e: Custom Background)');
   for (const id of ['kafe', 'warung', 'kamar', 'ruang-tamu', 'teras', 'mobil', 'kantor']) {
     assert.equal(await select.locator(`option[value="${id}"]`).count(), 1, `pilihan lokasi ${id} tersedia`);
   }
@@ -57,7 +57,7 @@ try {
   await page.evaluate(() => goToStep(2));
   await page.locator('#location-lock-row').getByRole('button', { name: 'Kunci lokasi' }).click();
   assert.ok(await page.locator('#location-lock-row').getByText('Semua adegan di lokasi ini', { exact: false }).isVisible(), 'petunjuk satu lokasi tampil');
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   await page.locator('#storyboard-scene-tabs .scene-tab').nth(2).click();
   const lockedGroup = await page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 3' }).locator('optgroup').nth(1)
     .evaluate(g => ({ label: g.label, disabled: g.disabled }));
@@ -69,7 +69,7 @@ try {
   assert.equal(locked.id, 'latar', 'scene 3 kembali ke lokasi utama');
   assert.ok(!locked.flow.includes(CAFE) && locked.flow.includes(locked.lock), 'prompt scene 3 memakai teks lokasi kunci');
   assert.equal(locked.stored, 'kafe', 'pilihan kafe tetap tersimpan');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
 
   // 4. Buka kunci: kafe kembali.
   await page.evaluate(() => goToStep(2));

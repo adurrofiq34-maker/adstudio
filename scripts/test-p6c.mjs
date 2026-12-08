@@ -35,7 +35,7 @@ try {
   assert.ok(!desc.includes('—'), 'tanpa em dash');
 
   const storyboard = () => page.evaluate(async () => {
-    goToStep(5);
+    goToStep(6);
     await generateStoryboardFromScript(true);
     const proj = getActiveProject();
     return {
@@ -85,7 +85,7 @@ try {
   assert.ok(prompts.script.includes('±60 detik') && prompts.script.includes('8 paragraf untuk 8 scene'), 'penulis naskah diminta 8 paragraf, ±60 detik');
   assert.ok(prompts.board.includes('tepat 8 scene'), 'sutradara diminta tepat 8 scene');
 
-  await page.evaluate(text => { getActiveProject().script = text; goToStep(4); }, Array.from({ length: 8 }, () => words(18)).join('\n\n'));
+  await page.evaluate(text => { getActiveProject().script = text; goToStep(5); }, Array.from({ length: 8 }, () => words(18)).join('\n\n'));
   const long = await storyboard();
   assert.equal(long.prompts.length, 8, '8 adegan terbentuk');
   assert.deepEqual(long.durations, ['00:00 - 00:08', '00:08 - 00:16', '00:16 - 00:24', '00:24 - 00:32', '00:32 - 00:40', '00:40 - 00:48', '00:48 - 00:56', '00:56 - 01:04'], 'rentang waktu sampai 01:04');
@@ -102,10 +102,10 @@ try {
   await page.evaluate(() => setSceneActivity(7, 'gym'));
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[7].visualPrompt.includes('between sets in a bright, clean gym')), 'aktivitas adegan 8 bisa diganti');
   assert.equal(await page.locator('#storyboard-scene-tabs button').count(), 8, '8 tombol adegan di HP');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal dengan 8 adegan');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal dengan 8 adegan');
 
-  // Langkah 6: kredit dan checklist karakter.
-  await page.evaluate(() => goToStep(6));
+  // Langkah 7: kredit dan checklist karakter.
+  await page.evaluate(() => goToStep(7));
   const credit = await page.evaluate(() => ({
     total: document.querySelector('[data-flow-credit-total]').textContent,
     low: document.querySelector('[data-flow-credit-total-low]').textContent,
@@ -113,11 +113,11 @@ try {
     note: !document.getElementById('flow-long-character-note').classList.contains('hidden'),
     sceneCards: getActiveProject().flow.scenes.length
   }));
-  assert.equal(credit.count, '8', 'Langkah 6: 8 scene');
+  assert.equal(credit.count, '8', 'Langkah 7: 8 scene');
   assert.equal(credit.total, '192', 'estimasi 720p: 8 × 24 = 192 kredit');
   assert.equal(credit.low, '64', 'estimasi 360p: 8 × 8 = 64 kredit');
   assert.ok(credit.note, 'peringatan daftarkan karakter dulu tampil untuk 8 adegan');
-  assert.equal(await page.locator('#flow-scenes article.flow-scene').count(), 8, '8 kartu klip di Langkah 6');
+  assert.equal(await page.locator('#flow-scenes article.flow-scene').count(), 8, '8 kartu klip di Langkah 7');
 
   // Backup menyimpan 8 adegan dan 8 aktivitas.
   const restored = await page.evaluate(() => {
@@ -128,7 +128,7 @@ try {
   assert.deepEqual(restored, { scenes: 8, activities: 8, sec: 64 }, 'backup memulihkan rangkaian 8 adegan');
 
   // Kembali ke 30 detik dan susun ulang: 4 adegan, 96 kredit, tanpa peringatan rangkaian.
-  await page.evaluate(async () => { selectDuration(30); await generateStoryboardFromScript(true); goToStep(6); });
+  await page.evaluate(async () => { selectDuration(30); await generateStoryboardFromScript(true); goToStep(7); });
   const back30 = await page.evaluate(() => ({
     total: document.querySelector('[data-flow-credit-total]').textContent,
     hidden: document.getElementById('flow-long-character-note').classList.contains('hidden')
@@ -141,24 +141,24 @@ try {
   assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(25)), 'ok', '25 kata: masih aman');
   assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(30)), 'long', '30 kata: terlalu panjang');
 
-  // Langkah 4, sebelum Pecah ke Storyboard.
-  await page.evaluate(() => goToStep(4));
+  // Langkah 5, sebelum Pecah ke Storyboard.
+  await page.evaluate(() => goToStep(5));
   await page.locator('#script-editor').fill([words(6), words(20), words(30), words(18)].join('\n\n'));
   const note = await page.locator('#script-scene-timing .scene-timing-note').textContent();
-  assert.ok(note.includes('Scene 1 kurang dari 10 kata') && note.includes('Flow cenderung mengulang'), 'Langkah 4: peringatan pendek');
-  assert.ok(note.includes('Scene 3 lebih dari 25 kata') && note.includes('Flow cenderung memotong'), 'Langkah 4: peringatan panjang');
-  assert.ok(!note.includes('Scene 2'), 'Langkah 4: 20 kata tanpa peringatan');
+  assert.ok(note.includes('Scene 1 kurang dari 10 kata') && note.includes('Flow cenderung mengulang'), 'Langkah 5: peringatan pendek');
+  assert.ok(note.includes('Scene 3 lebih dari 25 kata') && note.includes('Flow cenderung memotong'), 'Langkah 5: peringatan panjang');
+  assert.ok(!note.includes('Scene 2'), 'Langkah 5: 20 kata tanpa peringatan');
 
-  // Langkah 5, di tiap kartu prompt scene.
-  await page.evaluate(() => { generateStoryboardFromScript(true); goToStep(5); });
+  // Langkah 6, di tiap kartu prompt scene.
+  await page.evaluate(() => { generateStoryboardFromScript(true); goToStep(6); });
   await page.waitForFunction(() => getActiveProject().storyboard.length === 4);
   const warns = await page.evaluate(() => [0, 1, 2, 3].map(i => document.querySelector(`[data-dialog-warn="${i}"]`)?.textContent || ''));
-  assert.ok(warns[0].includes('Terlalu pendek, Flow cenderung mengulang'), 'Langkah 5: scene 1 peringatan pendek');
-  assert.equal(warns[1], '', 'Langkah 5: scene 2 (20 kata) tanpa peringatan');
-  assert.ok(warns[2].includes('Terlalu panjang, Flow cenderung memotong'), 'Langkah 5: scene 3 peringatan panjang');
+  assert.ok(warns[0].includes('Terlalu pendek, Flow cenderung mengulang'), 'Langkah 6: scene 1 peringatan pendek');
+  assert.equal(warns[1], '', 'Langkah 6: scene 2 (20 kata) tanpa peringatan');
+  assert.ok(warns[2].includes('Terlalu panjang, Flow cenderung memotong'), 'Langkah 6: scene 3 peringatan panjang');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P6c lolos: Vlog candid (P1-P3, HP menghadap kamera), rangkaian panjang 8 adegan (64 detik, 192/64 kredit, backup), penjaga dialog (6/20/30 kata di Langkah 4 dan 5).');
+  console.log('Uji P6c lolos: Vlog candid (P1-P3, HP menghadap kamera), rangkaian panjang 8 adegan (64 detik, 192/64 kredit, backup), penjaga dialog (6/20/30 kata di Langkah 5 dan 5).');
 } finally {
   await browser.close();
 }

@@ -91,8 +91,8 @@ try {
   assert.ok(flow[3].includes('call-to-action energy'), 'Scripta scene 4 nada ajakan');
   assert.ok(!flow.some(prompt => /calm natural pace/.test(prompt)), 'tidak ada arahan suara tenang bawaan');
 
-  // ===== Nada per adegan di Langkah 5 =====
-  await page.evaluate(() => goToStep(5));
+  // ===== Nada per adegan di Langkah 6 =====
+  await page.evaluate(() => goToStep(6));
   await page.locator('#storyboard-scene-tabs .scene-tab').nth(1).click();
   const toneSelect = page.locator('select[aria-label="Nada bicara scene 2"]');
   assert.ok(await toneSelect.isVisible(), 'pilihan nada tampil di HP');
@@ -100,7 +100,7 @@ try {
   await toneSelect.selectOption('berbisik');
   const whisper = await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[1]));
   assert.ok(whisper.includes('half-whisper'), 'nada pilihan masuk ke prompt Flow');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
 
   // Storyboard AI: toneId dibaca, id asing diganti arc bawaan; aturan variasi visual dikirim.
   const board = await page.evaluate(async () => {
@@ -120,9 +120,9 @@ try {
   assert.ok(board.tones.slice(1).every(id => id && id !== 'asing'), 'toneId asing diganti arc bawaan');
 
   // ===== Sudut cerita naskah =====
-  await page.evaluate(() => goToStep(4));
+  await page.evaluate(() => goToStep(5));
   assert.equal(await page.locator('#script-angle').inputValue(), 'acak', 'bawaan sudut acak');
-  assert.ok(await noHorizontalScroll(), 'Langkah 4 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
   const angles = await page.evaluate(async () => {
     const proj = getActiveProject();
     const seen = [];
@@ -175,7 +175,7 @@ try {
   assert.ok(!/\u2014/.test(formula), 'Prompt Formula tanpa em dash');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P9 lolos: 6 gaya pose (semua jenis produk, proyek lama tetap), 9 karakter suara, nada per adegan (Langkah 5, Flow, Formula), sudut cerita acak tanpa berulang, arahan naskah tiap format, backup, 375px.');
+  console.log('Uji P9 lolos: 6 gaya pose (semua jenis produk, proyek lama tetap), 9 karakter suara, nada per adegan (Langkah 6, Flow, Formula), sudut cerita acak tanpa berulang, arahan naskah tiap format, backup, 375px.');
 } finally {
   await browser.close();
 }

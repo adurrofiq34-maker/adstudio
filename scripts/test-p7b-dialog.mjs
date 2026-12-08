@@ -1,7 +1,7 @@
 // Uji P7b bagian dialog: Tokoh 2 di Langkah 2 (tab, kunci, foto, kemiripan), storyboard
 // dua orang (cadangan dan AI tiruan, pembicara tidak bisa tertukar), keluaran prompt
 // (salin, Flow, Formula, gambar scene) dengan dua Character Sheet tepat sekali dan posisi
-// kiri kanan tetap, Langkah 6 (nama Flow, foto, ZIP), caption, backup, duplikat,
+// kiri kanan tetap, Langkah 7 (nama Flow, foto, ZIP), caption, backup, duplikat,
 // multi-format, dan ganti pemeran. Tanpa API Key dan tanpa Flow. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -122,8 +122,8 @@ try {
   assert.equal(await page.evaluate(() => JSON.stringify(getActiveProject().character)), characterA, 'Tokoh 1 tidak tersentuh oleh Tokoh 2');
   await pick('cast-slot', 'a');
 
-  // ===== Langkah 4 dan 5: contoh dialog lalu storyboard cadangan =====
-  await page.evaluate(() => goToStep(4));
+  // ===== Langkah 5 dan 6: contoh dialog lalu storyboard cadangan =====
+  await page.evaluate(() => goToStep(5));
   await page.locator('#btn-duo-sample').click();
   await page.evaluate(() => proceedToStoryboard());
   await page.waitForFunction(() => getActiveProject().storyboardCast === 'duo' && getActiveProject().storyboard.length === 4);
@@ -175,7 +175,7 @@ try {
   });
   assert.deepEqual(parts, { a: 0, b: 1 }, 'satu foto wajah per tokoh untuk gambar scene');
 
-  // Pembicara yang tertukar bisa dibetulkan langsung di Langkah 5 dan ikut ke Flow.
+  // Pembicara yang tertukar bisa dibetulkan langsung di Langkah 6 dan ikut ke Flow.
   await page.locator('[data-duo-lines="0"] select').first().selectOption('a');
   let swapped = await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]));
   assert.ok(swapped.includes(`1) ${out.tagA} says`), 'baris 1 pindah ke Tokoh 1 di prompt Flow');
@@ -191,13 +191,13 @@ try {
   }
   assert.ok(!formula.includes('--- CHARACTER SHEET (KUNCI KONSISTENSI) ---'), 'Formula dua orang tanpa bagian karakter tunggal');
 
-  // ===== Langkah 6 =====
-  await page.evaluate(() => goToStep(6));
+  // ===== Langkah 7 =====
+  await page.evaluate(() => goToStep(7));
   assert.equal(await page.locator('#flow-char-name-b-wrap').isVisible(), true, 'kolom nama Tokoh 2 di Flow tampil');
   assert.equal(await page.locator('#flow-char-name-b').inputValue(), 'dimas_scripta', 'nama Flow Tokoh 2 bawaan');
   assert.equal(await page.locator('#flow-duo-register-step').isVisible(), true, 'langkah daftar Tokoh 2 tampil');
   assert.equal(await page.locator('#flow-register-title').textContent(), '3. Daftarkan kedua tokoh di Flow', 'judul daftar kedua tokoh');
-  assert.equal(await page.locator('[data-flow-cast="b"] img').count(), 2, 'foto Tokoh 2 tampil di Langkah 6');
+  assert.equal(await page.locator('[data-flow-cast="b"] img').count(), 2, 'foto Tokoh 2 tampil di Langkah 7');
   assert.ok((await page.locator('#flow-scenes').textContent()).includes(`@${out.flowName} dan @dimas_scripta ada di prompt`), 'pengingat menyebut kedua nama Flow');
   const zipNames = await page.evaluate(() => flowDownloadFiles(getActiveProject()).map(file => file.name));
   assert.ok(zipNames.includes('dimas_scripta-01-closeup.jpg') && zipNames.includes('dimas_scripta-02-medium.jpg'), `ZIP memuat foto Tokoh 2: ${zipNames.join(', ')}`);
@@ -206,7 +206,7 @@ try {
   await page.locator('#flow-char-name-b').fill('Bayu Scripta');
   assert.ok((await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]))).startsWith(`@${out.flowName} on the left and @bayu_scripta on the right.`), 'nama Flow Tokoh 2 baru dipakai prompt');
   assert.deepEqual(await smallTargets('#flow-char-name-b-wrap button, #flow-char-name-b'), [], 'target sentuh nama Tokoh 2 minimal 44px');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 dua orang tanpa scroll horizontal');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 dua orang tanpa scroll horizontal');
 
   // Caption cadangan tanpa label nama.
   const caption = await page.evaluate(() => fallbackCaptionFor(getActiveProject()).text);
@@ -326,12 +326,12 @@ try {
 
   // ===== Ganti pemeran: storyboard lama ditandai lalu disusun ulang =====
   await pick('cast-mode', 'solo');
-  await page.evaluate(() => goToStep(5));
-  assert.ok((await page.locator('#storyboard-intro').textContent()).includes('disusun untuk dialog 2 orang'), 'Langkah 5 memberi tahu storyboard belum cocok');
-  assert.ok((await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]))).includes('Two people'), 'prompt tetap cocok dengan isi storyboard');
   await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('[data-cast-mismatch]').count(), 1, 'Langkah 6 memberi tahu storyboard belum cocok');
-  await page.evaluate(() => { getActiveProject().script = createDefaultScriptaProject().script; goToStep(4); updateScriptUI(); return proceedToStoryboard(); });
+  assert.ok((await page.locator('#storyboard-intro').textContent()).includes('disusun untuk dialog 2 orang'), 'Langkah 6 memberi tahu storyboard belum cocok');
+  assert.ok((await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]))).includes('Two people'), 'prompt tetap cocok dengan isi storyboard');
+  await page.evaluate(() => goToStep(7));
+  assert.equal(await page.locator('[data-cast-mismatch]').count(), 1, 'Langkah 7 memberi tahu storyboard belum cocok');
+  await page.evaluate(() => { getActiveProject().script = createDefaultScriptaProject().script; goToStep(5); updateScriptUI(); return proceedToStoryboard(); });
   await page.waitForFunction(() => !getActiveProject().storyboardCast && getActiveProject().storyboard.length === 4);
   const solo = await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]));
   assert.ok(solo.startsWith(`@${out.flowName}, `) && !solo.includes('Two people') && !solo.includes('Dialogue in this exact order'), 'kembali ke 1 orang memakai prompt 1 orang');
@@ -345,7 +345,7 @@ try {
   assert.ok(await noHorizontalScroll(), 'desktop Langkah 2 tanpa scroll horizontal');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P7b dialog lolos: tab Tokoh 2 (formulir, 2 pose, lokasi bersama, suara skenario, kemiripan, kunci terpisah, foto terpisah), storyboard cadangan dan AI tiruan (baris dan pembicara dari naskah, AI salah jumlah ditolak), keluaran salin/Flow/Formula/gambar scene (dua sheet tepat sekali, kiri kanan, tangan dua orang, dialog bernomor dan suara per tokoh), ganti pembicara, produk hanya di Tokoh 1, Langkah 6 (nama Flow, foto, ZIP), caption tanpa label, backup dan data rusak, duplikat, multi-format, muat ulang, ganti pemeran, 375px dan desktop.');
+  console.log('Uji P7b dialog lolos: tab Tokoh 2 (formulir, 2 pose, lokasi bersama, suara skenario, kemiripan, kunci terpisah, foto terpisah), storyboard cadangan dan AI tiruan (baris dan pembicara dari naskah, AI salah jumlah ditolak), keluaran salin/Flow/Formula/gambar scene (dua sheet tepat sekali, kiri kanan, tangan dua orang, dialog bernomor dan suara per tokoh), ganti pembicara, produk hanya di Tokoh 1, Langkah 7 (nama Flow, foto, ZIP), caption tanpa label, backup dan data rusak, duplikat, multi-format, muat ulang, ganti pemeran, 375px dan desktop.');
 } finally {
   await browser.close();
 }

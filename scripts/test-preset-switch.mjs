@@ -78,7 +78,7 @@ try {
   const switchTo = presetId => page.evaluate(presetId => {
     goToStep(2);
     applyCharacterPreset(presetId);
-    goToStep(5);
+    goToStep(6);
     const proj = getActiveProject();
     return {
       sheet: proj.character.sheet,
@@ -117,7 +117,7 @@ try {
   await page.evaluate(async () => {
     goToStep(2);
     applyCharacterPreset('mahasiswi-hijab');
-    goToStep(5);
+    goToStep(6);
     await generateStoryboardFromScript(true);
   });
   for (const [step, id] of [['A', 'mahasiswi-hijab'], ['B', 'fitness-creator'], ['A lagi', 'mahasiswi-hijab']]) {
@@ -141,7 +141,7 @@ try {
       }))
     });
     apiSettings.deepseek = 'kunci-uji';
-    goToStep(5);
+    goToStep(6);
     try { await generateStoryboardFromScript(true); }
     finally { apiSettings.deepseek = ''; window.requestText = original; }
     return { sheet: proj.character.sheet, prompts: proj.storyboard.map(s => s.visualPrompt), paraphrased };
@@ -164,7 +164,7 @@ try {
     proj.storyboard[2].visualPrompt = edited;
     goToStep(2);
     applyCharacterPreset('pekerja-kantor');
-    goToStep(5);
+    goToStep(6);
     return { edited, prompt: proj.storyboard[2].visualPrompt, stale: proj.storyboardStaleScenes };
   });
   assert.ok(manual.prompt.startsWith(manual.edited.split(',')[0]), 'suntingan tangan scene 3 tetap ada');
@@ -174,13 +174,13 @@ try {
   const legacy = await page.evaluate(() => {
     goToStep(2);
     applyCharacterPreset('mahasiswi-hijab');
-    goToStep(5);
+    goToStep(6);
     const proj = getActiveProject();
     const oldSheet = proj.character.sheet;
     applyCharacterPreset('bapak-umkm');
     proj.storyboard.forEach(s => { s.visualPrompt = s.visualPrompt.split(proj.character.sheet).join(oldSheet.replace('A trendy expressive', 'A trendy, expressive')); });
     proj.storyboardSheet = '';
-    goToStep(5);
+    goToStep(6);
     return { sheet: proj.character.sheet, prompts: proj.storyboard.map(s => s.visualPrompt), stale: proj.storyboardStaleScenes };
   });
   legacy.prompts.forEach((prompt, i) => {

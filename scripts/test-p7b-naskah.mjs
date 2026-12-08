@@ -155,8 +155,8 @@ try {
   assert.equal(switched.format, 'podcast', 'format 1 orang diganti Gaya podcast');
   assert.ok(switched.toast.includes('khusus 1 orang') && switched.toast.includes('Gaya podcast'), `toast menjelaskan penggantian: ${switched.toast}`);
 
-  // ===== Langkah 4: petunjuk, contoh, hitung kata, dan peringatan =====
-  await page.evaluate(() => goToStep(4));
+  // ===== Langkah 5: petunjuk, contoh, hitung kata, dan peringatan =====
+  await page.evaluate(() => goToStep(5));
   assert.equal(await page.locator('#script-duo-hint').isVisible(), true, 'petunjuk naskah dialog tampil');
   assert.ok((await page.locator('#script-duo-example').textContent()).startsWith('Dimas: '), 'contoh format memakai nama tokoh');
   assert.ok((await page.locator('#script-editor').getAttribute('placeholder')).startsWith('Dimas: '), 'placeholder editor format dialog');
@@ -174,7 +174,7 @@ try {
   assert.equal(sampleUi.rows.length, 4, 'empat baris panjang dialog');
   assert.ok(sampleUi.rows.every(row => row.includes('2 giliran') && row.includes('Pas')), 'setiap scene contoh pas dan 2 giliran');
   assert.equal(sampleUi.note, '', 'contoh tanpa peringatan');
-  assert.ok(await noHorizontalScroll(), 'Langkah 4 tanpa scroll horizontal');
+  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal');
 
   const timingNote = () => page.evaluate(() => document.querySelector('#script-scene-timing .scene-timing-note')?.textContent || '');
   await page.locator('#script-editor').fill('Dimas: Kamu udah coba belum?\nRina: Udah dong, enak banget dipakai tiap hari.\n\nDimas: Serius nih kamu nggak bohong?\nRina: Serius, coba aja sendiri biar percaya ya.\n\nDimas: Oke deh aku coba sekarang juga ya.\nRina: Mantap, nanti cerita hasilnya ke aku.');
@@ -233,7 +233,7 @@ try {
   assert.ok(!(await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]))).includes('Two people'), 'prompt 1 orang tanpa blok dua orang');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P7b naskah lolos: pilih 2 orang (nama bawaan, Tokoh 2 berbeda), pembaca label (nama, a/b, 1/2, Tokoh 1/2, gabung, label asing, tanpa nama), ambang 10-22 kata dan 2 giliran, contoh Scripta 2/4/6/8 adegan, ganti nama ikut label, format khusus 1 orang (kartu, multi-format, ganti otomatis ke podcast), Langkah 4 (petunjuk, contoh, hitung tanpa label, peringatan), prompt naskah dialog, AI dirapikan, kembali ke 1 orang tanpa perubahan, 375px.');
+  console.log('Uji P7b naskah lolos: pilih 2 orang (nama bawaan, Tokoh 2 berbeda), pembaca label (nama, a/b, 1/2, Tokoh 1/2, gabung, label asing, tanpa nama), ambang 10-22 kata dan 2 giliran, contoh Scripta 2/4/6/8 adegan, ganti nama ikut label, format khusus 1 orang (kartu, multi-format, ganti otomatis ke podcast), Langkah 5 (petunjuk, contoh, hitung tanpa label, peringatan), prompt naskah dialog, AI dirapikan, kembali ke 1 orang tanpa perubahan, 375px.');
 } finally {
   await browser.close();
 }

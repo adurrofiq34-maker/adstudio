@@ -46,10 +46,10 @@ try {
   const posePrompts = await page.evaluate(() => buildManualPosePrompts());
   assert.ok(posePrompts.every(p => p.includes('Setting: a warm wooden work desk')), 'foto pose tetap membawa latar favorit');
 
-  // 2. Pilih Jalan santai untuk Scene 1 lewat menu di Langkah 5.
-  await page.evaluate(() => goToStep(5));
+  // 2. Pilih Jalan santai untuk Scene 1 lewat menu di Langkah 6.
+  await page.evaluate(() => goToStep(6));
   assert.equal(await page.locator('#storyboard-film-sheet select[data-activity-select]').count(), 4, 'menu aktivitas di keempat scene');
-  assert.ok(await page.locator('#step-5').getByText('bisa kamu edit langsung', { exact: false }).isVisible(), 'petunjuk edit manual tampil');
+  assert.ok(await page.locator('#step-6').getByText('bisa kamu edit langsung', { exact: false }).isVisible(), 'petunjuk edit manual tampil');
   const before = await state();
   await page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 1' }).selectOption('jalan-santai');
   s = await state();
@@ -66,11 +66,11 @@ try {
   assert.ok(s.prompts[2].includes(GYM) && s.prompts[3].includes('cooking at a home kitchen counter'), 'scene 3 dan 4 punya aktivitas sendiri');
   assert.ok(!s.prompts[2].includes('set in a warm wooden work desk'), 'kalimat latar lama ditukar, bukan ditumpuk');
 
-  // 4. Langkah 6 dan Prompt Formula mencerminkan pilihan.
-  await page.evaluate(() => goToStep(6));
+  // 4. Langkah 7 dan Prompt Formula mencerminkan pilihan.
+  await page.evaluate(() => goToStep(7));
   s = await state();
-  assert.ok(s.flow[0].includes(WALK) && s.flow[2].includes(GYM), 'prompt gabungan Langkah 6 ikut aktivitas');
-  await page.evaluate(() => goToStep(5));
+  assert.ok(s.flow[0].includes(WALK) && s.flow[2].includes(GYM), 'prompt gabungan Langkah 7 ikut aktivitas');
+  await page.evaluate(() => goToStep(6));
   const download = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadPromptFormulaTxt())]).then(([item]) => item);
   const formula = await readFile(await download.path(), 'utf8');
   assert.ok(formula.includes(WALK) && formula.includes(GYM), 'Prompt Formula .txt ikut aktivitas');
@@ -89,7 +89,7 @@ try {
     const bg = document.getElementById('char-bg');
     bg.value = 'Teras rumah dengan tanaman hijau';
     bg.dispatchEvent(new Event('input', { bubbles: true }));
-    goToStep(5);
+    goToStep(6);
   });
   s = await state();
   assert.ok(s.prompts[1].includes('set in Teras rumah dengan tanaman hijau'), 'scene latar mengikuti latar favorit baru');
@@ -116,8 +116,8 @@ try {
   s = await state();
   assert.deepEqual(s.activities, ['jalan-santai', 'latar', 'gym', 'gym'], 'aktivitas tersimpan');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'tanpa scroll horizontal');
-  await page.evaluate(() => goToStep(5));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'tanpa scroll horizontal di Langkah 5');
+  await page.evaluate(() => goToStep(6));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'tanpa scroll horizontal di Langkah 6');
 
   // 9. Jalur AI tiruan: kalimat aktivitas dikirim ke AI dan dipasang bila AI melewatkannya.
   let userQuery = '';
@@ -152,7 +152,7 @@ try {
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 1);
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   s = await state();
   assert.equal(s.sheet, await page.evaluate(() => SCRIPTA_DEFAULT_SHEET), 'sheet Scripta lama dimigrasi');
   s.prompts.forEach((p, i) => {

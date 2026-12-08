@@ -61,7 +61,7 @@ try {
   const durations = await page.evaluate(async () => {
     const proj = getActiveProject();
     proj.storyboard[3].duration = '00:24 - 00:30';
-    goToStep(5);
+    goToStep(6);
     const normalized = proj.storyboard.map(s => s.duration);
     const shown = document.querySelector('#storyboard-film-sheet')?.textContent || '';
     const desc = DURATION_OPTIONS.map(opt => opt.desc);
@@ -77,10 +77,10 @@ try {
     if (presetId) {
       goToStep(2);
       applyCharacterPreset(presetId);
-      goToStep(5);
+      goToStep(6);
       await generateStoryboardFromScript(true);
     }
-    goToStep(6);
+    goToStep(7);
     const proj = getActiveProject();
     return [
       proj.character.sheet,
@@ -143,7 +143,7 @@ try {
   await page.evaluate(() => {
     goToStep(2);
     applyCharacterPreset('ibu-muda');
-    goToStep(5);
+    goToStep(6);
     const proj = getActiveProject();
     const mixed = buildCharacterSheet(proj.character, false);
     proj.storyboard.forEach(s => { s.visualPrompt = s.visualPrompt.split(proj.character.sheet).join(mixed); });
@@ -154,7 +154,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length >= 1);
   const migrated = await page.evaluate(() => {
-    goToStep(5);
+    goToStep(6);
     const proj = getActiveProject();
     return { sheet: proj.character.sheet, prompts: proj.storyboard.map(s => s.visualPrompt) };
   });

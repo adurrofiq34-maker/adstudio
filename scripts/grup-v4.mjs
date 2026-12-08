@@ -17,7 +17,7 @@ export async function bukaGrup(page, selector) {
   await page.waitForFunction(el => el.dataset.ujiToggle === '1', await group.elementHandle());
 }
 
-// Buka grup "Atur adegan" di kartu adegan Langkah 5 (index mulai 0).
+// Buka grup "Atur adegan" di kartu adegan Langkah 6 (index mulai 0).
 export async function bukaAturAdegan(page, index) {
   await bukaGrup(page, `[data-scene-adv="${index}"]`);
 }

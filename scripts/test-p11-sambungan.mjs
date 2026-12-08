@@ -43,11 +43,11 @@ try {
   assert.ok(scripta.prompts.every(p => p.endsWith('no on-screen text, no subtitles, no watermark')), 'penjaga teks layar tetap di ujung');
   assert.ok(!scripta.still.includes('the clip opens') && scripta.still.includes(`same pose the previous scene ended on: ${scripta.ends[0]}`), 'gambar scene memotret momen awal, bukan kalimat klip');
 
-  // ===== Langkah 5: kotak sambungan dan suntingan langsung =====
-  await page.evaluate(() => goToStep(5));
+  // ===== Langkah 6: kotak sambungan dan suntingan langsung =====
+  await page.evaluate(() => goToStep(6));
   await page.waitForSelector('.film-link', { state: 'attached' });
   assert.equal(await page.locator('.film-link').count(), 4, 'kotak sambungan di keempat adegan');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
   await bukaAturAdegan(page, 0);
   const field = page.locator('textarea[aria-label="Posisi akhir scene 1"]');
   await field.fill('raising the phone toward the lens with both hands, wide surprised eyes');

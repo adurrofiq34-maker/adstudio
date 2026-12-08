@@ -1,4 +1,4 @@
-// Uji P13c bagian 2 (P8-5 di roadmap): Finishing dan QC di Langkah 6.
+// Uji P13c bagian 2 (P8-5 di roadmap): Finishing dan QC di Langkah 7.
 // Gabungkan klip dipindah ke tepat setelah scene (opsi A), isinya utuh. Bagian Finishing:
 // color match (suhu warna dulu), 6 artifact dengan cek 0.5x dan cara menutupi, export
 // sesuai rasio 30fps, QC 7 poin yang bisa dicentang per proyek. Handoff Flow dan A/B tetap.
@@ -24,7 +24,7 @@ try {
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const texts = selector => page.locator(selector).allTextContents();
 
-  await page.evaluate(() => goToStep(6));
+  await page.evaluate(() => goToStep(7));
 
   // ===== Urutan opsi A, handoff Flow dan A/B tetap ada =====
   const ids = ['flow-setup-title', 'flow-scenes', 'merge-panel', 'audio-panel', 'finishing-panel', 'caption-panel', 'ab-guide'];
@@ -71,7 +71,7 @@ try {
   await page.locator('label[for="finish-artifacts-melting"]').click();
   await page.locator('label[for="finish-export-spec"]').click();
   assert.equal(await page.locator('[data-finish-progress="artifacts"]').textContent(), '1 dari 6 selesai');
-  assert.equal(await noHorizontalScroll(), true, 'Langkah 6 tanpa scroll horizontal di 375px');
+  assert.equal(await noHorizontalScroll(), true, 'Langkah 7 tanpa scroll horizontal di 375px');
   const panelText = await page.locator('#finishing-panel').textContent();
   assert.ok(!panelText.includes('\u2014'), 'tanpa em dash');
 

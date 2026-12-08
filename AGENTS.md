@@ -21,7 +21,7 @@ Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak 
 * Sediakan tombol **"Pengaturan API"** yang jelas di header dengan indikator status (misal: *API Terhubung* / *Belum Diatur*).
 * Simpan kunci di `localStorage` perangkat pembeli dengan opsi tombol **"Uji Koneksi"** dan **"Hapus Kunci"**.
 * **Multi-Provider Cerdas:**
-  * **Teks (Langkah 4 Naskah & Langkah 5 Storyboard):** Wajib mendukung **DeepSeek API** (`https://api.deepseek.com/chat/completions`, model `deepseek-chat`) DAN **Google Gemini API** (`gemini-3-flash-preview`) agar pembeli bebas memilih penyedia yang paling murah/nyaman bagi mereka.
+  * **Teks (Langkah 5 Naskah & Langkah 6 Storyboard):** Wajib mendukung **DeepSeek API** (`https://api.deepseek.com/chat/completions`, model `deepseek-chat`) DAN **Google Gemini API** (`gemini-3-flash-preview`) agar pembeli bebas memilih penyedia yang paling murah/nyaman bagi mereka.
   * **Gambar (Langkah 2 Karakter 4 Pose):** Menggunakan **Google Gemini Image API** (`gemini-3.1-flash-image`), sekaligus menyediakan mode alternatif **"Unggah Karakter Manual"** (4 slot unggah gambar) bagi pembeli yang hanya memiliki API Key DeepSeek atau ingin memakai gambar dari luar.
 
 ### B. Penanganan Error Ramah Pemula (Zero Jargon Teknis)
@@ -54,7 +54,7 @@ Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak 
   * Sudut: kartu 16 sampai 20px, tombol dan isian 12px, pil 999px.
   * Satu tombol lime per layar. Aksi pembuat (misalnya Buat Karakter) memakai tombol tinta.
   * Komponen bersama ada di blok CSS "Sistem visual v3" di `studio/index.html`. Pakai kelas yang sudah ada (`chip-btn`, `format-card`, `pose-card`, `stepper-chip`, `step-actions`) sebelum membuat gaya baru.
-* **Signature Visual Element:** Storyboard di Langkah 5 WAJIB mempertahankan tampilan **Lembar Naskah Film** (nomor scene raksasa `01`–`04` + strip perforasi film vertikal), bukan grid kartu identik yang berulang.
+* **Signature Visual Element:** Storyboard di Langkah 6 WAJIB mempertahankan tampilan **Lembar Naskah Film** (nomor scene raksasa `01`–`04` + strip perforasi film vertikal), bukan grid kartu identik yang berulang.
 
 ### B. Tipografi & Copywriting
 * **Pasangan Font:** Display/Judul menggunakan `Fraunces` (tracking `-0.03em`), teks isi menggunakan `Plus Jakarta Sans`. Dilarang mengganti ke Inter, Roboto, atau Arial.
@@ -64,13 +64,13 @@ Agar produk layak dijual ke kreator dan UMKM Indonesia tanpa menimbulkan banyak 
 
 ### C. Tata Letak, Aksesibilitas & Gerakan
 * **Larangan Visual:** Dilarang memakai gradien warna, teks bergradien, glassmorphism, bayangan blur lembut, `border-left` tebal pada kartu, kotak ikon bulat di atas judul, maupun emoji sebagai ikon (gunakan SVG tipis atau teks).
-* **Mobile-First & Thumb-Friendly:** Target sentuh minimal `44x44px` (`52px` untuk tombol utama di bilah bawah). Pertahankan bilah navigasi melayang di bawah layar (`#mobile-sticky-bar`) pada viewport `< 768px`. Di HP, stepper tampil sebagai bilah kemajuan yang bisa dibuka, header memakai tombol ikon, dan Langkah 5 menampilkan satu adegan per layar lewat tombol 01 sampai 04.
+* **Mobile-First & Thumb-Friendly:** Target sentuh minimal `44x44px` (`52px` untuk tombol utama di bilah bawah). Pertahankan bilah navigasi melayang di bawah layar (`#mobile-sticky-bar`) pada viewport `< 768px`. Di HP, stepper tampil sebagai bilah kemajuan yang bisa dibuka, header memakai tombol ikon, dan Langkah 6 menampilkan satu adegan per layar lewat tombol 01 sampai 04.
 * **Desktop:** Bilah Kembali/Lanjut (`.step-actions`) menempel di bawah layar. Stepper berupa chip bernomor; di bawah 1180px hanya chip aktif yang berlabel.
 * **Gerakan (Motion):** Hanya animasikan `transform` dan `opacity` dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)` berdurasi `180ms–220ms`. Efek tekan tombol stiker: geser `translate` sambil bayangan berubah seketika (bayangan tidak dianimasikan). Hormati `prefers-reduced-motion`.
 
 ## 4. Checklist Sebelum Rilis ke Pembeli
 Setiap kali Codex menyelesaikan fitur baru, pastikan 4 hal ini terpenuhi:
 1. Semua tombol berjalan mulus di layar HP (`375px`) tanpa scroll horizontal.
-2. Aplikasi tetap bisa dicoba dari Langkah 1 sampai 6 memakai data contoh **Scripta** meskipun pembeli belum memasukkan API Key.
+2. Aplikasi tetap bisa dicoba dari Langkah 1 sampai 7 memakai data contoh **Scripta** meskipun pembeli belum memasukkan API Key.
 3. Tidak ada API Key pribadi yang tertinggal di kode sumber.
 4. Seluruh teks antarmuka memakai Bahasa Indonesia yang konsisten (kecuali *Character Sheet* dan *Prompt Visual* yang memang harus Bahasa Inggris untuk Google Flow).

@@ -76,12 +76,12 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
   // Bantuan, privasi, versi
-  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.10.0');
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.11.0');
   await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
   const mailto = await page.evaluate(() => buildSupportMailto());
   const mailBody = decodeURIComponent(mailto);
   assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
-  assert.ok(mailBody.includes('Versi aplikasi: 1.10.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.11.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
   assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
   assert.equal(await page.locator('#whats-new-modal li').count(), 6, 'daftar pembaruan tampil');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
-  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.10.0', 'versi yang dilihat tersimpan');
+  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.11.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#whats-new-modal').isHidden(), true, 'Escape menutup catatan pembaruan');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'whats-new-link', 'fokus kembali ke tautan pembaruan');
@@ -168,7 +168,7 @@ try {
     apiSettings.textProvider = 'deepseek';
     saveToStorage();
     renderStoryboard();
-    goToStep(5);
+    goToStep(6);
     return JSON.stringify(project.storyboard);
   });
   await page.route('https://api.deepseek.com/chat/completions', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { content: 'bukan JSON valid' } }] }) }));
@@ -206,10 +206,10 @@ try {
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 6, 'pilihan 6 adegan');
   await page.evaluate(() => selectFormat('pov-hand'));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 3');
-  await page.evaluate(() => goToStep(4));
-  assert.equal(await page.locator('#step-4 h1 [data-duration-label]').textContent(), '±45 detik', 'judul naskah mengikuti durasi dan sama dengan kartu');
+  await page.evaluate(() => goToStep(5));
+  assert.equal(await page.locator('#step-5 h1 [data-duration-label]').textContent(), '±45 detik', 'judul naskah mengikuti durasi dan sama dengan kartu');
 
-  await page.evaluate(() => { goToStep(5); return generateStoryboardFromScript(true); });
+  await page.evaluate(() => { goToStep(6); return generateStoryboardFromScript(true); });
   const shortBoard = await page.evaluate(() => getActiveProject().storyboard.map(s => s.duration));
   assert.deepEqual(shortBoard, ['00:00 - 00:08', '00:08 - 00:16', '00:16 - 00:24', '00:24 - 00:32', '00:32 - 00:40', '00:40 - 00:48'], 'storyboard contoh 6 adegan');
   assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 6);
@@ -234,14 +234,14 @@ try {
   await page.locator('#scene-upload-1').setInputFiles({ name: 'scene.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.waitForFunction(() => getActiveProject().sceneImages?.length === 2);
   assert.equal(await page.locator('#storyboard-film-sheet .scene-frame-thumb img').count(), 2, 'kedua gambar scene tampil');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 5 dengan gambar');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 6 dengan gambar');
 
-  await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('#step-6 h1 [data-flow-scene-count]').textContent(), '6', 'Flow mengikuti jumlah adegan');
+  await page.evaluate(() => goToStep(7));
+  assert.equal(await page.locator('#step-7 h1 [data-flow-scene-count]').textContent(), '6', 'Flow mengikuti jumlah adegan');
   assert.equal(await page.locator('#flow-scenes .flow-scene').count(), 6);
   assert.ok(await page.evaluate(() => buildFlowPrompt(getActiveProject(), getActiveProject().storyboard[0]).includes('product reference photo')), 'prompt Flow menyebut foto produk');
   assert.equal(await page.evaluate(() => flowDownloadFiles(getActiveProject()).length), 4 + 1 + 2, 'ZIP berisi karakter, produk, scene');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 6');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scroll horizontal di Langkah 7');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && getActiveProject().sceneImages?.length === 2 && getActiveProject().productImages?.length === 1);
@@ -317,7 +317,7 @@ try {
   assert.equal(await linkPage.evaluate(key => localStorage.getItem(key), 'svr_license_v1'), asli, 'link aktivasi menyimpan lisensi');
   await linkContext.close();
   assert.deepEqual(errors, []);
-  console.log('Smoke test lulus: 375px, Langkah 1-6, IndexedDB, reload, perpustakaan, duplikasi, backup, migrasi, bantuan, privasi, pengingat backup, timeout.');
+  console.log('Smoke test lulus: 375px, Langkah 1-7, IndexedDB, reload, perpustakaan, duplikasi, backup, migrasi, bantuan, privasi, pengingat backup, timeout.');
 } finally {
   await browser.close();
 }

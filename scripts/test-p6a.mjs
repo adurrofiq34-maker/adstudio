@@ -60,7 +60,7 @@ try {
     goToStep(2);
     applyCharacterPreset('mahasiswi-hijab');
     selectFormat(formatId);
-    goToStep(5);
+    goToStep(6);
     await generateStoryboardFromScript(true);
     const proj = getActiveProject();
     const format = FORMAT_MODES.find(f => f.id === formatId);
@@ -154,7 +154,7 @@ try {
     proj.script = 'Satu dua tiga.\nEmpat lima enam.\nTujuh delapan.\nSembilan sepuluh.';
     goToStep(2);
     applyCharacterPreset('pekerja-kantor');
-    goToStep(5);
+    goToStep(6);
     await generateStoryboardFromScript(true);
     await applyCharacterFromLibrary(characterLibrary[0].id);
     const after = getActiveProject();
@@ -176,7 +176,7 @@ try {
   other.flow.forEach((p, i) => assert.ok(p.includes('a brown canvas apron'), `proyek lain: prompt Flow scene ${i + 1} ikut`));
 
   // ===== P6-3: cuplikan prompt =====
-  await page.evaluate(() => { goToStep(5); renderStoryboard(); });
+  await page.evaluate(() => { goToStep(6); renderStoryboard(); });
   await bukaAturAdegan(page, 0);
   await page.getByRole('button', { name: 'Sisipkan cuplikan prompt ke scene 1' }).click();
   assert.ok(await page.locator('#snippet-modal').isVisible(), 'modal cuplikan terbuka');
@@ -198,7 +198,7 @@ try {
   assert.ok(snip.scene.includes(PUSH), 'cuplikan masuk ke prompt scene 1');
   assert.ok(snip.scene.trim().endsWith('no on-screen text, no subtitles, no watermark'), 'penjaga teks layar tetap di akhir');
   assert.ok(!snip.second.includes(PUSH), 'scene 2 tidak ikut');
-  assert.ok(snip.out.includes(PUSH) && snip.flow.includes(PUSH), 'cuplikan ikut ke prompt salin dan prompt Google Flow Langkah 6');
+  assert.ok(snip.out.includes(PUSH) && snip.flow.includes(PUSH), 'cuplikan ikut ke prompt salin dan prompt Google Flow Langkah 7');
   assert.equal(await page.getByRole('textbox', { name: 'Prompt visual scene 1' }).inputValue(), snip.scene, 'kotak prompt di layar ikut berubah');
   const formula = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadPromptFormulaTxt())]).then(([d]) => d.path()).then(p => readFile(p, 'utf8'));
   assert.ok(formula.includes(PUSH), 'cuplikan ikut ke Prompt Formula');
@@ -215,7 +215,7 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('svr_prompt_snippets_v1'))[0].text), 'smiles, then points at the product with the right index finger', 'cuplikan pengguna tersimpan di perangkat');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 2);
-  await page.evaluate(() => { goToStep(5); renderStoryboard(); showMobileScene(1); });
+  await page.evaluate(() => { goToStep(6); renderStoryboard(); showMobileScene(1); });
   await bukaAturAdegan(page, 1);
   await page.getByRole('button', { name: 'Sisipkan cuplikan prompt ke scene 2' }).click();
   await page.getByRole('button', { name: 'Ubah Tunjuk produk' }).click();
@@ -251,7 +251,7 @@ try {
   await page.waitForFunction(() => characterLibrary.length === 2);
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P6a lolos: 24 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (tanpa starter ganda, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 6, milikku, backup).');
+  console.log('Uji P6a lolos: 24 format (gaya naskah, P1-P3, animasi tanpa kunci kulit), perpustakaan karakter (tanpa starter ganda, nama, foto referensi, proyek lain, backup), cuplikan prompt (sisip, Langkah 7, milikku, backup).');
 } finally {
   await browser.close();
 }

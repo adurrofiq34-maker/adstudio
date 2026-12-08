@@ -167,7 +167,7 @@ try {
   assert.equal(partial.failedState, 'failed', 'format yang gagal ditandai');
   assert.ok(partial.failedText.includes(partial.quota) && !partial.failedText.includes('429'), 'pesan gagal ramah, tanpa kode 429');
   await page.locator('#multi-format-progress [data-state="done"] button').first().click();
-  assert.equal(await page.evaluate(() => [currentStep, getActiveProject().formatId].join()), '5,premium-tvc', 'tombol Buka membuka storyboard proyek itu');
+  assert.equal(await page.evaluate(() => [currentStep, getActiveProject().formatId].join()), '6,premium-tvc', 'tombol Buka membuka storyboard proyek itu');
 
   // Kunci salah: format sisanya tidak dicoba lagi.
   await page.evaluate(() => goToStep(3));
@@ -199,8 +199,8 @@ try {
   assert.ok(await page.locator('#multi-format-panel').isHidden(), 'panel tertutup saat mode dimatikan');
 
   // ===== P6-5: caption dan hashtag =====
-  await page.evaluate(() => { activeProjectId = projects.find(p => p.product.name === 'Scripta' && !p.fromMultiFormat).id; loadActiveProjectIntoUI(); goToStep(6); });
-  assert.ok(await page.locator('#caption-panel').isVisible(), 'panel caption tampil di Langkah 6');
+  await page.evaluate(() => { activeProjectId = projects.find(p => p.product.name === 'Scripta' && !p.fromMultiFormat).id; loadActiveProjectIntoUI(); goToStep(7); });
+  assert.ok(await page.locator('#caption-panel').isVisible(), 'panel caption tampil di Langkah 7');
   assert.ok(await page.locator('#btn-copy-caption-all').isDisabled(), 'tombol salin nonaktif sebelum ada caption');
   assert.ok((await page.locator('#flow-scenes').textContent()).includes('Teks di layar untuk CapCut'), 'teks CapCut per scene tetap ada');
   await page.getByRole('button', { name: 'Buat caption', exact: true }).click();
@@ -243,7 +243,7 @@ try {
   await page.getByRole('button', { name: 'Salin semua', exact: true }).click();
   const copied = await page.evaluate(() => ({ got: __copied, c: getActiveProject().caption, full: composeCaption(getActiveProject().caption) }));
   assert.deepEqual(copied.got, [copied.c.text, copied.c.hashtags.join(' '), copied.full], 'salin caption, hashtag, dan semua');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 dengan caption tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 dengan caption tanpa scroll horizontal di 375px');
 
   // Hitungan karakter memberi tanda bila lewat batas, dan catatan saat naskah berubah.
   await page.locator('#caption-text').fill('a'.repeat(2300));

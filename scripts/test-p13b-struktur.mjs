@@ -1,7 +1,7 @@
 // Uji P13b bagian 2 (P8-3 di roadmap, analisis Aksara 7 Des 2026): struktur konversi naskah.
-// Pemilih struktur (Bebas, 5 bagian, PAS), jenis hook, dan level awareness di Langkah 4;
+// Pemilih struktur (Bebas, 5 bagian, PAS), jenis hook, dan level awareness di Langkah 5;
 // bagian per adegan terlihat di naskah dan storyboard untuk 2/4/6/8 adegan; panduan A/B
-// di Langkah 6; backup. Bawaan Bebas, jadi prompt naskah lama tidak berubah.
+// di Langkah 7; backup. Bawaan Bebas, jadi prompt naskah lama tidak berubah.
 // Tanpa API Key dan tanpa Flow. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -27,7 +27,7 @@ try {
   const visibleTexts = selector => page.locator(selector).evaluateAll(els => els.filter(el => el.getClientRects().length).map(el => el.textContent.trim()));
 
   // ===== Bawaan Bebas: kartu Sudut cerita tetap, prompt naskah sama =====
-  await page.evaluate(() => goToStep(4));
+  await page.evaluate(() => goToStep(5));
   const before = await scriptPrompt();
   assert.equal(await page.locator('#script-structure').inputValue(), 'bebas', 'struktur bawaan Bebas');
   assert.equal(await page.locator('#angle-card').isVisible(), true, 'Sudut cerita tampil saat Bebas');
@@ -62,9 +62,9 @@ try {
   assert.ok(sys.includes('DILARANG mengarang angka, testimoni'), 'aturan jujur untuk Proof');
   assert.ok(sys.includes('dibaca dalam 3 detik'), 'hook 3 detik');
 
-  // Label bagian di daftar panjang dialog Langkah 4 (contoh Scripta 4 adegan).
-  assert.deepEqual(await visibleTexts('#script-scene-timing [data-scene-part]'), ['Hook', 'Problem', 'Solution', 'Proof + CTA'], 'label bagian di naskah Langkah 4');
-  assert.ok(await noHorizontalScroll(), 'Langkah 4 tanpa scroll horizontal di 375px');
+  // Label bagian di daftar panjang dialog Langkah 5 (contoh Scripta 4 adegan).
+  assert.deepEqual(await visibleTexts('#script-scene-timing [data-scene-part]'), ['Hook', 'Problem', 'Solution', 'Proof + CTA'], 'label bagian di naskah Langkah 5');
+  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
 
   // ===== 2, 6, dan 8 adegan =====
   const plans = {};
@@ -84,22 +84,22 @@ try {
   // ===== Storyboard (tanpa API Key: susunan cadangan) membawa bagian per scene =====
   const sbQuery = await page.evaluate(() => storyboardPromptsFor(getActiveProject()).userQuery);
   assert.ok(sbQuery.includes('- Scene 1: Hook\n') && sbQuery.includes('- Scene 4: Proof + CTA'), 'penyusun storyboard diberi bagian per scene');
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   await page.evaluate(() => generateStoryboardFromScript(true));
   await page.waitForFunction(() => getActiveProject().storyboardStructure === 'lima');
   assert.deepEqual(await page.locator('.film-scene [data-scene-part]').allTextContents(), ['Hook', 'Problem', 'Solution', 'Proof + CTA'], 'storyboard menampilkan 4 bagian');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
 
-  // ===== Langkah 6: panduan A/B menyebut struktur aktif =====
-  await page.evaluate(() => goToStep(6));
+  // ===== Langkah 7: panduan A/B menyebut struktur aktif =====
+  await page.evaluate(() => goToStep(7));
   assert.equal(await page.locator('#ab-guide').isVisible(), true, 'panduan A/B tampil');
   assert.equal(await page.locator('#ab-guide li').count(), 4, 'empat langkah A/B');
   const ab = await page.locator('#ab-current').textContent();
   assert.ok(ab.includes('Curiosity Gap') && ab.includes('Product-aware'), 'versi ini menyebut hook dan awareness');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // ===== PAS =====
-  await page.evaluate(() => goToStep(4));
+  await page.evaluate(() => goToStep(5));
   await page.locator('#script-structure').selectOption('pas');
   assert.deepEqual(await visibleTexts('#structure-plan [data-structure-plan] .part-chip'), ['Problem', 'Agitate', 'Solution', 'CTA'], 'rencana PAS 4 adegan');
   sys = await scriptPrompt();
@@ -146,7 +146,7 @@ try {
   assert.equal(await scriptPrompt(), before, 'prompt naskah Bebas sama seperti sebelum P13b');
   assert.equal(await page.locator('#angle-card').isVisible(), true, 'Sudut cerita tampil lagi');
   assert.equal(await page.locator('#script-scene-timing [data-scene-part]').count(), 0, 'label naskah hilang saat Bebas');
-  await page.evaluate(() => { goToStep(5); return generateStoryboardFromScript(true); });
+  await page.evaluate(() => { goToStep(6); return generateStoryboardFromScript(true); });
   await page.waitForFunction(() => getActiveProject().storyboardStructure === undefined);
   assert.equal(await page.locator('.film-scene [data-scene-part]').count(), 0, 'label storyboard hilang setelah disusun ulang tanpa struktur');
 

@@ -1,5 +1,5 @@
 // Uji P13d bagian 2 (P8-7 di roadmap): Ide dulu, lalu storyboard otomatis dari ide.
-// Panel opsional di atas Langkah 4 (tanpa nomor langkah baru): target, masalah, solusi
+// Sejak P13e panel ini jadi Langkah 4 sendiri (7 langkah): target, masalah, solusi
 // jadi 10 ide (templat tanpa API Key, atau AI). Pakai satu ide: Sudut cerita disetel,
 // naskah ditulis mengikuti ide, storyboard langsung disusun, latar khusus lewat jalur
 // lokasi (kunci lokasi tetap menang), gaya visual di prompt adegan. Proyek tanpa ide tetap.
@@ -37,12 +37,11 @@ try {
   assert.equal(plain.idea || plain.ideas, false, 'proyek lama tanpa field ide');
   assert.ok(!plain.script.includes('Ide terpilih') && !plain.board.includes('Ide cerita'), 'tanpa ide, prompt naskah dan storyboard tetap');
 
-  // ===== Panel di Langkah 4, tanpa nomor langkah baru =====
+  // ===== Panel di Langkah 5, tanpa nomor langkah baru =====
   await page.evaluate(() => goToStep(4));
-  assert.equal(await page.evaluate(() => STEPS.length), 6, 'tetap 6 langkah');
+  assert.equal(await page.evaluate(() => STEPS.length), 7, 'P13e: 7 langkah');
   const panel = page.locator('#idea-panel');
-  assert.equal(await panel.evaluate(el => el.closest('section').id), 'step-4', 'panel ide ada di Langkah 4');
-  await panel.locator('summary').click();
+  assert.equal(await panel.evaluate(el => el.closest('.step-section').id), 'step-4', 'panel ide ada di Langkah 4 (P13e)');
   const product = await page.evaluate(() => getActiveProject().product);
   assert.equal(await page.locator('#idea-target').inputValue(), product.audience.trim(), 'target terisi dari data produk');
   assert.equal(await page.locator('#idea-problem').inputValue(), product.problem.trim(), 'masalah terisi dari data produk');
@@ -75,10 +74,10 @@ try {
   assert.equal(await page.locator('#idea-list .idea-card').nth(1).getAttribute('data-open'), 'true', 'ide terbuka');
   assert.equal(await page.locator('#idea-list .idea-beats li').count(), count, 'alur per adegan tampil');
   await page.locator('#idea-background').fill(BG_TEMPLATE);
-  await page.locator('#idea-style').selectOption('studio');
+  await page.locator('#visual-style-4').selectOption('studio');
   assert.equal(await noHorizontalScroll(), true, 'detail ide 375px tanpa scroll horizontal');
   await page.locator('#btn-use-idea').click();
-  await page.waitForFunction(() => currentStep === 5 && getActiveProject().storyboard.length > 0);
+  await page.waitForFunction(() => currentStep === 6 && getActiveProject().storyboard.length > 0);
 
   const used = await page.evaluate(() => {
     const proj = getActiveProject();
@@ -97,7 +96,7 @@ try {
   used.notes.forEach((note, i) => assert.ok(note.startsWith('Alur ide:') && note.includes(ideas[1].beats[i]), `catatan adegan ${i + 1} mengikuti alur ide`));
   assert.equal(used.location, BG_TEMPLATE, 'latar khusus jadi lokasi utama');
   used.copy.forEach((text, i) => assert.ok(text.includes(STUDIO_STYLE), `gaya visual di prompt adegan ${i + 1}`));
-  assert.ok(used.copy.some(text => text.includes(BG_TEMPLATE)) && used.flow.some(text => text.includes(BG_TEMPLATE)), 'latar khusus ikut prompt salin dan Langkah 6');
+  assert.ok(used.copy.some(text => text.includes(BG_TEMPLATE)) && used.flow.some(text => text.includes(BG_TEMPLATE)), 'latar khusus ikut prompt salin dan Langkah 7');
   assert.ok((await toast()).includes('Belum ada API Key'), 'storyboard cadangan tanpa API Key');
 
   // Panel menampilkan ide terpakai; kunci lokasi tetap menang
@@ -119,7 +118,7 @@ try {
   // Multi-format P6-4 membawa ide yang sama
   assert.equal(await page.evaluate(() => projectForFormat(getActiveProject(), 'podcast').idea.title), ideas[1].title, 'multi-format ikut ide');
 
-  // Lepas ide: latar khusus dan gaya hilang dari prompt, naskah tetap
+  // Lepas ide: latar khusus hilang dari prompt, naskah dan gaya visual proyek (P13e) tetap
   await page.getByRole('button', { name: 'Lepas ide' }).click();
   const released = await page.evaluate(() => {
     const proj = getActiveProject();
@@ -129,6 +128,7 @@ try {
   assert.notEqual(released.location, BG_TEMPLATE, 'lokasi kembali ke lokasi utama');
   assert.equal(released.script, used.script, 'naskah tidak diubah saat lepas ide');
   assert.ok(!released.prompt.includes('Ide terpilih'), 'prompt naskah kembali tanpa ide');
+  assert.ok(await page.evaluate(([style]) => realisticScenePrompt(getActiveProject(), 0).includes(style), [STUDIO_STYLE]), 'gaya visual tetap setelah ide dilepas');
 
   // ===== Dengan API Key (AI tiruan) =====
   await page.evaluate(([bg]) => {
@@ -169,7 +169,7 @@ try {
   await page.locator('#idea-list .idea-card').nth(2).locator('.idea-pick').click();
   await page.locator('#idea-background').fill('taman di atap gedung yang cerah');
   await page.locator('#btn-use-idea').click();
-  await page.waitForFunction(() => currentStep === 5 && getActiveProject().storyboard.length > 0);
+  await page.waitForFunction(() => currentStep === 6 && getActiveProject().storyboard.length > 0);
   const ai = await page.evaluate(() => {
     const proj = getActiveProject();
     const calls = __ai.calls;
@@ -212,9 +212,9 @@ try {
   assert.equal(backup.brokenBrief, undefined, 'isian rusak dibuang');
   assert.equal(backup.oldIdea, false, 'backup lama tetap tanpa ide');
 
-  assert.equal(await noHorizontalScroll(), true, 'Langkah 5 375px tanpa scroll horizontal');
+  assert.equal(await noHorizontalScroll(), true, 'Langkah 6 375px tanpa scroll horizontal');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.evaluate(() => goToStep(4));
+  await page.evaluate(() => goToStep(5));
   assert.equal(await noHorizontalScroll(), true, 'desktop tanpa scroll horizontal');
 
   assert.deepEqual(errors, [], 'tanpa error halaman');

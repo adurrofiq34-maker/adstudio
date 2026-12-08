@@ -23,11 +23,11 @@ try {
   await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 1);
 
-  // Alur pengguna persis seperti laporan: preset di Langkah 2, lalu Pecah ke Storyboard di Langkah 4.
+  // Alur pengguna persis seperti laporan: preset di Langkah 2, lalu Pecah ke Storyboard di Langkah 5.
   const viaPreset = presetId => page.evaluate(async presetId => {
     goToStep(2);
     applyCharacterPreset(presetId);
-    goToStep(4);
+    goToStep(5);
     await proceedToStoryboard();
     const proj = getActiveProject();
     return { sheet: proj.character.sheet, prompts: proj.storyboard.map(s => s.visualPrompt) };
@@ -54,7 +54,7 @@ try {
   assert.ok(actions[0].includes('staring at a blank laptop screen'), 'aksi scene 1 tetap ada');
   assert.ok(actions[3].includes('pointing gently downward'), 'aksi scene 4 tetap ada');
 
-  // Kolom manual: ganti warna hijab, prompt ikut berubah (juga prompt gabungan Langkah 6).
+  // Kolom manual: ganti warna hijab, prompt ikut berubah (juga prompt gabungan Langkah 7).
   await viaPreset('mahasiswi-hijab');
   const manual = await page.evaluate(async () => {
     goToStep(2);
@@ -62,10 +62,10 @@ try {
     hair.value = 'Hijab pashmina warna hijau sage';
     hair.dispatchEvent(new Event('input', { bubbles: true }));
     hair.dispatchEvent(new Event('change', { bubbles: true }));
-    goToStep(4);
+    goToStep(5);
     await proceedToStoryboard();
     const proj = getActiveProject();
-    goToStep(6);
+    goToStep(7);
     return {
       sheet: proj.character.sheet,
       prompts: proj.storyboard.map(s => s.visualPrompt),
@@ -77,17 +77,17 @@ try {
     assert.ok(prompt.includes('hijau sage'), `scene ${i + 1} memakai warna hijab baru`);
     assert.ok(!prompt.includes('dusty pink'), `scene ${i + 1} tanpa warna hijab lama`);
   });
-  manual.flow.forEach((prompt, i) => assert.ok(prompt.includes('hijau sage'), `prompt Langkah 6 scene ${i + 1} ikut berubah`));
+  manual.flow.forEach((prompt, i) => assert.ok(prompt.includes('hijau sage'), `prompt Langkah 7 scene ${i + 1} ikut berubah`));
 
   // Lewat stepper langsung (tanpa tombol Pecah ke Storyboard) juga ikut tersinkron.
   const viaStepper = await page.evaluate(() => {
     goToStep(2);
     applyCharacterPreset('cowok-genz');
-    goToStep(5);
+    goToStep(6);
     const proj = getActiveProject();
     return proj.storyboard.every(s => s.visualPrompt.includes(proj.character.sheet));
   });
-  assert.ok(viaStepper, 'pindah ke Langkah 5 lewat stepper ikut menyinkronkan karakter');
+  assert.ok(viaStepper, 'pindah ke Langkah 6 lewat stepper ikut menyinkronkan karakter');
   assert.equal(await page.locator('#storyboard-stale-note').isHidden(), true, 'tanpa peringatan bila semua scene tersinkron');
 
   // Prompt yang bagian karakternya sudah diedit manual tidak diubah diam-diam: muncul peringatan.
@@ -97,7 +97,7 @@ try {
     saveToStorage();
     goToStep(2);
     applyCharacterPreset('bapak-umkm');
-    goToStep(5);
+    goToStep(6);
     return { prompt: proj.storyboard[1].visualPrompt, staleScenes: proj.storyboardStaleScenes };
   });
   assert.equal(stale.prompt, 'A young man walking in a park, medium shot, vertical 9:16', 'suntingan manual tidak ditimpa');

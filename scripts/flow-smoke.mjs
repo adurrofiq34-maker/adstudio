@@ -1,4 +1,4 @@
-// Uji Langkah 6 (meja kerja Google Flow): prompt, progres tersimpan, ZIP, backup, layout 375px.
+// Uji Langkah 7 (meja kerja Google Flow): prompt, progres tersimpan, ZIP, backup, layout 375px.
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -41,7 +41,7 @@ try {
   await page.waitForFunction(() => imageDb && projects.length === 1);
 
   // Tanpa foto: tampil ajakan ke Langkah 2
-  await page.evaluate(() => goToStep(6));
+  await page.evaluate(() => goToStep(7));
   assert.match(await page.locator('#flow-character-thumbs').innerText(), /Belum ada foto karakter/);
   assert.equal(await page.locator('#flow-scenes article').count(), 4, '4 kartu scene');
   assert.equal(await page.locator('#flow-open-link').getAttribute('href'), 'https://flow.google.com');
@@ -103,7 +103,7 @@ try {
   // Progres tetap setelah reload
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && getActiveProject().character.images.length === 4);
-  await page.evaluate(() => goToStep(6));
+  await page.evaluate(() => goToStep(7));
   assert.match(await page.locator('#flow-scene-progress').innerText(), /1 dari 4/);
   assert.equal(await page.locator('#flow-char-name').inputValue(), 'rani_kreator');
 
@@ -123,7 +123,7 @@ try {
   assert.equal(imported, true, 'status Flow ikut impor backup');
 
   // "Ulangi progres klip" hanya mengulang klip, centang persiapan tetap
-  await page.evaluate(() => goToStep(6));
+  await page.evaluate(() => goToStep(7));
   await page.evaluate(() => { ensureFlowState(getActiveProject()).setup.photos = true; saveToStorage(); renderFlowWorkbench(); });
   await page.getByRole('button', { name: 'Ulangi progres klip' }).click();
   assert.match(await page.locator('#flow-scene-progress').innerText(), /0 dari 4/);
@@ -142,7 +142,7 @@ try {
   dp.on('pageerror', e => errors.push(e.message));
   await dp.goto(url, { waitUntil: 'domcontentloaded' });
   await dp.waitForFunction(() => imageDb && projects.length === 1);
-  await dp.evaluate(() => goToStep(6));
+  await dp.evaluate(() => goToStep(7));
   await dp.waitForTimeout(300);
   await dp.screenshot({ path: `${shotDir}/desktop-1360.png`, fullPage: true });
   await desk.close();

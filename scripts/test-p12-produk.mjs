@@ -1,6 +1,6 @@
 // Uji P12a-1 (tinjauan reel 3 Des 2026): product sheet multi-sisi. Foto produk per sisi
 // (depan, belakang, tutup, tulisan label) mengunci label dan tutup di setiap prompt adegan,
-// ikut ke bahan Langkah 6, dan satu foto saja memunculkan peringatan.
+// ikut ke bahan Langkah 7, dan satu foto saja memunculkan peringatan.
 // Gemini dipalsukan, tanpa API sungguhan dan tanpa Flow. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -49,9 +49,9 @@ try {
   assert.equal(await page.locator('#product-photo-warn').textContent(), WARNING, 'isi peringatan satu foto');
   assert.ok(await noHorizontalScroll(), 'Langkah 1 tanpa scroll horizontal di 375px');
 
-  // Satu foto: peringatan juga ada di Langkah 6 dan Prompt Formula.
-  await page.evaluate(() => goToStep(6));
-  assert.ok((await page.locator('#flow-character-thumbs [data-product-warn]').textContent()).includes(WARNING), 'peringatan satu foto di Langkah 6');
+  // Satu foto: peringatan juga ada di Langkah 7 dan Prompt Formula.
+  await page.evaluate(() => goToStep(7));
+  assert.ok((await page.locator('#flow-character-thumbs [data-product-warn]').textContent()).includes(WARNING), 'peringatan satu foto di Langkah 7');
   await page.evaluate(() => goToStep(1));
 
   // Tiga foto: depan, belakang, tutup. Peringatan hilang.
@@ -111,15 +111,15 @@ try {
   assert.ok(out.still.includes(LOCK) && !out.still.includes('Product details:'), 'gambar scene memakai kunci produk tanpa dobel');
   assert.ok(out.note.includes('product appearance locked'), 'catatan kunci realisme menyebut kunci produk');
 
-  // ===== Langkah 6: foto produk jadi daftar bahan per sisi =====
+  // ===== Langkah 7: foto produk jadi daftar bahan per sisi =====
   assert.ok(out.copied.startsWith('=== BAHAN FLOW ===\nUnggah di setiap scene lewat tombol +: foto produk depan, belakang, tutup.'), 'prompt gabungan dibuka dengan daftar bahan');
   out.files.filter(name => name.startsWith('produk')).forEach(name => assert.match(name, /^produk-(depan|belakang|tutup)\.(png|jpg)$/, 'nama file produk memakai sisi'));
   assert.equal(out.files.filter(name => name.startsWith('produk')).length, 3, 'ZIP berisi tiga foto produk');
-  await page.evaluate(() => goToStep(6));
-  assert.ok((await page.locator('#flow-character-thumbs').textContent()).includes('Foto produk: depan, belakang, tutup'), 'Langkah 6 menyebut sisi foto produk');
-  assert.equal(await page.locator('#flow-character-thumbs [data-product-warn]').count(), 0, 'tiga foto tanpa peringatan di Langkah 6');
+  await page.evaluate(() => goToStep(7));
+  assert.ok((await page.locator('#flow-character-thumbs').textContent()).includes('Foto produk: depan, belakang, tutup'), 'Langkah 7 menyebut sisi foto produk');
+  assert.equal(await page.locator('#flow-character-thumbs [data-product-warn]').count(), 0, 'tiga foto tanpa peringatan di Langkah 7');
   assert.ok((await page.locator('#flow-scenes .flow-scene').first().textContent()).includes('foto produk (depan, belakang, tutup) diunggah lewat +'), 'pengingat bahan per scene menyebut sisi');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
   const formula = await page.evaluate(() => {
     let text = '';
     const orig = URL.createObjectURL;
@@ -169,7 +169,7 @@ try {
   assert.ok(await page.evaluate(() => realisticScenePrompt(getActiveProject(), 2).includes('(front, back, cap)')), 'kunci produk bertahan setelah muat ulang');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P12 produk lolos: 4 slot per sisi, peringatan satu foto (Langkah 1, 6), Isi dari foto per sisi, kunci label dan tutup di semua adegan (salin, Flow, Formula, gambar scene), bahan Langkah 6 per sisi, aplikasi tetap, backup, 375px.');
+  console.log('Uji P12 produk lolos: 4 slot per sisi, peringatan satu foto (Langkah 1, 6), Isi dari foto per sisi, kunci label dan tutup di semua adegan (salin, Flow, Formula, gambar scene), bahan Langkah 7 per sisi, aplikasi tetap, backup, 375px.');
 } finally {
   await browser.close();
 }

@@ -37,7 +37,7 @@ const hasil = async response => ({ http: response.status, body: await response.j
 // ===== Endpoint publik =====
 const kvUnit = kvTiruan();
 const envUnit = { LISENSI_KV: kvUnit };
-const sah = { id: ID, jenis: 'usul', pesan: 'Tolong tambah pilihan 3 adegan untuk iklan 20 detik.', nama: 'Uji Otomatis', info: { versi: '1.8.1', perangkat: 'Chrome 140 di Android', langkah: 'Langkah 5', penyedia: 'Gemini', apiKey: 'AIza-bocor' } };
+const sah = { id: ID, jenis: 'usul', pesan: 'Tolong tambah pilihan 3 adegan untuk iklan 20 detik.', nama: 'Uji Otomatis', info: { versi: '1.8.1', perangkat: 'Chrome 140 di Android', langkah: 'Langkah 6', penyedia: 'Gemini', apiKey: 'AIza-bocor' } };
 assert.equal((await kirim({ ...sah, id: 'salah' }, { env: envUnit })).status, 400, 'ID tidak sah ditolak');
 assert.equal((await kirim({ ...sah, jenis: 'spam' }, { env: envUnit })).status, 400, 'jenis di luar pilihan ditolak');
 const pendek = await hasil(await kirim({ ...sah, pesan: 'halo' }, { env: envUnit }));
@@ -63,7 +63,7 @@ assert.deepEqual(Object.keys(catatan.info).sort(), ['langkah', 'penyedia', 'pera
 assert.ok(!JSON.stringify(catatan).includes('AIza'), 'API Key tidak pernah tersimpan');
 const batas = [...kvUnit.data].find(([key]) => key.startsWith(`batas-masukan:${ID}:`));
 assert.ok(batas && batas[1].ttl > 0, 'penghitung harian punya masa kedaluwarsa');
-for (let i = 0; i < 4; i++) assert.equal((await kirim({ ...sah, jenis: 'kendala', pesan: `Laporan kendala nomor ${i + 2} di Langkah 5.` }, { env: envUnit })).status, 200);
+for (let i = 0; i < 4; i++) assert.equal((await kirim({ ...sah, jenis: 'kendala', pesan: `Laporan kendala nomor ${i + 2} di Langkah 6.` }, { env: envUnit })).status, 200);
 const keenam = await hasil(await kirim(sah, { env: envUnit }));
 assert.equal(keenam.http, 429, 'kiriman keenam dalam sehari ditahan');
 assert.ok(keenam.body.pesan.includes('besok'), 'batas harian dijelaskan');
@@ -158,7 +158,7 @@ try {
   // Kendala dengan info teknis.
   await page.locator('[data-feedback-kind="kendala"]').click();
   assert.equal(await page.locator('[data-feedback-kind="kendala"]').getAttribute('aria-pressed'), 'true', 'jenis kendala terpilih');
-  const CERITA = 'Tombol Salin prompt di Langkah 5 tidak bereaksi di HP saya.';
+  const CERITA = 'Tombol Salin prompt di Langkah 6 tidak bereaksi di HP saya.';
   await page.locator('#feedback-text').fill(CERITA);
   assert.ok((await page.textContent('#feedback-count')).startsWith(String(CERITA.length)), 'hitungan huruf');
   await page.locator('#feedback-submit').click();

@@ -11,7 +11,7 @@ Aplikasi ini menyiapkan bahan: karakter yang konsisten, naskah 15 sampai 60 deti
 1. Membuka aplikasi dan mencoba contoh Scripta
 2. Membuat API Key Google Gemini (disarankan)
 3. API Key DeepSeek (opsional)
-4. Enam langkah di aplikasi
+4. Tujuh langkah di aplikasi
 5. Memakai karakter dan prompt di Google Flow
 6. Backup dan pindah perangkat
 7. Butuh bantuan
@@ -22,9 +22,9 @@ Buka aplikasi di **adstudio.stackdevv.com/studio** (tautan ini juga ada di pesan
 
 Penting: proyek dan API Key tersimpan di browser perangkat itu, bukan di server kami. Kalau kamu membersihkan data browser atau berganti perangkat tanpa mengekspor backup, proyeknya hilang. Cara backup ada di bagian 6.
 
-Sebelum memasang API Key, kamu bisa mencoba seluruh alur. Di Langkah 1, klik **Muat contoh Scripta**. Formulir langsung terisi data produk contoh, naskahnya ikut tersedia, dan kamu bisa berjalan sampai Langkah 6 memakai data itu.
+Sebelum memasang API Key, kamu bisa mencoba seluruh alur. Di Langkah 1, klik **Muat contoh Scripta**. Formulir langsung terisi data produk contoh, naskahnya ikut tersedia, dan kamu bisa berjalan sampai Langkah 7 memakai data itu.
 
-Untuk mencoba Langkah 6 tanpa API Key, buka Langkah 2, pilih **Unggah Karakter Manual**, lalu unggah empat foto apa saja sebagai pengganti. Semua tombol, unduhan ZIP, dan penghitung progres bisa kamu coba dari situ.
+Untuk mencoba Langkah 7 tanpa API Key, buka Langkah 2, pilih **Unggah Karakter Manual**, lalu unggah empat foto apa saja sebagai pengganti. Semua tombol, unduhan ZIP, dan penghitung progres bisa kamu coba dari situ.
 
 ## 2. Membuat API Key Google Gemini (disarankan)
 
@@ -54,7 +54,7 @@ Bagian ini boleh dilewati. DeepSeek hanya bisa menulis naskah dan memecah storyb
 
 Kalau kunci Gemini dan DeepSeek sama-sama terisi, muncul pilihan **Penyedia untuk naskah dan storyboard**: **Otomatis**, **Gemini**, atau **DeepSeek**. Pilihan Otomatis memakai Gemini lebih dulu, lalu DeepSeek bila kunci Gemini kosong. Gambar dan Product Sheet dari foto tetap memakai Gemini.
 
-## 4. Enam langkah di aplikasi
+## 4. Tujuh langkah di aplikasi
 
 **Langkah 1, Produk.** Isi nama produk, harga, target pembeli, dan satu kalimat masalah yang diselesaikan produkmu. Keempat isian ini yang menentukan sudut cerita naskah. Kamu juga bisa mengunggah sampai tiga **foto produk** (opsional). Foto ini dipakai sebagai acuan kemasan di gambar scene dan di Google Flow. Affiliator bisa memakai foto dari halaman toko seller. Di bawahnya ada **Product Sheet** (opsional): satu kalimat ciri fisik produk, seperti bentuk kemasan, warna, ukuran, dan tulisan di label, yang dikunci di semua adegan. Tulis sendiri, atau klik **Isi dari foto produk** agar Gemini membacanya dari foto. Kalau ingin melihat contoh yang sudah jadi, klik **Muat contoh Scripta**. Setelah selesai, klik **Lanjut ke Karakter**.
 
@@ -62,11 +62,13 @@ Kalau kunci Gemini dan DeepSeek sama-sama terisi, muncul pilihan **Penyedia untu
 
 **Langkah 3, Format.** Pilih jumlah adegan dulu: **2 adegan** (±15 detik), **4 adegan** (±30 detik, bawaan), **6 adegan** (±45 detik), atau **8 adegan** (±60 detik). Tiap adegan satu klip 8 detik di Flow, dan kartunya menampilkan perkiraan kredit. Pilih juga rasio **vertikal 9:16** atau **lanskap 16:9**. Lalu pilih satu dari 24 pendekatan cerita: ulasan gaya kreator, buka paket, iklan komersial, cerita pendek, testimoni, vlog sehari-hari, drama singkat, komedi ringan, review tangan (POV), selfie di cermin, ASMR produk, gaya podcast, talking head edukasi, coba langsung, demo produk, review tempat, iklan studio, balas komentar, AI viral, story viral, a day in life, premium TVC, animasi, atau vlog candid. Semua format bisa dibuat vertikal 9:16 atau lanskap 16:9.
 
-**Langkah 4, Naskah.** Klik **Tulis Naskah** untuk membuat naskah sesuai durasi yang dipilih, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya pas. Setelah puas, klik **Pecah ke Storyboard**.
+**Langkah 4, Ide (opsional).** Isi target market, masalah, dan solusi, lalu klik **Buat 10 ide**. Tanpa API Key, 10 ide disusun dari templat. Buka satu ide, isi **Custom Background semua adegan** bila perlu, lalu klik **Pakai ide ini**: naskah ditulis mengikuti ide itu dan storyboard langsung disusun di Langkah 6. Di sini juga ada pilihan **Gaya visual** untuk semua adegan. Sudah punya naskah? Klik **Lewati, saya sudah punya naskah**.
 
-**Langkah 5, Storyboard.** Naskah dipecah menjadi 2, 4, 6, atau 8 adegan sesuai pilihanmu, masing-masing 8 detik. Setiap adegan punya prompt visual bahasa Inggris, dialog bahasa Indonesia, teks layar untuk subtitle, dan catatan kamera. Tombol **Susun ulang scene** membuat pembagian baru, **Salin semua prompt** menyalin semuanya sekaligus, dan **Unduh Prompt Formula (.txt)** menyimpan seluruh bahan ke satu berkas. Setiap adegan juga punya kotak **Gambar scene** (opsional): klik **Buat gambar scene** bila Gemini API Key dengan billing aktif sudah terpasang, atau klik **Salin prompt gambar**, buat gambarnya di aplikasi Gemini dengan melampirkan foto karakter dan produk, lalu unggah hasilnya.
+**Langkah 5, Naskah.** Klik **Tulis Naskah** untuk membuat naskah sesuai durasi yang dipilih, atau **Tulis ulang (variasi baru)** bila ingin sudut cerita lain. Kamu tetap bisa menyunting hasilnya langsung di kotak naskah, termasuk mengganti harga atau kalimat penutup. Angka **Estimasi baca** membantu memastikan durasinya pas. Setelah puas, klik **Pecah ke Storyboard**.
 
-**Langkah 6, Google Flow.** Ini meja kerja terakhir. Bagian atas berisi persiapan yang cukup dilakukan sekali: mengunduh foto karakter dan produk, membuka Flow, mendaftarkan karakter, dan mengubah pengaturan video. Bagian bawah berisi kartu untuk setiap adegan dengan tombol salin prompt dan penanda klip yang sudah jadi.
+**Langkah 6, Storyboard.** Naskah dipecah menjadi 2, 4, 6, atau 8 adegan sesuai pilihanmu, masing-masing 8 detik. Setiap adegan punya prompt visual bahasa Inggris, dialog bahasa Indonesia, teks layar untuk subtitle, dan catatan kamera. Tombol **Susun ulang scene** membuat pembagian baru, **Salin semua prompt** menyalin semuanya sekaligus, dan **Unduh Prompt Formula (.txt)** menyimpan seluruh bahan ke satu berkas. Setiap adegan juga punya kotak **Gambar scene** (opsional): klik **Buat gambar scene** bila Gemini API Key dengan billing aktif sudah terpasang, atau klik **Salin prompt gambar**, buat gambarnya di aplikasi Gemini dengan melampirkan foto karakter dan produk, lalu unggah hasilnya. Di menu **Aktivitas atau lokasi adegan**, pilihan **Custom Background** membuat satu adegan pindah ke latar yang kamu tulis sendiri, dan pilihan **Gaya visual** di atas berlaku untuk semua adegan.
+
+**Langkah 7, Render.** Ini meja kerja terakhir. Bagian atas berisi persiapan yang cukup dilakukan sekali: mengunduh foto karakter dan produk, membuka Flow, mendaftarkan karakter, dan mengubah pengaturan video. Bagian bawah berisi kartu untuk setiap adegan dengan tombol salin prompt dan penanda klip yang sudah jadi.
 
 ## 5. Memakai karakter dan prompt di Google Flow
 
@@ -74,7 +76,7 @@ Ikuti urutan ini sekali di awal proyek, lalu ulangi bagian prompt untuk setiap a
 
 1. Buka `flow.google.com` dan masuk dengan akun Google milikmu.
 2. Klik **+ Project baru** di halaman awal Flow.
-3. Di sidebar kiri, buka menu **Karakter**, klik **Upload**, lalu unggah empat foto karakter dari Langkah 6. Beri nama persis seperti yang tertulis di aplikasi, misalnya `@karakter_scripta`, lalu klik **Selesai**.
+3. Di sidebar kiri, buka menu **Karakter**, klik **Upload**, lalu unggah empat foto karakter dari Langkah 7. Beri nama persis seperti yang tertulis di aplikasi, misalnya `@karakter_scripta`, lalu klik **Selesai**.
 4. Ubah pengaturan video di kolom prompt: **Video**, **Bahan**, rasio **9:16**, model **Omni 1.2 Flash**, resolusi **720p**, durasi **8 detik**, dan **x1**. Pilihan x1 membuat pemakaian kredit separuh dari bawaan x2.
 5. Salin prompt adegan pertama dari aplikasi, tempel di kolom **Apa yang ingin Anda buat?**, lalu klik tombol panah dan tunggu klip selesai.
 6. Setelah klip jadi, centang **Klip sudah jadi** di aplikasi supaya kamu tidak mengulang adegan yang sama. Tombol di bawah layar HP otomatis menunjuk adegan berikutnya.
@@ -82,7 +84,7 @@ Ikuti urutan ini sekali di awal proyek, lalu ulangi bagian prompt untuk setiap a
 
 Soal kredit: satu klip 8 detik di 720p memakai sekitar 24 kredit, jadi dua adegan sekitar 48 kredit, empat adegan 96, enam adegan 144, dan delapan adegan 192 pada tampilan Flow per 28 November 2026. Angka ini bisa berubah kapan saja. Akun Google gratis punya kuota harian terbatas, jadi empat adegan mungkin perlu diselesaikan dalam dua hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu menekan tombol generate.
 
-Kalau di akunmu tidak ada menu **Karakter**, aktifkan sakelar **Saya tidak memakai menu Karakter Flow** di Langkah 6. Aplikasi akan menghapus awalan nama karakter dari prompt, dan kamu mengunggah satu sampai tiga foto lewat tombol **+** lalu **Upload media** di setiap adegan.
+Kalau di akunmu tidak ada menu **Karakter**, aktifkan sakelar **Saya tidak memakai menu Karakter Flow** di Langkah 7. Aplikasi akan menghapus awalan nama karakter dari prompt, dan kamu mengunggah satu sampai tiga foto lewat tombol **+** lalu **Upload media** di setiap adegan.
 
 ## 6. Backup dan pindah perangkat
 

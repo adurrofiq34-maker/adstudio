@@ -108,7 +108,7 @@ try {
   // Bug 1.7.0: Suasana dikosongkan setelah prompt adegan tersinkron, teks lama tertinggal
   // karena kalimat baru adalah awal kalimat lama.
   const hop = async () => {
-    await page.evaluate(() => { goToStep(5); goToStep(2); });
+    await page.evaluate(() => { goToStep(6); goToStep(2); });
     await bukaGrup(page, '#loc-adv');
   };
   await hop();
@@ -161,21 +161,21 @@ try {
   p = await allPrompts();
   [...p.copy, ...p.flow, ...p.still].forEach((prompt, i) => assert.ok(!prompt.includes('product appearance locked'), `disebut prompt ${i + 1}: produk tidak dikunci`));
 
-  // ===== Panel tiga sheet di Langkah 5 =====
-  await page.evaluate(() => goToStep(5));
-  assert.equal(await page.locator('#sheet-panel-5').isVisible(), true, 'panel tiga sheet tampil');
-  assert.equal(await page.locator('#sheet-panel-5 [data-sheet-count]').textContent(), '2 dari 2', 'produk tidak tampil: dua sheet');
-  await bukaGrup(page, '#sheet-panel-5');
+  // ===== Panel tiga sheet di Langkah 6 =====
+  await page.evaluate(() => goToStep(6));
+  assert.equal(await page.locator('#sheet-panel-6').isVisible(), true, 'panel tiga sheet tampil');
+  assert.equal(await page.locator('#sheet-panel-6 [data-sheet-count]').textContent(), '2 dari 2', 'produk tidak tampil: dua sheet');
+  await bukaGrup(page, '#sheet-panel-6');
   assert.match(await page.locator('[data-sheet-block="Product Sheet"]').textContent(), /Tidak dipakai/, 'Product Sheet tidak dipakai untuk produk disebut');
   await page.evaluate(() => setProductKind('fisik'));
-  await page.evaluate(() => goToStep(5));
-  await bukaGrup(page, '#sheet-panel-5');
-  assert.equal(await page.locator('#sheet-panel-5 [data-sheet-count]').textContent(), '3 dari 3', 'tiga sheet terisi');
+  await page.evaluate(() => goToStep(6));
+  await bukaGrup(page, '#sheet-panel-6');
+  assert.equal(await page.locator('#sheet-panel-6 [data-sheet-count]').textContent(), '3 dari 3', 'tiga sheet terisi');
   const texts = await page.locator('#sheet-panel-body [data-sheet-text]').allTextContents();
   const sheet = await page.evaluate(() => getActiveProject().character.sheet);
   assert.deepEqual(texts, [sheet, LOC_NEW, SHEET_NEW], 'panel menampilkan teks yang masuk ke prompt');
   assert.match(await page.locator('[data-sheet-block="Location Sheet"]').textContent(), /Dipakai di 3 dari 4 adegan/, 'jumlah adegan lokasi bawaan');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 dengan panel terbuka tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 dengan panel terbuka tanpa scroll horizontal di 375px');
   await page.locator('[data-sheet-block="Product Sheet"]').getByRole('button', { name: 'Ubah di Langkah 1' }).click();
   assert.equal(await page.evaluate(() => currentStep), 1, 'tombol ubah membuka Langkah 1');
 
@@ -204,7 +204,7 @@ try {
   assert.equal(legacy, 'a quiet library, with tall bookshelves, soft daylight', 'proyek lama tanpa suasana tidak berubah');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P13a tiga sheet lolos: Location Sheet (empat kolom, suasana, terlihat di luar grup), adegan lokasi bawaan ikut satu kata dan override tetap (salin, Flow, Formula, gambar scene), kunci lokasi, Product Sheet tanpa foto (fisik, aplikasi, disebut, ganti detail label), panel tiga sheet di Langkah 5, lokasi tersimpan dan backup membawa suasana, proyek lama, 375px.');
+  console.log('Uji P13a tiga sheet lolos: Location Sheet (empat kolom, suasana, terlihat di luar grup), adegan lokasi bawaan ikut satu kata dan override tetap (salin, Flow, Formula, gambar scene), kunci lokasi, Product Sheet tanpa foto (fisik, aplikasi, disebut, ganti detail label), panel tiga sheet di Langkah 6, lokasi tersimpan dan backup membawa suasana, proyek lama, 375px.');
 } finally {
   await browser.close();
 }

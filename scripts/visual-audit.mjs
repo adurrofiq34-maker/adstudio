@@ -45,7 +45,7 @@ try {
     assert.deepEqual(errors, [], `${width}px: kesalahan JavaScript`);
     await page.close();
   }
-  console.log('Audit visual lulus pada 320, 375, 390, 768, 1024, dan 1440px untuk Langkah 1-6.');
+  console.log('Audit visual lulus pada 320, 375, 390, 768, 1024, dan 1440px untuk Langkah 1-7.');
 } finally {
   await browser.close();
 }

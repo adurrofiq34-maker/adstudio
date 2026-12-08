@@ -61,7 +61,7 @@ try {
   assert.ok(!o.copy[0].includes(SCREEN) && !o.copy[0].includes('matte black'), 'scene 1 (laptop) tanpa klausul HP');
 
   // Salin dua kali tetap satu klausul.
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   await page.evaluate(() => {
     const proj = getActiveProject();
     proj.storyboard[1].visualPrompt = realisticScenePrompt(proj, 1);
@@ -107,24 +107,24 @@ try {
   await page.locator('#prod-pronunciation').fill('SKRIP-ta');
 
   // 4. Prompt Formula dan salin semua.
-  await page.evaluate(() => goToStep(5));
+  await page.evaluate(() => goToStep(6));
   const download = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadPromptFormulaTxt())]).then(([item]) => item);
   const formula = await readFile(await download.path(), 'utf8');
   assert.ok(formula.includes(HANDS) && formula.includes(SKIN), 'Prompt Formula memuat kunci realisme');
   assert.ok(formula.includes('Warna HP di video: Putih') && formula.includes(`Cara baca: ${SOUND}`), 'Prompt Formula memuat warna HP dan cara baca');
   assert.ok(formula.includes('Panjang dialog:'), 'Prompt Formula memuat panjang dialog');
 
-  // 5. Langkah 5: kunci realisme dan lencana durasi terlihat.
+  // 5. Langkah 6: kunci realisme dan lencana durasi terlihat.
   await page.evaluate(() => { const proj = getActiveProject(); proj.storyboard = createDefaultScriptaProject().storyboard; saveToStorage(); renderStoryboard(); });
   const note = page.locator('[data-realism-note="0"]');
-  assert.ok((await note.textContent()).includes(HANDS), 'catatan kunci realisme di Langkah 5');
+  assert.ok((await note.textContent()).includes(HANDS), 'catatan kunci realisme di Langkah 6');
   assert.equal(await page.locator('#storyboard-film-sheet [data-timing]').count(), 4, 'lencana durasi di keempat scene');
   assert.equal(await page.locator('#storyboard-film-sheet [data-timing="ok"]').count(), 4, 'dialog contoh Scripta pas 6 sampai 8 detik');
   assert.equal(await page.locator('#storyboard-film-sheet').getByText(`Cara baca ikut di prompt: ${SOUND}`).count(), 2, 'cara baca tampil di dialog scene 2 dan 4');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Langkah 5 tanpa scroll horizontal');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Langkah 6 tanpa scroll horizontal');
 
-  // 6. Langkah 4: peringatan dialog terlalu pendek dan terlalu panjang.
-  await page.evaluate(() => goToStep(4));
+  // 6. Langkah 5: peringatan dialog terlalu pendek dan terlalu panjang.
+  await page.evaluate(() => goToStep(5));
   assert.equal(await page.locator('#script-scene-timing [data-timing="ok"]').count(), 4, 'naskah contoh tanpa peringatan');
   assert.equal(await page.locator('#script-scene-timing .scene-timing-note').count(), 0, 'tanpa catatan peringatan untuk contoh');
   const long = Array.from({ length: 30 }, (_, i) => `kata${i}`).join(' ');
@@ -140,7 +140,7 @@ try {
   assert.ok(warn.includes('Scene 2 lebih dari 25 kata') && warn.includes('Scene 1 kurang dari 10 kata'), 'catatan peringatan menyebut scene');
   await page.locator('#script-editor').fill(`${mid}\n\n${mid}`);
   assert.ok((await page.locator('#script-scene-timing .scene-timing-note').textContent()).includes('Naskah berisi 2 paragraf'), 'jumlah paragraf tidak cocok diberi tahu');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Langkah 4 tanpa scroll horizontal');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Langkah 5 tanpa scroll horizontal');
 
   // 7. Jalur cadangan (tanpa kunci API): posisi tangan eksplisit per scene.
   await page.locator('#script-editor').fill(`${mid}\n\n${mid}\n\n${mid}\n\n${mid}`);

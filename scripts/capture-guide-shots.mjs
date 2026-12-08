@@ -37,17 +37,17 @@ try {
   await potret(desk, 'langkah-1', () => goToStep(1));
   await potret(desk, 'langkah-2', () => goToStep(2));
   await potret(desk, 'langkah-3', () => goToStep(3));
-  await potret(desk, 'langkah-4', () => goToStep(4));
-  await potret(desk, 'langkah-5', () => goToStep(5));
-  await potret(desk, 'langkah-6', () => goToStep(6));
+  await potret(desk, 'langkah-4', () => goToStep(5));
+  await potret(desk, 'langkah-5', () => goToStep(6));
+  await potret(desk, 'langkah-6', () => goToStep(7));
   await potret(desk, 'pengaturan-api', () => { goToStep(1); openApiSettings(); });
   await desk.keyboard.press('Escape');
   await potret(desk, 'proyek-tersimpan', () => toggleProjectsDrawer());
 
   const hp = await buka({ width: 375, height: 760 });
   await potret(hp, 'hp-langkah-1', () => goToStep(1));
-  await potret(hp, 'hp-langkah-5', () => goToStep(5));
-  await potret(hp, 'hp-langkah-6', () => goToStep(6));
+  await potret(hp, 'hp-langkah-5', () => goToStep(6));
+  await potret(hp, 'hp-langkah-6', () => goToStep(7));
 } finally {
   await browser.close();
 }

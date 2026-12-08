@@ -1,7 +1,7 @@
 // Uji P13c bagian 1 (P8-4 di roadmap): Voice Sheet dan audio.
-// Voice Sheet di Langkah 4 mendeteksi kata sulit di dialog dan memberi saran ejaan; ejaan
+// Voice Sheet di Langkah 5 mendeteksi kata sulit di dialog dan memberi saran ejaan; ejaan
 // yang diisi ikut ke prompt Flow di adegan yang mengucapkannya (perluasan P3(f) nama produk).
-// Langkah 6: ringkasan suara, checklist 5 layer audio per proyek, setting ElevenLabs, etika.
+// Langkah 7: ringkasan suara, checklist 5 layer audio per proyek, setting ElevenLabs, etika.
 // Tanpa API Key dan tanpa Flow. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -29,10 +29,10 @@ try {
   assert.ok(before[1].includes('Pronunciation guide: Scripta, pronounced SKRIP-ta.'), 'cara baca nama produk tetap seperti dulu');
   assert.ok(!before.some(p => p.includes('Blueprint, pronounced')), 'tanpa ejaan Voice Sheet sebelum diisi');
 
-  // ===== Langkah 4: kata sulit dari data contoh Scripta =====
-  await page.evaluate(() => goToStep(4));
+  // ===== Langkah 5: kata sulit dari data contoh Scripta =====
+  await page.evaluate(() => goToStep(5));
   await page.locator('#voice-sheet-card').scrollIntoViewIfNeeded();
-  assert.equal(await page.locator('#voice-sheet-card').isVisible(), true, 'kartu Voice Sheet tampil di Langkah 4');
+  assert.equal(await page.locator('#voice-sheet-card').isVisible(), true, 'kartu Voice Sheet tampil di Langkah 5');
   const rows = await page.locator('[data-voice-row]').evaluateAll(els => els.map(el => el.dataset.voiceRow));
   assert.equal(rows[0], 'produk', 'baris pertama nama produk');
   assert.ok(rows.includes('blueprint') && rows.includes('link') && rows.includes('carousel'), `kata sulit terdeteksi: ${rows.join(', ')}`);
@@ -73,7 +73,7 @@ try {
   assert.ok(await page.evaluate(() => voiceSheetOf(getActiveProject()).some(e => e.word === 'Hyaluronic' && e.sound === 'hai-a-lu-RO-nik')), 'kata manual tersimpan');
   await page.locator('[data-voice-row="hyaluronic"] button', { hasText: 'Hapus' }).click();
   assert.equal(await page.locator('[data-voice-row="hyaluronic"]').count(), 0, 'kata manual bisa dihapus');
-  assert.equal(await noHorizontalScroll(), true, 'Langkah 4 tanpa scroll horizontal di 375px');
+  assert.equal(await noHorizontalScroll(), true, 'Langkah 5 tanpa scroll horizontal di 375px');
 
   // Kembalikan naskah contoh supaya storyboard tetap cocok.
   await page.evaluate(() => {
@@ -82,8 +82,8 @@ try {
     saveToStorage();
   });
 
-  // ===== Langkah 6: audio =====
-  await page.evaluate(() => goToStep(6));
+  // ===== Langkah 7: audio =====
+  await page.evaluate(() => goToStep(7));
   await page.locator('#audio-panel').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('#audio-panel').isVisible(), true, 'bagian Audio dan suara tampil');
   // Handoff Flow, caption, dan panduan A/B tetap ada, Audio di antara scene dan caption.
@@ -91,7 +91,7 @@ try {
     .map(id => document.getElementById(id)).map((el, i, all) => i === 0 || (all[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) > 0));
   assert.deepEqual(order, [true, true, true, true, true], 'urutan Flow, scene, audio, caption, A/B');
   const summary = await page.locator('#audio-voice-summary').textContent();
-  assert.ok(summary.includes('Blueprint = BLU-print') && summary.includes('Scripta = SKRIP-ta'), 'ringkasan Voice Sheet di Langkah 6');
+  assert.ok(summary.includes('Blueprint = BLU-print') && summary.includes('Scripta = SKRIP-ta'), 'ringkasan Voice Sheet di Langkah 7');
 
   const layers = await page.locator('#audio-layers .audio-layer-text strong').allTextContents();
   assert.deepEqual(layers, ['1. Dialog', '2. Ambience', '3. Musik', '4. SFX dan foley', '5. Room tone'], '5 layer audio');
@@ -108,7 +108,7 @@ try {
   assert.ok(/Stability\s*\d+-\d+%/.test(eleven) && /Similarity\s*\d+-\d+%/.test(eleven) && /Style\s*\d+-\d+%/.test(eleven), 'tiga slider ElevenLabs');
   const ethics = await page.locator('#audio-ethics').textContent();
   assert.ok(ethics.includes('suaramu sendiri') && ethics.includes('izin'), 'peringatan etika clone suara');
-  assert.equal(await noHorizontalScroll(), true, 'Langkah 6 tanpa scroll horizontal di 375px');
+  assert.equal(await noHorizontalScroll(), true, 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // Tanpa em dash di teks baru.
   const newText = await page.evaluate(() => ['voice-sheet-card', 'audio-panel'].map(id => document.getElementById(id).textContent).join(' '));

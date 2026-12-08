@@ -54,23 +54,23 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.sheet.includes('9:16 vertical video aesthetic')), true, 'Character Sheet tersimpan tidak diubah');
   assert.ok(wide.image.includes('photorealistic horizontal 16:9 widescreen still frame'), 'gambar scene lanskap');
 
-  // 3. Langkah 5: ringkasan, pengantar, dan bingkai gambar scene lanskap.
-  await page.evaluate(() => goToStep(5));
+  // 3. Langkah 6: ringkasan, pengantar, dan bingkai gambar scene lanskap.
+  await page.evaluate(() => goToStep(6));
   // Ringkasan disembunyikan di HP, jadi yang diperiksa isinya.
   assert.ok((await page.locator('#storyboard-summary').textContent()).includes('16:9Rasio lanskap YouTube dan iklan'), 'ringkasan menampilkan 16:9');
   assert.ok((await page.locator('#storyboard-intro').textContent()).includes('lanskap 16:9'), 'pengantar menyebut lanskap 16:9');
   assert.ok(await page.locator('.scene-frame-box.is-wide').count() > 0, 'bingkai gambar scene lebar');
   const thumb = await page.locator('.film-scene.is-active .scene-frame-thumb').boundingBox();
   assert.ok(thumb && thumb.width > thumb.height, 'bingkai gambar scene melebar');
-  assert.ok(await noHorizontalScroll(), 'Langkah 5 tanpa scroll horizontal di 375px');
+  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
 
-  // 4. Langkah 6: panduan Flow dan pengingat cek memakai 16:9.
-  await page.evaluate(() => goToStep(6));
+  // 4. Langkah 7: panduan Flow dan pengingat cek memakai 16:9.
+  await page.evaluate(() => goToStep(7));
   assert.equal(await page.locator('[data-flow-aspect]').first().textContent(), '16:9');
   assert.equal(await page.locator('[data-flow-aspect-row] .is-on').textContent(), '16:9', 'skema Flow menyalakan 16:9');
   assert.ok((await page.locator('[data-flow-aspect-note]').textContent()).includes('sudah 16:9'), 'catatan bawaan Flow');
-  assert.ok((await page.locator('#step-6').textContent()).includes('Cek: Bahan · 16:9 · x1'), 'pengingat cek 16:9');
-  assert.ok(await noHorizontalScroll(), 'Langkah 6 tanpa scroll horizontal di 375px');
+  assert.ok((await page.locator('#step-7').textContent()).includes('Cek: Bahan · 16:9 · x1'), 'pengingat cek 16:9');
+  assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // 5. Ekspor teks dan backup membawa rasio.
   const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadPromptFormulaTxt())]);

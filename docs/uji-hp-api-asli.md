@@ -69,7 +69,7 @@ ke berapa, dan tangkapan layar bila ada).
 | 5.2 | Pilih Buat naskah dan storyboard. | Pindah ke langkah berikutnya, naskah terisi tanpa pesan galat. | [ ] | |
 | 5.3 | (Opsional) Pilih 2 format sekaligus lalu buat. | Muncul 2 proyek terpisah di Proyek Tersimpan. | [ ] | |
 
-## 6. Langkah 4: Naskah
+## 6. Langkah 5: Naskah
 
 | # | Lakukan | Lolos bila | Lolos | Catatan |
 |---|---|---|---|---|
@@ -79,18 +79,18 @@ ke berapa, dan tangkapan layar bila ada).
 | 6.4 | Ganti penyedia teks ke Gemini, lalu Tulis ulang. | Naskah berhasil dibuat lewat Gemini. | [ ] | |
 | 6.5 | Sunting satu kalimat dialog, lalu muat ulang halaman. | Suntingan tetap ada. | [ ] | |
 
-## 7. Langkah 5: Storyboard
+## 7. Langkah 6: Storyboard
 
 | # | Lakukan | Lolos bila | Lolos | Catatan |
 |---|---|---|---|---|
-| 7.1 | Buka Langkah 5. | Tampilan lembar naskah film: nomor adegan besar dan strip perforasi. Di HP satu adegan per layar dengan tombol 01 sampai 04. | [ ] | |
+| 7.1 | Buka Langkah 6. | Tampilan lembar naskah film: nomor adegan besar dan strip perforasi. Di HP satu adegan per layar dengan tombol 01 sampai 04. | [ ] | |
 | 7.2 | Ketuk tombol 01 sampai 04 bergantian. | Adegan berganti tanpa lompat ke atas halaman. | [ ] | |
 | 7.3 | Baca prompt tiap adegan. | Bahasa Inggris, menyebut karakter, lokasi, dan produk yang sama, dialog dari naskah ikut, posisi akhir adegan nyambung ke adegan berikutnya. | [ ] | |
 | 7.4 | Nyalakan template formula viral, lalu baca lagi satu prompt. | Prompt tersusun jadi blok berlabel. Matikan lagi, prompt kembali seperti semula. | [ ] | |
 | 7.5 | Susun ulang scene. | Storyboard tersusun ulang tanpa pesan galat. | [ ] | |
 | 7.6 | (Opsional, memakai kuota gambar) Buat gambar scene untuk adegan 01. | Gambar muncul dan wajah sama dengan karakter Langkah 2. | [ ] | |
 
-## 8. Langkah 6: Siap ke Flow
+## 8. Langkah 7: Siap ke Flow
 
 | # | Lakukan | Lolos bila | Lolos | Catatan |
 |---|---|---|---|---|
@@ -106,13 +106,13 @@ ke berapa, dan tangkapan layar bila ada).
 |---|---|---|---|---|
 | 9.1 | Di tiap langkah, geser layar ke kiri dan kanan. | Tidak ada geser ke samping. | [ ] | |
 | 9.2 | Di tiap langkah, lihat bilah bawah. | Bilah Kembali / Lanjut selalu terlihat dan tidak menutupi tombol lain. Semua tombol mudah diketuk jempol. | [ ] | |
-| 9.3 | Nyalakan mode pesawat, lalu pilih Tulis ulang di Langkah 4. Matikan lagi mode pesawat. | Pesan bahwa koneksi terganggu dan draf aman. Tidak ada "Failed to fetch". Setelah internet kembali, Tulis ulang berhasil. | [ ] | |
+| 9.3 | Nyalakan mode pesawat, lalu pilih Tulis ulang di Langkah 5. Matikan lagi mode pesawat. | Pesan bahwa koneksi terganggu dan draf aman. Tidak ada "Failed to fetch". Setelah internet kembali, Tulis ulang berhasil. | [ ] | |
 | 9.4 | Tutup tab sepenuhnya, buka lagi studio. | Proyek, gambar, dan kunci API masih ada. Lisensi tidak diminta ulang. | [ ] | |
 | 9.5 | Proyek Tersimpan: Ekspor backup (.json). | File .json tersimpan di HP. | [ ] | |
 | 9.6 | Hapus proyek uji, lalu Impor backup (.json) dari file tadi. | Proyek kembali lengkap dengan 4 gambar karakter. | [ ] | |
 | 9.7 | Putar HP ke mode lanskap lalu kembali tegak. | Tata letak menyesuaikan, tidak ada bagian hilang. | [ ] | |
 | 9.8 | Kirim satu Laporan kendala percobaan, isi "uji HP, abaikan". | Muncul tanda terkirim. Masukan tampil di `/admin/` bagian Masukan pembeli (tandai selesai setelahnya). | [ ] | |
-| 9.9 | Pengaturan API: Hapus kunci. | Kunci hilang, indikator kembali belum diatur. Proyek contoh Scripta tetap bisa dibuka sampai Langkah 6. | [ ] | |
+| 9.9 | Pengaturan API: Hapus kunci. | Kunci hilang, indikator kembali belum diatur. Proyek contoh Scripta tetap bisa dibuka sampai Langkah 7. | [ ] | |
 
 ## 10. Waktu buka studio (stopwatch)
 
