@@ -996,6 +996,7 @@
                     </button>
                   </div>
                   <p class="field-help">Ciri fisik yang dikunci di semua adegan: kemasan, warna, ukuran, tulisan di label. Isi dari foto butuh foto produk dan Gemini API Key.</p>
+                  <p class="field-help" data-live-note="product">Prompt adegan diperbarui otomatis, tanpa perlu Susun ulang scene.</p>
                   <textarea id="prod-sheet" rows="3"
                     class="w-full px-4 py-3 rounded-xl text-ink text-sm font-mono leading-relaxed transition"
                     placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
@@ -1784,7 +1785,7 @@
             <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah ulang foto karakter, lokasi, dan produk dari daftar bahan di bawah ini, lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
             <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
-              <li>Unduh foto bahan satu per satu atau sekaligus lewat Unduh semua bahan (ZIP) di bawah.</li>
+              <li>Unduh foto bahan satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt) dan semua foto bahan.</li>
               <li>Di Flow, daftarkan foto karakter di menu Karakter (Character) dengan nama @ yang tertulis.</li>
               <li>Unggah foto lokasi dan produk lewat tombol + di kolom prompt sebagai Ingredients.</li>
               <li>Tempel prompt adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
@@ -1954,7 +1955,7 @@
                       </figure>
                     </div>
                     <div class="flow-credit">
-                      <p class="flow-credit-line">Perkiraan biaya: <strong>± <span data-flow-credit-scene>24</span> kredit</strong> per scene, <strong>± <span data-flow-credit-total>96</span> kredit</strong> untuk <span data-flow-scene-count>4</span> scene. Kredit terbatas? Uji dulu di <strong>360p</strong> (± <span data-flow-credit-scene-low>8</span> kredit per scene, ± <span data-flow-credit-total-low>32</span> kredit total), lalu ulangi scene terbaik di 720p.</p>
+                      <p class="flow-credit-line">Perkiraan biaya: <strong>± <span data-flow-credit-scene>24</span> kredit</strong> per scene, <strong>± <span data-flow-credit-total>96</span> kredit (720p)</strong> untuk <span data-flow-scene-count>4</span> scene. Kredit terbatas? Uji dulu di <strong>360p</strong> (± <span data-flow-credit-scene-low>8</span> kredit per scene, ± <span data-flow-credit-total-low>32</span> kredit total), lalu ulangi scene terbaik di 720p.</p>
                       <details class="group">
                         <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold list-none">
                           <span>Detail kredit dan harga paket Google AI</span>
@@ -2006,7 +2007,7 @@
             </ol>
             <div class="flex flex-wrap gap-2 pt-2">
               <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
-                Unduh semua bahan (.txt)
+                Unduh prompt saja (.txt)
               </button>
               <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperMuted border border-borderWarm text-xs font-semibold hover:bg-borderWarm/50 btn-transition">
                 Salin semua prompt
@@ -2164,7 +2165,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.12.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.13.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2218,23 +2219,25 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.12.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.13.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Product Sheet di Langkah 1 dan Custom Background di Langkah 6 kini langsung mengubah prompt adegan, tanpa perlu klik Susun ulang scene.</li>
+        <li>Tombol Buat karakter sendiri tanpa preset kini mengembalikan semua kolom karakter, termasuk pilihan usia, gaya, dan warna kulit, lalu Character Sheet dibangun ulang tanpa sisa preset. Rambut dan pakaian yang kosong tidak lagi diisi tebakan.</li>
+        <li>Perkiraan kredit Flow kini menyebut resolusinya di judul: ±96 kredit untuk 4 adegan di 720p, ±32 kredit di 360p untuk uji coba.</li>
+        <li>Unduh semua bahan (.zip) di Render kini selalu tersedia dan berisi file prompt (.txt) ditambah semua foto bahan. Tombol .txt di bawah bernama Unduh prompt saja (.txt).</li>
+        <li>Panduan PDF bisa dibuka dari tombol Panduan, Pengaturan API, dan Area pembeli.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.12.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Set foto identitas karakter: wajah depan, samping kiri, samping kanan, belakang atau full body, close-up ekspresi, dan detail pakaian. Unggah sendiri atau buat dengan Gemini, lalu simpan ke perpustakaan sebagai satu entri bersama Character Sheet.</li>
         <li>Foto lokasi dari empat sudut di Langkah 2, ikut tersimpan di Lokasi tersimpan. Di Langkah 6 tiap adegan bisa memakai foto lokasi atau foto latar sendiri sebagai bahan Render.</li>
         <li>Foto produk depan, belakang, tutup, dan label kini langsung terlihat di Langkah 1. Character, Location, dan Product Sheet tampil sejajar di Langkah 6 versi desktop.</li>
         <li>Render punya daftar bahan untuk diunggah ulang di Flow, lengkap dengan nama file dan nama @, karena foto di adstudio tidak otomatis terkirim ke Flow. Google Flow diberi label paling hemat untuk pemula.</li>
         <li>Langkah 2 lebih jelas: mode Buat dengan Gemini dan Unggah manual langsung menampilkan isinya, tombol yang terkunci menjelaskan alasannya, dan ada tombol Buat karakter sendiri tanpa preset.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.11.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Ide sekarang punya langkah sendiri, Langkah 4, sebelum Naskah. Isi target market, masalah, dan solusi, lalu dapatkan 10 ide. Pakai satu ide, naskah ditulis mengikuti ide itu dan storyboard langsung disusun. Langkah ini boleh dilewati kalau kamu sudah punya naskah. Aplikasi kini punya 7 langkah, jadi Naskah ada di Langkah 5, Storyboard di Langkah 6, dan Render di Langkah 7.</li>
-        <li>Custom Background per adegan: di menu Aktivitas atau lokasi Langkah 6, pilih Custom Background lalu tulis latarmu sendiri. Hanya adegan itu yang pindah tempat. Kunci lokasi di Langkah 2 tetap menang.</li>
-        <li>Gaya visual untuk semua adegan, dengan 8 pilihan seperti Candid HP, Hangat natural, dan Malam temaram. Atur di Langkah 4 atau 6, dan gaya tetap berlaku walaupun ide dilepas.</li>
-        <li>Langkah terakhir berganti nama menjadi Render, karena isinya bisa untuk Google Flow, Kling, Higgsfield, atau Seedance.</li>
-      </ul>
+
           </div>
   </div>
 
@@ -2294,6 +2297,11 @@
             <button type="button" onclick="copyLicenseCode(this)" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Salin kode lisensi</button>
             <button type="button" onclick="exportBackup()" class="min-h-[44px] px-4 rounded-full border border-ink text-xs font-semibold">Ekspor backup (.json)</button>
           </div>
+        </section>
+        <section class="buyer-section space-y-2">
+          <h3 class="text-xl font-bold">Panduan PDF</h3>
+          <p class="text-inkMuted">Cara memakai adstudio dari Langkah 1 sampai render, lengkap dengan tangkapan layar.</p>
+          <a href="../panduan/panduan-adstudio.pdf" target="_blank" rel="noopener" data-guide-pdf class="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4">Buka panduan PDF (2,2 MB)</a>
         </section>
         <section id="buyer-community" class="buyer-section space-y-2 hidden">
           <h3 class="text-xl font-bold">Grup pembeli</h3>
@@ -2476,6 +2484,7 @@
           <p class="text-xs text-inkMuted mt-1">Muncul karena kedua kunci terisi. Gambar dan foto produk tetap memakai Gemini.</p>
         </div>
         <button type="button" onclick="openApiGuide()" class="w-full min-h-[44px] px-4 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">Panduan API Key</button>
+        <a href="../panduan/panduan-adstudio.pdf" target="_blank" rel="noopener" data-guide-pdf class="flex w-full min-h-[44px] items-center justify-center px-4 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">Panduan lengkap (PDF)</a>
         <button type="button" onclick="saveApiSettings(); closeApiSettings()" class="w-full min-h-[48px] px-5 rounded-full bg-limeAccent border border-ink font-bold">Simpan pengaturan</button>
       </div>
     </div>
@@ -2488,6 +2497,7 @@
         <div>
           <h2 id="api-guide-title" class="text-2xl font-bold">Panduan &amp; Cara Dapat API Key</h2>
           <p class="text-sm text-inkMuted mt-1">Cukup satu kunci Gemini untuk memakai semua fitur. DeepSeek hanya pilihan tambahan untuk naskah dan storyboard.</p>
+          <a href="../panduan/panduan-adstudio.pdf" target="_blank" rel="noopener" data-guide-pdf class="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4">Buka panduan lengkap adstudio (PDF, 2,2 MB)</a>
         </div>
         <button type="button" onclick="closeApiGuide()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup panduan API Key">&times;</button>
       </div>
@@ -2609,7 +2619,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.12.0";
+    const APP_VERSION = "1.13.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3295,12 +3305,12 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return `
         <label class="film-activity">
           <span class="film-label">Custom Background adegan ${sceneNo(index + 1)}</span>
-          <input type="text" maxlength="200" data-custom-bg="${index}" value="${escapeHtml(bg.text)}" onchange="setSceneBackground(${index}, this.value)"
+          <input type="text" maxlength="200" data-custom-bg="${index}" value="${escapeHtml(bg.text)}" oninput="previewSceneBackground(${index}, this.value)" onchange="setSceneBackground(${index}, this.value)"
             aria-label="Custom Background scene ${index + 1}" placeholder="Contoh: rooftop garden at sunset"
             class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
           <span class="text-xs text-inkMuted block">${bg.text
             ? bg.en && bg.en !== bg.text ? `Masuk prompt sebagai: ${escapeHtml(bg.en)}` : "Masuk ke prompt adegan ini saja."
-            : "Kosong berarti adegan ini memakai lokasi utama."} ${hasTextKey() ? "Tulisan bahasa Indonesia diterjemahkan otomatis." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."}</span>
+            : "Kosong berarti adegan ini memakai lokasi utama."} <span data-live-note="custom-bg">Prompt adegan ini diperbarui otomatis saat kamu mengetik.</span> ${hasTextKey() ? "Tulisan bahasa Indonesia diterjemahkan otomatis." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."}</span>
         </label>`;
     }
 
@@ -3412,6 +3422,38 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (sheet) return `the product (${sheet})`;
       const name = String(proj?.product?.name || "").trim();
       return name ? `the product "${name}"` : "the product being promoted";
+    }
+
+    // 13g-1: frasa produk di prompt adegan tersimpan ikut berganti saat Product Sheet,
+    // nama, atau foto produk berubah, seperti kalimat lokasi. storyboardProductPhrase
+    // mencatat frasa yang tertulis; proyek lama tanpa catatan dikenali dari polanya.
+    // Prompt yang frasanya sudah diedit tangan dibiarkan.
+    function productPhraseCandidates(proj, scenes) {
+      const name = String(proj?.product?.name || "").trim();
+      const known = ["the exact product from the product reference photo", "the product being promoted", ...(name ? [`the product "${name}"`] : [])];
+      const found = new Set();
+      scenes.forEach(scene => {
+        const text = scene.visualPrompt || "";
+        known.forEach(phrase => { if (text.includes(phrase)) found.add(phrase); });
+        (text.match(/the product "[^"]*"|the product \([^()]*\)/g) || []).forEach(phrase => found.add(phrase));
+      });
+      return [...found];
+    }
+
+    function syncStoryboardProduct(proj) {
+      const scenes = proj?.storyboard || [];
+      if (!scenes.length) return false;
+      const current = heldProductPhrase(proj);
+      const recorded = String(proj.storyboardProductPhrase || "");
+      const olds = (recorded ? [recorded] : productPhraseCandidates(proj, scenes)).filter(old => old && old !== current);
+      let changed = false;
+      scenes.forEach(scene => {
+        let text = scene.visualPrompt || "";
+        olds.forEach(old => { if (text.includes(old)) text = text.split(old).join(current); });
+        if (text !== (scene.visualPrompt || "")) { scene.visualPrompt = text; changed = true; }
+      });
+      if (proj.storyboardProductPhrase !== current) { proj.storyboardProductPhrase = current; changed = true; }
+      return changed;
     }
 
     // Pose 03 mengikuti produk proyek: barang dipegang dengan label menghadap kamera,
@@ -4179,6 +4221,24 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderStoryboard();
       document.querySelector(`[data-activity-select="${index}"]`)?.focus();
       if (lost) showToast(`Prompt scene ${index + 1} sudah kamu edit, jadi aktivitas baru ditambahkan di awal. Cek lagi supaya tidak bertabrakan dengan aktivitas lama.`);
+    }
+
+    // 13g-1: Custom Background langsung masuk ke prompt adegan saat diketik. Hanya
+    // kotak prompt adegan itu yang diperbarui supaya kolom tidak kehilangan fokus.
+    // Terjemahan (dengan API Key) dan render ulang tetap saat kolom ditinggalkan.
+    function previewSceneBackground(index, value) {
+      const proj = getActiveProject();
+      if (!proj || !Number.isInteger(index) || index < 0 || index >= MAX_SCENES || !(proj.storyboard || [])[index]) return;
+      const text = cleanIdeaText(value, 200);
+      const list = Array.from({ length: MAX_SCENES }, (_, i) => (proj.sceneBackgrounds || [])[i] || null);
+      list[index] = text ? { text, en: "" } : null;
+      proj.sceneBackgrounds = list;
+      applySceneActivity(proj, index);
+      saveToStorage();
+      const box = document.querySelector(`textarea[aria-label="Prompt visual scene ${index + 1}"]`);
+      if (box) box.value = proj.storyboard[index].visualPrompt;
+      const note = document.querySelector(`[data-realism-note="${index}"]`);
+      if (note) note.textContent = realismNoteText(proj, index);
     }
 
     async function setSceneBackground(index, value) {
@@ -5980,6 +6040,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         kind: productKindOf(proj.product),
         story: document.getElementById("prod-story").value.trim()
       };
+      syncStoryboardProduct(proj);
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
         activeLabel.textContent = projectTitle(proj) || "Proyek baru";
@@ -6522,12 +6583,14 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const style = c.age === "50+" && c.style === "Gen Z" ? "youthful-spirited" : (CHARACTER_STYLE_EN[c.style] || "casual");
       const skin = CHARACTER_SKIN_EN[c.skin] || "warm brown skin";
       const ethnicity = String(c.ethnicity || "").trim() || "Indonesian";
-      const hair = text(c.hair, "neat dark hair");
-      const outfit = text(c.outfit, "casual everyday outfit");
+      // 13g-2: kolom rambut dan pakaian yang kosong tidak diisi tebakan, supaya sheet
+      // hanya memuat ciri yang memang ditulis pengguna (atau dibawa preset).
+      const hair = text(c.hair, "");
+      const outfit = text(c.outfit, "");
       // Postur dan ciri wajah (P10) hanya ditulis bila diisi, jadi sheet lama tidak berubah.
       const build = CHARACTER_BUILD_EN[c.build] ? `, ${CHARACTER_BUILD_EN[c.build]}` : "";
       const face = text(c.face, "") ? `, facial features: ${text(c.face, "")}` : "";
-      return `A ${style} ${ethnicity} ${gender} ${age}${build}, ${skin}${face}, hair/headwear: ${hair}, wearing ${outfit}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
+      return `A ${style} ${ethnicity} ${gender} ${age}${build}, ${skin}${face}${hair ? `, hair/headwear: ${hair}` : ""}${outfit ? `, wearing ${outfit}` : ""}, natural lighting, photorealistic, shot on 35mm lens, ${CHARACTER_SHEET_END}`;
     }
 
     function characterInputsFromForm() {
@@ -7742,7 +7805,10 @@ Tanpa tanda em dash.`;
       if (input) input.click();
     }
 
-    // Preset hanya jalan pintas: kolom ketikan dikosongkan supaya diisi sendiri.
+    // Preset hanya jalan pintas. 13g-2: semua kolom karakter (teks dan pilihan) kembali
+    // ke awal, lalu Character Sheet dibangun ulang dari kolom itu, jadi tidak ada sisa
+    // preset di sheet. Latar dan Location Sheet tidak disentuh.
+    const CHARACTER_RESET_SELECTS = ["char-gender", "char-age", "char-style", "char-skin", "char-build"];
     function startCharacterWithoutPreset() {
       const proj = getActiveProject();
       if (castLockOf(proj, editSlot(proj))) {
@@ -7750,10 +7816,18 @@ Tanpa tanda em dash.`;
         showToast(CHARACTER_UPLOAD_LOCKED);
         return;
       }
-      ["char-ethnicity", "char-face", "char-hair", "char-outfit"].forEach(id => { document.getElementById(id).value = ""; });
+      CHARACTER_RESET_SELECTS.forEach(id => {
+        const select = document.getElementById(id);
+        const initial = [...select.options].findIndex(option => option.defaultSelected);
+        select.selectedIndex = initial >= 0 ? initial : 0;
+      });
+      const ethnicity = document.getElementById("char-ethnicity");
+      ethnicity.value = ethnicity.defaultValue;
+      ["char-face", "char-hair", "char-outfit"].forEach(id => { document.getElementById(id).value = ""; });
       updateCharacterSheetPreview();
+      syncStoryboardCharacter(proj);
       document.getElementById("char-hair").focus();
-      showToast("Kolom karakter dikosongkan. Isi sendiri sesuai tokohmu, preset tidak wajib.");
+      showToast("Semua kolom karakter kembali ke awal dan Character Sheet dibangun ulang. Isi sendiri sesuai tokohmu, preset tidak wajib.");
     }
 
     // ----- 13f-2: foto lokasi dan foto latar per adegan -----
@@ -10139,7 +10213,7 @@ ${proj.script}`;
       const match = DURATION_OPTIONS.find(opt => opt.scenes === scenes.length);
       const stats = [
         [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
-        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
+        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow (720p)` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
         [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
@@ -10420,7 +10494,8 @@ ${proj.script}`;
       const end = prompt.toLowerCase().indexOf(CHARACTER_SHEET_END);
       if (end < 0) return prompt;
       const block = prompt.slice(0, end + CHARACTER_SHEET_END.length);
-      if (!/\bwearing\b/i.test(block)) return prompt;
+      // Sheet tanpa pakaian (13g-2) tidak memuat "wearing", jadi ciri sheet lain ikut dikenali.
+      if (!/\bwearing\b|\bphotorealistic, shot on 35mm lens\b/i.test(block)) return prompt;
       return sheet + prompt.slice(block.length);
     }
 
@@ -10428,7 +10503,8 @@ ${proj.script}`;
       const scenes = proj?.storyboard || [];
       const current = (proj?.character?.sheet || "").trim();
       const durationsChanged = normalizeSceneDurations(proj);
-      if (durationsChanged) saveToStorage();
+      const productChanged = syncStoryboardProduct(proj);
+      if (durationsChanged || productChanged) saveToStorage();
       if (!scenes.length || !current) return;
       if (isDuoStoryboard(proj)) {
         // Prompt dua orang (P7b) tidak memuat Character Sheet; blok pemeran kiri dan
@@ -10471,6 +10547,7 @@ ${proj.script}`;
 
     function markStoryboardFresh(proj) {
       proj.storyboardSheet = (proj.character.sheet || "").trim();
+      proj.storyboardProductPhrase = heldProductPhrase(proj);
       proj.storyboardStaleScenes = [];
       // Struktur naskah saat storyboard disusun (P13b), untuk label bagian di kartu adegan.
       if (isStructured(proj)) proj.storyboardStructure = scriptStructureOf(proj).id;
@@ -10764,8 +10841,27 @@ ${proj.script}`;
       ];
     }
 
+    // Nama file prompt .txt, dipakai unduhan .txt dan ZIP bahan (13g-5).
+    function promptFormulaFileName(proj) {
+      const safeName = (proj.product.name || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      return `prompt-formula-${safeName}.txt`;
+    }
+
     function downloadPromptFormulaTxt() {
       const proj = getActiveProject();
+      const blob = new Blob([promptFormulaText(proj)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = promptFormulaFileName(proj);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File Prompt Formula (.txt) berhasil diunduh.");
+    }
+
+    function promptFormulaText(proj) {
       const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
       const duoBoard = isDuoStoryboard(proj);
 
@@ -10813,18 +10909,7 @@ ${proj.script}`;
       if (composeCaption(proj.caption)) {
         lines.push("", "--- CAPTION INSTAGRAM (SIAP POSTING) ---", composeCaption(proj.caption));
       }
-
-      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const safeName = (proj.product.name || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      a.href = url;
-      a.download = `prompt-formula-${safeName}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("File Prompt Formula (.txt) berhasil diunduh.");
+      return lines.join("\n");
     }
 
     // =========================================================================
@@ -10946,6 +11031,7 @@ ${proj.script}`;
         storyboardStructure: Object.hasOwn(STRUCTURE_MAPS, raw.storyboardStructure ?? "") ? raw.storyboardStructure : undefined,
         storyboard,
         storyboardSheet: safeBackupText(raw.storyboardSheet),
+        ...(raw.storyboardProductPhrase ? { storyboardProductPhrase: safeBackupText(raw.storyboardProductPhrase) } : {}),
         // Template formula viral (P13b): backup lama tanpa field ini tetap mati.
         formula: raw.formula && typeof raw.formula === "object" && !Array.isArray(raw.formula) ? formulaOf(raw) : undefined,
         fromMultiFormat: raw.fromMultiFormat === true,
@@ -11614,7 +11700,8 @@ ${proj.script}`;
     const ENGINE_COST_CHECKED = "8 Desember 2026";
     const FLOW_RECOMMENDED = {
       badge: "Recommended: paling hemat untuk pemula",
-      credit: "50 kredit gratis per hari, cukup untuk 4 adegan 8 detik 360p (±32 kredit). Tanpa biaya tambahan di luar akun Google Anda.",
+      // 13g-4: angka 360p dihitung dari konstanta yang sama dengan kotak biaya Flow.
+      credit: `50 kredit gratis per hari, cukup untuk 4 adegan 8 detik di 360p (±${FLOW_CREDIT_PER_SCENE_LOW * 4} kredit Flow, 360p untuk uji coba). Tanpa biaya tambahan di luar akun Google Anda.`,
       expire: "Kredit harian tidak menumpuk, hangus bila tidak dipakai hari itu."
     };
 
@@ -12120,10 +12207,12 @@ ${proj.script}`;
         : "";
       const hasFiles = flowDownloadFiles(proj).length > 0;
       renderRenderMaterials(proj);
+      // 13g-5: ZIP bahan selalu tersedia, berisi prompt .txt ditambah semua foto bahan.
       wrap.innerHTML = `${characterHtml}${productHtml}
-        ${hasFiles ? `<button type="button" onclick="downloadFlowImagesZip(this)" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 py-2 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
-          Unduh semua bahan (ZIP)
-        </button>` : ""}`;
+        <button type="button" id="btn-materials-zip" onclick="downloadFlowImagesZip(this)" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 py-2 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Unduh semua bahan (.zip)
+        </button>
+        <p class="text-xs text-inkMuted mt-1.5" data-zip-note>Isi ZIP: file prompt (.txt)${hasFiles ? " dan semua foto bahan karakter, lokasi, produk, dan latar adegan" : ". Foto bahan ikut masuk setelah kamu membuat atau mengunggahnya"}.</p>`;
     }
 
     function flowSceneNextIndex(proj) {
@@ -12407,18 +12496,19 @@ ${proj.script}`;
     function downloadFlowImagesZip(btn) {
       const proj = getActiveProject();
       const files = flowDownloadFiles(proj);
-      if (files.length === 0) return;
+      const promptFile = { name: promptFormulaFileName(proj), bytes: new TextEncoder().encode(promptFormulaText(proj)) };
       try {
-        const blob = buildStoredZip(files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) })));
+        const blob = buildStoredZip([promptFile, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
         const url = URL.createObjectURL(blob);
         downloadSingleImage(url, `${ensureFlowState(proj).charName}-bahan-flow.zip`);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
         toggleFlowSetup("photos", true);
-        showToast("File ZIP bahan Flow sedang diunduh.");
+        showToast(files.length ? "File ZIP bahan (prompt dan foto) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
       } catch (err) {
         console.error("Gagal membuat ZIP:", err);
-        files.forEach((file, idx) => setTimeout(() => downloadSingleImage(file.dataUrl, file.name), idx * 350));
-        showToast("ZIP belum bisa dibuat, foto diunduh satu per satu.");
+        downloadPromptFormulaTxt();
+        files.forEach((file, idx) => setTimeout(() => downloadSingleImage(file.dataUrl, file.name), (idx + 1) * 350));
+        showToast("ZIP belum bisa dibuat, jadi prompt dan foto diunduh satu per satu.");
       }
     }
 

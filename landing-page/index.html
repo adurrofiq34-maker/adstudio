@@ -183,6 +183,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .incl div{flex:1;min-width:0}
 .incl strong{display:block;font-size:.9375rem}
 .incl p{font-size:.8125rem;color:var(--mu)}
+.incl .guide-link{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
 .incl em{flex:none;font-style:normal;border:2px solid var(--lime);color:var(--lime);border-radius:999px;padding:2px 8px;font-size:.625rem;font-weight:700}
 
 /* Harga */
@@ -484,7 +485,7 @@ footer{padding:32px 0}
 <div class="sec-head"><h2 class="h2" id="steps-title">Cara kerjanya:<br><span class="mark">kunci, rencanakan, hidupkan.</span></h2></div>
 <ol class="cards steps">
 <li><span class="num" aria-hidden="true">1</span><div><h3>Kunci identitas</h3><p>Isi data produk dan unggah fotonya. adstudio menyusun Character Sheet, 4 pose karakter, dan Product Sheet sebagai acuan yang dipakai ulang di semua adegan.</p></div></li>
-<li><span class="num" aria-hidden="true">2</span><div><h3>Rencanakan shot-nya</h3><p>Pilih satu dari 24 format dan 2 sampai 8 adegan (15 sampai 60 detik). Naskah jualan dan storyboard tersusun per adegan: kamera, gerak, ekspresi, dialog, dan prompt.</p></div></li>
+<li><span class="num" aria-hidden="true">2</span><div><h3>Rencanakan shot-nya</h3><p>Pilih satu dari 24 format dan 2, 4, 6, atau 8 adegan: ±15, ±30, ±45, atau ±60 detik (16/32/48/64 detik, adegan × 8 detik). Naskah jualan dan storyboard tersusun per adegan: kamera, gerak, ekspresi, dialog, dan prompt.</p></div></li>
 <li><span class="num" aria-hidden="true">3</span><div><h3>Hidupkan di Google Flow</h3><p>Salin prompt dan gambar acuan per adegan ke Google Flow lalu render dengan akunmu sendiri. Kalau ada yang meleset, kamu tahu adegan mana yang perlu diulang.</p></div></li>
 </ol>
 </div>
@@ -588,7 +589,7 @@ footer{padding:32px 0}
 <div class="wrap">
 <div class="sec-head"><h2 class="h2" id="incl-title">Yang bikin prosesnya<br>lebih cepat, sudah termasuk.</h2></div>
 <ul class="cards incl">
-<li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></span><div><strong>Panduan PDF</strong><p>Cara memakai adstudio dari Langkah 1 sampai render di Google Flow.</p></div><em>Termasuk</em></li>
+<li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></span><div><strong><a class="guide-link" href="panduan/panduan-adstudio.pdf" target="_blank" rel="noopener" data-guide-pdf>Panduan PDF</a></strong><p>Cara memakai adstudio dari Langkah 1 sampai render di Google Flow. Klik judulnya untuk membuka (2,2 MB).</p></div><em>Termasuk</em></li>
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-key"/></svg></span><div><strong>Panduan kunci API</strong><p>Langkah mendapatkan kunci Gemini di Google AI Studio dan mengaktifkan billing untuk fitur gambar.</p></div><em>Termasuk</em></li>
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-flask"/></svg></span><div><strong>Contoh proyek Scripta</strong><p>Proyek lengkap untuk belajar alurnya sebelum mengisi produkmu sendiri.</p></div><em>Termasuk</em></li>
 <li><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-drive"/></svg></span><div><strong>Backup proyek</strong><p>Ekspor dan impor proyek dalam file JSON saat ganti HP atau laptop.</p></div><em>Termasuk</em></li>
@@ -603,7 +604,7 @@ footer{padding:32px 0}
 <ul class="pkg-list">
 <li><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><div><strong>Aplikasi web 7 langkah</strong><p>Dari data produk sampai persiapan render, bisa di HP dan laptop.</p></div></li>
 <li><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><div><strong>Kunci karakter dan produk</strong><p>Character Sheet, 4 pose, dan Product Sheet dari foto produkmu.</p></div></li>
-<li><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><div><strong>Naskah dan storyboard</strong><p>24 format, 2 sampai 8 adegan (15 sampai 60 detik), prompt per adegan 8 detik.</p></div></li>
+<li><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><div><strong>Naskah dan storyboard</strong><p>24 format, 2, 4, 6, atau 8 adegan: ±15, ±30, ±45, atau ±60 detik (16/32/48/64 detik, adegan × 8 detik), prompt per adegan 8 detik.</p></div></li>
 <li><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><div><strong>Panduan dan bantuan</strong><p>Panduan PDF, panduan kunci API, contoh Scripta, dan bantuan email.</p></div></li>
 </ul>
 <div class="pkg-rule"></div>
@@ -622,12 +623,12 @@ footer{padding:32px 0}
 <div class="sec-head"><h2 class="h2" id="faq-title">Yang sering ditanyakan</h2></div>
 <div class="faq-list">
 <details open><summary>1. Ini kelas atau aplikasi?</summary><p>Aplikasi. Kamu tidak perlu menonton modul: isi data produk, pilih format, lalu adstudio menyusun karakter, naskah, dan prompt per adegan. Render tetap di Google Flow dengan akunmu.</p></details>
-<details open><summary>2. Berapa panjang video yang bisa disiapkan?</summary><p>Satu naskah bisa dipecah jadi 2, 4, 6, atau 8 adegan, sekitar 15 sampai 60 detik. Google Flow merender per adegan, sekitar 8 detik per klip, jadi makin banyak adegan makin banyak kredit Flow yang terpakai. Aplikasi menampilkan perkiraan kreditnya sebelum kamu memilih.</p></details>
+<details open><summary>2. Berapa panjang video yang bisa disiapkan?</summary><p>Satu naskah bisa dipecah jadi 2, 4, 6, atau 8 adegan: ±15, ±30, ±45, atau ±60 detik (16/32/48/64 detik, adegan × 8 detik). Google Flow merender per adegan, sekitar 8 detik per klip, jadi makin banyak adegan makin banyak kredit Flow yang terpakai. Aplikasi menampilkan perkiraan kreditnya sebelum kamu memilih.</p></details>
 <details><summary>3. Apakah aplikasi ini langsung membuat video?</summary><p>adstudio menyiapkan karakter, naskah, dan prompt per adegan. Kamu menyalin bahannya lalu merender klip sendiri di Google Flow menggunakan akun Google milikmu.</p></details>
 <details><summary>4. Bedanya sama langsung pakai ChatGPT atau Gemini?</summary><p>Kamu bisa saja menulis prompt sendiri. adstudio menghemat langkahnya: ciri karakter dan produk dikunci di semua adegan, naskah mengikuti durasi dan format, dan prompt sudah dipecah per adegan 8 detik untuk Google Flow.</p></details>
 <details><summary>5. Apakah harus jago bikin prompt?</summary><p>Nggak. adstudio yang menyusun prompt bahasa Inggris per adegan dari data produk dan format yang kamu pilih. Kamu tinggal menyalin dan menempelkannya.</p></details>
-<details><summary>6. Bisa dipakai affiliator yang tidak memegang produknya?</summary><p>Bisa. Unggah sampai 3 foto produk, misalnya dari halaman toko seller, sebagai acuan kemasan di gambar scene dan di Google Flow. Hasil AI tetap perlu kamu periksa, karena detail kecil seperti tulisan di label bisa meleset. Pastikan kamu boleh memakai foto tersebut dan jangan mengaku sudah memakai produknya bila belum.</p></details>
-<details><summary>7. Bisa dicoba sebelum bayar?</summary><p>Aplikasinya hanya terbuka untuk pembeli. Sebelum membeli, lihat contoh video asli dan alur 6 langkah di halaman ini. Setelah membayar, kamu menerima kode lisensi atas namamu, dan di dalam aplikasi sudah ada contoh Scripta untuk latihan pertama.</p></details>
+<details><summary>6. Bisa dipakai affiliator yang tidak memegang produknya?</summary><p>Bisa. Unggah sampai 4 foto produk (depan, belakang, tutup, tulisan label), misalnya dari halaman toko seller, sebagai acuan kemasan di gambar scene dan di Google Flow. Hasil AI tetap perlu kamu periksa, karena detail kecil seperti tulisan di label bisa meleset. Pastikan kamu boleh memakai foto tersebut dan jangan mengaku sudah memakai produknya bila belum.</p></details>
+<details><summary>7. Bisa dicoba sebelum bayar?</summary><p>Aplikasinya hanya terbuka untuk pembeli. Sebelum membeli, lihat contoh video asli dan alur 7 langkah di halaman ini. Setelah membayar, kamu menerima kode lisensi atas namamu, dan di dalam aplikasi sudah ada contoh Scripta untuk latihan pertama.</p></details>
 <details><summary>8. Apakah ada biaya tambahan setelah membeli?</summary><p>Harga Rp 99.000 adalah akses aplikasinya. Pemakaian API teks, gambar, dan render di Google Flow mengikuti biaya atau kuota akunmu masing-masing. Rincian biaya Gemini ada di pertanyaan nomor 10.</p></details>
 <details><summary>9. Hasilnya boleh dipakai buat jualan atau klien?</summary><p>Boleh. Bahan dan video yang kamu buat bisa dipakai untuk jualan, personal brand, maupun klien. Pastikan kamu berhak memakai foto produknya, dan ikuti aturan label konten AI di platform tempat kamu mengunggah.</p></details>
 <details><summary>10. Perlu kunci API Gemini? Berapa biayanya?</summary><p>Perlu, kalau kamu mau adstudio yang menulis naskah dan membuat gambar. Naskah, storyboard, dan Product Sheet bisa memakai kuota gratis Gemini, dengan batas pemakaian harian dari Google. Buat Karakter dan gambar scene memakai model gambar Gemini yang tidak punya kuota gratis, jadi kamu wajib mengaktifkan penagihan (billing) di Google AI Studio. Menurut halaman harga Google per 2 Desember 2026, satu gambar ukuran standar sekitar US$0,067, jadi 4 pose karakter sekitar US$0,27. Tagihan itu masuk ke akun Google milikmu, bukan ke kami, dan harganya bisa berubah sewaktu-waktu. Tanpa billing, kamu tetap bisa menyalin prompt gambar, membuatnya di aplikasi Gemini, lalu mengunggah hasilnya. Kunci API bisa disimpan, diuji, atau dihapus melalui Pengaturan API di aplikasi.</p></details>

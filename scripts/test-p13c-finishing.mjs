@@ -32,7 +32,7 @@ try {
     .every((el, i, all) => el && (i === 0 || (all[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) > 0)), ids);
   assert.equal(ordered, true, 'urutan Persiapan, scene, Gabungkan, Audio, Finishing, Caption, A/B');
   const merge = await page.locator('#merge-panel').textContent();
-  assert.ok(merge.includes('Gabungkan semua klip') && merge.includes('Dibuat dengan AI') && merge.includes('Unduh semua bahan (.txt)') && merge.includes('Salin semua prompt'), 'isi Gabungkan utuh');
+  assert.ok(merge.includes('Gabungkan semua klip') && merge.includes('Dibuat dengan AI') && merge.includes('Unduh prompt saja (.txt)') && merge.includes('Salin semua prompt'), 'isi Gabungkan utuh');
   assert.equal(await page.locator('#merge-panel li').count(), 5, 'lima langkah Gabungkan tetap');
   assert.equal(await page.locator('#ab-guide li').count(), 4, 'panduan A/B tetap');
   assert.equal(await page.locator('#flow-setup-photos').count(), 1, 'persiapan Flow tetap');

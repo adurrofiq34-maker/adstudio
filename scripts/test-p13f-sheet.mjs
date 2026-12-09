@@ -16,7 +16,7 @@ const file = name => ({ name, mimeType: 'image/png', buffer: PNG });
 const UPLOAD_NOTE = 'Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.';
 const REUPLOAD = 'Render tidak terjadi di AdStudio. Buka Flow, unggah ulang foto karakter, lokasi, dan produk dari daftar bahan di bawah ini, lalu tempel promptnya.';
 const LANDING_LINE = 'AdStudio tidak me-render video. Render dilakukan di Google Flow / Kling / Higgsfield / Seedance dengan akun dan biaya Anda sendiri.';
-const FLOW_CREDIT = '50 kredit gratis per hari, cukup untuk 4 adegan 8 detik 360p (±32 kredit). Tanpa biaya tambahan di luar akun Google Anda.';
+const FLOW_CREDIT = '50 kredit gratis per hari, cukup untuk 4 adegan 8 detik di 360p (±32 kredit Flow, 360p untuk uji coba). Tanpa biaya tambahan di luar akun Google Anda.';
 const FLOW_EXPIRE = 'Kredit harian tidak menumpuk, hangus bila tidak dipakai hari itu.';
 
 const browser = await chromium.launch({

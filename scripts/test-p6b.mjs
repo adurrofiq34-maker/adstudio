@@ -298,7 +298,10 @@ try {
     });
     await guide.close();
     const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
-    assert.equal(g.versi, pkg.version, 'versi panduan sama dengan package.json');
+    // 13g: panduan boleh tertinggal satu rilis (isi panduan tidak diubah di paket perbaikan),
+    // tapi tidak boleh lebih baru dari aplikasi.
+    const versiAngka = v => v.split('.').map(Number).reduce((sum, part) => sum * 1000 + part, 0);
+    assert.ok(/^\d+\.\d+\.\d+$/.test(g.versi) && versiAngka(g.versi) <= versiAngka(pkg.version), `versi panduan ${g.versi} tidak lebih baru dari aplikasi ${pkg.version}`);
     assert.equal(g.feet.length, 11, 'panduan 11 halaman');
     assert.deepEqual(g.feet.slice(1), ['02', '03', '04', '05', '06', '07', '08', '09', '10', '11'], 'nomor halaman berurutan');
     g.toc.forEach(item => assert.equal(g.babOf[item.p - 1], item.n, `daftar isi bab ${item.n} menunjuk halaman ${item.p} yang benar`));
