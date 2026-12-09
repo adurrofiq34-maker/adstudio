@@ -140,7 +140,7 @@ try {
   await page.evaluate(() => goToStep(2));
   await page.getByRole('button', { name: /Perpustakaan karakter/ }).click();
   assert.equal(await page.locator('#char-lib-count').textContent(), '1', 'hitungan bertambah setelah simpan');
-  const nameBox = page.getByRole('textbox', { name: 'Nama karakter' });
+  const nameBox = page.getByRole('textbox', { name: 'Nama karakter', exact: true });
   assert.equal(await nameBox.inputValue(), 'Food vlogger (milikku)', 'nama awal dari preset');
   await nameBox.fill('Mbak Rina dapur');
   await nameBox.dispatchEvent('change');

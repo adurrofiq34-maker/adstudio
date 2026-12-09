@@ -52,6 +52,7 @@ try {
 
   // Rekam: transkrip masuk ke kotak, timer tampil, berhenti saat Selesai merekam.
   await page.getByRole('button', { name: 'Kosongkan formulir' }).click();
+  await page.getByRole('button', { name: 'Ya, kosongkan' }).click();
   assert.equal(await page.locator('#prod-story').inputValue(), '', 'cerita ikut dikosongkan');
   await page.locator('#btn-story-record').click();
   assert.equal(await page.locator('#btn-story-record').getAttribute('aria-pressed'), 'true', 'tombol rekam aktif');

@@ -143,6 +143,7 @@ try {
   const zipButton = page.locator('#btn-materials-zip');
   assert.equal((await zipButton.innerText()).trim(), 'Unduh semua bahan (.zip)', 'tombol ZIP tampil walau belum ada foto');
   assert.equal(await page.getByRole('button', { name: 'Unduh semua bahan (.txt)' }).count(), 0, 'tidak ada tombol .txt bernama semua bahan');
+  await page.evaluate(() => { document.getElementById('merge-panel').open = true; }); // P13l: Gabungkan kini terlipat
   assert.equal(await page.getByRole('button', { name: 'Unduh prompt saja (.txt)' }).count(), 1, 'tombol .txt bernama Unduh prompt saja');
   let [download] = await Promise.all([page.waitForEvent('download'), zipButton.click()]);
   assert.ok(download.suggestedFilename().endsWith('.zip'), 'tombol mengunduh .zip');

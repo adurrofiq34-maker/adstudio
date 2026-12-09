@@ -24,7 +24,7 @@ try {
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const texts = selector => page.locator(selector).allTextContents();
 
-  await page.evaluate(() => goToStep(7));
+  await page.evaluate(() => { goToStep(7); document.querySelectorAll('#step-7 details.r7-fold').forEach(d => { d.open = true; }); });
 
   // ===== Urutan opsi A, handoff Flow dan A/B tetap ada =====
   const ids = ['flow-setup-title', 'flow-scenes', 'merge-panel', 'audio-panel', 'finishing-panel', 'caption-panel', 'ab-guide'];

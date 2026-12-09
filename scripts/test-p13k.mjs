@@ -48,17 +48,20 @@ try {
         beforePoses: before(id, document.getElementById('poses-title'))
       };
     });
-    assert.deepEqual(order, { inResult: false, afterForm: true, beforeLocation: true, beforeSheet: true, beforePoses: true }, `${tag}: 13k-1 set identitas keluar dari Hasil karakter, di bawah formulir`);
+    // P13l: kartu foto identitas selebar layar, di atas Wajah dan penampilan.
+    assert.deepEqual(order, { inResult: false, afterForm: false, beforeLocation: true, beforeSheet: true, beforePoses: true }, `${tag}: 13l set identitas di luar Hasil karakter, sebelum formulir`);
     const tops = await page.evaluate(() => ['identity-set-wrap', 'character-sheet-text', 'poses-title'].map(id => document.getElementById(id).getBoundingClientRect().top));
     if (viewport.width < 1024) {
       assert.ok(tops[0] < tops[1] && tops[0] < tops[2], `${tag}: 13k-1 set identitas tampil sebelum Character Sheet dan pose`);
     }
 
     // ===== 13k-2: baris ringkas, lipatan tertutup =====
-    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: 13k-2 lipatan Foto tambahan default tertutup`);
+    // P13l: di layar lebar foto tambahan terbuka sebagai petak, di HP tetap terlipat.
+    const wide = viewport.width >= 1024;
+    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), wide, `${tag}: 13l lipatan Foto tambahan ${wide ? 'terbuka' : 'tertutup'}`);
     assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Foto tambahan (opsional)', `${tag}: 13k-2 judul lipatan`);
     const visibleRows = await card.locator('[data-identity-row]').evaluateAll(els => els.filter(el => el.checkVisibility()).map(el => el.dataset.identityRow));
-    assert.deepEqual(visibleRows, ['set-front'], `${tag}: 13k-2 hanya foto depan terlihat saat lipatan tertutup`);
+    assert.deepEqual(visibleRows, wide ? ['set-front', ...OPTIONAL] : ['set-front'], `${tag}: 13l petak yang terlihat`);
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 5', `${tag}: 13k-2 hitungan di lipatan`);
     const cardHeight = await card.evaluate(el => el.getBoundingClientRect().height);
     assert.ok(cardHeight < 900, `${tag}: 13k-2 set kosong ringkas, 1.16.0 setinggi 1699-2067px (${Math.round(cardHeight)}px)`);
@@ -66,7 +69,7 @@ try {
     assert.ok(thumbH <= 72, `${tag}: 13k-2 thumbnail kecil, bukan kotak gambar besar`);
 
     // ===== 13k-3: tombol menempel di barisnya =====
-    await page.locator('#identity-extra > summary').click();
+    if (!wide) await page.locator('#identity-extra > summary').click();
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), true, `${tag}: lipatan bisa dibuka`);
     const front = card.locator('[data-identity-row="set-front"]');
     assert.ok(await front.locator('[data-identity-upload="set-front"]').isVisible(), `${tag}: 13k-3 foto depan punya Unggah`);
@@ -93,16 +96,16 @@ try {
     // ===== 13k-4: label tidak ambigu =====
     assert.deepEqual(labels, ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris'], `${tag}: 13k-4 label slot`);
     assert.ok(labels.every(label => !label.includes('/')), `${tag}: 13k-4 tidak ada label bergaris miring`);
-    assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 6 foto set', `${tag}: 13k-4 penghitung tetap 6 slot`);
+    assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 6 terisi', `${tag}: 13k-4 penghitung tetap 6 slot`);
 
     // ===== 13k-5: tombol massal dan konfirmasi Tersalin =====
     const bulk = page.locator('#btn-generate-set-label');
-    assert.equal(await bulk.textContent(), 'Buat 6 slot kosong dengan Gemini (sekitar US$0,067 per gambar)', `${tag}: 13k-5 nama tombol massal sesuai 6 slot kosong`);
-    assert.equal(cardText.split('US$0,067').length - 1, 1, `${tag}: 13k-5 biaya disebut sekali, di tombol`);
+    assert.equal(await bulk.textContent(), 'Buat 6 foto kosong dengan Gemini (total sekitar US$0,40)', `${tag}: 13k-5 nama tombol massal sesuai 6 slot kosong`);
+    assert.equal(cardText.split('US$0,067').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
     await page.evaluate(async px => {
       await writeIdentitySet(getActiveProject(), 'a', [{ id: 'set-front', label: 'Potret wajah depan', dataUrl: px }]);
     }, PIXEL);
-    assert.equal(await bulk.textContent(), 'Buat 5 slot kosong dengan Gemini (sekitar US$0,067 per gambar)', `${tag}: 13k-5 angka ikut slot kosong`);
+    assert.equal(await bulk.textContent(), 'Buat 5 foto kosong dengan Gemini (total sekitar US$0,34)', `${tag}: 13k-5 angka ikut slot kosong`);
     assert.equal((await card.locator('[data-identity-row="set-front"] [data-row-state]').textContent()).trim(), 'Sudah ada foto', `${tag}: baris depan menandai foto ada`);
     await page.locator('#btn-generate-set').click();
     assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), `${tag}: tombol massal tanpa key memberi pesan`);
@@ -113,7 +116,7 @@ try {
     await page.waitForTimeout(1800);
     assert.ok((await page.locator('#identity-angle-status').textContent()).includes('Prompt Samping kiri tersalin'), `${tag}: 13k-5 konfirmasi menetap di baris status`);
     await page.evaluate(async () => { await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.map(s => ({ id: s.id, label: s.label, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' }))); });
-    assert.equal(await bulk.textContent(), 'Semua slot sudah terisi', `${tag}: 13k-5 tombol saat semua terisi`);
+    assert.equal(await bulk.textContent(), 'Semua foto sudah terisi', `${tag}: 13k-5 tombol saat semua terisi`);
     assert.equal(await page.locator('#identity-extra-count').textContent(), '5 dari 5', `${tag}: hitungan lipatan penuh`);
     await page.evaluate(async () => { await writeIdentitySet(getActiveProject(), 'a', []); });
 

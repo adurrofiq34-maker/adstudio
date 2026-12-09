@@ -32,6 +32,8 @@ try {
 
   // Ganti ke kopi: barang fisik, tanpa HP di pose 03 dan di storyboard cadangan.
   await page.locator('#btn-clear-product, button:has-text("Kosongkan formulir")').first().click();
+  // P13l: Kosongkan selalu lewat konfirmasi
+  await page.getByRole('button', { name: 'Ya, kosongkan' }).click();
   assert.equal(await page.evaluate(() => getActiveProject().product.kind), 'fisik', 'formulir kosong kembali ke barang fisik');
   assert.ok(await page.locator('#phone-color-wrap').isHidden(), 'warna HP disembunyikan untuk barang fisik');
   await page.locator('#prod-name').fill('Nescafe Classic');
