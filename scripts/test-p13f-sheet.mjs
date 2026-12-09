@@ -109,10 +109,10 @@ try {
   assert.ok((await page.locator('#character-sheet-text').inputValue()).length > 20, 'Character Sheet terbentuk tanpa preset');
 
   // ===== 13f-1: set foto identitas 6 slot =====
-  assert.deepEqual(await page.locator('#identity-set-grid .product-slot-label').allTextContents(),
-    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Belakang / full body', 'Close-up ekspresi', 'Detail aksesoris / pakaian'], '6 slot set foto');
+  assert.deepEqual(await page.locator('#identity-set-wrap .identity-row-label').allTextContents(),
+    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris'], '6 slot set foto (label P13k)');
   assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 6 foto set', 'hitungan jujur 0 dari 6');
-  assert.ok((await page.locator('#identity-set-wrap').textContent()).includes('bukan jaminan'), 'tidak menjanjikan wajah sama');
+  assert.ok(/bukan jaminan/i.test(await page.locator('#identity-set-wrap').textContent()), 'tidak menjanjikan wajah sama');
   assert.deepEqual(await visibleNotes('#identity-set-wrap'), [UPLOAD_NOTE], '13f-5: penjelasan di bawah unggah set foto');
   for (let i = 0; i < 4; i++) {
     await page.locator(`#identity-photo-${i}`).setInputFiles(file(`set${i}.png`));
@@ -271,7 +271,7 @@ try {
   });
   for (const step of [1, 2, 6, 7]) await page.evaluate(n => goToStep(n), step);
   assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 6 foto set', 'proyek lama: set kosong sebagai Belum ada');
-  assert.equal(await page.locator('#identity-set-grid .slot-empty').count(), 6, 'slot kosong tertulis Belum ada');
+  assert.equal(await page.locator('#identity-set-wrap [data-row-state="empty"]').count(), 6, 'slot kosong tertulis Belum ada');
 
   // ===== 13f-4 desktop: tiga sheet sejajar =====
   await page.setViewportSize({ width: 1280, height: 900 });

@@ -288,19 +288,31 @@
     .upload-note { margin: 0; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-muted); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
     .lock-reason { margin: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--blush); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
     .set-count { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .photo-grid-3, .photo-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .photo-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .photo-grid-3 .product-slot-label { padding: 6px 6px 0; font-size: 11px; }
-    .photo-grid-3 .product-slot-actions { padding: 6px 6px 8px; }
+    .photo-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 640px) { .photo-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .product-slot-frame.is-portrait { aspect-ratio: 3 / 4; }
     .slot-tag { display: inline-block; margin: 2px 6px 0; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 10px; font-weight: 700; line-height: 1.6; align-self: flex-start; }
     .slot-tag.is-main { background: var(--lime-soft); }
-    .identity-angle-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .identity-angle-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); }
-    .identity-angle-name { flex: 1 1 140px; min-width: 0; font-size: 13px; font-weight: 700; }
-    .identity-angle-name small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
-    .identity-angle-list .chip-btn { font-size: 13px; padding: 0 12px; }
+    /* P13k: set identitas sebagai baris ringkas, tombol menempel di barisnya */
+    .identity-rows { display: flex; flex-direction: column; gap: 8px; }
+    .identity-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
+    .identity-row-main { display: flex; flex: 1 1 200px; align-items: center; gap: 12px; min-width: 0; }
+    .identity-thumb { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 48px; aspect-ratio: 3 / 4; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--blush); }
+    .identity-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .identity-thumb svg { color: var(--ink); opacity: .55; }
+    .identity-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+    .identity-row-label { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .identity-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .identity-row-meta .slot-tag { margin: 0; }
+    .identity-row-meta [data-row-state="done"] { color: var(--ink); }
+    .identity-row-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .identity-row-actions .chip-btn { min-height: 44px; padding: 0 12px; font-size: 13px; }
+    .identity-row-actions .icon-only { width: 44px; padding: 0; justify-content: center; }
+    .identity-row-actions .row-remove { min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-decoration: underline; }
+    .identity-row-actions .chip-btn:disabled { opacity: .5; cursor: not-allowed; }
+    @media (max-width: 479px) { .identity-row:has([data-identity-generate]) .identity-row-actions { flex: 1 1 100%; } .identity-row:has([data-identity-generate]) .identity-row-actions .chip-btn:not(.icon-only) { flex: 1 1 auto; justify-content: center; } .identity-row-main { flex-basis: 160px; } }
+    #identity-extra .adv-body { gap: 12px; }
+    .kind-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
     .slot-empty { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .product-slot-actions .slot-upload { padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg-card); color: var(--ink); text-decoration: none; }
     .product-slot-actions .slot-upload[aria-disabled="true"], [aria-disabled="true"].chip-btn { opacity: .6; cursor: not-allowed; }
@@ -1280,6 +1292,38 @@
             </div>
           </section>
 
+          <!-- Set foto identitas (P13f, ditata ulang P13k): referensi wajah, tepat di bawah penampilan -->
+          <section id="identity-set-wrap" class="work-card" aria-labelledby="identity-set-title">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="work-card-head min-w-0">
+                <div class="flex flex-wrap items-center gap-2"><h2 id="identity-set-title" class="font-bold">Foto identitas</h2><span class="kind-tag" data-kind="referensi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"></path><line x1="15" y1="10" x2="18" y2="10"></line><line x1="15" y1="13" x2="18" y2="13"></line></svg>Referensi</span></div>
+                <p data-kind-hint>Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
+              </div>
+              <span id="identity-set-count" class="set-count">0 dari 6 foto set</span>
+            </div>
+            <p class="text-xs text-ink" data-identity-optional>Cukup foto wajah depan. Lima foto lain opsional; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten.</p>
+            <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
+            <div id="identity-set-grid" class="identity-rows" data-identity-main></div>
+            <details id="identity-extra" class="adv-group">
+              <summary>
+                <span class="adv-text"><span class="adv-title">Foto tambahan (opsional)</span><span class="adv-sum">Kiri, kanan, belakang, ekspresi, detail</span></span>
+                <span id="identity-extra-count" class="adv-count">0 dari 5</span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <p class="text-xs text-ink" data-identity-free-key>Generate langsung butuh API Key yang billing-nya aktif; key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan, lalu unggah hasilnya ke baris yang sama.</p>
+                <div id="identity-extra-grid" class="identity-rows"></div>
+                <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
+              </div>
+            </details>
+            <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
+            <div id="identity-set-generate">
+              <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat slot kosong dengan Gemini</span></button>
+            </div>
+            <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
+            <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
+          </section>
+
           <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, pencahayaan, dan suasana di tab Tokoh 1.</p>
           <section id="location-card" aria-labelledby="location-title" class="work-card">
             <div class="work-card-head">
@@ -1331,8 +1375,8 @@
 
             <!-- Foto lokasi multi-sudut (P13f) -->
             <fieldset id="location-photos-wrap" class="space-y-2.5">
-              <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
-              <p class="field-help">Wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 6 dan muncul di daftar bahan Render.</p>
+              <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
+              <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 6 dan muncul di daftar bahan Render.</p>
               <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
               <div id="location-photos-grid" class="photo-grid-4"></div>
               <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
@@ -1364,7 +1408,8 @@
           <div class="space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Empat variasi pose karakter</h3>
+                <div class="flex flex-wrap items-center gap-2"><h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Empat variasi pose karakter</h3><span class="kind-tag" data-kind="hasil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Hasil</span></div>
+                <p class="text-xs text-ink" data-kind-hint>Gambar pose yang dibuat dari Character Sheet, dipakai per adegan.</p>
                 <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat Karakter" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
@@ -1376,33 +1421,6 @@
             </div>
           </div>
 
-          <!-- Set foto identitas (P13f): 6 foto sebagai satu set, disimpan bersama Character Sheet -->
-          <div id="identity-set-wrap" class="space-y-3" aria-labelledby="identity-set-title">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3 id="identity-set-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Set foto identitas</h3>
-                <p class="text-xs text-inkMuted">Wajah dan badan dari enam sisi sebagai satu set, tersimpan bersama Character Sheet. Ini bahan referensi untuk diunggah ulang di Flow, Kling, Higgsfield, atau Seedance, bukan jaminan wajahnya selalu sama.</p>
-              </div>
-              <span id="identity-set-count" class="set-count">0 dari 6 foto set</span>
-            </div>
-            <p class="text-xs text-ink" data-identity-optional>Hanya foto wajah depan yang dipakai sebagai foto utama. Lima foto lain opsional. Bila tidak ada, AdStudio tetap jalan dengan foto depan saja, wajah di video bisa kurang konsisten.</p>
-            <p class="text-xs text-inkMuted" data-identity-source>Foto ini bisa dari foto asli orangnya, atau dibuat dari foto depan lewat tombol Buat dari foto depan di bawah.</p>
-            <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
-            <div id="identity-set-grid" class="photo-grid-3"></div>
-            <div id="identity-angle-wrap" class="space-y-2">
-              <h4 class="text-sm font-bold">Buat foto lain dari foto depan</h4>
-              <p class="text-xs text-ink" data-identity-free-key>Generate langsung di sini butuh API Key Gemini yang billing-nya aktif (biaya sekitar US$0,067 per gambar, ditagih ke akun Google milikmu). Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan saat mengirim prompt, lalu unggah hasilnya ke slot yang sama.</p>
-              <ul id="identity-angle-list" class="identity-angle-list"></ul>
-              <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
-            </div>
-            <p class="text-xs text-ink" data-identity-flow-note>Foto kiri, kanan, dan belakang ini opsional. Bawalah ke Flow bila karaktermu sering menoleh atau bergerak. Foto-foto ini membantu Flow mengenali wajah dari semua sudut sehingga wajah lebih stabil dan video lebih realistis. Bila karaktermu hanya menghadap depan di semua adegan, cukup bawa foto depan saja, video tetap jadi. Jadi: bawa bila berguna, lewati bila tidak perlu. Foto diunggah sekali di awal Flow saat mendaftarkan Character, bukan diulang per adegan.</p>
-            <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
-            <div id="identity-set-generate" class="space-y-1.5">
-              <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat foto set yang kosong dengan Gemini</span></button>
-              <p id="identity-set-cost" class="text-xs text-inkMuted"></p>
-            </div>
-            <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
-          </div>
           <button type="button" onclick="saveCurrentCharacterToLibrary()" class="quiet-btn self-start">Simpan ke perpustakaan</button>
         </section>
       </div>
@@ -2186,7 +2204,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.16.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.17.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2240,24 +2258,24 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.16.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.17.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Foto identitas kini kartu sendiri tepat di bawah Wajah dan penampilan, tidak lagi di paling bawah Langkah 2 setelah pose.</li>
+        <li>Tiap foto identitas tampil sebagai satu baris ringkas. Foto wajah depan selalu terlihat, lima foto lain dilipat di Foto tambahan (opsional).</li>
+        <li>Tombol Unggah, Buat dari foto depan, dan Salin prompt kini ada di baris foto yang sama. Daftar terpisah di bawah sudah dihapus.</li>
+        <li>Label foto tidak lagi bergaris miring: Belakang (full body) dan Detail pakaian dan aksesoris.</li>
+        <li>Tombol buat massal kini menyebut jumlah slot kosong dan biaya per gambar sekali saja. Salin prompt menampilkan konfirmasi yang tetap terlihat.</li>
+        <li>Foto identitas, pose, dan foto lokasi kini berlabel Referensi, Hasil, dan Lokasi supaya mudah dibedakan.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.16.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Foto identitas karakter kini bisa dibuat dari foto wajah depan. Tiap foto (samping kiri, samping kanan, belakang, ekspresi, detail) punya tombol Buat dari foto depan untuk API Key Gemini yang billing-nya aktif, dan tombol Salin prompt untuk dipakai di aplikasi Gemini / ChatGPT bila key kamu gratis.</li>
         <li>Semua foto identitas selain wajah depan kini berlabel Opsional, dengan penjelasan kapan foto itu berguna di Flow. Foto karakter cukup diunggah sekali saat mendaftarkan Character, bukan per adegan.</li>
         <li>Ada penjelasan pemakaian 4 variasi pose, dan tiap kartu adegan di Render kini menulis pose yang dipakai, termasuk bila pose dipakai ulang di adegan lain.</li>
         <li>Bila terjemahan Product Sheet atau latar gagal, pesannya kini menyebut sebabnya bila diketahui (API Key, billing, kuota, atau koneksi). Bila sebabnya tidak diketahui, pesannya mengatakan itu apa adanya.</li>
         <li>PDF panduan kini mencantumkan nomor versi di sampul dan di kaki setiap halaman.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.15.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Product Sheet berbahasa Indonesia kini ikut diterjemahkan untuk proyek lama dan isian otomatis begitu API Key terpasang. Setelah selesai, peringatan hilang dan tiap adegan menampilkan "Product Sheet masuk prompt sebagai" berisi teks bahasa Inggrisnya. Bila terjemahan gagal, ada tombol Terjemahkan lagi.</li>
-        <li>Buat karakter sendiri tanpa preset kini juga membersihkan Latar dan Location Sheet dari preset.</li>
-        <li>Saat produk Cukup disebut, Harga tidak wajib lagi dan baris harga kosong tidak ikut ke naskah maupun caption.</li>
-        <li>Di bawah kotak naskah ada catatan Cek angka dan klaim untuk kalimat berisi angka seperti "2 kali sehari", supaya bisa dicek sebelum dipakai.</li>
-        <li>Tombol Unduh semua di Karakter kini menampilkan jumlah foto pose yang benar-benar ada.</li>
-        <li>Lihat contoh Scripta tidak lagi menimpa formulir yang sudah berisi. Contohnya dibuka sebagai proyek terpisah, proyekmu tetap utuh di Tersimpan.</li>
       </ul>
 
           </div>
@@ -2641,7 +2659,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.16.0";
+    const APP_VERSION = "1.17.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4425,9 +4443,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens, plain softly lit background" },
       { id: "set-left", label: "Samping kiri", file: "samping-kiri", shot: "left side profile of the head and shoulders, the person faces the left edge of the frame, plain softly lit background" },
       { id: "set-right", label: "Samping kanan", file: "samping-kanan", shot: "right side profile of the head and shoulders, the person faces the right edge of the frame, plain softly lit background" },
-      { id: "set-back", label: "Belakang / full body", file: "belakang-full-body", shot: "full-body shot from head to toe seen from behind at a slight three-quarter angle, showing the hairstyle from the back and the complete outfit" },
+      { id: "set-back", label: "Belakang (full body)", file: "belakang-full-body", shot: "full-body shot from head to toe seen from behind at a slight three-quarter angle, showing the hairstyle from the back and the complete outfit" },
       { id: "set-expression", label: "Close-up ekspresi", file: "ekspresi", shot: "tight close-up of the face laughing genuinely, eyes slightly crinkled, natural expression lines" },
-      { id: "set-detail", label: "Detail aksesoris / pakaian", file: "detail-pakaian", shot: "close-up detail of the outfit and accessories at chest height (fabric texture, buttons, jewelry, hijab pin or watch), the face partly out of frame" }
+      { id: "set-detail", label: "Detail pakaian dan aksesoris", file: "detail-pakaian", shot: "close-up detail of the outfit and accessories at chest height (fabric texture, buttons, jewelry, hijab pin or watch), the face partly out of frame" }
     ];
     const LOCATION_PHOTO_SLOTS = [
       { id: "loc-wide", label: "Wide shot lokasi", file: "lokasi-wide" },
@@ -7853,6 +7871,39 @@ Tanpa tanda em dash.`;
     }
 
     // ----- 13f-1: set foto identitas karakter -----
+    const ID_ICON_SPARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"></path></svg>`;
+    const ID_ICON_PERSON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>`;
+
+    // P13k: satu baris ringkas per slot. Unggah, Buat dari foto depan, dan Salin prompt
+    // ada di baris yang sama dengan slot yang mereka isi.
+    function identityRowHtml(item, index, image, locked) {
+      const isFront = item.id === "set-front";
+      const label = escapeHtml(item.label);
+      const lockAttr = locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : "";
+      const genTitle = `Buat ${item.label} dari foto depan dengan Gemini (${GEMINI_IMAGE_COST})`;
+      return `
+          <div class="identity-row" data-identity-row="${item.id}">
+            <div class="identity-row-main">
+              <span class="identity-thumb">${image ? `<img src="${image.dataUrl}" alt="Set foto karakter: ${label}">` : ID_ICON_PERSON}</span>
+              <span class="identity-row-text">
+                <span class="identity-row-label">${label}</span>
+                <span class="identity-row-meta">
+                  <span class="slot-tag${isFront ? " is-main" : ""}" data-slot-tag="${isFront ? "main" : "optional"}">${isFront ? "Foto utama" : "Opsional"}</span>
+                  <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : "Belum ada"}</span>
+                </span>
+              </span>
+            </div>
+            <div class="identity-row-actions">
+              <button type="button" class="chip-btn btn-transition" data-identity-upload="${item.id}" onclick="pickIdentityPhoto(${index})" ${lockAttr}>${image ? "Ganti" : "Unggah"}</button>
+              <input id="identity-photo-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${label}" onchange="uploadIdentityPhoto(event, '${item.id}')">
+              ${isFront ? "" : `
+              <button type="button" class="chip-btn btn-transition icon-only" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ${label} dari foto depan" title="${escapeHtml(locked ? CHARACTER_UPLOAD_LOCKED : genTitle)}" ${locked ? `aria-disabled="true"` : ""}>${ID_ICON_SPARK}</button>
+              <button type="button" class="chip-btn btn-transition" data-identity-copy="${item.id}" onclick="copyIdentityPrompt('${item.id}', this)" aria-label="Salin prompt ${label}">Salin prompt</button>`}
+              ${image && !locked ? `<button type="button" class="row-remove" onclick="removeIdentityPhoto('${item.id}')" aria-label="Hapus foto ${label}">Hapus</button>` : ""}
+            </div>
+          </div>`;
+    }
+
     function renderIdentitySet() {
       const proj = getActiveProject();
       const grid = document.getElementById("identity-set-grid");
@@ -7861,21 +7912,12 @@ Tanpa tanda em dash.`;
       const character = castCharacter(proj, slot);
       const locked = Boolean(castLockOf(proj, slot));
       const images = character.setImages || [];
-      grid.innerHTML = IDENTITY_SET_SLOTS.map((item, index) => photoSlotHtml({
-        id: item.id,
-        label: item.label,
-        image: images.find(img => img.id === item.id && img.dataUrl),
-        alt: `Set foto karakter: ${item.label}`,
-        portrait: true,
-        inputId: `identity-photo-${index}`,
-        pick: `pickIdentityPhoto(${index})`,
-        change: `uploadIdentityPhoto(event, '${item.id}')`,
-        remove: `removeIdentityPhoto('${item.id}')`,
-        blocked: locked ? CHARACTER_UPLOAD_LOCKED : "",
-        tag: item.id === "set-front" ? "Foto utama" : "Opsional",
-        tagMain: item.id === "set-front"
-      })).join("");
-      renderIdentityAngles(proj, character, locked);
+      const row = (item, index) => identityRowHtml(item, index, images.find(img => img.id === item.id && img.dataUrl), locked);
+      grid.innerHTML = row(IDENTITY_SET_SLOTS[0], 0);
+      const extra = IDENTITY_SET_SLOTS.slice(1);
+      document.getElementById("identity-extra-grid").innerHTML = extra.map((item, i) => row(item, i + 1)).join("");
+      const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
+      document.getElementById("identity-extra-count").textContent = `${extraDone} dari ${extra.length}`;
       const count = identitySetCount(character);
       document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} foto set`;
       showReason("identity-set-reason", locked ? CHARACTER_UPLOAD_LOCKED : "");
@@ -7884,12 +7926,10 @@ Tanpa tanda em dash.`;
         const missing = IDENTITY_SET_SLOTS.length - count;
         const manual = character.mode === "manual";
         gen.classList.toggle("hidden", manual);
+        // Biaya disebut sekali, di tombolnya. Tanpa API Key klik memberi pesan Atur API Key dulu.
         document.getElementById("btn-generate-set-label").textContent = missing
-          ? `Buat ${missing} foto set yang kosong dengan Gemini`
-          : "Semua foto set sudah ada";
-        document.getElementById("identity-set-cost").textContent = apiSettings.gemini
-          ? `Biaya ${GEMINI_IMAGE_COST}, ditagih ke akun Google milikmu. Hanya slot kosong yang dibuat.`
-          : "API Key Gemini belum diatur. Unggah foto sendiri, atau atur API Key dulu untuk membuatnya otomatis.";
+          ? `Buat ${missing} slot kosong dengan Gemini (${GEMINI_IMAGE_COST})`
+          : "Semua slot sudah terisi";
       }
     }
 
@@ -7962,22 +8002,14 @@ Tanpa tanda em dash.`;
       return `Use the attached photo as the reference. It shows the front view of the person. Create a new photorealistic photo of exactly the same person: same face, facial features, skin tone, body build, hairstyle, and outfit. Do not change who the person is. Shot: ${item.shot}. Character details: ${sheet}. ${poseFinishText()}`;
     }
 
-    function renderIdentityAngles(proj, character, locked) {
-      const list = document.getElementById("identity-angle-list");
-      if (!list) return;
-      list.innerHTML = IDENTITY_SET_SLOTS.filter(item => item.id !== "set-front").map(item => {
-        const done = (character.setImages || []).some(img => img.id === item.id && img.dataUrl);
-        return `
-          <li data-identity-angle="${item.id}">
-            <span class="identity-angle-name">${escapeHtml(item.label)}<small>${done ? "Sudah ada foto" : "Opsional, belum ada foto"}</small></span>
-            <button type="button" class="chip-btn btn-transition" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" ${locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : ""}>Buat dari foto depan</button>
-            <button type="button" class="chip-btn btn-transition" data-identity-copy="${item.id}" onclick="copyIdentityPrompt('${item.id}', this)">Salin prompt</button>
-          </li>`;
-      }).join("");
-    }
-
+    // P13k: konfirmasi yang menetap: tombol jadi Tersalin, toast, dan baris status.
     function copyIdentityPrompt(slotId, buttonEl) {
+      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
       copyTextValue(identityCopyPrompt(slotId), buttonEl);
+      const text = `Prompt ${item.label} tersalin. Lampirkan foto depan saat mengirim di Gemini / ChatGPT, lalu unggah hasilnya ke baris ${item.label}.`;
+      const status = document.getElementById("identity-angle-status");
+      if (status) status.textContent = text;
+      showToast(text);
     }
 
     async function generateIdentityAngle(slotId) {
@@ -8041,7 +8073,7 @@ Tanpa tanda em dash.`;
       if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
       if (!apiSettings.gemini) { status.textContent = GEMINI_KEY_FIRST; showToast(GEMINI_KEY_FIRST); return; }
       const missing = IDENTITY_SET_SLOTS.filter(item => !(character.setImages || []).some(img => img.id === item.id && img.dataUrl));
-      if (!missing.length) { showToast("Semua 6 foto set sudah ada. Hapus satu foto dulu kalau mau dibuat ulang."); return; }
+      if (!missing.length) { showToast("Semua slot sudah terisi. Hapus satu foto dulu kalau mau dibuat ulang."); return; }
       const sheet = castSheetOf(proj, slot);
       const baseImage = identityFrontImage(character);
       const base = baseImage ? dataUrlToInlineData(baseImage.dataUrl) : (referenceImageBase64 ? { mimeType: referenceImageMimeType, data: referenceImageBase64 } : null);
@@ -8548,6 +8580,7 @@ Tanpa tanda em dash.`;
       const texts = {
         "char-form-title": isB ? "Wajah dan penampilan Tokoh 2" : duo ? "Wajah dan penampilan Tokoh 1" : "Wajah dan penampilan",
         "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
+        "identity-set-title": isB ? "Foto identitas Tokoh 2" : duo ? "Foto identitas Tokoh 1" : "Foto identitas",
         "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
         "btn-generate-char-label": isB ? "Buat Tokoh 2 (2 Variasi)" : "Buat Karakter (4 Variasi)",
         "manual-pose-title": isB ? "Buat 2 pose Tokoh 2 gratis di aplikasi Gemini" : "Buat 4 pose gratis di aplikasi Gemini",

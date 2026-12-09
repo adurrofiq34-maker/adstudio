@@ -49,29 +49,30 @@ try {
 
     // ===== 13j-1: label opsional dan cara membuat foto dari foto depan =====
     await page.evaluate(() => goToStep(2));
-    const grid = page.locator('#identity-set-grid');
+    const grid = page.locator('#identity-set-wrap');
+    // P13k: lima foto opsional ada di lipatan Foto tambahan; buka untuk memeriksa tombolnya.
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; });
     assert.equal(await grid.locator('[data-slot-tag="main"]').count(), 1, `${tag}: satu foto utama`);
     assert.equal((await grid.locator('[data-slot-tag="main"]').textContent()).trim(), 'Foto utama', `${tag}: wajah depan berlabel Foto utama`);
-    assert.equal(await grid.locator('[data-photo-slot="set-front"] [data-slot-tag="main"]').count(), 1, `${tag}: label utama di slot wajah depan`);
+    assert.equal(await grid.locator('[data-identity-row="set-front"] [data-slot-tag="main"]').count(), 1, `${tag}: label utama di slot wajah depan`);
     assert.equal(await grid.locator('[data-slot-tag="optional"]').count(), 5, `${tag}: lima foto lain berlabel Opsional`);
-    assert.equal(await grid.locator('.slot-upload').count(), 6, `${tag}: keenam kolom unggah tetap ada`);
-    assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('Bila tidak ada, AdStudio tetap jalan dengan foto depan saja'), `${tag}: teks opsional`);
-    assert.ok((await page.locator('[data-identity-source]').textContent()).includes('dibuat dari foto depan lewat tombol Buat dari foto depan di bawah'), `${tag}: teks sumber foto`);
+    assert.equal(await grid.locator('[data-identity-upload]').count(), 6, `${tag}: keenam kolom unggah tetap ada`);
+    assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('tanpa itu AdStudio tetap jalan'), `${tag}: teks opsional`);
     const freeKey = page.locator('[data-identity-free-key]');
     assert.ok(await freeKey.isVisible(), `${tag}: catatan key gratis tampil`);
-    assert.ok((await freeKey.textContent()).includes('Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT'), `${tag}: catatan key gratis jujur`);
+    assert.ok((await freeKey.textContent()).includes('key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT'), `${tag}: catatan key gratis jujur`);
     const flowNote = await page.locator('[data-identity-flow-note]').textContent();
-    assert.ok(flowNote.includes('Foto kiri, kanan, dan belakang ini opsional') && flowNote.includes('bukan diulang per adegan'), `${tag}: penjelasan Flow di dekat set identitas`);
+    assert.ok(flowNote.includes('Bawa ke Flow bila karaktermu sering menoleh') && flowNote.includes('bukan per adegan'), `${tag}: penjelasan Flow di dekat set identitas`);
 
-    const rows = page.locator('#identity-angle-list [data-identity-angle]');
+    const rows = page.locator('#identity-extra-grid [data-identity-row]');
     assert.equal(await rows.count(), 5, `${tag}: lima baris sudut selain wajah depan`);
-    assert.equal(await page.locator('[data-identity-angle="set-front"]').count(), 0, `${tag}: wajah depan tanpa tombol buat`);
+    assert.equal(await page.locator('[data-identity-row="set-front"] [data-identity-generate]').count(), 0, `${tag}: wajah depan tanpa tombol buat`);
     for (const id of ['set-left', 'set-right', 'set-back']) {
       assert.ok(await page.locator(`[data-identity-generate="${id}"]`).isVisible(), `${tag}: tombol Buat dari foto depan untuk ${id}`);
-      assert.equal((await page.locator(`[data-identity-generate="${id}"]`).textContent()).trim(), 'Buat dari foto depan', `${tag}: label tombol ${id}`);
+      assert.match(await page.locator(`[data-identity-generate="${id}"]`).getAttribute('aria-label'), /^Buat .+ dari foto depan$/, `${tag}: label tombol ${id}`);
       assert.ok(await page.locator(`[data-identity-copy="${id}"]`).isVisible(), `${tag}: tombol Salin prompt untuk ${id}`);
     }
-    const tap = await page.locator('#identity-angle-list button').evaluateAll(els => els.every(el => el.getBoundingClientRect().height >= 44));
+    const tap = await page.locator('#identity-set-wrap .identity-row-actions button').evaluateAll(els => els.every(el => el.getBoundingClientRect().height >= 44));
     assert.ok(tap, `${tag}: tombol sudut setinggi minimal 44px`);
 
     // Tanpa API Key: pesan jelas, tidak ada permintaan.
@@ -124,7 +125,7 @@ try {
     assert.ok(made.parts[0][0].text.includes('Keep the exact same person') && made.parts[0][0].text.includes('left side profile'), `${tag}: prompt orang yang sama, sudut kiri`);
     assert.ok(made.parts[2][0].text.includes('full-body shot'), `${tag}: prompt belakang / badan penuh`);
     assert.ok(made.status.includes('berhasil dibuat dari foto depan'), `${tag}: status berhasil`);
-    assert.ok((await page.locator('[data-identity-angle="set-left"] small').textContent()).includes('Sudah ada foto'), `${tag}: baris sudut menandai foto sudah ada`);
+    assert.ok((await page.locator('[data-identity-row="set-left"] [data-row-state]').textContent()).includes('Sudah ada foto'), `${tag}: baris sudut menandai foto sudah ada`);
 
     // Gagal karena key gratis: pesan billing dan arahan Salin prompt.
     await page.evaluate(() => { __img.fail = { status: 429, freeTierBlocked: true, provider: 'gemini' }; });
