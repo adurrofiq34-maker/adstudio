@@ -2480,7 +2480,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.18.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.19.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2534,10 +2534,18 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.18.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.19.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Proyek kini bisa diberi nama sendiri lewat tombol Ganti nama di panel Proyek Tersimpan, misalnya Scripta versi promo dan Scripta versi edukasi.</li>
+        <li>Nama proyek hanya label di daftar proyek dan tombol proyek di kiri atas. Nama ini tidak masuk ke naskah, prompt adegan, atau Character Sheet.</li>
+        <li>Kosongkan nama proyek untuk kembali memakai nama produk, seperti sebelumnya.</li>
+        <li>Duplikat kini menandai salinan di nama proyek, bukan di nama produk. Proyek salinan lama mungkin masih punya tulisan (Salinan) di kolom Nama produk: hapus dari Langkah 1 sebelum membuat naskah.</li>
+        <li>Nama proyek ikut tersimpan di Ekspor Backup dan kembali saat backup diimpor.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.18.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Tampilan tujuh langkah dirapikan: kolom sejajar di layar lebar, bagian panjang dilipat, dan tidak ada fitur yang dihapus.</li>
         <li>Langkah 1: data produk di kiri, jenis produk dan foto di kanan. Kosongkan formulir kini meminta konfirmasi dulu, dan foto produk tetap tersimpan.</li>
         <li>Langkah 2: nama karakter di Flow bisa diisi di kartu pemeran. Foto identitas tampil di atas, tombol Buat Karakter pindah ke kartu Hasil.</li>
@@ -2545,15 +2553,7 @@
         <li>Langkah 4 dan 5: daftar ide dua kolom, target kata dan bilah ritme di atas editor naskah, serta Arah cerita dalam satu kartu.</li>
         <li>Langkah 6 dan 7: tombol nomor adegan juga tampil di layar lebar, adegan lain diringkas jadi satu baris dengan Salin prompt. Render punya sub-menu yang menempel saat digulir, dan catatan caption usang kini menyebut bagian yang berubah.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.17.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Foto identitas kini kartu sendiri tepat di bawah Wajah dan penampilan, tidak lagi di paling bawah Langkah 2 setelah pose.</li>
-        <li>Tiap foto identitas tampil sebagai satu baris ringkas. Foto wajah depan selalu terlihat, lima foto lain dilipat di Foto tambahan (opsional).</li>
-        <li>Tombol Unggah, Buat dari foto depan, dan Salin prompt kini ada di baris foto yang sama. Daftar terpisah di bawah sudah dihapus.</li>
-        <li>Label foto tidak lagi bergaris miring: Belakang (full body) dan Detail pakaian dan aksesoris.</li>
-        <li>Tombol buat massal kini menyebut jumlah slot kosong dan biaya per gambar sekali saja. Salin prompt menampilkan konfirmasi yang tetap terlihat.</li>
-        <li>Foto identitas, pose, dan foto lokasi kini berlabel Referensi, Hasil, dan Lokasi supaya mudah dibedakan.</li>
-      </ul>
+      
 
           </div>
   </div>
@@ -2936,7 +2936,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.18.0";
+    const APP_VERSION = "1.19.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -9717,8 +9717,16 @@ Tanpa tanda em dash.`;
       document.getElementById("multi-format-progress").innerHTML = items.map(multiStatusHtml).join("");
     }
 
-    // Proyek hasil multi-format diberi nama format di belakang nama produk.
+    // Nama proyek (P13m) hanya label di daftar proyek, tidak pernah masuk naskah atau prompt.
+    // Tanpa nama proyek, judul mengikuti nama produk; proyek multi-format diberi nama format di belakangnya.
+    const PROJECT_NAME_MAX = 60;
     function projectTitle(proj) {
+      const custom = String(proj?.name || "").trim();
+      if (custom) return custom;
+      return productTitle(proj);
+    }
+
+    function productTitle(proj) {
       const name = proj?.product?.name || "";
       return proj?.fromMultiFormat ? `${name || "Proyek"} · ${formatOf(proj).title}` : name;
     }
@@ -11841,6 +11849,8 @@ ${proj.script}`;
         // Template formula viral (P13b): backup lama tanpa field ini tetap mati.
         formula: raw.formula && typeof raw.formula === "object" && !Array.isArray(raw.formula) ? formulaOf(raw) : undefined,
         fromMultiFormat: raw.fromMultiFormat === true,
+        // Nama proyek (P13m): backup lama tanpa field ini memakai nama produk.
+        ...(typeof raw.name === "string" && raw.name.trim() ? { name: raw.name.trim().slice(0, PROJECT_NAME_MAX) } : {}),
         caption: raw.caption && typeof raw.caption === "object" && !Array.isArray(raw.caption) ? {
           text: safeBackupText(raw.caption.text).slice(0, CAPTION_MAX * 2),
           hashtags: normalizeHashtags(Array.isArray(raw.caption.hashtags) ? raw.caption.hashtags.filter(tag => typeof tag === "string") : []),
@@ -12044,6 +12054,7 @@ ${proj.script}`;
       const drawer = document.getElementById("projects-drawer");
       drawer.classList.toggle("hidden");
       if (!drawer.classList.contains("hidden")) {
+        renamingProjectId = null;
         renderProjectsList();
         trapFocus(drawer);
       } else {
@@ -12062,16 +12073,44 @@ ${proj.script}`;
       if (open) trapFocus(menu); else releaseFocus(menu);
     }
 
+    // P13m: kartu yang sedang diganti namanya (satu kartu sekaligus).
+    let renamingProjectId = null;
+
+    function projectRenameFormHtml(p) {
+      const id = escapeHtml(p.id);
+      const fallback = productTitle(p) || "Proyek Tanpa Nama";
+      return `
+            <form class="space-y-2" onsubmit="event.preventDefault(); saveProjectName('${id}')" onkeydown="if (event.key === 'Escape') { event.stopPropagation(); cancelProjectRename(); }">
+              <label for="project-name-input" class="field-label">Nama proyek</label>
+              <input type="text" id="project-name-input" maxlength="${PROJECT_NAME_MAX}" value="${escapeHtml(p.name || "")}"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl text-ink text-sm" placeholder="${escapeHtml(fallback)}" aria-describedby="project-name-help">
+              <p id="project-name-help" class="text-xs text-inkMuted">Hanya untuk daftar proyek, tidak masuk ke naskah atau prompt. Kosongkan untuk memakai nama produk.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="min-h-[44px] px-4 rounded-full bg-ink text-paperCard text-xs font-semibold">Simpan nama</button>
+                <button type="button" onclick="cancelProjectRename()" class="min-h-[44px] px-3 rounded-full text-xs font-semibold underline">Batal</button>
+              </div>
+            </form>`;
+    }
+
     function renderProjectsList() {
       const container = document.getElementById("projects-list");
       container.innerHTML = projects.map(p => {
         const isCurrent = p.id === activeProjectId;
         const title = escapeHtml(projectTitle(p) || "Proyek Tanpa Nama");
+        const product = productTitle(p);
+        const showProduct = Boolean(String(p.name || "").trim()) && product;
+        if (p.id === renamingProjectId) {
+          return `
+          <div class="p-4 rounded-xl border bg-paper border-2 border-ink space-y-3" data-project-card="${escapeHtml(p.id)}">
+            ${projectRenameFormHtml(p)}
+          </div>`;
+        }
         return `
-          <div class="p-4 rounded-xl border ${isCurrent ? 'bg-paper border-2 border-ink' : 'bg-paper border-borderWarm'} space-y-3">
+          <div class="p-4 rounded-xl border ${isCurrent ? 'bg-paper border-2 border-ink' : 'bg-paper border-borderWarm'} space-y-3" data-project-card="${escapeHtml(p.id)}">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="font-bold text-base">${title}</h3>
+              <div class="min-w-0">
+                <h3 class="font-bold text-base break-words">${title}</h3>
+                ${showProduct ? `<p class="text-xs font-semibold" data-project-product>Produk: ${escapeHtml(product)}</p>` : ''}
                 <p class="text-xs text-inkMuted line-clamp-1">${escapeHtml(p.product.benefit || "Belum ada deskripsi manfaat")}</p>
               </div>
               ${isCurrent ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-limeAccent border border-ink">Aktif</span>` : ''}
@@ -12082,6 +12121,9 @@ ${proj.script}`;
                   Buka
                 </button>` : ''
               }
+              <button type="button" onclick="startProjectRename('${p.id}')" data-rename-project="${escapeHtml(p.id)}" class="min-h-[38px] px-3.5 py-1 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted">
+                Ganti nama
+              </button>
               <button type="button" onclick="duplicateProject('${p.id}')" class="min-h-[38px] px-3.5 py-1 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted">
                 Duplikat
               </button>
@@ -12094,6 +12136,42 @@ ${proj.script}`;
           </div>
         `;
       }).join("");
+    }
+
+    function startProjectRename(id) {
+      if (!projects.some(p => p.id === id)) return;
+      renamingProjectId = id;
+      renderProjectsList();
+      const input = document.getElementById("project-name-input");
+      if (input) { input.focus(); input.select(); }
+    }
+
+    function focusRenameButton(id) {
+      const btn = [...document.querySelectorAll("[data-rename-project]")].find(el => el.dataset.renameProject === id);
+      btn?.focus();
+    }
+
+    function cancelProjectRename() {
+      const id = renamingProjectId;
+      renamingProjectId = null;
+      renderProjectsList();
+      if (id) focusRenameButton(id);
+    }
+
+    function saveProjectName(id) {
+      const proj = projects.find(p => p.id === id);
+      const input = document.getElementById("project-name-input");
+      if (!proj || !input) return;
+      const value = input.value.replace(/\s+/g, " ").trim().slice(0, PROJECT_NAME_MAX);
+      if (value) proj.name = value; else delete proj.name;
+      proj.updatedAt = new Date().toISOString();
+      renamingProjectId = null;
+      saveToStorage();
+      const activeLabel = document.getElementById("active-project-label");
+      if (activeLabel) activeLabel.textContent = projectTitle(getActiveProject()) || "Proyek baru";
+      renderProjectsList();
+      focusRenameButton(id);
+      showToast(value ? "Nama proyek disimpan." : "Nama proyek kembali memakai nama produk.");
     }
 
     function createNewProject() {
@@ -12127,7 +12205,8 @@ ${proj.script}`;
       if (!source) return;
       const copy = JSON.parse(JSON.stringify(source));
       copy.id = "proj_" + Date.now();
-      copy.product.name = (copy.product.name || "Proyek") + " (Salinan)";
+      // P13m: tanda salinan masuk ke nama proyek, nama produk tetap utuh karena dipakai di naskah dan prompt.
+      copy.name = `${(projectTitle(source) || "Proyek").slice(0, PROJECT_NAME_MAX - 10)} (salinan)`;
       // Salinan = video baru (misalnya versi B uji A/B): checklist audio dan finishing mulai kosong (P13c).
       delete copy.finishing;
       try { await writeProjectImages(copy); }

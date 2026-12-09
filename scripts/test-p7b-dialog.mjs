@@ -321,7 +321,7 @@ try {
   // ===== Muat ulang: foto Tokoh 2 duplikat dimuat dari penyimpanan foto =====
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 6);
-  await page.waitForFunction(() => projects.filter(proj => proj.product.name.includes('(Salinan)')).every(proj => (proj.character2?.images || []).filter(img => img.dataUrl).length === 2));
+  await page.waitForFunction(() => projects.filter(proj => (proj.name || '').includes('(salinan)')).every(proj => (proj.character2?.images || []).filter(img => img.dataUrl).length === 2));
   const kept = await page.evaluate(id => {
     activeProjectId = id;
     loadActiveProjectIntoUI();
