@@ -187,6 +187,25 @@ try {
     assert.equal(await dl.isDisabled(), false, `${tag}: tombol aktif saat ada gambar`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
 
+    // ===== 13i-5d: Lihat contoh Scripta tidak menimpa proyek yang sudah berisi =====
+    await page.evaluate(() => createNewProject());
+    await page.locator('#prod-name').fill('Proyek Uji Contoh');
+    await page.locator('#prod-benefit').fill('Manfaat asli pengguna');
+    const own = await page.evaluate(() => ({ id: getActiveProject().id, count: projects.length }));
+    await page.getByRole('button', { name: 'Lihat contoh Scripta' }).click();
+    const afterSample = await page.evaluate(id => ({ count: projects.length, active: getActiveProject().id, name: getActiveProject().product.name, mine: projects.find(p => p.id === id).product }), own.id);
+    assert.equal(afterSample.count, own.count + 1, `${tag}: contoh Scripta jadi proyek terpisah`);
+    assert.notEqual(afterSample.active, own.id, `${tag}: yang dibuka proyek contoh`);
+    assert.equal(afterSample.name, 'Scripta', `${tag}: proyek contoh berisi Scripta`);
+    assert.deepEqual([afterSample.mine.name, afterSample.mine.benefit], ['Proyek Uji Contoh', 'Manfaat asli pengguna'], `${tag}: proyek pengguna tetap utuh`);
+    assert.ok((await page.locator('#toast-container').textContent()).includes('Proyekmu tetap utuh'), `${tag}: toast menjelaskan proyek terpisah`);
+    // Formulir kosong: diisi di tempat seperti sebelumnya, tanpa proyek tambahan.
+    await page.evaluate(() => createNewProject());
+    const emptyCount = await page.evaluate(() => projects.length);
+    await page.getByRole('button', { name: 'Lihat contoh Scripta' }).click();
+    assert.equal(await page.evaluate(() => projects.length), emptyCount, `${tag}: formulir kosong diisi tanpa proyek baru`);
+    assert.equal(await page.locator('#prod-name').inputValue(), 'Scripta', `${tag}: formulir kosong terisi contoh`);
+
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     await context.close();
   }

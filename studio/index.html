@@ -2230,6 +2230,7 @@
         <li>Saat produk Cukup disebut, Harga tidak wajib lagi dan baris harga kosong tidak ikut ke naskah maupun caption.</li>
         <li>Di bawah kotak naskah ada catatan Cek angka dan klaim untuk kalimat berisi angka seperti "2 kali sehari", supaya bisa dicek sebelum dipakai.</li>
         <li>Tombol Unduh semua di Karakter kini menampilkan jumlah foto pose yang benar-benar ada.</li>
+        <li>Lihat contoh Scripta tidak lagi menimpa formulir yang sudah berisi. Contohnya dibuka sebagai proyek terpisah, proyekmu tetap utuh di Tersimpan.</li>
       </ul>
       <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.14.0</p>
       <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
@@ -6177,13 +6178,27 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       select.innerHTML = PHONE_COLORS.map(color => `<option value="${color.id}" ${color.id === current ? "selected" : ""}>${escapeHtml(color.label)}</option>`).join("");
     }
 
+    // 13i-5d: formulir yang sudah berisi tidak ditimpa. Contoh Scripta dibuka sebagai
+    // proyek contoh terpisah, proyek yang sedang dikerjakan tetap utuh di Tersimpan.
     function fillExampleScripta() {
       const sample = createDefaultScriptaProject();
       const proj = getActiveProject();
-      proj.product = { ...sample.product };
-      loadActiveProjectIntoUI();
+      const product = proj?.product || {};
+      const hasData = ["name", "benefit", "price", "audience", "problem", "sheet", "story"].some(key => String(product[key] || "").trim());
+      if (!hasData) {
+        proj.product = { ...sample.product };
+        loadActiveProjectIntoUI();
+        saveToStorage();
+        showToast("Data contoh Scripta dimuat ke formulir.");
+        return;
+      }
+      sample.id = `proj_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      projects.unshift(sample);
+      activeProjectId = sample.id;
       saveToStorage();
-      showToast("Data contoh Scripta dimuat ke formulir.");
+      loadActiveProjectIntoUI();
+      goToStep(1);
+      showToast("Contoh Scripta dibuka sebagai proyek terpisah. Proyekmu tetap utuh di Tersimpan.");
     }
 
     // -------------------------------------------------------------------------
