@@ -3,6 +3,16 @@
 //   /studio/  aplikasi (studio/index.html)
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { versiPdf } from './versi-pdf.mjs';
+
+// 13j-3: PDF panduan yang disajikan di /panduan/ harus hasil npm run guide untuk versi ini,
+// bukan salinan lama. Bila versinya beda, build berhenti.
+const versiAplikasi = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const versiPanduanPdf = versiPdf('static/panduan/panduan-adstudio.pdf');
+if (versiPanduanPdf !== versiAplikasi) {
+  throw new Error(`PDF panduan di static/panduan/ berversi ${versiPanduanPdf || 'tanpa cap'}, aplikasi ${versiAplikasi}. Jalankan npm run guide dulu.`);
+}
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });

@@ -294,6 +294,13 @@
     .photo-grid-3 .product-slot-actions { padding: 6px 6px 8px; }
     @media (min-width: 640px) { .photo-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .product-slot-frame.is-portrait { aspect-ratio: 3 / 4; }
+    .slot-tag { display: inline-block; margin: 2px 6px 0; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 10px; font-weight: 700; line-height: 1.6; align-self: flex-start; }
+    .slot-tag.is-main { background: var(--lime-soft); }
+    .identity-angle-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .identity-angle-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); }
+    .identity-angle-name { flex: 1 1 140px; min-width: 0; font-size: 13px; font-weight: 700; }
+    .identity-angle-name small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .identity-angle-list .chip-btn { font-size: 13px; padding: 0 12px; }
     .slot-empty { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .product-slot-actions .slot-upload { padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg-card); color: var(--ink); text-decoration: none; }
     .product-slot-actions .slot-upload[aria-disabled="true"], [aria-disabled="true"].chip-btn { opacity: .6; cursor: not-allowed; }
@@ -1362,6 +1369,7 @@
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
             </div>
+            <p class="text-xs text-ink" data-pose-usage>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose yang dipakai tiap adegan tertulis di kartu adegan di Langkah 7 Render.</p>
             <p id="pose-lock-reason" class="lock-reason hidden" role="status"></p>
             <div id="character-poses-grid" class="grid">
               <!-- Diisi oleh JS -->
@@ -1377,8 +1385,17 @@
               </div>
               <span id="identity-set-count" class="set-count">0 dari 6 foto set</span>
             </div>
+            <p class="text-xs text-ink" data-identity-optional>Hanya foto wajah depan yang dipakai sebagai foto utama. Lima foto lain opsional. Bila tidak ada, AdStudio tetap jalan dengan foto depan saja, wajah di video bisa kurang konsisten.</p>
+            <p class="text-xs text-inkMuted" data-identity-source>Foto ini bisa dari foto asli orangnya, atau dibuat dari foto depan lewat tombol Buat dari foto depan di bawah.</p>
             <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
             <div id="identity-set-grid" class="photo-grid-3"></div>
+            <div id="identity-angle-wrap" class="space-y-2">
+              <h4 class="text-sm font-bold">Buat foto lain dari foto depan</h4>
+              <p class="text-xs text-ink" data-identity-free-key>Generate langsung di sini butuh API Key Gemini yang billing-nya aktif (biaya sekitar US$0,067 per gambar, ditagih ke akun Google milikmu). Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan saat mengirim prompt, lalu unggah hasilnya ke slot yang sama.</p>
+              <ul id="identity-angle-list" class="identity-angle-list"></ul>
+              <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
+            </div>
+            <p class="text-xs text-ink" data-identity-flow-note>Foto kiri, kanan, dan belakang ini opsional. Bawalah ke Flow bila karaktermu sering menoleh atau bergerak. Foto-foto ini membantu Flow mengenali wajah dari semua sudut sehingga wajah lebih stabil dan video lebih realistis. Bila karaktermu hanya menghadap depan di semua adegan, cukup bawa foto depan saja, video tetap jadi. Jadi: bawa bila berguna, lewati bila tidak perlu. Foto diunggah sekali di awal Flow saat mendaftarkan Character, bukan diulang per adegan.</p>
             <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
             <div id="identity-set-generate" class="space-y-1.5">
               <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat foto set yang kosong dengan Gemini</span></button>
@@ -1786,6 +1803,8 @@
             <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
             <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah ulang foto karakter, lokasi, dan produk dari daftar bahan di bawah ini, lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
+            <p class="text-sm text-ink" data-render-identity-note>Foto kiri, kanan, dan belakang ini opsional. Bawalah ke Flow bila karaktermu sering menoleh atau bergerak. Foto-foto ini membantu Flow mengenali wajah dari semua sudut sehingga wajah lebih stabil dan video lebih realistis. Bila karaktermu hanya menghadap depan di semua adegan, cukup bawa foto depan saja, video tetap jadi. Jadi: bawa bila berguna, lewati bila tidak perlu. Foto karakter diunggah sekali di awal Flow saat mendaftarkan Character, bukan diulang per adegan.</p>
+            <p class="text-sm text-ink" data-render-pose-note>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose tiap adegan tertulis di kartu adegan di bawah.</p>
             <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
               <li>Unduh foto bahan satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt) dan semua foto bahan.</li>
               <li>Di Flow, daftarkan foto karakter di menu Karakter (Character) dengan nama @ yang tertulis.</li>
@@ -2167,7 +2186,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.15.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.16.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2221,22 +2240,24 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.15.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.16.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Foto identitas karakter kini bisa dibuat dari foto wajah depan. Tiap foto (samping kiri, samping kanan, belakang, ekspresi, detail) punya tombol Buat dari foto depan untuk API Key Gemini yang billing-nya aktif, dan tombol Salin prompt untuk dipakai di aplikasi Gemini / ChatGPT bila key kamu gratis.</li>
+        <li>Semua foto identitas selain wajah depan kini berlabel Opsional, dengan penjelasan kapan foto itu berguna di Flow. Foto karakter cukup diunggah sekali saat mendaftarkan Character, bukan per adegan.</li>
+        <li>Ada penjelasan pemakaian 4 variasi pose, dan tiap kartu adegan di Render kini menulis pose yang dipakai, termasuk bila pose dipakai ulang di adegan lain.</li>
+        <li>Bila terjemahan Product Sheet atau latar gagal, pesannya kini menyebut sebabnya bila diketahui (API Key, billing, kuota, atau koneksi). Bila sebabnya tidak diketahui, pesannya mengatakan itu apa adanya.</li>
+        <li>PDF panduan kini mencantumkan nomor versi di sampul dan di kaki setiap halaman.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.15.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Product Sheet berbahasa Indonesia kini ikut diterjemahkan untuk proyek lama dan isian otomatis begitu API Key terpasang. Setelah selesai, peringatan hilang dan tiap adegan menampilkan "Product Sheet masuk prompt sebagai" berisi teks bahasa Inggrisnya. Bila terjemahan gagal, ada tombol Terjemahkan lagi.</li>
         <li>Buat karakter sendiri tanpa preset kini juga membersihkan Latar dan Location Sheet dari preset.</li>
         <li>Saat produk Cukup disebut, Harga tidak wajib lagi dan baris harga kosong tidak ikut ke naskah maupun caption.</li>
         <li>Di bawah kotak naskah ada catatan Cek angka dan klaim untuk kalimat berisi angka seperti "2 kali sehari", supaya bisa dicek sebelum dipakai.</li>
         <li>Tombol Unduh semua di Karakter kini menampilkan jumlah foto pose yang benar-benar ada.</li>
         <li>Lihat contoh Scripta tidak lagi menimpa formulir yang sudah berisi. Contohnya dibuka sebagai proyek terpisah, proyekmu tetap utuh di Tersimpan.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.14.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Pakai ide ini di Langkah 4 kini membuka Langkah 5 Naskah lebih dulu. Baca dan edit naskah dari ide itu, lalu klik Pecah ke Storyboard. Naskah tidak lagi ditandai selesai sebelum kamu melihatnya.</li>
-        <li>Ganti engine bolak-balik kini selalu mengembalikan prompt yang benar untuk engine yang dipilih. Ekor engine lama dilepas, termasuk yang ikut tertempel ke kotak prompt. Di bawah kotak prompt tertulis apa yang ditambahkan saat prompt disalin, dan pemberitahuan "disesuaikan" hanya muncul bila prompt memang berubah.</li>
-        <li>Product Sheet berbahasa Indonesia kini diterjemahkan ke bahasa Inggris untuk prompt adegan bila API Key terpasang, dengan keterangan "Masuk prompt sebagai". Tanpa API Key, kolomnya, adegan di Storyboard, dan Render menampilkan peringatan bahwa teks itu belum diterjemahkan.</li>
       </ul>
 
           </div>
@@ -2620,7 +2641,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.15.0";
+    const APP_VERSION = "1.16.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -6553,6 +6574,34 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
     // 13i-1: status terjemahan Product Sheet per teks: "pending" saat sedang diterjemahkan,
     // "failed" bila gagal. Hanya di memori; dibuka lagi dengan tombol Terjemahkan lagi.
     const productSheetTranslateState = {};
+    // 13j-4: sebab gagal terakhir per teks sheet, supaya pesan gagal tidak sama untuk semua sebab.
+    const productSheetTranslateReason = {};
+
+    // Sebab gagal terjemahan dari error layanan. Tidak mengarang: bila error tidak
+    // menunjukkan sebabnya, pesan jujur "alasan tidak diketahui".
+    const TRANSLATE_UNKNOWN = "Gagal diterjemahkan (alasan tidak diketahui dari layanan). Coba tombol Terjemahkan lagi, atau tulis Product Sheet langsung dalam bahasa Inggris.";
+    function translateFailReason(error) {
+      const status = error?.status;
+      const detail = typeof error?.detail === "string" ? error.detail : "";
+      if (error?.code === "missing-key") return "API Key belum diisi. Atur di Pengaturan API, pojok kanan atas.";
+      if (/SERVICE_DISABLED|has not been used in project|is disabled/i.test(detail)) return "Layanan Gemini (Generative Language API) belum diaktifkan di proyek Google Cloud milik API Key ini.";
+      if (/billing/i.test(detail) || error?.freeTierBlocked) return "Billing di proyek Google Cloud belum aktif, jadi model ini tidak bisa dipakai dengan API Key ini.";
+      if (status === 401 || status === 403 || (status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(detail))) return "API Key tidak valid atau sudah tidak aktif. Periksa di Pengaturan API, pojok kanan atas.";
+      if (status === 402 || /insufficient balance/i.test(detail)) return "Saldo akun DeepSeek habis. Isi ulang saldo, atau pilih Gemini di Pengaturan API.";
+      if (status === 429) return "Kuota habis atau batas pemakaian API sementara tercapai. Tunggu 1 menit, lalu coba lagi.";
+      if (status === 400 && /location is not supported/i.test(detail)) return API_MESSAGES.region;
+      if (error?.timeout || error?.network || error instanceof TypeError) return "Gagal terhubung ke layanan AI. Periksa internet, lalu coba lagi.";
+      if (error?.blocked) return "Layanan AI menolak teks ini karena aturan keamanannya. Ubah sedikit kata di Product Sheet, lalu coba lagi.";
+      if (status >= 500) return "Server AI sedang sibuk. Tunggu beberapa menit, lalu coba lagi.";
+      return TRANSLATE_UNKNOWN;
+    }
+
+    function productSheetFailText(proj) {
+      const reason = productSheetTranslateReason[String(proj?.product?.sheet || "").trim()] || TRANSLATE_UNKNOWN;
+      return reason === TRANSLATE_UNKNOWN
+        ? `Product Sheet belum diterjemahkan ke bahasa Inggris, jadi masuk ke prompt apa adanya. ${TRANSLATE_UNKNOWN}`
+        : `Product Sheet belum diterjemahkan ke bahasa Inggris, jadi masuk ke prompt apa adanya. Sebabnya: ${reason}`;
+    }
     function productSheetTranslateStatus(proj) {
       return productSheetTranslateState[String(proj?.product?.sheet || "").trim()] || "";
     }
@@ -6574,7 +6623,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       const state = productSheetState(proj);
       if (state.kind === "en") return { warn: false, text: `Masuk prompt sebagai: ${state.en}` };
       if (state.kind === "pending") return { warn: false, text: "Tulisan bahasa Indonesia sedang diterjemahkan ke bahasa Inggris untuk prompt adegan." };
-      if (state.kind === "failed") return { warn: true, retry: true, text: "Product Sheet belum berhasil diterjemahkan, jadi masuk ke prompt apa adanya. Periksa koneksi atau saldo API, lalu klik Terjemahkan lagi." };
+      if (state.kind === "failed") return { warn: true, retry: true, text: productSheetFailText(proj) };
       if (state.kind === "nokey") return { warn: true, text: "Product Sheet ini masih bahasa Indonesia dan masuk ke prompt bahasa Inggris apa adanya. Tulis dalam bahasa Inggris, atau pasang API Key supaya diterjemahkan otomatis." };
       return { warn: false, text: "" };
     }
@@ -6604,16 +6653,24 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       productSheetTranslateState[raw] = "pending";
       renderProductSheetLang();
       let en = "";
+      let failure = null;
       try {
         const out = await requestText("Terjemahkan deskripsi fisik produk berikut ke bahasa Inggris untuk prompt video AI. Pertahankan persis seperti aslinya: nama merek, angka, ukuran, teks yang tertulis di label, dan teks di dalam tanda kutip. Jawab hanya terjemahannya dalam satu baris, tanpa tanda kutip pembuka atau penutup dan tanpa kalimat lain.", raw);
         en = String(out || "").replace(/^["']|["']$/g, "").replace(/\s*\u2014\s*/g, ", ").replace(/\s+/g, " ").trim().slice(0, 600);
       } catch (err) {
         console.error("Gagal menerjemahkan Product Sheet:", err);
+        failure = err;
       }
       // Teks sudah diubah lagi selama menunggu: hasil lama dibuang.
       if (String(proj.product.sheet || "").trim() !== raw) { delete productSheetTranslateState[raw]; renderProductSheetEverywhere(); return; }
-      if (!en) { productSheetTranslateState[raw] = "failed"; renderProductSheetEverywhere(); return; }
+      if (!en) {
+        productSheetTranslateState[raw] = "failed";
+        productSheetTranslateReason[raw] = failure ? translateFailReason(failure) : translateFailReason({ empty: true });
+        renderProductSheetEverywhere();
+        return;
+      }
       delete productSheetTranslateState[raw];
+      delete productSheetTranslateReason[raw];
       proj.product.sheetEn = en;
       proj.product.sheetEnFor = raw;
       syncStoryboardProduct(proj);
@@ -6650,7 +6707,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       }
       if (!prompt.includes(productSheetRawOf(proj))) return "";
       if (state.kind === "pending") return `<p class="text-xs text-inkMuted" data-product-sheet-pending="${index}">Product Sheet sedang diterjemahkan ke bahasa Inggris. Prompt ini diperbarui otomatis.</p>`;
-      if (state.kind === "failed") return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">Product Sheet di prompt ini belum berhasil diterjemahkan ke bahasa Inggris. <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></p>`;
+      if (state.kind === "failed") return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">${escapeHtml(productSheetFailText(proj))} <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></p>`;
       return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">Product Sheet di prompt ini masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1 (Product Sheet), atau pasang API Key supaya diterjemahkan otomatis.</p>`;
     }
 
@@ -7775,6 +7832,7 @@ Tanpa tanda em dash.`;
                 : `<span class="slot-empty">Belum ada</span>`}
             </div>
             <span class="product-slot-label">${escapeHtml(o.label)}</span>
+            ${o.tag ? `<span class="slot-tag${o.tagMain ? " is-main" : ""}" data-slot-tag="${o.tagMain ? "main" : "optional"}">${escapeHtml(o.tag)}</span>` : ""}
             <div class="product-slot-actions">
               <button type="button" class="slot-upload" onclick="${o.pick}" ${o.blocked ? `aria-disabled="true" title="${escapeHtml(o.blocked)}"` : ""}>${o.image ? "Ganti" : "Unggah"}</button>
               <input id="${o.inputId}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${escapeHtml(o.label)}" onchange="${o.change}">
@@ -7813,8 +7871,11 @@ Tanpa tanda em dash.`;
         pick: `pickIdentityPhoto(${index})`,
         change: `uploadIdentityPhoto(event, '${item.id}')`,
         remove: `removeIdentityPhoto('${item.id}')`,
-        blocked: locked ? CHARACTER_UPLOAD_LOCKED : ""
+        blocked: locked ? CHARACTER_UPLOAD_LOCKED : "",
+        tag: item.id === "set-front" ? "Foto utama" : "Opsional",
+        tagMain: item.id === "set-front"
       })).join("");
+      renderIdentityAngles(proj, character, locked);
       const count = identitySetCount(character);
       document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} foto set`;
       showReason("identity-set-reason", locked ? CHARACTER_UPLOAD_LOCKED : "");
@@ -7879,6 +7940,98 @@ Tanpa tanda em dash.`;
       catch (err) { showToast("Foto belum bisa dihapus. Coba lagi."); }
     }
 
+    // ----- 13j-1: foto lain dibuat dari foto depan (bukan teks dari nol) -----
+    let identityAngleBusy = false;
+    // Foto depan di set, atau Pose 01 (close-up) bila set depan belum ada.
+    function identityFrontImage(character) {
+      return (character?.setImages || []).find(img => img.id === "set-front" && img.dataUrl)
+        || (character?.images || []).find(img => img.id === "closeup" && img.dataUrl)
+        || null;
+    }
+
+    function identityApiPrompt(item, sheet, hasBase) {
+      return `Character identity reference photo. ${hasBase ? "Keep the exact same person, face, facial features, skin tone, body build, hairstyle, and clothing from the reference image. " : ""}${item.shot}. Character details: ${sheet}. ${poseFinishText()}`;
+    }
+
+    // Prompt untuk disalin ke aplikasi Gemini / ChatGPT bersama foto depan (key gratis).
+    function identityCopyPrompt(slotId) {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
+      const sheet = (castSheetOf(proj, slot) || "").trim() || buildEnglishCharacterSheetFromInputs();
+      return `Use the attached photo as the reference. It shows the front view of the person. Create a new photorealistic photo of exactly the same person: same face, facial features, skin tone, body build, hairstyle, and outfit. Do not change who the person is. Shot: ${item.shot}. Character details: ${sheet}. ${poseFinishText()}`;
+    }
+
+    function renderIdentityAngles(proj, character, locked) {
+      const list = document.getElementById("identity-angle-list");
+      if (!list) return;
+      list.innerHTML = IDENTITY_SET_SLOTS.filter(item => item.id !== "set-front").map(item => {
+        const done = (character.setImages || []).some(img => img.id === item.id && img.dataUrl);
+        return `
+          <li data-identity-angle="${item.id}">
+            <span class="identity-angle-name">${escapeHtml(item.label)}<small>${done ? "Sudah ada foto" : "Opsional, belum ada foto"}</small></span>
+            <button type="button" class="chip-btn btn-transition" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" ${locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : ""}>Buat dari foto depan</button>
+            <button type="button" class="chip-btn btn-transition" data-identity-copy="${item.id}" onclick="copyIdentityPrompt('${item.id}', this)">Salin prompt</button>
+          </li>`;
+      }).join("");
+    }
+
+    function copyIdentityPrompt(slotId, buttonEl) {
+      copyTextValue(identityCopyPrompt(slotId), buttonEl);
+    }
+
+    async function generateIdentityAngle(slotId) {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
+      const status = document.getElementById("identity-angle-status");
+      if (!item || item.id === "set-front") return;
+      if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
+      if (!apiSettings.gemini) {
+        const text = `${GEMINI_KEY_FIRST} Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT.`;
+        status.textContent = text;
+        showToast(text);
+        return;
+      }
+      const front = identityFrontImage(character);
+      if (!front) {
+        const text = "Unggah atau buat foto wajah depan dulu (slot Potret wajah depan, atau Pose 01), lalu klik lagi.";
+        status.textContent = text;
+        showToast(text);
+        return;
+      }
+      if (identityAngleBusy) return;
+      identityAngleBusy = true;
+      const buttons = document.querySelectorAll("[data-identity-generate], #btn-generate-set");
+      buttons.forEach(btn => { btn.disabled = true; });
+      status.textContent = `Membuat ${item.label.toLowerCase()} dari foto depan (biaya ${GEMINI_IMAGE_COST})...`;
+      try {
+        const sheet = castSheetOf(proj, slot);
+        const result = await requestGeminiImage({
+          contents: [{ role: "user", parts: [{ text: identityApiPrompt(item, sheet, true) }, { inlineData: dataUrlToInlineData(front.dataUrl) }] }],
+          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "3:4" } }
+        });
+        const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+        if (!part) throw { empty: true, provider: "gemini" };
+        const next = (character.setImages || []).filter(img => img.id !== item.id);
+        next.push({ id: item.id, label: item.label, dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
+        await writeIdentitySet(proj, slot, next);
+        status.textContent = `Foto ${item.label.toLowerCase()} berhasil dibuat dari foto depan.`;
+        showToast(status.textContent);
+      } catch (err) {
+        console.error("Kesalahan foto identitas:", err);
+        status.textContent = err?.name === "QuotaExceededError"
+          ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
+          : `${apiErrorMessage(err, "image")} Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT.`;
+        showToast(status.textContent);
+      } finally {
+        identityAngleBusy = false;
+        buttons.forEach(btn => { btn.disabled = false; });
+        renderIdentitySet();
+      }
+    }
+
     // Gemini hanya mengisi slot yang masih kosong. Tanpa API Key tidak ada permintaan.
     async function generateIdentitySet() {
       const proj = getActiveProject();
@@ -7890,8 +8043,7 @@ Tanpa tanda em dash.`;
       const missing = IDENTITY_SET_SLOTS.filter(item => !(character.setImages || []).some(img => img.id === item.id && img.dataUrl));
       if (!missing.length) { showToast("Semua 6 foto set sudah ada. Hapus satu foto dulu kalau mau dibuat ulang."); return; }
       const sheet = castSheetOf(proj, slot);
-      const baseImage = (character.setImages || []).find(img => img.id === "set-front" && img.dataUrl)
-        || (character.images || []).find(img => img.id === "closeup" && img.dataUrl);
+      const baseImage = identityFrontImage(character);
       const base = baseImage ? dataUrlToInlineData(baseImage.dataUrl) : (referenceImageBase64 ? { mimeType: referenceImageMimeType, data: referenceImageBase64 } : null);
       const btn = document.getElementById("btn-generate-set");
       btn.disabled = true;
@@ -7899,7 +8051,7 @@ Tanpa tanda em dash.`;
       try {
         for (const item of missing) {
           status.textContent = `Membuat foto set ${made + 1} dari ${missing.length}: ${item.label}...`;
-          const parts = [{ text: `Character identity reference photo. ${base ? "Keep the exact same person, face, facial features, skin tone, body build, hairstyle, and clothing from the reference image. " : ""}${item.shot}. Character details: ${sheet}. ${poseFinishText()}` }];
+          const parts = [{ text: identityApiPrompt(item, sheet, Boolean(base)) }];
           if (base) parts.push({ inlineData: base });
           const result = await requestGeminiImage({
             contents: [{ role: "user", parts }],
@@ -9948,7 +10100,12 @@ Jumlah adegan per video: ${count}`;
       try {
         const out = await requestText("Terjemahkan deskripsi latar video berikut ke frasa bahasa Inggris singkat untuk prompt video. Jawab hanya frasanya, tanpa tanda kutip dan tanpa kalimat lain.", text);
         return cleanIdeaText(out.replace(/^["']|["']$/g, ""), 200);
-      } catch {
+      } catch (err) {
+        console.error("Gagal menerjemahkan latar:", err);
+        const reason = translateFailReason(err);
+        showToast(reason === TRANSLATE_UNKNOWN
+          ? "Latar belum diterjemahkan ke bahasa Inggris (alasan tidak diketahui dari layanan), jadi masuk ke prompt apa adanya."
+          : `Latar belum diterjemahkan ke bahasa Inggris, jadi masuk ke prompt apa adanya. Sebabnya: ${reason}`);
         return "";
       }
     }
@@ -10404,6 +10561,26 @@ ${proj.script}`;
     function scenePose(count, idx, proj = getActiveProject()) {
       const poseIndex = count === 2 ? [1, 3][idx % 2] : idx === count - 1 ? 3 : idx % 4;
       return resolvePose(POSE_DEFINITIONS[poseIndex] || POSE_DEFINITIONS[0], proj);
+    }
+
+    // 13j-2: nomor pose (1-4) yang dipakai adegan idx, sama dengan pembagian scenePose().
+    function scenePoseNumber(count, idx) {
+      return (count === 2 ? [1, 3][idx % 2] : idx === count - 1 ? 3 : idx % 4) + 1;
+    }
+
+    // Label pose untuk kartu adegan di Render, dengan catatan bila pose dipakai ulang.
+    function scenePoseLabel(proj, idx) {
+      const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
+      const no = scenePoseNumber(count, idx);
+      const pose = castPoses(proj, "a")[no - 1] || resolvePose(POSE_DEFINITIONS[no - 1], proj);
+      const name = String(pose?.label || "").replace(/^0\d\.\s*/, "").replace(/\s*\(.*\)$/, "");
+      const same = [];
+      for (let i = 0; i < count; i++) if (i !== idx && scenePoseNumber(count, i) === no) same.push(i + 1);
+      const first = same.length && same[0] < idx + 1 ? same[0] : 0;
+      const note = !same.length ? ""
+        : first ? ` (sama dengan adegan ${first}, dipakai ulang)`
+        : ` (dipakai ulang di adegan ${same.join(" dan ")})`;
+      return `${isDuoStoryboard(proj) ? "Tokoh 1: " : ""}Pose ${no}${name ? `, ${name.toLowerCase()}` : ""}${note}`;
     }
 
     function defaultHandPosition(count, idx, proj = getActiveProject()) {
@@ -12216,7 +12393,7 @@ ${proj.script}`;
         scenesHint.innerHTML += sheetState.kind === "pending"
           ? ` <span class="block mt-2 text-xs text-inkMuted" data-product-sheet-pending="flow">Product Sheet sedang diterjemahkan ke bahasa Inggris. Prompt diperbarui otomatis.</span>`
           : sheetState.kind === "failed"
-            ? ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt belum berhasil diterjemahkan ke bahasa Inggris. <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></span>`
+            ? ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">${escapeHtml(productSheetFailText(proj))} <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></span>`
             : ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1, atau pasang API Key supaya diterjemahkan otomatis.</span>`;
       }
       renderEngineUi();
@@ -12544,6 +12721,7 @@ ${proj.script}`;
                   <span class="text-xs text-inkMuted">${escapeHtml(scene.duration || "")}</span>
                   ${state.done ? `<span class="flow-chip flow-chip-done">Klip selesai</span>` : state.copied ? `<span class="flow-chip">Prompt disalin</span>` : ""}
                 </div>
+                <p class="text-xs font-bold text-ink mt-1" data-scene-pose="${i}">${escapeHtml(scenePoseLabel(proj, i))}</p>
                 <p class="text-xs text-inkMuted mt-1">${escapeHtml(reminder)}</p>
               </div>
             </div>
