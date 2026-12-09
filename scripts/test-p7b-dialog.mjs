@@ -115,10 +115,16 @@ try {
   await pick('cast-slot', 'b');
   await pick('character-mode', 'manual');
   assert.equal(await page.evaluate(() => getActiveProject().character.mode || 'gemini'), 'gemini', 'mode foto Tokoh 1 tidak ikut berubah');
+  // P13f: Tokoh 2 masih terkunci, jadi unggah ditolak dengan alasan. Buka kunci, unggah, kunci lagi.
+  await page.locator('#character-poses-grid').getByRole('button', { name: 'Unggah foto' }).first().click({ force: true });
+  assert.ok((await page.locator('#pose-lock-reason').textContent()).startsWith('Tokoh terkunci, klik Ubah kunci dulu'), 'unggah saat terkunci memberi alasan');
+  await page.locator('#character-lock-row').getByRole('button', { name: 'Ubah kunci' }).click();
   for (const [index, id] of [[0, 'closeup'], [1, 'medium']]) {
     await page.locator(`#manual-pose-${index}`).setInputFiles({ name: `${id}.png`, mimeType: 'image/png', buffer: PNG });
     await page.waitForFunction(pose => (getActiveProject().character2.images || []).some(img => img.id === pose && img.dataUrl), id);
   }
+  await page.locator('#character-lock-row').getByRole('button', { name: 'Kunci Tokoh 2' }).click();
+  assert.equal(await page.evaluate(() => getActiveProject().locks.character2), lockB, 'kunci Tokoh 2 kembali sama');
   assert.equal(await page.evaluate(() => JSON.stringify(getActiveProject().character)), characterA, 'Tokoh 1 tidak tersentuh oleh Tokoh 2');
   await pick('cast-slot', 'a');
 

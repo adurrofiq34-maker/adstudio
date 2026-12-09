@@ -284,6 +284,36 @@
     .product-slot-actions label:has(+ input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
     .product-slot-actions button { padding: 0 4px; color: var(--text-muted); text-decoration: underline; }
 
+    /* Sheet lengkap (P13f) */
+    .upload-note { margin: 0; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-muted); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
+    .lock-reason { margin: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--blush); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
+    .set-count { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .photo-grid-3, .photo-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .photo-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .photo-grid-3 .product-slot-label { padding: 6px 6px 0; font-size: 11px; }
+    .photo-grid-3 .product-slot-actions { padding: 6px 6px 8px; }
+    @media (min-width: 640px) { .photo-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .product-slot-frame.is-portrait { aspect-ratio: 3 / 4; }
+    .slot-empty { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .product-slot-actions .slot-upload { padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg-card); color: var(--ink); text-decoration: none; }
+    .product-slot-actions .slot-upload[aria-disabled="true"], [aria-disabled="true"].chip-btn { opacity: .6; cursor: not-allowed; }
+    .mode-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
+    .mode-panel:empty { display: none; }
+    .mode-key { display: inline-flex; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--blush); }
+    .mode-key[data-state="ok"] { background: var(--lime-soft); }
+    .scene-bg-thumb { width: 72px; height: 72px; object-fit: cover; border: 2px solid var(--ink); border-radius: 10px; }
+    .render-materials { padding: 16px; border: 2px solid var(--ink); border-radius: 18px; background: var(--bg-card); box-shadow: 5px 5px 0 var(--ink); }
+    .material-list { display: grid; gap: 10px; }
+    .material-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-paper); min-width: 0; }
+    .material-list code { font-size: 12px; word-break: break-all; }
+    .material-thumb { width: 56px; height: 56px; flex-shrink: 0; object-fit: cover; border: 2px solid var(--ink); border-radius: 8px; }
+    .material-key { display: inline-block; min-width: 44px; font-weight: 700; }
+    .flow-badge { display: inline-flex; align-items: center; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; color: var(--ink); }
+    .flow-recommended { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); display: flex; flex-direction: column; gap: 4px; }
+    .adv-body.sheet-panel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .sheet-col { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
+    @media (min-width: 1024px) { .adv-body.sheet-panel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
     /* Langkah 2: preset karakter */
     .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .preset-row .chip-btn { font-size: 13px; padding: 0 12px; }
@@ -932,6 +962,16 @@
               <p class="field-help">Dipakai di setiap adegan yang menampilkan HP, supaya warnanya tidak berganti dan layarnya menghadap kamera.</p>
             </div>
 
+            <!-- Foto produk multi-sisi (P13f): di luar lipatan supaya terlihat tanpa dibuka -->
+            <fieldset id="product-visual-wrap" class="space-y-2.5">
+              <legend class="field-label">Foto produk<span class="opt-tag">opsional, sampai 4 foto</span></legend>
+              <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
+              <p id="product-photos-example" class="field-help">Contoh foto tube skincare: depan, belakang, tutup. Minimal depan dan belakang.</p>
+              <div id="product-photos-grid" class="product-photos"></div>
+              <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
+              <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
+            </fieldset>
+
             <details id="product-adv" class="adv-group" data-adv="product">
               <summary>
                 <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
@@ -947,13 +987,6 @@
                     placeholder="Contoh: SKRIP-ta">
                   <p class="field-help">Untuk nama berbahasa asing. Tulis sesuai bunyinya, huruf besar di suku kata yang ditekan.</p>
                 </div>
-
-                <fieldset id="product-visual-wrap" class="space-y-2.5">
-                  <legend class="field-label">Foto produk<span class="opt-tag">opsional, sampai 4 foto</span></legend>
-                  <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
-                  <div id="product-photos-grid" class="product-photos"></div>
-                  <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
-                </fieldset>
 
                 <div id="product-sheet-wrap" class="space-y-2">
                   <div class="flex flex-wrap items-end justify-between gap-2.5">
@@ -1065,16 +1098,20 @@
               </fieldset>
             </div>
             <p id="character-mode-note" class="text-xs text-inkMuted -mt-2">Memakai Gemini API Key dengan penagihan (billing) aktif.</p>
+            <div id="character-mode-panel" class="mode-panel" aria-live="polite"></div>
 
             <div class="space-y-2">
               <p class="field-label mb-0">Mulai dari preset<span class="opt-tag">opsional, hanya mengisi kolom di bawah</span></p>
+              <p class="field-help">9 preset jalan pintas. Tidak wajib dipilih: kolom di bawah boleh diisi sendiri.</p>
               <div id="character-presets" class="preset-row"></div>
+              <p id="character-lock-reason" class="lock-reason hidden" role="status"></p>
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
                 <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                   <span>Isi dari foto</span>
                 </button>
+                <button type="button" id="btn-no-preset" onclick="startCharacterWithoutPreset()" class="chip-btn btn-transition">Buat karakter sendiri tanpa preset</button>
                 <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
               </div>
             </div>
@@ -1281,6 +1318,16 @@
               <p id="location-text" class="lock-text" aria-live="polite"></p>
             </div>
             <div id="location-lock-row" class="lock-row"></div>
+            <p id="location-lock-reason" class="lock-reason hidden" role="status"></p>
+
+            <!-- Foto lokasi multi-sudut (P13f) -->
+            <fieldset id="location-photos-wrap" class="space-y-2.5">
+              <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
+              <p class="field-help">Wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 6 dan muncul di daftar bahan Render.</p>
+              <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
+              <div id="location-photos-grid" class="photo-grid-4"></div>
+              <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
+            </fieldset>
             <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Lokasi tersimpan (<span id="loc-lib-count">0</span>)</span>
@@ -1313,9 +1360,29 @@
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
             </div>
+            <p id="pose-lock-reason" class="lock-reason hidden" role="status"></p>
             <div id="character-poses-grid" class="grid">
               <!-- Diisi oleh JS -->
             </div>
+          </div>
+
+          <!-- Set foto identitas (P13f): 6 foto sebagai satu set, disimpan bersama Character Sheet -->
+          <div id="identity-set-wrap" class="space-y-3" aria-labelledby="identity-set-title">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 id="identity-set-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Set foto identitas</h3>
+                <p class="text-xs text-inkMuted">Wajah dan badan dari enam sisi sebagai satu set, tersimpan bersama Character Sheet. Ini bahan referensi untuk diunggah ulang di Flow, Kling, Higgsfield, atau Seedance, bukan jaminan wajahnya selalu sama.</p>
+              </div>
+              <span id="identity-set-count" class="set-count">0 dari 6 foto set</span>
+            </div>
+            <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
+            <div id="identity-set-grid" class="photo-grid-3"></div>
+            <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
+            <div id="identity-set-generate" class="space-y-1.5">
+              <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat foto set yang kosong dengan Gemini</span></button>
+              <p id="identity-set-cost" class="text-xs text-inkMuted"></p>
+            </div>
+            <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
           </div>
           <button type="button" onclick="saveCurrentCharacterToLibrary()" class="quiet-btn self-start">Simpan ke perpustakaan</button>
         </section>
@@ -1622,6 +1689,7 @@
           <div id="engine-line-6" class="engine-line mt-3 max-w-[65ch]">
             <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
             <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
+            <div data-flow-recommended-slot></div>
           </div>
           <div class="visual-style-row mt-3 max-w-[65ch]">
             <label for="visual-style-6" class="text-sm font-bold">Gaya visual</label>
@@ -1629,13 +1697,13 @@
               class="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
             <p class="text-xs text-inkMuted" data-visual-style-desc aria-live="polite"></p>
           </div>
-          <details id="sheet-panel-6" class="adv-group mt-3 max-w-[65ch]">
+          <details id="sheet-panel-6" class="adv-group mt-3 max-w-[65ch] lg:max-w-none">
             <summary>
               <span class="adv-text"><span class="adv-title">Tiga sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
               <span class="adv-count" data-sheet-count></span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
-            <div id="sheet-panel-body" class="adv-body"></div>
+            <div id="sheet-panel-body" class="adv-body sheet-panel-grid"></div>
           </details>
           <details id="formula-panel-6" class="adv-group mt-3 max-w-[65ch]">
             <summary>
@@ -1702,12 +1770,27 @@
           <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
           <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 6 dan 7 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
           <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
+          <div data-flow-recommended-slot></div>
           <div id="engine-notes" class="space-y-2"></div>
         </section>
       </div>
 
       <div class="flow-column">
         <div class="space-y-8 min-w-0">
+
+          <!-- Daftar bahan unggah ulang (P13f): foto tidak otomatis terkirim ke Flow -->
+          <section id="render-materials" aria-labelledby="render-materials-title" class="render-materials space-y-3">
+            <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
+            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah ulang foto karakter, lokasi, dan produk dari daftar bahan di bawah ini, lalu tempel promptnya.</p>
+            <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
+            <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
+              <li>Unduh foto bahan satu per satu atau sekaligus lewat Unduh semua bahan (ZIP) di bawah.</li>
+              <li>Di Flow, daftarkan foto karakter di menu Karakter (Character) dengan nama @ yang tertulis.</li>
+              <li>Unggah foto lokasi dan produk lewat tombol + di kolom prompt sebagai Ingredients.</li>
+              <li>Tempel prompt adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
+            </ol>
+            <div id="render-materials-list"></div>
+          </section>
 
           <!-- ========== BAGIAN A: PERSIAPAN SEKALI ========== -->
           <section aria-labelledby="flow-setup-title" class="space-y-4">
@@ -2135,19 +2218,22 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.11.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.12.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Set foto identitas karakter: wajah depan, samping kiri, samping kanan, belakang atau full body, close-up ekspresi, dan detail pakaian. Unggah sendiri atau buat dengan Gemini, lalu simpan ke perpustakaan sebagai satu entri bersama Character Sheet.</li>
+        <li>Foto lokasi dari empat sudut di Langkah 2, ikut tersimpan di Lokasi tersimpan. Di Langkah 6 tiap adegan bisa memakai foto lokasi atau foto latar sendiri sebagai bahan Render.</li>
+        <li>Foto produk depan, belakang, tutup, dan label kini langsung terlihat di Langkah 1. Character, Location, dan Product Sheet tampil sejajar di Langkah 6 versi desktop.</li>
+        <li>Render punya daftar bahan untuk diunggah ulang di Flow, lengkap dengan nama file dan nama @, karena foto di adstudio tidak otomatis terkirim ke Flow. Google Flow diberi label paling hemat untuk pemula.</li>
+        <li>Langkah 2 lebih jelas: mode Buat dengan Gemini dan Unggah manual langsung menampilkan isinya, tombol yang terkunci menjelaskan alasannya, dan ada tombol Buat karakter sendiri tanpa preset.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.11.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Ide sekarang punya langkah sendiri, Langkah 4, sebelum Naskah. Isi target market, masalah, dan solusi, lalu dapatkan 10 ide. Pakai satu ide, naskah ditulis mengikuti ide itu dan storyboard langsung disusun. Langkah ini boleh dilewati kalau kamu sudah punya naskah. Aplikasi kini punya 7 langkah, jadi Naskah ada di Langkah 5, Storyboard di Langkah 6, dan Render di Langkah 7.</li>
         <li>Custom Background per adegan: di menu Aktivitas atau lokasi Langkah 6, pilih Custom Background lalu tulis latarmu sendiri. Hanya adegan itu yang pindah tempat. Kunci lokasi di Langkah 2 tetap menang.</li>
         <li>Gaya visual untuk semua adegan, dengan 8 pilihan seperti Candid HP, Hangat natural, dan Malam temaram. Atur di Langkah 4 atau 6, dan gaya tetap berlaku walaupun ide dilepas.</li>
         <li>Langkah terakhir berganti nama menjadi Render, karena isinya bisa untuk Google Flow, Kling, Higgsfield, atau Seedance.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.10.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Pilih tool render: Google Flow, Kling, Higgsfield, atau Seedance. Prompt adegan menyesuaikan, misalnya kamera lebih tenang untuk Kling dan nuansa sinematik untuk Higgsfield. Biaya hanya ditulis untuk Flow, untuk tool lain cek di situs resminya.</li>
-        <li>Cari ide dulu dari target market, masalah, dan solusi, lalu dapatkan 10 ide video. Tanpa API Key, 10 ide disusun dari templat.</li>
       </ul>
           </div>
   </div>
@@ -2523,7 +2609,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.11.0";
+    const APP_VERSION = "1.12.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4249,6 +4335,29 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     ];
     const PRODUCT_PHOTO_FEW_WARNING = "Label produk bisa berubah antar adegan. Tambah foto belakang atau tutup.";
 
+    // Sheet lengkap (P13f): karakter, lokasi, dan produk masing-masing punya satu set foto
+    // acuan. Foto hanya bahan referensi di perangkat pengguna, tidak dikirim ke Flow dan
+    // tidak dipakai untuk me-render video di adstudio.
+    const UPLOAD_NOTE = "Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.";
+    const IDENTITY_SET_SLOTS = [
+      { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens, plain softly lit background" },
+      { id: "set-left", label: "Samping kiri", file: "samping-kiri", shot: "left side profile of the head and shoulders, the person faces the left edge of the frame, plain softly lit background" },
+      { id: "set-right", label: "Samping kanan", file: "samping-kanan", shot: "right side profile of the head and shoulders, the person faces the right edge of the frame, plain softly lit background" },
+      { id: "set-back", label: "Belakang / full body", file: "belakang-full-body", shot: "full-body shot from head to toe seen from behind at a slight three-quarter angle, showing the hairstyle from the back and the complete outfit" },
+      { id: "set-expression", label: "Close-up ekspresi", file: "ekspresi", shot: "tight close-up of the face laughing genuinely, eyes slightly crinkled, natural expression lines" },
+      { id: "set-detail", label: "Detail aksesoris / pakaian", file: "detail-pakaian", shot: "close-up detail of the outfit and accessories at chest height (fabric texture, buttons, jewelry, hijab pin or watch), the face partly out of frame" }
+    ];
+    const LOCATION_PHOTO_SLOTS = [
+      { id: "loc-wide", label: "Wide shot lokasi", file: "lokasi-wide" },
+      { id: "loc-left", label: "Sudut kiri", file: "lokasi-kiri" },
+      { id: "loc-right", label: "Sudut kanan", file: "lokasi-kanan" },
+      { id: "loc-props", label: "Detail props / meja", file: "lokasi-props" }
+    ];
+    const GEMINI_IMAGE_COST = "sekitar US$0,067 per gambar";
+    const GEMINI_KEY_FIRST = "Atur API Key Gemini dulu. Klik Pengaturan API di pojok kanan atas untuk menambahkannya.";
+    const CHARACTER_UPLOAD_LOCKED = "Tokoh terkunci, klik Ubah kunci dulu di Character Sheet supaya foto bisa diganti.";
+    const LOCATION_UPLOAD_LOCKED = "Lokasi terkunci, klik Ubah kunci dulu di Location Sheet supaya foto bisa diganti.";
+
     const POSE_DEFINITIONS = [
       { id: "closeup", use: "Acuan wajah untuk gambar scene dan Flow", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame", camera: "tight portrait framing from the shoulders up, camera at eye level, wide aperture with a softly blurred background, both eyes in sharp focus" },
       { id: "medium", use: "Acuan badan dan pakaian untuk gambar scene", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side", camera: "waist-up framing, camera at chest height, natural perspective without wide-angle distortion, face in sharp focus" },
@@ -4549,6 +4658,11 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     function castRefOwner(projId, slot) {
       return slot === "b" ? imageOwner("project-b-ref", projId) : referenceOwner("project", projId);
+    }
+
+    // Set foto identitas (P13f): 6 foto per tokoh, pemilik terpisah dari 4 pose.
+    function castSetOwner(projId, slot) {
+      return imageOwner(slot === "b" ? "project-b-set" : "project-set", projId);
     }
 
     // Tokoh 1 memakai 4 pose (ikut gaya pose dan jenis produk). Tokoh 2 cukup 2 pose:
@@ -5331,13 +5445,17 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
             collection.forEach(item => {
               item.character.images = fill(item.character.images, imageOwner(type, item.id));
               item.character.refImages = fill(item.character.refImages, referenceOwner(type, item.id));
+              item.character.setImages = fill(item.character.setImages, imageOwner(`${type}-set`, item.id));
             });
           }
+          // Foto lokasi tersimpan (P13f)
+          locationLibrary.forEach(entry => { entry.images = fill(entry.images, imageOwner("loc-library", entry.id)); });
           projects.forEach(proj => {
             // Tokoh 2 (P7b) punya pemilik foto sendiri.
             if (proj.character2 && typeof proj.character2 === "object") {
               proj.character2.images = fill(proj.character2.images, castImageOwner(proj.id, "b"));
               proj.character2.refImages = fill(proj.character2.refImages, castRefOwner(proj.id, "b"));
+              proj.character2.setImages = fill(proj.character2.setImages, castSetOwner(proj.id, "b"));
             }
             PROJECT_IMAGE_FIELDS.forEach(([type, field]) => {
               proj[field] = fill(proj[field], imageOwner(type, proj.id));
@@ -5350,7 +5468,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     // Foto produk dan gambar scene milik proyek, disimpan di IndexedDB dengan pemilik terpisah
-    const PROJECT_IMAGE_FIELDS = [["product", "productImages"], ["scene", "sceneImages"]];
+    // Foto lokasi dan foto latar per adegan (P13f) ikut pola yang sama.
+    const PROJECT_IMAGE_FIELDS = [["product", "productImages"], ["scene", "sceneImages"], ["location", "locationImages"], ["scene-bg", "sceneBgImages"]];
     const stripImageData = list => (list || []).map(({ id, label }) => ({ id, label }));
 
     // Foto referensi wajah (P6-2) milik karakter, disimpan terpisah dari 4 foto pose
@@ -5360,7 +5479,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     function withoutImageData(items) {
       return items.map(item => {
-        const stripCharacter = character => ({ ...character, images: stripImageData(character.images), refImages: (character.refImages || []).map(({ id, label, name }) => ({ id, label, name })) });
+        const stripCharacter = character => ({ ...character, images: stripImageData(character.images), ...(Array.isArray(character.setImages) ? { setImages: stripImageData(character.setImages) } : {}), refImages: (character.refImages || []).map(({ id, label, name }) => ({ id, label, name })) });
         const copy = { ...item, character: stripCharacter(item.character) };
         if (item.character2 && typeof item.character2 === "object") copy.character2 = stripCharacter(item.character2);
         PROJECT_IMAGE_FIELDS.forEach(([, field]) => { if (Array.isArray(item[field])) copy[field] = stripImageData(item[field]); });
@@ -5372,9 +5491,11 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     async function writeProjectImages(proj) {
       await replaceOwnerImages(imageOwner("project", proj.id), proj.character.images || []);
       await replaceOwnerImages(referenceOwner("project", proj.id), proj.character.refImages || []);
+      await replaceOwnerImages(castSetOwner(proj.id, "a"), proj.character.setImages || []);
       if (proj.character2 && typeof proj.character2 === "object") {
         await replaceOwnerImages(castImageOwner(proj.id, "b"), proj.character2.images || []);
         await replaceOwnerImages(castRefOwner(proj.id, "b"), proj.character2.refImages || []);
+        await replaceOwnerImages(castSetOwner(proj.id, "b"), proj.character2.setImages || []);
       }
       for (const [type, field] of PROJECT_IMAGE_FIELDS) {
         await replaceOwnerImages(imageOwner(type, proj.id), proj[field] || []);
@@ -5382,7 +5503,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     async function clearProjectImages(projId) {
-      for (const type of ["project", "project-ref", "project-b", "project-b-ref", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
+      for (const type of ["project", "project-ref", "project-b", "project-b-ref", "project-set", "project-b-set", ...PROJECT_IMAGE_FIELDS.map(([t]) => t)]) {
         await replaceOwnerImages(imageOwner(type, projId), []);
       }
     }
@@ -5496,6 +5617,12 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (pill) {
         pill.dataset.state = tested ? "ok" : anyKey ? "saved" : "none";
         pill.setAttribute("aria-label", `Pengaturan API, status: ${tested ? "terhubung" : anyKey ? "kunci tersimpan" : "belum diatur"}`);
+      }
+      // Status API Key di mode Buat dengan Gemini (P13f) ikut diperbarui.
+      const proj = typeof getActiveProject === "function" ? getActiveProject() : null;
+      if (proj && document.getElementById("character-mode-panel")) {
+        renderCharacterModePanel(castCharacter(proj, editSlot(proj)).mode || "gemini");
+        renderIdentitySet();
       }
     }
 
@@ -6837,6 +6964,13 @@ Tanpa tanda em dash.`;
       const sheet = document.getElementById("character-sheet-text");
       if (sheet) sheet.readOnly = charLocked;
       LOCATION_LOCK_CONTROLS.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locLocked; });
+      // Kontrol yang mati selalu diberi alasan di dekatnya (P13f).
+      showReason("character-lock-reason", charLocked ? "Preset, Isi dari foto, dan kolom karakter terkunci. Klik Ubah kunci di Character Sheet dulu untuk mengubahnya." : "");
+      showReason("location-lock-reason", locLocked ? "Kolom Latar, Properti, Pencahayaan, dan Suasana terkunci. Klik Ubah kunci di Location Sheet dulu untuk mengubahnya." : "");
+      showReason("pose-lock-reason", charLocked && castCharacter(proj, slot).mode === "manual" ? CHARACTER_UPLOAD_LOCKED : "");
+      if (document.getElementById("character-poses-grid")?.childElementCount) renderCharacterPoses();
+      renderIdentitySet();
+      renderLocationPhotos();
       renderLocationText();
       renderLockIndicators();
     }
@@ -7008,7 +7142,11 @@ Tanpa tanda em dash.`;
         prod.status === "off" ? "Tidak dipakai: produk hanya dibicarakan, tidak tampil di video."
           : prod.status === "empty" ? "Belum diisi. Isi Product Sheet di Langkah 1 supaya kemasan, warna, dan label tetap sama di semua adegan." : "",
         1);
-      body.innerHTML = [...charBlocks, locBlock, prodBlock].join("");
+      // Tiga panel sejajar di desktop, bertumpuk di HP (P13f).
+      body.innerHTML = `
+        <div class="sheet-col" data-sheet-col="character">${charBlocks.join("")}</div>
+        <div class="sheet-col" data-sheet-col="location">${locBlock}</div>
+        <div class="sheet-col" data-sheet-col="product">${prodBlock}</div>`;
       const filled = (state.characters.every(item => item.text) ? 1 : 0) + (loc.text ? 1 : 0) + (prod.status === "on" ? 1 : 0);
       const needed = prod.status === "off" ? 2 : 3;
       panel.querySelector("[data-sheet-count]").textContent = `${Math.min(filled, needed)} dari ${needed}`;
@@ -7054,7 +7192,7 @@ Tanpa tanda em dash.`;
       return buildLocationText({ character: { bg: entry.setting, translations: entry.translations || {} }, location: { props: entry.props, lighting: entry.lighting, mood: entry.mood, translations: entry.translations || {} } });
     }
 
-    function saveCurrentLocationToLibrary() {
+    async function saveCurrentLocationToLibrary() {
       const proj = getActiveProject();
       const location = ensureLocation(proj);
       const setting = String(proj.character.bg || "").trim();
@@ -7075,12 +7213,20 @@ Tanpa tanda em dash.`;
         mood: String(location.mood || "").trim(),
         translations
       };
-      const same = locationLibrary.find(item => sameLocationEntry(item, entry));
+      // Foto lokasi (P13f) ikut tersimpan di entri yang sama.
+      const photos = locationPhotosInUse(proj).map(img => ({ id: img.id, label: img.label, dataUrl: img.dataUrl }));
+      if (photos.length) entry.images = photos;
+      const photoKey = list => (list || []).filter(img => img.dataUrl).map(img => img.id).join(",");
+      const same = locationLibrary.find(item => sameLocationEntry(item, entry) && photoKey(item.images) === photoKey(entry.images));
       if (same) { showToast(`Lokasi ini sudah tersimpan sebagai ${locationEntryName(same)}.`); return; }
       locationLibrary.unshift(entry);
-      try { persistLocationLibrary(); }
+      try {
+        if (photos.length) await replaceOwnerImages(imageOwner("loc-library", entry.id), photos);
+        persistLocationLibrary();
+      }
       catch (err) {
         locationLibrary = locationLibrary.filter(item => item.id !== entry.id);
+        await replaceOwnerImages(imageOwner("loc-library", entry.id), []).catch(() => {});
         showToast("Lokasi belum tersimpan. Periksa ruang penyimpanan browser.");
         return;
       }
@@ -7093,7 +7239,12 @@ Tanpa tanda em dash.`;
     }
 
     function persistLocationLibrary() {
-      localStorage.setItem(STORAGE_KEY_LOC_LIB, JSON.stringify(locationLibrary));
+      localStorage.setItem(STORAGE_KEY_LOC_LIB, JSON.stringify(locationListForStorage(locationLibrary)));
+    }
+
+    // Foto lokasi tersimpan (P13f) ada di IndexedDB; localStorage hanya menyimpan id slotnya.
+    function locationListForStorage(list) {
+      return list.map(entry => Array.isArray(entry.images) ? { ...entry, images: stripImageData(entry.images) } : entry);
     }
 
     function updateLocationLibCount() {
@@ -7123,6 +7274,7 @@ Tanpa tanda em dash.`;
             <input type="text" value="${escapeHtml(locationEntryName(item))}" maxlength="60" onchange="renameLibraryLocation('${item.id}', this.value)"
               aria-label="Nama lokasi" class="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm font-bold">
             <p class="text-xs text-inkMuted line-clamp-2 font-mono">${escapeHtml(locationEntryText(item))}</p>
+            <p class="text-xs text-inkMuted" data-loc-photo-count>${(item.images || []).filter(img => img.dataUrl).length} dari ${LOCATION_PHOTO_SLOTS.length} foto lokasi</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="applyLocationFromLibrary('${item.id}')" class="min-h-[44px] px-4 py-1.5 rounded-full bg-limeAccent border border-ink text-xs font-bold">
@@ -7143,11 +7295,17 @@ Tanpa tanda em dash.`;
       catch (err) { showToast("Nama lokasi belum tersimpan. Coba lagi."); }
     }
 
-    function applyLocationFromLibrary(locId) {
+    async function applyLocationFromLibrary(locId) {
       const entry = locationLibrary.find(item => item.id === locId);
       if (!entry) return;
       const proj = getActiveProject();
       if (locationLockOf(proj)) { showToast(LOCATION_LOCKED_MESSAGE); return; }
+      // Lokasi bawaan foto (P13f) memulihkan fotonya; lokasi lama tanpa foto tidak menghapus foto proyek.
+      const entryPhotos = (entry.images || []).filter(img => img.dataUrl);
+      if (entryPhotos.length) {
+        try { await writeLocationPhotos(proj, entryPhotos.map(img => ({ ...img }))); }
+        catch (err) { showToast("Foto lokasi belum bisa disalin. Coba lagi."); return; }
+      }
       const location = ensureLocation(proj);
       proj.character.bg = entry.setting;
       location.props = entry.props;
@@ -7169,11 +7327,12 @@ Tanpa tanda em dash.`;
       showToast(`${locationEntryName(entry)} dimuat ke proyek aktif.`);
     }
 
-    function deleteLocationFromLibrary(locId) {
+    async function deleteLocationFromLibrary(locId) {
       const previous = locationLibrary;
       locationLibrary = locationLibrary.filter(item => item.id !== locId);
       try { persistLocationLibrary(); }
       catch (err) { locationLibrary = previous; showToast("Lokasi belum bisa dihapus. Coba lagi."); return; }
+      await replaceOwnerImages(imageOwner("loc-library", locId), []).catch(console.error);
       updateLocationLibCount();
       renderLocationLibraryList();
     }
@@ -7191,7 +7350,18 @@ Tanpa tanda em dash.`;
           props: safeBackupText(item.props).slice(0, 300),
           lighting: safeBackupText(item.lighting).slice(0, 300),
           mood: safeBackupText(item.mood).slice(0, 300),
-          translations: readTranslations(item.translations)
+          translations: readTranslations(item.translations),
+          // Foto lokasi (P13f): dari perangkat hanya id slot, dari backup beserta isinya.
+          ...(Array.isArray(item.images) ? { images: readLocationImages(item.images) } : {})
+        }));
+    }
+
+    function readLocationImages(list) {
+      return list.filter(image => image && LOCATION_PHOTO_SLOTS.some(slot => slot.id === image.id))
+        .map(image => ({
+          id: image.id,
+          label: LOCATION_PHOTO_SLOTS.find(slot => slot.id === image.id).label,
+          ...(typeof image.dataUrl === "string" && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image.dataUrl) ? { dataUrl: image.dataUrl } : {})
         }));
     }
 
@@ -7341,14 +7511,478 @@ Tanpa tanda em dash.`;
             </div>
             <p class="pose-use text-xs text-inkMuted">${escapeHtml(pose.use)}</p>
             ${character.mode === "manual" ? `<div class="pose-manual">
-              <label for="manual-pose-${index}" class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center">${existing ? "Ganti foto" : "Unggah foto"}</label>
-              <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadManualPose(event, '${pose.id}')">
+              <button type="button" onclick="pickManualPose(${index})" ${castLockOf(proj, slot) ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : ""} class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center aria-disabled:opacity-60">${existing ? "Ganti foto" : "Unggah foto"}</button>
+              <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${escapeHtml(pose.label)}" onchange="uploadManualPose(event, '${pose.id}')">
               ${existing ? `<button type="button" onclick="removeManualPose('${pose.id}')" class="min-h-[44px] px-2 text-xs text-inkMuted underline">Hapus foto</button>` : ""}
             </div>` : ""}
           </div>
         `;
       }).join("");
       renderCharacterHint();
+    }
+
+    // =========================================================================
+    // SHEET LENGKAP (P13f): set foto identitas karakter, foto lokasi, foto latar
+    // per adegan, dan daftar bahan Render. Semua foto hanya bahan referensi di
+    // perangkat pengguna. adstudio tidak mengirimnya ke Flow dan tidak me-render video.
+    // =========================================================================
+    function uploadNoteHtml() {
+      return `<p class="upload-note" data-upload-note>${escapeHtml(UPLOAD_NOTE)}</p>`;
+    }
+
+    function identitySetCount(character) {
+      return IDENTITY_SET_SLOTS.filter(slot => (character?.setImages || []).some(img => img.id === slot.id && img.dataUrl)).length;
+    }
+
+    // Satu slot foto: tombol Unggah tetap bisa diklik saat terkunci supaya alasannya terlihat.
+    function photoSlotHtml(o) {
+      return `
+          <div class="product-slot" data-photo-slot="${o.id}">
+            <div class="product-slot-frame${o.portrait ? " is-portrait" : ""}">
+              ${o.image
+                ? `<img src="${o.image.dataUrl}" alt="${escapeHtml(o.alt)}">`
+                : `<span class="slot-empty">Belum ada</span>`}
+            </div>
+            <span class="product-slot-label">${escapeHtml(o.label)}</span>
+            <div class="product-slot-actions">
+              <button type="button" class="slot-upload" onclick="${o.pick}" ${o.blocked ? `aria-disabled="true" title="${escapeHtml(o.blocked)}"` : ""}>${o.image ? "Ganti" : "Unggah"}</button>
+              <input id="${o.inputId}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${escapeHtml(o.label)}" onchange="${o.change}">
+              ${o.image && !o.blocked ? `<button type="button" onclick="${o.remove}" aria-label="Hapus foto ${escapeHtml(o.label)}">Hapus</button>` : ""}
+            </div>
+          </div>`;
+    }
+
+    function sortBySlots(list, slots) {
+      return [...list].sort((a, b) => slots.findIndex(s => s.id === a.id) - slots.findIndex(s => s.id === b.id));
+    }
+
+    function showReason(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text || "";
+      el.classList.toggle("hidden", !text);
+    }
+
+    // ----- 13f-1: set foto identitas karakter -----
+    function renderIdentitySet() {
+      const proj = getActiveProject();
+      const grid = document.getElementById("identity-set-grid");
+      if (!proj || !grid) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const locked = Boolean(castLockOf(proj, slot));
+      const images = character.setImages || [];
+      grid.innerHTML = IDENTITY_SET_SLOTS.map((item, index) => photoSlotHtml({
+        id: item.id,
+        label: item.label,
+        image: images.find(img => img.id === item.id && img.dataUrl),
+        alt: `Set foto karakter: ${item.label}`,
+        portrait: true,
+        inputId: `identity-photo-${index}`,
+        pick: `pickIdentityPhoto(${index})`,
+        change: `uploadIdentityPhoto(event, '${item.id}')`,
+        remove: `removeIdentityPhoto('${item.id}')`,
+        blocked: locked ? CHARACTER_UPLOAD_LOCKED : ""
+      })).join("");
+      const count = identitySetCount(character);
+      document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} foto set`;
+      showReason("identity-set-reason", locked ? CHARACTER_UPLOAD_LOCKED : "");
+      const gen = document.getElementById("identity-set-generate");
+      if (gen) {
+        const missing = IDENTITY_SET_SLOTS.length - count;
+        const manual = character.mode === "manual";
+        gen.classList.toggle("hidden", manual);
+        document.getElementById("btn-generate-set-label").textContent = missing
+          ? `Buat ${missing} foto set yang kosong dengan Gemini`
+          : "Semua foto set sudah ada";
+        document.getElementById("identity-set-cost").textContent = apiSettings.gemini
+          ? `Biaya ${GEMINI_IMAGE_COST}, ditagih ke akun Google milikmu. Hanya slot kosong yang dibuat.`
+          : "API Key Gemini belum diatur. Unggah foto sendiri, atau atur API Key dulu untuk membuatnya otomatis.";
+      }
+    }
+
+    function pickIdentityPhoto(index) {
+      const proj = getActiveProject();
+      if (castLockOf(proj, editSlot(proj))) {
+        showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED);
+        showToast(CHARACTER_UPLOAD_LOCKED);
+        return;
+      }
+      document.getElementById(`identity-photo-${index}`)?.click();
+    }
+
+    async function writeIdentitySet(proj, slot, next) {
+      const sorted = sortBySlots(next, IDENTITY_SET_SLOTS);
+      await replaceOwnerImages(castSetOwner(proj.id, slot), sorted);
+      castCharacter(proj, slot).setImages = sorted;
+      saveToStorage();
+      renderIdentitySet();
+    }
+
+    async function uploadIdentityPhoto(event, slotId) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      if (castLockOf(proj, slot)) { showToast(CHARACTER_UPLOAD_LOCKED); return; }
+      if (!isAllowedImageFile(file)) { showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      try {
+        const dataUrl = await compressImageSource(file, 1000, 0.8);
+        const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
+        const next = (castCharacter(proj, slot).setImages || []).filter(img => img.id !== slotId);
+        next.push({ id: slotId, label: item.label, dataUrl });
+        await writeIdentitySet(proj, slot, next);
+        showToast(`Foto set ditambahkan: ${item.label}.`);
+      } catch (err) {
+        console.error("Gagal menyimpan foto set:", err);
+        showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
+      }
+    }
+
+    async function removeIdentityPhoto(slotId) {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      if (castLockOf(proj, slot)) { showToast(CHARACTER_UPLOAD_LOCKED); return; }
+      try { await writeIdentitySet(proj, slot, (castCharacter(proj, slot).setImages || []).filter(img => img.id !== slotId)); }
+      catch (err) { showToast("Foto belum bisa dihapus. Coba lagi."); }
+    }
+
+    // Gemini hanya mengisi slot yang masih kosong. Tanpa API Key tidak ada permintaan.
+    async function generateIdentitySet() {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const status = document.getElementById("identity-set-status");
+      if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
+      if (!apiSettings.gemini) { status.textContent = GEMINI_KEY_FIRST; showToast(GEMINI_KEY_FIRST); return; }
+      const missing = IDENTITY_SET_SLOTS.filter(item => !(character.setImages || []).some(img => img.id === item.id && img.dataUrl));
+      if (!missing.length) { showToast("Semua 6 foto set sudah ada. Hapus satu foto dulu kalau mau dibuat ulang."); return; }
+      const sheet = castSheetOf(proj, slot);
+      const baseImage = (character.setImages || []).find(img => img.id === "set-front" && img.dataUrl)
+        || (character.images || []).find(img => img.id === "closeup" && img.dataUrl);
+      const base = baseImage ? dataUrlToInlineData(baseImage.dataUrl) : (referenceImageBase64 ? { mimeType: referenceImageMimeType, data: referenceImageBase64 } : null);
+      const btn = document.getElementById("btn-generate-set");
+      btn.disabled = true;
+      let made = 0;
+      try {
+        for (const item of missing) {
+          status.textContent = `Membuat foto set ${made + 1} dari ${missing.length}: ${item.label}...`;
+          const parts = [{ text: `Character identity reference photo. ${base ? "Keep the exact same person, face, facial features, skin tone, body build, hairstyle, and clothing from the reference image. " : ""}${item.shot}. Character details: ${sheet}. ${poseFinishText()}` }];
+          if (base) parts.push({ inlineData: base });
+          const result = await requestGeminiImage({
+            contents: [{ role: "user", parts }],
+            generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "3:4" } }
+          });
+          const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+          if (!part) throw { empty: true, provider: "gemini" };
+          const next = (character.setImages || []).filter(img => img.id !== item.id);
+          next.push({ id: item.id, label: item.label, dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
+          await writeIdentitySet(proj, slot, next);
+          made++;
+        }
+        status.textContent = `${made} foto set berhasil dibuat.`;
+        showToast(`${made} foto set berhasil dibuat.`);
+      } catch (err) {
+        console.error("Kesalahan foto set:", err);
+        status.textContent = err?.name === "QuotaExceededError"
+          ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
+          : apiErrorMessage(err, "image");
+        showToast(status.textContent);
+      } finally {
+        btn.disabled = false;
+        renderIdentitySet();
+      }
+    }
+
+    // ----- 13f-7: mode Gemini atau unggah manual, alasan kontrol mati, tanpa preset -----
+    function renderCharacterModePanel(mode) {
+      const panel = document.getElementById("character-mode-panel");
+      if (!panel) return;
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const poses = castPoses(proj, slot).length;
+      const hasKey = Boolean(apiSettings.gemini);
+      panel.dataset.mode = mode;
+      panel.innerHTML = mode === "manual"
+        ? `<p class="text-sm text-ink"><strong>Mode Unggah manual.</strong> Pilih foto dari galeri atau dari aplikasi Gemini. Foto pertama masuk ke Pose 01, slot lain ada di Hasil karakter.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-manual-first" onclick="pickManualPose(0)" class="chip-btn btn-transition">Pilih foto untuk Pose 01</button>
+          </div>
+          <p id="character-mode-msg" class="lock-reason hidden" role="status"></p>
+          ${uploadNoteHtml()}`
+        : `<p class="text-sm text-ink"><strong>Mode Buat dengan Gemini.</strong> API Key Gemini: <span class="mode-key" data-state="${hasKey ? "ok" : "missing"}">${hasKey ? "sudah diatur" : "belum diatur"}</span></p>
+          <p class="text-xs text-ink">Biaya ${GEMINI_IMAGE_COST} (${poses} pose sekitar US$${(0.067 * poses).toFixed(2).replace(".", ",")}), ditagih ke akun Google milikmu, bukan lewat adstudio.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-mode-generate" onclick="generateFromModePanel()" class="chip-btn btn-transition">Buat ${poses} pose dengan Gemini</button>
+            ${hasKey ? "" : `<button type="button" onclick="openApiSettings()" class="chip-btn btn-transition">Atur API Key Gemini</button>`}
+          </div>
+          <p id="character-mode-msg" class="lock-reason ${hasKey ? "hidden" : ""}" role="status">${hasKey ? "" : escapeHtml(GEMINI_KEY_FIRST)}</p>`;
+    }
+
+    function generateFromModePanel() {
+      if (!apiSettings.gemini) {
+        showReason("character-mode-msg", GEMINI_KEY_FIRST);
+        showToast(GEMINI_KEY_FIRST);
+        return;
+      }
+      document.getElementById("character-poses-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      generateCharacterSet();
+    }
+
+    function pickManualPose(index) {
+      const proj = getActiveProject();
+      if (castLockOf(proj, editSlot(proj))) {
+        showReason("character-mode-msg", CHARACTER_UPLOAD_LOCKED);
+        showReason("pose-lock-reason", CHARACTER_UPLOAD_LOCKED);
+        showToast(CHARACTER_UPLOAD_LOCKED);
+        return;
+      }
+      const input = document.getElementById(`manual-pose-${index}`);
+      if (input) input.click();
+    }
+
+    // Preset hanya jalan pintas: kolom ketikan dikosongkan supaya diisi sendiri.
+    function startCharacterWithoutPreset() {
+      const proj = getActiveProject();
+      if (castLockOf(proj, editSlot(proj))) {
+        showReason("character-lock-reason", CHARACTER_UPLOAD_LOCKED);
+        showToast(CHARACTER_UPLOAD_LOCKED);
+        return;
+      }
+      ["char-ethnicity", "char-face", "char-hair", "char-outfit"].forEach(id => { document.getElementById(id).value = ""; });
+      updateCharacterSheetPreview();
+      document.getElementById("char-hair").focus();
+      showToast("Kolom karakter dikosongkan. Isi sendiri sesuai tokohmu, preset tidak wajib.");
+    }
+
+    // ----- 13f-2: foto lokasi dan foto latar per adegan -----
+    function locationPhotosInUse(proj) {
+      return sortBySlots((proj?.locationImages || []).filter(img => img.dataUrl && LOCATION_PHOTO_SLOTS.some(slot => slot.id === img.id)), LOCATION_PHOTO_SLOTS);
+    }
+
+    function renderLocationPhotos() {
+      const proj = getActiveProject();
+      const grid = document.getElementById("location-photos-grid");
+      if (!proj || !grid) return;
+      const locked = Boolean(locationLockOf(proj));
+      const images = proj.locationImages || [];
+      grid.innerHTML = LOCATION_PHOTO_SLOTS.map((item, index) => photoSlotHtml({
+        id: item.id,
+        label: item.label,
+        image: images.find(img => img.id === item.id && img.dataUrl),
+        alt: `Foto lokasi: ${item.label}`,
+        inputId: `location-photo-${index}`,
+        pick: `pickLocationPhoto(${index})`,
+        change: `uploadLocationPhoto(event, '${item.id}')`,
+        remove: `removeLocationPhoto('${item.id}')`,
+        blocked: locked ? LOCATION_UPLOAD_LOCKED : ""
+      })).join("");
+      document.getElementById("location-photos-count").textContent = `${locationPhotosInUse(proj).length} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
+      showReason("location-photos-reason", locked ? LOCATION_UPLOAD_LOCKED : "");
+    }
+
+    function pickLocationPhoto(index) {
+      if (locationLockOf(getActiveProject())) {
+        showReason("location-photos-reason", LOCATION_UPLOAD_LOCKED);
+        showToast(LOCATION_UPLOAD_LOCKED);
+        return;
+      }
+      document.getElementById(`location-photo-${index}`)?.click();
+    }
+
+    async function writeLocationPhotos(proj, next) {
+      const sorted = sortBySlots(next, LOCATION_PHOTO_SLOTS);
+      await replaceOwnerImages(imageOwner("location", proj.id), sorted);
+      proj.locationImages = sorted;
+      saveToStorage();
+      renderLocationPhotos();
+      if ((proj.storyboard || []).length && document.querySelector("[data-scene-bg-photo]")) renderStoryboard();
+    }
+
+    async function uploadLocationPhoto(event, slotId) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      const proj = getActiveProject();
+      if (locationLockOf(proj)) { showToast(LOCATION_UPLOAD_LOCKED); return; }
+      if (!isAllowedImageFile(file)) { showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      try {
+        const dataUrl = await compressImageSource(file, 1200, 0.8);
+        const item = LOCATION_PHOTO_SLOTS.find(entry => entry.id === slotId);
+        const next = (proj.locationImages || []).filter(img => img.id !== slotId);
+        next.push({ id: slotId, label: item.label, dataUrl });
+        await writeLocationPhotos(proj, next);
+        showToast(`Foto lokasi ditambahkan: ${item.label}.`);
+      } catch (err) {
+        console.error("Gagal menyimpan foto lokasi:", err);
+        showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
+      }
+    }
+
+    async function removeLocationPhoto(slotId) {
+      const proj = getActiveProject();
+      if (locationLockOf(proj)) { showToast(LOCATION_UPLOAD_LOCKED); return; }
+      try { await writeLocationPhotos(proj, (proj.locationImages || []).filter(img => img.id !== slotId)); }
+      catch (err) { showToast("Foto belum bisa dihapus. Coba lagi."); }
+    }
+
+    function sceneBgChoice(proj, index) {
+      const value = (proj?.sceneBgPhotos || [])[index];
+      return SCENE_BG_CHOICES.includes(value) ? value : "";
+    }
+
+    function sceneBgImage(proj, index) {
+      const choice = sceneBgChoice(proj, index);
+      if (!choice) return null;
+      if (choice === "own") return (proj.sceneBgImages || []).find(img => img.id === `bg-${index + 1}` && img.dataUrl) || null;
+      return locationPhotosInUse(proj).find(img => img.id === choice) || null;
+    }
+
+    // Foto latar per adegan hanya dicatat sebagai bahan Render, prompt tidak berubah.
+    function sceneBgPhotoHtml(proj, index) {
+      const choice = sceneBgChoice(proj, index);
+      const photos = locationPhotosInUse(proj);
+      const own = (proj.sceneBgImages || []).find(img => img.id === `bg-${index + 1}` && img.dataUrl);
+      const image = sceneBgImage(proj, index);
+      const option = (value, label) => `<option value="${value}" ${value === choice ? "selected" : ""}>${escapeHtml(label)}</option>`;
+      const missingLocation = choice && choice !== "own" && !image;
+      return `
+        <div class="film-activity" data-scene-bg-photo="${index}">
+          <label class="film-label" for="scene-bg-photo-${index}">Foto latar adegan ${sceneNo(index + 1)}</label>
+          <select id="scene-bg-photo-${index}" onchange="setSceneBgPhoto(${index}, this.value)"
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+            ${option("", "Tanpa foto latar")}
+            ${photos.map(img => option(img.id, `Foto lokasi: ${LOCATION_PHOTO_SLOTS.find(slot => slot.id === img.id).label}`)).join("")}
+            ${missingLocation ? option(choice, "Foto lokasi sudah dihapus") : ""}
+            ${option("own", "Unggah foto latar sendiri")}
+          </select>
+          ${choice === "own" ? `
+          <div class="flex flex-wrap items-center gap-2">
+            ${own ? `<img src="${own.dataUrl}" alt="Foto latar adegan ${index + 1}" class="scene-bg-thumb">` : ""}
+            <button type="button" class="chip-btn btn-transition" onclick="document.getElementById('scene-bg-file-${index}').click()">${own ? "Ganti foto latar" : "Unggah foto latar"}</button>
+            <input id="scene-bg-file-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto latar adegan ${index + 1}" onchange="uploadSceneBgPhoto(event, ${index})">
+          </div>
+          ${uploadNoteHtml()}` : image ? `<img src="${image.dataUrl}" alt="Foto latar adegan ${index + 1}" class="scene-bg-thumb">` : ""}
+          <span class="text-xs text-inkMuted block">${choice
+            ? "Dicatat di daftar bahan Render sebagai bahan (Ingredients) atau frame awal adegan ini. Teks prompt tidak berubah."
+            : photos.length ? "Opsional. Pilih foto lokasi dari Langkah 2 atau unggah foto latar sendiri." : "Opsional. Tambah foto lokasi di Langkah 2, atau unggah foto latar sendiri."}</span>
+        </div>`;
+    }
+
+    function setSceneBgPhoto(index, value) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const list = Array.from({ length: MAX_SCENES }, (_, i) => sceneBgChoice(proj, i) || null);
+      list[index] = SCENE_BG_CHOICES.includes(value) ? value : null;
+      proj.sceneBgPhotos = list;
+      saveToStorage();
+      renderStoryboard();
+    }
+
+    async function uploadSceneBgPhoto(event, index) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!isAllowedImageFile(file)) { showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      const proj = getActiveProject();
+      try {
+        const dataUrl = await compressImageSource(file, 1200, 0.8);
+        const id = `bg-${index + 1}`;
+        const next = (proj.sceneBgImages || []).filter(img => img.id !== id);
+        next.push({ id, label: `Foto latar adegan ${index + 1}`, dataUrl });
+        next.sort((a, b) => Number(a.id.split("-")[1]) - Number(b.id.split("-")[1]));
+        await replaceOwnerImages(imageOwner("scene-bg", proj.id), next);
+        proj.sceneBgImages = next;
+        saveToStorage();
+        renderStoryboard();
+        showToast(`Foto latar adegan ${index + 1} tersimpan sebagai bahan Render.`);
+      } catch (err) {
+        console.error("Gagal menyimpan foto latar:", err);
+        showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
+      }
+    }
+
+    // ----- 13f-5: daftar bahan Render -----
+    function productFlowName(proj) {
+      return slugFlowName(`produk_${proj?.product?.name || "iklan"}`) || "produk_iklan";
+    }
+
+    function locationFlowName(proj) {
+      return slugFlowName(`lokasi_${proj?.product?.name || "iklan"}`) || "lokasi_iklan";
+    }
+
+    function imageExt(img) {
+      return (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
+    }
+
+    // Semua foto yang perlu diunggah ulang di Flow, dengan nama file dan nama @ di Flow.
+    function flowMaterialItems(proj) {
+      const flow = ensureFlowState(proj);
+      const duo = isDuoStoryboard(proj);
+      const items = [];
+      (duo ? CAST_SLOTS : ["a"]).forEach(slot => {
+        const character = slot === "b" ? proj.character2 : proj.character;
+        if (!character) return;
+        const name = slot === "b" ? flow.charNameB : flow.charName;
+        const who = duo ? `Tokoh ${slot === "b" ? 2 : 1}` : "Karakter";
+        (character.images || []).filter(img => img.dataUrl).forEach((img, idx) => items.push({
+          kind: "pose", group: who, label: `${who}: ${String(img.label || `pose ${idx + 1}`).replace(/^0\d\.\s/, "")}`,
+          name: flowImageFileName(proj, img, idx, slot), flowName: `@${name}`, where: "Menu Karakter (Character)", dataUrl: img.dataUrl
+        }));
+        sortBySlots((character.setImages || []).filter(img => img.dataUrl), IDENTITY_SET_SLOTS).forEach(img => {
+          const item = IDENTITY_SET_SLOTS.find(entry => entry.id === img.id);
+          if (!item) return;
+          items.push({
+            kind: "set", group: who, label: `${who}: set ${item.label.toLowerCase()}`,
+            name: `${name}-set-${item.file}.${imageExt(img)}`, flowName: `@${name}`, where: "Menu Karakter (Character)", dataUrl: img.dataUrl
+          });
+        });
+      });
+      locationPhotosInUse(proj).forEach(img => {
+        const item = LOCATION_PHOTO_SLOTS.find(entry => entry.id === img.id);
+        items.push({
+          kind: "location", group: "Lokasi", label: `Lokasi: ${item.label.toLowerCase()}`,
+          name: `${item.file}.${imageExt(img)}`, flowName: `@${locationFlowName(proj)}`, where: "Tombol + sebagai Ingredients", dataUrl: img.dataUrl
+        });
+      });
+      productPhotosInUse(proj).forEach((img, idx) => items.push({
+        kind: "product", group: "Produk", label: `Produk: ${productSlotLabel(productSlotOf(img), proj).toLowerCase()}`,
+        name: `${productFileBase(proj, img, idx)}.${imageExt(img)}`, flowName: `@${productFlowName(proj)}`, where: "Tombol + sebagai Ingredients", dataUrl: img.dataUrl
+      }));
+      (proj.storyboard || []).slice(0, MAX_SCENES).forEach((_, index) => {
+        const img = sceneBgImage(proj, index);
+        if (!img) return;
+        const no = String(index + 1).padStart(2, "0");
+        const fromLocation = sceneBgChoice(proj, index) !== "own";
+        const locationItem = fromLocation ? LOCATION_PHOTO_SLOTS.find(entry => entry.id === img.id) : null;
+        items.push({
+          kind: "scene-bg", group: "Latar adegan", label: `Latar adegan ${sceneNo(index + 1)}`,
+          name: fromLocation ? `${locationItem.file}.${imageExt(img)}` : `latar-adegan-${no}.${imageExt(img)}`,
+          flowName: `@latar_adegan_${no}`, where: `Tombol + di adegan ${sceneNo(index + 1)} saja (Ingredients atau frame awal)`,
+          dataUrl: img.dataUrl, duplicate: fromLocation
+        });
+      });
+      return items;
+    }
+
+    function renderRenderMaterials(proj) {
+      const list = document.getElementById("render-materials-list");
+      if (!list || !proj) return;
+      const items = flowMaterialItems(proj);
+      if (!items.length) {
+        list.innerHTML = `<p class="text-sm text-ink">Belum ada foto bahan di proyek ini. Tambah foto produk di Langkah 1, lalu foto karakter dan lokasi di Langkah 2.</p>`;
+        return;
+      }
+      list.innerHTML = `<ul class="material-list">${items.map(item => `
+        <li data-material="${item.kind}">
+          <img src="${item.dataUrl}" alt="" class="material-thumb" loading="lazy">
+          <div class="min-w-0">
+            <p class="text-sm font-bold">${escapeHtml(item.label)}</p>
+            <p class="text-xs text-ink"><span class="material-key">File</span> <code>${escapeHtml(item.name)}</code></p>
+            <p class="text-xs text-ink"><span class="material-key">Di Flow</span> <code>${escapeHtml(item.flowName)}</code>, ${escapeHtml(item.where)}</p>
+          </div>
+        </li>`).join("")}</ul>`;
     }
 
     // Gemini menjawab 200 tetapi tanpa isi saat permintaan diblokir filter keamanannya.
@@ -7422,6 +8056,7 @@ Tanpa tanda em dash.`;
       document.getElementById("character-mode-note").textContent = mode === "manual"
         ? "Gratis tanpa API: buat gambar di aplikasi Gemini, lalu unggah di sini."
         : "Memakai Gemini API Key dengan penagihan (billing) aktif.";
+      renderCharacterModePanel(mode);
       document.getElementById("char-status-text").textContent = mode === "manual"
         ? "Unggah satu foto untuk setiap pose."
         : slot === "b"
@@ -7437,7 +8072,10 @@ Tanpa tanda em dash.`;
       renderManualPrompts();
       saveToStorage();
       renderCharacterPoses();
+      renderIdentitySet();
       renderStoryboard();
+      // Perubahan mode langsung terlihat di dekat pilihannya (P13f).
+      document.getElementById("character-mode-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     // ----- Pemeran (P7b): 1 orang atau dialog 2 orang -----
@@ -7468,6 +8106,8 @@ Tanpa tanda em dash.`;
       renderCharacterModeTexts(mode, slot);
       renderManualPrompts();
       renderCharacterPoses();
+      renderIdentitySet();
+      renderLocationPhotos();
       renderReferenceImage();
       renderCharacterAdvGroup();
       renderLocationAdvGroup();
@@ -7601,6 +8241,7 @@ Tanpa tanda em dash.`;
       const file = event.target.files?.[0];
       if (!file) return;
       const slot = editSlot();
+      if (castLockOf(getActiveProject(), slot)) { event.target.value = ""; showToast(CHARACTER_UPLOAD_LOCKED); return; }
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
         showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB.");
         return;
@@ -7673,8 +8314,9 @@ Tanpa tanda em dash.`;
       character.sheet = sheet;
       saveToStorage();
       if (!apiSettings.gemini) {
-        statusText.textContent = API_MESSAGES.key;
-        showToast(API_MESSAGES.key);
+        statusText.textContent = GEMINI_KEY_FIRST;
+        showReason("character-mode-msg", GEMINI_KEY_FIRST);
+        showToast(GEMINI_KEY_FIRST);
         return;
       }
 
@@ -7829,17 +8471,20 @@ Tanpa tanda em dash.`;
       try {
         await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images || []);
         await replaceOwnerImages(referenceOwner("library", entry.id), entry.character.refImages || []);
+        await replaceOwnerImages(imageOwner("library-set", entry.id), entry.character.setImages || []);
         characterLibrary.unshift(entry);
         persistMetadata();
       } catch (e) {
         characterLibrary = characterLibrary.filter(item => item.id !== entry.id);
         await replaceOwnerImages(imageOwner("library", entry.id), []).catch(() => {});
         await replaceOwnerImages(referenceOwner("library", entry.id), []).catch(() => {});
+        await replaceOwnerImages(imageOwner("library-set", entry.id), []).catch(() => {});
         showToast("Karakter belum tersimpan. Periksa ruang penyimpanan browser.");
         return;
       }
       updateCharacterLibCount();
-      showToast("Karakter disimpan ke perpustakaan. Ganti namanya di Perpustakaan karakter.");
+      const setCount = identitySetCount(entry.character);
+      showToast(`Karakter disimpan sebagai satu entri: sheet, foto pose, dan ${setCount} dari ${IDENTITY_SET_SLOTS.length} foto set. Ganti namanya di Perpustakaan karakter.`);
     }
 
     function updateCharacterLibCount() {
@@ -7865,16 +8510,17 @@ Tanpa tanda em dash.`;
     function renderCharacterLibraryList() {
       const container = document.getElementById("char-library-list");
       const saved = characterLibrary.length === 0
-        ? `<p class="text-sm text-inkMuted py-3">Belum ada karakter simpanan. Setelah 4 foto pose jadi, klik Simpan ke perpustakaan di Langkah 2 supaya wajah yang sama bisa dipakai lagi.</p>`
+        ? `<p class="text-sm text-inkMuted py-3">Belum ada karakter simpanan. Klik Simpan ke perpustakaan di Langkah 2 kapan saja. Character Sheet, foto pose, dan set foto identitas tersimpan sebagai satu entri, foto yang belum ada boleh menyusul.</p>`
         : characterLibrary.map(item => {
           const poses = (item.character.images || []).filter(img => img.dataUrl).length;
           const hasRef = (item.character.refImages || []).some(img => img.dataUrl);
+          const setCount = identitySetCount(item.character);
           return `
         <div class="p-4 rounded-xl bg-paper border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-library-entry="${item.id}">
           <div class="space-y-1.5 min-w-0 flex-1">
             <input type="text" value="${escapeHtml(libraryEntryName(item))}" maxlength="60" onchange="renameLibraryCharacter('${item.id}', this.value)"
               aria-label="Nama karakter" class="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm font-bold">
-            <div class="text-xs text-inkMuted">${escapeHtml(item.summary)} · ${poses} foto pose${hasRef ? " · foto referensi" : ""}</div>
+            <div class="text-xs text-inkMuted">${escapeHtml(item.summary)} · ${poses} foto pose · <span data-lib-set-count>${setCount} dari ${IDENTITY_SET_SLOTS.length} foto set</span>${hasRef ? " · foto referensi" : ""}</div>
             <p class="text-xs text-inkMuted line-clamp-2 font-mono">${escapeHtml(item.character.sheet)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -7890,7 +8536,7 @@ Tanpa tanda em dash.`;
       container.innerHTML = `
         <section class="space-y-3" aria-labelledby="char-lib-saved-title">
           <h3 id="char-lib-saved-title" class="text-base font-bold">Karakter simpananmu (${characterLibrary.length})</h3>
-          <p class="text-xs text-inkMuted">Wajah yang sudah jadi beserta 4 foto posenya, untuk dipakai lagi di produk lain. Ciri fisik siap pakai tanpa foto ada di Mulai dari preset, Langkah 2.</p>
+          <p class="text-xs text-inkMuted">Satu entri berisi Character Sheet, foto pose, dan set foto identitas, untuk dipakai lagi di produk lain. Memakai entri memulihkan sheet dan semua fotonya. Ciri fisik siap pakai tanpa foto ada di Mulai dari preset, Langkah 2.</p>
           ${saved}
         </section>`;
     }
@@ -7923,6 +8569,7 @@ Tanpa tanda em dash.`;
       try {
         await replaceOwnerImages(castImageOwner(proj.id, slot), nextCharacter.images || []);
         await replaceOwnerImages(castRefOwner(proj.id, slot), nextCharacter.refImages);
+        await replaceOwnerImages(castSetOwner(proj.id, slot), nextCharacter.setImages || []);
       }
       catch (err) { showToast("Foto karakter belum bisa disalin. Coba lagi."); return; }
       if (slot === "b") proj.character2 = nextCharacter;
@@ -7945,6 +8592,7 @@ Tanpa tanda em dash.`;
       }
       await replaceOwnerImages(imageOwner("library", charId), []).catch(console.error);
       await replaceOwnerImages(referenceOwner("library", charId), []).catch(console.error);
+      await replaceOwnerImages(imageOwner("library-set", charId), []).catch(console.error);
       updateCharacterLibCount();
       renderCharacterLibraryList();
     }
@@ -9597,6 +10245,7 @@ ${proj.script}`;
                     </select>
                   </label>
                   ${customBackgroundHtml(proj, index)}
+                  ${sceneBgPhotoHtml(proj, index)}
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
@@ -10222,6 +10871,8 @@ ${proj.script}`;
       if (POSE_STYLES.some(style => style.id === raw.poseStyle)) character.poseStyle = raw.poseStyle;
       if (VOICE_PROFILES.some(voice => voice.id === raw.voice)) character.voice = raw.voice;
       character.images = readBackupImages(raw.images, POSE_DEFINITIONS);
+      // Set foto identitas (P13f): backup lama tanpa field ini tetap terbaca.
+      if (Array.isArray(raw.setImages)) character.setImages = readBackupImages(raw.setImages, IDENTITY_SET_SLOTS);
       character.refImages = readBackupImages(raw.refImages, REFERENCE_SLOTS)
         .map(image => ({ ...image, name: safeBackupText(raw.refImages.find(item => item?.id === image.id)?.name).slice(0, 120) }));
       migrateCharacterSheet(character);
@@ -10243,6 +10894,8 @@ ${proj.script}`;
     }
 
     const SCENE_IMAGE_SLOTS = Array.from({ length: MAX_SCENES }, (_, i) => i + 1).map(n => ({ id: `scene-${n}`, label: `Gambar scene ${n}` }));
+    const SCENE_BG_SLOTS = Array.from({ length: MAX_SCENES }, (_, i) => i + 1).map(n => ({ id: `bg-${n}`, label: `Foto latar adegan ${n}` }));
+    const SCENE_BG_CHOICES = [...LOCATION_PHOTO_SLOTS.map(slot => slot.id), "own"];
 
     function readBackupProject(raw, newId) {
       if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
@@ -10276,6 +10929,10 @@ ${proj.script}`;
         ...readBackupCast(raw),
         productImages: readBackupImages(raw.productImages, PRODUCT_PHOTO_SLOTS),
         sceneImages: readBackupImages(raw.sceneImages, SCENE_IMAGE_SLOTS),
+        // Foto lokasi dan latar per adegan (P13f): backup lama tanpa field ini tetap terbaca.
+        ...(Array.isArray(raw.locationImages) ? { locationImages: readBackupImages(raw.locationImages, LOCATION_PHOTO_SLOTS) } : {}),
+        ...(Array.isArray(raw.sceneBgImages) ? { sceneBgImages: readBackupImages(raw.sceneBgImages, SCENE_BG_SLOTS) } : {}),
+        ...(Array.isArray(raw.sceneBgPhotos) ? { sceneBgPhotos: raw.sceneBgPhotos.slice(0, MAX_SCENES).map(value => SCENE_BG_CHOICES.includes(value) ? value : null) } : {}),
         durationSec: knownDurationSec(raw.durationSec),
         aspectRatio: aspectFor(raw).id,
         formatId: FORMAT_MODES.some(mode => mode.id === raw.formatId) ? raw.formatId : FORMAT_MODES[0].id,
@@ -10434,12 +11091,16 @@ ${proj.script}`;
           for (const entry of importedLibrary) {
             await replaceOwnerImages(imageOwner("library", entry.id), entry.character.images);
             await replaceOwnerImages(referenceOwner("library", entry.id), entry.character.refImages);
+            await replaceOwnerImages(imageOwner("library-set", entry.id), entry.character.setImages || []);
+          }
+          for (const entry of importedLocations) {
+            await replaceOwnerImages(imageOwner("loc-library", entry.id), entry.images || []);
           }
           localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(withoutImageData(nextProjects)));
           localStorage.setItem(STORAGE_KEY_ACTIVE_ID, nextActiveId);
           localStorage.setItem(STORAGE_KEY_CHAR_LIB, JSON.stringify(withoutImageData(nextLibrary)));
           if (importedSnippets.length) localStorage.setItem(STORAGE_KEY_SNIPPETS, JSON.stringify([...importedSnippets, ...promptSnippets]));
-          if (importedLocations.length) localStorage.setItem(STORAGE_KEY_LOC_LIB, JSON.stringify([...importedLocations, ...locationLibrary]));
+          if (importedLocations.length) localStorage.setItem(STORAGE_KEY_LOC_LIB, JSON.stringify(locationListForStorage([...importedLocations, ...locationLibrary])));
         } catch (storageError) {
           for (const [key, oldValue] of [
             [STORAGE_KEY_PROJECTS, previous.projects],
@@ -10456,6 +11117,10 @@ ${proj.script}`;
           for (const entry of importedLibrary) {
             await replaceOwnerImages(imageOwner("library", entry.id), []).catch(console.error);
             await replaceOwnerImages(referenceOwner("library", entry.id), []).catch(console.error);
+            await replaceOwnerImages(imageOwner("library-set", entry.id), []).catch(console.error);
+          }
+          for (const entry of importedLocations) {
+            await replaceOwnerImages(imageOwner("loc-library", entry.id), []).catch(console.error);
           }
           showToast("Ruang penyimpanan browser tidak cukup untuk backup ini. Proyek lama tetap tersedia.");
           return;
@@ -10940,8 +11605,26 @@ ${proj.script}`;
 
     function engineCostText(engine) {
       return engine.id === "flow"
-        ? `± ${FLOW_CREDIT_PER_SCENE} kredit per scene (720p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}.`
-        : "Belum kami verifikasi. Angkanya berubah menurut model, resolusi, dan paket, jadi cek di situs resminya.";
+        ? `± ${FLOW_CREDIT_PER_SCENE} kredit per scene (720p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}. ${FLOW_RECOMMENDED.credit}`
+        : `Belum kami verifikasi, cek di situs resminya (dicek ${ENGINE_COST_CHECKED}). Angkanya berubah menurut model, resolusi, dan paket.`;
+    }
+
+    // Flow paling hemat untuk pemula dan uji coba (P13f), bukan terbaik untuk semua kebutuhan.
+    // Angka dari uji produksi 8 Des 2026: 50 kredit harian, 4 adegan 8 detik 360p sekitar 32 kredit.
+    const ENGINE_COST_CHECKED = "8 Desember 2026";
+    const FLOW_RECOMMENDED = {
+      badge: "Recommended: paling hemat untuk pemula",
+      credit: "50 kredit gratis per hari, cukup untuk 4 adegan 8 detik 360p (±32 kredit). Tanpa biaya tambahan di luar akun Google Anda.",
+      expire: "Kredit harian tidak menumpuk, hangus bila tidak dipakai hari itu."
+    };
+
+    function flowRecommendedHtml() {
+      return `
+        <div class="flow-recommended" data-flow-recommended>
+          <p class="flex flex-wrap items-center gap-2"><strong class="text-sm">Google Flow</strong><span class="flow-badge">${escapeHtml(FLOW_RECOMMENDED.badge)}</span></p>
+          <p class="text-sm text-ink">${escapeHtml(FLOW_RECOMMENDED.credit)}</p>
+          <p class="text-xs text-inkMuted">${escapeHtml(FLOW_RECOMMENDED.expire)} Paling hemat untuk uji coba, bukan berarti terbaik untuk semua kebutuhan.</p>
+        </div>`;
     }
 
     // Pemilih di Langkah 6 dan 7, catatan perbandingan, dan semua label nama engine.
@@ -10953,6 +11636,8 @@ ${proj.script}`;
       document.querySelectorAll("[data-engine-name]").forEach(el => { el.textContent = engine.name; });
       document.querySelectorAll("[data-engine-short]").forEach(el => { el.textContent = engine.short; });
       document.querySelectorAll("[data-engine-strength]").forEach(el => { el.textContent = engine.strength; });
+      // Lencana hemat Flow (P13f) selalu terlihat di dekat pemilih engine.
+      document.querySelectorAll("[data-flow-recommended-slot]").forEach(el => { el.innerHTML = flowRecommendedHtml(); });
       const notes = document.getElementById("engine-notes");
       if (notes) {
         notes.innerHTML = `
@@ -10965,7 +11650,7 @@ ${proj.script}`;
             <ul class="engine-compare-list">
               ${VIDEO_ENGINES.map(item => `
               <li data-engine-row="${item.id}">
-                <p class="font-bold">${escapeHtml(item.name)} <span class="flow-chip">${escapeHtml(item.strength)}</span></p>
+                <p class="font-bold">${escapeHtml(item.name)} <span class="flow-chip">${escapeHtml(item.strength)}</span>${item.id === "flow" ? ` <span class="flow-badge">${escapeHtml(FLOW_RECOMMENDED.badge)}</span>` : ""}</p>
                 <p class="text-sm text-ink">${escapeHtml(item.note)}</p>
                 <p class="text-sm text-inkMuted" data-engine-cost="${item.id}"><strong class="text-ink">Biaya:</strong> ${escapeHtml(engineCostText(item))}</p>
                 <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-4">Situs resmi (${item.host})</a>
@@ -11434,6 +12119,7 @@ ${proj.script}`;
           </div>`
         : "";
       const hasFiles = flowDownloadFiles(proj).length > 0;
+      renderRenderMaterials(proj);
       wrap.innerHTML = `${characterHtml}${productHtml}
         ${hasFiles ? `<button type="button" onclick="downloadFlowImagesZip(this)" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 py-2 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Unduh semua bahan (ZIP)
@@ -11712,6 +12398,9 @@ ${proj.script}`;
         .forEach((img, idx) => files.push({ dataUrl: img.dataUrl, name: `${productFileBase(proj, img, idx)}.${ext(img)}` }));
       (proj.sceneImages || []).filter(img => img.dataUrl && Number(img.id.split("-")[1]) <= (proj.storyboard || []).length)
         .forEach(img => files.push({ dataUrl: img.dataUrl, name: `${charName}-${img.id}.${ext(img)}` }));
+      // Set foto identitas, foto lokasi, dan foto latar sendiri (P13f) ikut ZIP bahan.
+      flowMaterialItems(proj).filter(item => ["set", "location", "scene-bg"].includes(item.kind) && !item.duplicate)
+        .forEach(item => files.push({ dataUrl: item.dataUrl, name: item.name }));
       return files;
     }
 

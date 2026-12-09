@@ -74,7 +74,9 @@ try {
   for (const id of ['kling', 'higgsfield', 'seedance']) {
     const cost = await page.locator(`[data-engine-cost="${id}"]`).innerText();
     assert.ok(cost.includes('Belum kami verifikasi'), `${id}: biaya ditulis belum terverifikasi`);
-    assert.ok(!/\d/.test(cost), `${id}: tanpa angka biaya`);
+    // P13f: tanggal pengecekan boleh ada, angka biaya tetap tidak.
+    assert.match(cost, /dicek \d{1,2} \w+ \d{4}/, `${id}: tanggal pengecekan biaya tampil`);
+    assert.ok(!/\d/.test(cost.replace(/dicek \d{1,2} \w+ \d{4}/, '')), `${id}: tanpa angka biaya`);
   }
   assert.equal(await noHorizontalScroll(), true, '375px tanpa scroll horizontal (Flow)');
 
