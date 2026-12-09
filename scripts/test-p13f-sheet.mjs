@@ -65,10 +65,11 @@ try {
   assert.equal(await panel.getAttribute('data-mode'), 'gemini', 'panel mode Gemini tampil');
   assert.ok((await panel.textContent()).includes('belum diatur'), 'status API Key: belum diatur');
   assert.ok((await panel.textContent()).includes('US$0,067 per gambar'), 'biaya per gambar tampil');
-  await page.locator('#btn-mode-generate').click();
+  // 13n-3: tombol pose di panel mode dihapus, hanya satu tombol di Hasil karakter.
+  assert.equal(await page.locator('#btn-mode-generate').count(), 0, 'tidak ada tombol pose kedua di panel mode');
+  await page.locator('#btn-generate-char').click();
   assert.ok(await page.locator('#character-mode-msg').isVisible(), 'pesan tombol generate tanpa API Key terlihat');
   assert.ok((await page.locator('#character-mode-msg').textContent()).startsWith('Atur API Key Gemini dulu'), 'pesan Atur API Key Gemini dulu');
-  await page.locator('#btn-generate-char').click();
   assert.ok((await page.locator('#char-status-text').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat Karakter tanpa API Key memberi pesan');
   await page.locator('#btn-generate-set').click();
   assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat foto set tanpa API Key memberi pesan');

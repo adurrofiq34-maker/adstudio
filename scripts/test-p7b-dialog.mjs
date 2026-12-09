@@ -82,7 +82,7 @@ try {
   assert.equal(await page.locator('#char-form-title').textContent(), 'Wajah dan penampilan Tokoh 2', 'judul formulir Tokoh 2');
   assert.equal(await page.locator('#character-sheet-title').textContent(), 'Character Sheet Tokoh 2 (Bahasa Inggris)', 'judul Character Sheet Tokoh 2');
   assert.equal(await page.locator('#character-poses-grid > *').count(), 2, 'Tokoh 2 cukup 2 pose');
-  assert.equal(await page.locator('#btn-generate-char-label').textContent(), 'Buat Tokoh 2 (2 Variasi)', 'tombol buat Tokoh 2');
+  assert.equal(await page.locator('#btn-generate-char-label').textContent(), 'Buat 2 pose Tokoh 2 dengan Gemini (sekitar US$0,13)', 'tombol buat Tokoh 2');
   assert.ok((await page.locator('#char-voice-desc').textContent()).includes('Tokoh 2 mengikuti skenario wawancara atau tanya jawab'), 'suara Tokoh 2 mengikuti skenario');
   const manualB = await page.evaluate(() => ({ list: buildManualPosePrompts(), sheet: getActiveProject().character2.sheet }));
   assert.equal(manualB.list.length, 2, 'prompt pose manual Tokoh 2 ada 2');

@@ -100,12 +100,12 @@ try {
 
     // ===== 13k-5: tombol massal dan konfirmasi Tersalin =====
     const bulk = page.locator('#btn-generate-set-label');
-    assert.equal(await bulk.textContent(), 'Buat 6 foto kosong dengan Gemini (total sekitar US$0,40)', `${tag}: 13k-5 nama tombol massal sesuai 6 slot kosong`);
+    assert.equal(await bulk.textContent(), 'Buat 6 foto identitas (total sekitar US$0,40)', `${tag}: 13k-5 nama tombol massal sesuai 6 slot kosong`);
     assert.equal(cardText.split('US$0,067').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
     await page.evaluate(async px => {
       await writeIdentitySet(getActiveProject(), 'a', [{ id: 'set-front', label: 'Potret wajah depan', dataUrl: px }]);
     }, PIXEL);
-    assert.equal(await bulk.textContent(), 'Buat 5 foto kosong dengan Gemini (total sekitar US$0,34)', `${tag}: 13k-5 angka ikut slot kosong`);
+    assert.equal(await bulk.textContent(), 'Buat 5 foto identitas (total sekitar US$0,34)', `${tag}: 13k-5 angka ikut slot kosong`);
     assert.equal((await card.locator('[data-identity-row="set-front"] [data-row-state]').textContent()).trim(), 'Sudah ada foto', `${tag}: baris depan menandai foto ada`);
     await page.locator('#btn-generate-set').click();
     assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), `${tag}: tombol massal tanpa key memberi pesan`);

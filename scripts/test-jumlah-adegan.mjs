@@ -1,5 +1,5 @@
 // Uji v1.6.0 (6 Des 2026): jumlah adegan 2, 4, 6, 8. Kartu menampilkan klip, kredit
-// Flow, dan perkiraan video jadi; judul Langkah 5 sama dengan kartu (±15/30/45/60 detik);
+// Flow, dan perkiraan video jadi; judul Langkah 5 sama dengan kartu (±16/32/48/64 detik);
 // tab adegan HP 6 = 3+3 dan 8 = 4+4 (min 44px); adegan terakhir pose 04; contoh dialog
 // Scripta 2, 4, 6, 8; proyek dan backup yang sempat menyimpan 10 adegan (durationSec 80)
 // dibuka sebagai 8 adegan. Butuh: npm run build.
@@ -44,7 +44,7 @@ try {
     text: el.textContent.replace(/\s+/g, ' ')
   })));
   assert.deepEqual(cards.map(c => c.title), ['2 adegan', '4 adegan', '6 adegan', '8 adegan'], '4 pilihan jumlah adegan, tanpa 10 adegan');
-  const expected = [[2, 15, 48], [4, 30, 96], [6, 45, 144], [8, 60, 192]];
+  const expected = [[2, 16, 48], [4, 32, 96], [6, 48, 144], [8, 64, 192]];
   cards.forEach((c, i) => {
     const [scenes, video, credit] = expected[i];
     assert.ok(c.text.includes(`±${video} detik`), `${scenes} adegan: perkiraan video jadi ±${video} detik`);
@@ -71,7 +71,7 @@ try {
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 8, 'pilih 8 adegan');
   assert.equal(await page.locator('[data-rhythm="cta"]').textContent(), '57-64d', 'ritme naskah 8 adegan');
   const scriptPrompt = await page.evaluate(() => scriptPromptsFor(getActiveProject()).systemPrompt);
-  assert.ok(scriptPrompt.includes('±60 detik') && scriptPrompt.includes('8 paragraf untuk 8 scene') && scriptPrompt.includes('130 sampai 155'), 'penulis naskah diminta 8 paragraf');
+  assert.ok(scriptPrompt.includes('±64 detik') && scriptPrompt.includes('8 paragraf untuk 8 scene') && scriptPrompt.includes('130 sampai 155'), 'penulis naskah diminta 8 paragraf');
   await page.evaluate(() => { goToStep(6); return generateStoryboardFromScript(true); });
   assert.equal(await page.locator('#storyboard-film-sheet .film-scene').count(), 8, '8 adegan di storyboard');
   const repeated = await page.evaluate(() => {
@@ -86,7 +86,7 @@ try {
   assert.equal(tabs8.filter(t => t.top === tabs8[0].top).length, 4, '8 adegan = 4 + 4');
   assert.ok(tabs8.every(t => t.w >= 44 && t.h >= 44), 'tiap tombol adegan minimal 44px');
   const summary8 = await page.locator('#storyboard-summary').textContent();
-  assert.ok(summary8.includes('±60 detik') && summary8.includes('192 kredit Flow'), 'ringkasan storyboard: video jadi dan kredit');
+  assert.ok(summary8.includes('±64 detik') && summary8.includes('192 kredit Flow'), 'ringkasan storyboard: video jadi dan kredit');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 dengan 8 adegan tanpa scroll horizontal');
   await page.evaluate(() => goToStep(7));
   assert.deepEqual(await flowState(), { total: '192', count: '8', note: true }, 'Langkah 7: 8 scene, 192 kredit, pengingat daftarkan karakter');
@@ -100,7 +100,7 @@ try {
   assert.equal(tabs6.filter(t => t.top === tabs6[0].top).length, 3, '6 adegan = 3 + 3');
   assert.ok(tabs6.every(t => t.w >= 44 && t.h >= 44), 'tombol 6 adegan minimal 44px');
   assert.equal((await posesOf()).at(-1), 4, '6 adegan: adegan terakhir pose 04 tersenyum ke kamera');
-  assert.ok((await page.locator('#storyboard-summary').textContent()).includes('±45 detik'), 'ringkasan 6 adegan ±45 detik');
+  assert.ok((await page.locator('#storyboard-summary').textContent()).includes('±48 detik'), 'ringkasan 6 adegan ±48 detik');
   await page.evaluate(() => goToStep(7));
   assert.deepEqual(await flowState(), { total: '144', count: '6', note: true }, 'Langkah 7: 6 scene, 144 kredit, pengingat daftarkan karakter');
 
@@ -108,9 +108,9 @@ try {
   await page.evaluate(async () => { selectDuration(30); goToStep(6); await generateStoryboardFromScript(true); goToStep(7); });
   assert.deepEqual(await flowState(), { total: '96', count: '4', note: false }, 'Langkah 7: 4 scene, 96 kredit, tanpa pengingat');
 
-  // 6. 2 adegan: ritme 15 detik, 2 tombol, pose 02 lalu 04.
+  // 6. 2 adegan: ritme 16 detik, 2 tombol, pose 02 lalu 04.
   await page.evaluate(async () => { selectDuration(15); goToStep(5); });
-  assert.equal(await page.locator('[data-rhythm="cta"]').textContent(), '12-15d', 'ritme naskah 2 adegan');
+  assert.equal(await page.locator('[data-rhythm="cta"]').textContent(), '12-16d', 'ritme naskah 2 adegan');
   await page.evaluate(async () => { goToStep(6); await generateStoryboardFromScript(true); });
   assert.equal((await tabRows()).length, 2, '2 tombol adegan');
   assert.deepEqual(await posesOf(), [2, 4], '2 adegan memakai pose 02 lalu 04');

@@ -72,7 +72,7 @@ try {
       assert.match(await page.locator(`[data-identity-generate="${id}"]`).getAttribute('aria-label'), /^Buat .+ dari foto depan$/, `${tag}: label tombol ${id}`);
       assert.ok(await page.locator(`[data-identity-copy="${id}"]`).isVisible(), `${tag}: tombol Salin prompt untuk ${id}`);
     }
-    const tap = await page.locator('#identity-set-wrap .identity-row-actions button').evaluateAll(els => els.every(el => el.getBoundingClientRect().height >= 44));
+    const tap = await page.locator('#identity-set-wrap .identity-row-actions button').evaluateAll(els => els.every(el => el.offsetHeight >= 44));
     assert.ok(tap, `${tag}: tombol sudut setinggi minimal 44px`);
 
     // Tanpa API Key: pesan jelas, tidak ada permintaan.

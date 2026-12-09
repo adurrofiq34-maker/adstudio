@@ -170,7 +170,7 @@ try {
     note: document.querySelector('#script-scene-timing .scene-timing-note')?.textContent || ''
   }));
   assert.equal(sampleUi.value, sampleUi.sample, 'tombol contoh mengisi dialog Scripta');
-  assert.ok(/^69 kata \(patokan ~60 kata\)$/.test(sampleUi.badge), `hitung kata tanpa label: ${sampleUi.badge}`);
+  assert.ok(/^69 kata dari target ±60$/.test(sampleUi.badge), `hitung kata tanpa label: ${sampleUi.badge}`);
   assert.equal(sampleUi.rows.length, 4, 'empat baris panjang dialog');
   assert.ok(sampleUi.rows.every(row => row.includes('2 giliran') && row.includes('Pas')), 'setiap scene contoh pas dan 2 giliran');
   assert.equal(sampleUi.note, '', 'contoh tanpa peringatan');

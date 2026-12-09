@@ -73,7 +73,7 @@ try {
   await page.evaluate(() => goToStep(3));
   const card = page.locator('#duration-options .duration-card', { hasText: '8 adegan' });
   assert.ok(await card.isVisible(), 'pilihan 8 adegan tampil');
-  assert.ok((await card.textContent()).includes('±60 detik (8 adegan × 8 detik = 64 detik)'), 'label jujur 64 detik');
+  assert.ok((await card.textContent()).includes('±64 detik (8 adegan × 8 detik)'), 'label jujur 64 detik');
   await card.click();
   assert.equal(await page.evaluate(() => sceneCountFor(getActiveProject())), 8, 'rangkaian panjang = 8 adegan');
   assert.ok(await noHorizontalScroll(), 'Langkah 3 tanpa scroll horizontal');
@@ -82,7 +82,7 @@ try {
     const proj = getActiveProject();
     return { script: scriptPromptsFor(proj).systemPrompt, board: storyboardPromptsFor(proj).systemPrompt };
   });
-  assert.ok(prompts.script.includes('±60 detik') && prompts.script.includes('8 paragraf untuk 8 scene'), 'penulis naskah diminta 8 paragraf, ±60 detik');
+  assert.ok(prompts.script.includes('±64 detik') && prompts.script.includes('8 paragraf untuk 8 scene'), 'penulis naskah diminta 8 paragraf, ±64 detik');
   assert.ok(prompts.board.includes('tepat 8 scene'), 'sutradara diminta tepat 8 scene');
 
   await page.evaluate(text => { getActiveProject().script = text; goToStep(5); }, Array.from({ length: 8 }, () => words(18)).join('\n\n'));

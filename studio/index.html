@@ -313,6 +313,7 @@
     .identity-row-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; }
     .identity-row-actions .chip-btn { min-height: 44px; padding: 0 12px; font-size: 13px; }
     .identity-row-actions .icon-only { width: 44px; padding: 0; justify-content: center; }
+    .identity-row-actions .gen-btn { display: inline-flex; align-items: center; gap: 6px; }
     .identity-row-actions .row-remove { min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-decoration: underline; }
     .identity-row-actions .chip-btn:disabled { opacity: .5; cursor: not-allowed; }
     @media (max-width: 479px) { .identity-row:has([data-identity-generate]) .identity-row-actions { flex: 1 1 100%; } .identity-row:has([data-identity-generate]) .identity-row-actions .chip-btn:not(.icon-only) { flex: 1 1 auto; justify-content: center; } .identity-row-main { flex-basis: 160px; } }
@@ -339,7 +340,7 @@
       .identity-layout .identity-row-main { flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: 8px; }
       .identity-layout .identity-thumb { width: 52px; }
       .identity-layout .identity-row-actions { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; margin-top: auto; }
-      .identity-layout .identity-row-actions [data-identity-upload], .identity-layout .identity-row-actions .row-remove { grid-column: 1 / -1; }
+      .identity-layout .identity-row-actions [data-identity-upload], .identity-layout .identity-row-actions .row-remove, .identity-layout .identity-row-actions .gen-btn, .identity-layout .identity-row-actions [data-identity-copy] { grid-column: 1 / -1; justify-content: center; }
       .identity-layout .identity-row-actions .chip-btn { padding: 0 8px; }
     }
     .kind-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
@@ -1286,11 +1287,11 @@
             <p data-kind-hint>Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
           </div>
           <div id="identity-set-generate" class="identity-bulk">
-            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat foto kosong dengan Gemini</span></button>
+            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 6 foto identitas</span></button>
             <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
           </div>
         </div>
-        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Lima foto lain opsional; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat Karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
+        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Lima foto lain opsional; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
         <div class="identity-layout">
           <div class="identity-main">
@@ -1502,7 +1503,7 @@
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                 <polyline points="21 15 16 10 5 21"></polyline>
               </svg>
-              <span id="btn-generate-char-label">Buat Karakter (4 Variasi)</span>
+              <span id="btn-generate-char-label">Buat 4 pose dengan Gemini (sekitar US$0,27)</span>
             </button>
           </div>
           <div id="manual-upload-note" class="hidden space-y-4">
@@ -1531,7 +1532,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2"><h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Empat variasi pose karakter</h3><span class="kind-tag" data-kind="hasil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Hasil</span></div>
                 <p class="text-xs text-ink" data-kind-hint>Gambar pose yang dibuat dari Character Sheet, dipakai per adegan.</p>
-                <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat Karakter" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
+                <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat 4 pose" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
             </div>
@@ -1791,7 +1792,7 @@
     <section id="step-5" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="step-head">
         <div>
-          <h1 class="font-bold">Susun naskah bicara <span data-duration-label>±30 detik</span></h1>
+          <h1 class="font-bold">Susun naskah bicara <span data-duration-label>±32 detik</span></h1>
           <p class="step-sub">Ditulis dengan bahasa lisan kreator Indonesia yang natural, bukan bahasa brosur.</p>
         </div>
       </div>
@@ -1802,18 +1803,18 @@
       <!-- P13l: target panjang dan alur ritme dalam satu strip -->
       <section class="work-card" aria-labelledby="script-target-title" style="gap:14px">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="script-target-title" class="script-target-title"><span id="script-target-line">Target: ±75 kata untuk 4 adegan</span></h2>
+          <h2 id="script-target-title" class="script-target-title"><span id="script-target-line">Target: ±75 kata ≈ 30 detik bicara, untuk video ±32 detik (4 adegan)</span></h2>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="word-count-badge" class="script-count-pill">0 kata (patokan ~75 kata)</span>
+            <span id="word-count-badge" class="script-count-pill">0 kata dari target ±75</span>
             <span id="estimated-duration" class="script-count-pill is-muted">Estimasi baca: 0 detik</span>
           </div>
         </div>
         <div>
-          <h3 class="sr-only">Alur ritme <span data-duration-label>±30 detik</span></h3>
+          <h3 class="sr-only">Alur ritme <span data-duration-label>±32 detik</span></h3>
           <ol class="rhythm-bars" aria-label="Alur ritme">
             <li data-rhythm-seg="hook"><span class="rhythm-name">Hook</span> <span data-rhythm="hook" class="rhythm-time">0-5d</span><span class="rhythm-note">Kalimat pembuka yang menghentikan scroll tanpa basa-basi.</span></li>
             <li data-rhythm-seg="body"><span class="rhythm-name" data-rhythm="body-label">Isi (2-3 poin):</span> <span data-rhythm="body" class="rhythm-time">6-22d</span><span class="rhythm-note">Cerita masalah nyata dan bagaimana produk membantu.</span></li>
-            <li data-rhythm-seg="cta"><span class="rhythm-name">Ajakan</span> <span data-rhythm="cta" class="rhythm-time">23-30d</span><span class="rhythm-note">Ajakan ringan komentar kata kunci atau cek link di bio.</span></li>
+            <li data-rhythm-seg="cta"><span class="rhythm-name">Ajakan</span> <span data-rhythm="cta" class="rhythm-time">23-32d</span><span class="rhythm-note">Ajakan ringan komentar kata kunci atau cek link di bio.</span></li>
           </ol>
         </div>
       </section>
@@ -1950,7 +1951,7 @@
         <div>
           <h1 class="font-bold">Storyboard: naskah film per adegan</h1>
           <p id="storyboard-intro" class="step-sub">
-            Empat adegan membentuk naskah 30 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
+            Empat adegan membentuk naskah ±32 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
           <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah, atau pilih Custom Background untuk menulis latarmu sendiri. Prompt tiap scene juga bisa kamu edit langsung.</p>
         </div>
@@ -2413,7 +2414,7 @@
               <h2 id="caption-title" class="text-xl sm:text-2xl font-bold">Caption dan hashtag untuk posting</h2>
               <p class="text-sm text-inkMuted mt-1">Disusun dari naskah, format, dan data produk, siap ditempel di Instagram. Teks di layar per scene tetap ada di kartu scene di atas.</p>
             </div>
-            <p id="caption-stale-note" role="status" class="hidden text-sm text-ink p-3 rounded-xl border-2 border-ink bg-paper">Naskah, format, atau nama produk sudah berubah sejak caption ini dibuat. Klik Buat ulang caption supaya isinya cocok.</p>
+            <p id="caption-stale-note" role="status" class="hidden text-sm text-ink p-3 rounded-xl border-2 border-ink bg-paper"></p>
             <button type="button" id="btn-make-caption" onclick="generateCaption()" class="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Buat caption</button>
             <label class="block space-y-1.5">
               <span class="text-sm font-bold">Caption</span>
@@ -2480,7 +2481,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.19.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.20.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2534,24 +2535,22 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.19.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.20.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Produk dan Karakter di navigasi langkah baru bertanda selesai bila fotonya ada: foto produk, serta foto depan dan minimal 1 pose. Centang Unduh foto di Langkah 7 juga menunggu foto itu.</li>
+        <li>Durasi ditulis sesuai hitungan adegan × 8 detik: ±16, ±32, ±48, dan ±64 detik, sama dengan waktu adegan di Langkah 6. Target kata Langkah 5 menyebut detik bicara dan panjang videonya.</li>
+        <li>Langkah 2: tombol per foto kini berlabel Buat dari foto depan, tombol massal bernama Buat 6 foto identitas, dan hanya ada satu tombol Buat 4 pose dengan biayanya tertulis di tombol.</li>
+        <li>Catatan caption usang menyebut bagian yang berubah, dan baris nama produk di Voice Sheet punya contoh ejaan, termasuk ejaan angka.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.19.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Proyek kini bisa diberi nama sendiri lewat tombol Ganti nama di panel Proyek Tersimpan, misalnya Scripta versi promo dan Scripta versi edukasi.</li>
         <li>Nama proyek hanya label di daftar proyek dan tombol proyek di kiri atas. Nama ini tidak masuk ke naskah, prompt adegan, atau Character Sheet.</li>
         <li>Kosongkan nama proyek untuk kembali memakai nama produk, seperti sebelumnya.</li>
         <li>Duplikat kini menandai salinan di nama proyek, bukan di nama produk. Proyek salinan lama mungkin masih punya tulisan (Salinan) di kolom Nama produk: hapus dari Langkah 1 sebelum membuat naskah.</li>
         <li>Nama proyek ikut tersimpan di Ekspor Backup dan kembali saat backup diimpor.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.18.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Tampilan tujuh langkah dirapikan: kolom sejajar di layar lebar, bagian panjang dilipat, dan tidak ada fitur yang dihapus.</li>
-        <li>Langkah 1: data produk di kiri, jenis produk dan foto di kanan. Kosongkan formulir kini meminta konfirmasi dulu, dan foto produk tetap tersimpan.</li>
-        <li>Langkah 2: nama karakter di Flow bisa diisi di kartu pemeran. Foto identitas tampil di atas, tombol Buat Karakter pindah ke kartu Hasil.</li>
-        <li>Langkah 3: tabel kredit Flow per jumlah adegan, dan saran format yang cocok dengan jumlah adegan pilihanmu beserta peringatan bila tidak cocok.</li>
-        <li>Langkah 4 dan 5: daftar ide dua kolom, target kata dan bilah ritme di atas editor naskah, serta Arah cerita dalam satu kartu.</li>
-        <li>Langkah 6 dan 7: tombol nomor adegan juga tampil di layar lebar, adegan lain diringkas jadi satu baris dengan Salin prompt. Render punya sub-menu yang menempel saat digulir, dan catatan caption usang kini menyebut bagian yang berubah.</li>
       </ul>
       
 
@@ -2936,7 +2935,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.19.0";
+    const APP_VERSION = "1.20.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3686,6 +3685,26 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return productPhotosInUse(proj).length > 0;
     }
 
+    // 13n-1: syarat minimal foto sebelum Produk/Karakter boleh berlabel selesai dan
+    // item persiapan "Unduh foto" boleh tercentang. Produk "Cukup disebut" tidak perlu
+    // foto; format POV tangan tidak menampilkan wajah, jadi cukup satu pose.
+    function productPhotosReady(proj) {
+      return isMentionOnly(proj) || hasProductPhoto(proj);
+    }
+
+    function characterPhotosReady(proj) {
+      const character = proj?.character || {};
+      const hasPose = (character.images || []).some(img => img.dataUrl);
+      const hasFront = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
+      return hasPose && (hasFront || proj?.formatId === "pov-hand");
+    }
+
+    function stepPhotosReady(proj, stepNum) {
+      if (stepNum === 1) return productPhotosReady(proj);
+      if (stepNum === 2) return characterPhotosReady(proj);
+      return true;
+    }
+
     function isPhysicalProduct(proj) {
       return productKindOf(proj?.product) === "fisik";
     }
@@ -4061,6 +4080,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return notes.join("; ");
     }
 
+    // 13n-4: contoh ejaan nama produk. Nama berangka diberi contoh angka, karena
+    // suara AI membaca "1.13.0" huruf per huruf bila ejaannya kosong.
+    const PRODUCT_SOUND_HINT = "Tulis sesuai bunyinya. Contoh: Shopee → SYO-pi, 2in1 → tu-in-wan, 1.13.0 → satu titik tiga belas titik nol.";
+    function productSoundPlaceholder(name) {
+      return /\d/.test(String(name || "")) ? "Contoh: 1.13.0 → satu titik tiga belas titik nol" : "Contoh: SKRIP-ta";
+    }
+
     // ===== Voice Sheet (P13c, P8-4): ejaan bunyi semua kata sulit di dialog =====
     const VOICE_SHEET_MAX = 30;
     // Kata asing yang sering dibaca salah oleh suara AI berbahasa Indonesia. Ejaan ditulis
@@ -4214,10 +4240,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       voiceSheetRowCache = rows;
       const productRow = name ? `
         <li class="voice-row" data-voice-row="produk">
-          <div class="voice-word"><strong>${escapeHtml(name)}</strong><span class="voice-tag">Nama produk, sama dengan Langkah 1</span></div>
+          <div class="voice-word"><strong>${escapeHtml(name)}</strong><span class="voice-tag">Nama produk, sama dengan Langkah 1</span><span class="voice-tag" data-voice-product-hint style="flex-basis: 100%">${PRODUCT_SOUND_HINT}</span></div>
           <label class="sr-only" for="voice-product-sound">Ejaan bunyi ${escapeHtml(name)}</label>
           <input id="voice-product-sound" type="text" maxlength="60" autocomplete="off" spellcheck="false" class="voice-input"
-            value="${escapeHtml(proj.product.pronunciation || "")}" placeholder="Contoh: SKRIP-ta" oninput="setProductSoundFromSheet(this.value)">
+            value="${escapeHtml(proj.product.pronunciation || "")}" placeholder="${productSoundPlaceholder(name)}" oninput="setProductSoundFromSheet(this.value)">
         </li>` : "";
       const wordRows = rows.map((row, i) => {
         const key = row.word.toLowerCase();
@@ -4593,13 +4619,14 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Durasi video: jumlah adegan 8 detik yang dirender di Google Flow
     // Rangkaian panjang (P6-7): label jujur, 8 × 8 detik = 64 detik, bukan 60.
     // v1.6.0 (6 Des 2026): pilihan 2/4/6/8 adegan. sec adalah kunci tersimpan
-    // (total klip), video adalah perkiraan video jadi. Label memakai video jadi
-    // supaya judul Langkah 5 sama dengan kartu Langkah 3.
+    // (jangan diubah, proyek lama memakainya). 13n-2 (1.20.0): video dan label
+    // memakai hitungan pasti adegan × 8 detik (16/32/48/64), sama dengan 00:32 di
+    // Langkah 6. Target kata tetap: naskah bicara sedikit lebih pendek dari video.
     const DURATION_OPTIONS = [
-      { sec: 15, scenes: 2, video: 15, words: "35 sampai 45", target: 40, label: "±15 detik", title: "2 adegan", desc: "±15 detik (2 adegan × 8 detik = 16 detik). Hemat kredit Flow, cocok untuk uji hook" },
-      { sec: 30, scenes: 4, video: 30, words: "70 sampai 85", target: 75, label: "±30 detik", title: "4 adegan", desc: "±30 detik (4 adegan × 8 detik = 32 detik). Cukup untuk hook, isi, dan ajakan" },
-      { sec: 48, scenes: 6, video: 45, words: "100 sampai 120", target: 110, label: "±45 detik", title: "6 adegan", desc: "±45 detik (6 adegan × 8 detik = 48 detik). Ruang untuk satu cerita pendek atau 3 poin isi" },
-      { sec: 64, scenes: 8, video: 60, words: "130 sampai 155", target: 140, label: "±60 detik", title: "8 adegan", desc: "±60 detik (8 adegan × 8 detik = 64 detik). Alur lebih longgar untuk vlog atau cerita. Kredit Flow dua kali lipat dari 4 adegan" }
+      { sec: 15, scenes: 2, video: 16, words: "35 sampai 45", target: 40, label: "±16 detik", title: "2 adegan", desc: "±16 detik (2 adegan × 8 detik). Hemat kredit Flow, cocok untuk uji hook" },
+      { sec: 30, scenes: 4, video: 32, words: "70 sampai 85", target: 75, label: "±32 detik", title: "4 adegan", desc: "±32 detik (4 adegan × 8 detik). Cukup untuk hook, isi, dan ajakan" },
+      { sec: 48, scenes: 6, video: 48, words: "100 sampai 120", target: 110, label: "±48 detik", title: "6 adegan", desc: "±48 detik (6 adegan × 8 detik). Ruang untuk satu cerita pendek atau 3 poin isi" },
+      { sec: 64, scenes: 8, video: 64, words: "130 sampai 155", target: 140, label: "±64 detik", title: "8 adegan", desc: "±64 detik (8 adegan × 8 detik). Alur lebih longgar untuk vlog atau cerita. Kredit Flow dua kali lipat dari 4 adegan" }
     ];
     const DEFAULT_DURATION_SEC = 30;
     // Kunci lama yang tidak lagi ada: 80 (10 adegan, sempat ada sebelum rilis 1.6.0) jadi 8 adegan.
@@ -6185,6 +6212,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // =========================================================================
     function renderStepper() {
       const nav = document.getElementById("stepper-nav");
+      const proj = getActiveProject();
       const activeStep = STEPS.find(step => step.num === currentStep) || STEPS[0];
       const checkIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
       const open = nav.classList.contains("is-open");
@@ -6200,14 +6228,16 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         </button>
         <ol class="stepper-list" id="stepper-list">
           ${STEPS.map((step, idx) => {
-            const state = step.num === currentStep ? "active" : step.num < currentStep ? "done" : "todo";
+            const passed = step.num < currentStep;
+            const missingPhoto = passed && !stepPhotosReady(proj, step.num);
+            const state = step.num === currentStep ? "active" : passed && !missingPhoto ? "done" : "todo";
             return `
               ${idx > 0 ? '<li class="stepper-link" aria-hidden="true"></li>' : ''}
               <li class="stepper-item">
-                <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})" class="stepper-chip btn-transition" data-state="${state}" ${state === "active" ? 'aria-current="step"' : ''}>
+                <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})" class="stepper-chip btn-transition" data-state="${state}" ${missingPhoto ? 'data-missing-photo="true" title="Belum ada foto"' : ''} ${state === "active" ? 'aria-current="step"' : ''}>
                   <span class="stepper-dot">${state === "done" ? checkIcon : step.num}</span>
                   <span>${step.label}</span>
-                  ${state === "done" ? '<span class="sr-only">(selesai)</span>' : ''}
+                  ${state === "done" ? '<span class="sr-only">(selesai)</span>' : missingPhoto ? '<span class="sr-only">(belum ada foto)</span>' : ''}
                 </button>
               </li>`;
           }).join("")}
@@ -7377,7 +7407,7 @@ Tanpa tanda em dash.`;
         updateCharacterSheetPreview();
         syncStoryboardCharacter(proj);
         saveToStorage();
-        photoFillStatus(`Kolom terisi dari foto dan foto disimpan sebagai acuan wajah. Periksa lagi hasilnya, lalu klik Buat Karakter.`);
+        photoFillStatus(`Kolom terisi dari foto dan foto disimpan sebagai acuan wajah. Periksa lagi hasilnya, lalu klik Buat 4 pose.`);
         showToast("Ciri karakter terisi dari foto.");
       } catch (err) {
         console.error("Gagal membaca foto karakter:", err);
@@ -7419,7 +7449,7 @@ Tanpa tanda em dash.`;
       renderManualPrompts();
       const hasPoses = (proj.character.images || []).some(img => img.dataUrl);
       showToast(hasPoses
-        ? `Gaya pose diganti ke ${poseStyleOf(proj).label}. Foto lama masih terpasang, klik Buat Karakter lagi atau unggah foto baru supaya posenya ikut berubah.`
+        ? `Gaya pose diganti ke ${poseStyleOf(proj).label}. Foto lama masih terpasang, klik Buat 4 pose lagi atau unggah foto baru supaya posenya ikut berubah.`
         : `Gaya pose diganti ke ${poseStyleOf(proj).label}. Prompt keempat pose ikut diperbarui.`);
     }
 
@@ -8196,7 +8226,7 @@ Tanpa tanda em dash.`;
               <button type="button" class="chip-btn btn-transition" data-identity-upload="${item.id}" onclick="pickIdentityPhoto(${index})" ${lockAttr}>${image ? "Ganti" : "Unggah"}</button>
               <input id="identity-photo-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${label}" onchange="uploadIdentityPhoto(event, '${item.id}')">
               ${isFront ? "" : `
-              <button type="button" class="chip-btn btn-transition icon-only" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ${label} dari foto depan" title="${escapeHtml(locked ? CHARACTER_UPLOAD_LOCKED : genTitle)}" ${locked ? `aria-disabled="true"` : ""}>${ID_ICON_SPARK}</button>
+              <button type="button" class="chip-btn btn-transition gen-btn" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ${label} dari foto depan" title="${escapeHtml(locked ? CHARACTER_UPLOAD_LOCKED : genTitle)}" ${locked ? `aria-disabled="true"` : ""}>${ID_ICON_SPARK}<span>Buat dari foto depan</span></button>
               <button type="button" class="chip-btn btn-transition" data-identity-copy="${item.id}" onclick="copyIdentityPrompt('${item.id}', this)" aria-label="Salin prompt ${label}">Salin prompt</button>`}
               ${image && !locked ? `<button type="button" class="row-remove" onclick="removeIdentityPhoto('${item.id}')" aria-label="Hapus foto ${label}">Hapus</button>` : ""}
             </div>
@@ -8233,7 +8263,7 @@ Tanpa tanda em dash.`;
         gen.classList.toggle("hidden", manual);
         // Biaya disebut sekali, di tombolnya. Tanpa API Key klik memberi pesan Atur API Key dulu.
         document.getElementById("btn-generate-set-label").textContent = missing
-          ? `Buat ${missing} foto kosong dengan Gemini (total sekitar US$${(missing * 0.067).toFixed(2).replace(".", ",")})`
+          ? `Buat ${missing} foto identitas (total sekitar US$${(missing * 0.067).toFixed(2).replace(".", ",")})`
           : "Semua foto sudah terisi";
         const costNote = document.getElementById("identity-bulk-cost");
         if (costNote) costNote.textContent = missing ? "US$0,067 per foto, ditagih ke akun Gemini kamu." : "Ganti foto lewat tombol di tiap petak.";
@@ -8434,22 +8464,15 @@ Tanpa tanda em dash.`;
           <p id="character-mode-msg" class="lock-reason hidden" role="status"></p>
           ${uploadNoteHtml()}`
         : `<p class="text-sm text-ink"><strong>Mode Buat dengan Gemini.</strong> API Key Gemini: <span class="mode-key" data-state="${hasKey ? "ok" : "missing"}">${hasKey ? "sudah diatur" : "belum diatur"}</span></p>
-          <p class="text-xs text-ink">Biaya ${GEMINI_IMAGE_COST} (${poses} pose sekitar US$${(0.067 * poses).toFixed(2).replace(".", ",")}), ditagih ke akun Google milikmu, bukan lewat adstudio.</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-mode-generate" onclick="generateFromModePanel()" class="chip-btn btn-transition">Buat ${poses} pose dengan Gemini</button>
-            ${hasKey ? "" : `<button type="button" onclick="openApiSettings()" class="chip-btn btn-transition">Atur API Key Gemini</button>`}
-          </div>
+          <p class="text-xs text-ink">Biaya ${GEMINI_IMAGE_COST} (${poses} pose sekitar US$${(0.067 * poses).toFixed(2).replace(".", ",")}), ditagih ke akun Google milikmu, bukan lewat adstudio. Tombol buat pose ada di kartu Hasil karakter, di atas foto pose.</p>
+          ${hasKey ? "" : `<div class="flex flex-wrap items-center gap-2"><button type="button" onclick="openApiSettings()" class="chip-btn btn-transition">Atur API Key Gemini</button></div>`}
           <p id="character-mode-msg" class="lock-reason ${hasKey ? "hidden" : ""}" role="status">${hasKey ? "" : escapeHtml(GEMINI_KEY_FIRST)}</p>`;
     }
 
-    function generateFromModePanel() {
-      if (!apiSettings.gemini) {
-        showReason("character-mode-msg", GEMINI_KEY_FIRST);
-        showToast(GEMINI_KEY_FIRST);
-        return;
-      }
-      document.getElementById("character-poses-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      generateCharacterSet();
+    // 13n-3: satu tombol pembuat pose (di Hasil karakter), biaya tertulis di tombolnya.
+    function poseButtonLabel(count, isB) {
+      const cost = (0.067 * count).toFixed(2).replace(".", ",");
+      return `Buat ${count} pose${isB ? " Tokoh 2" : ""} dengan Gemini (sekitar US$${cost})`;
     }
 
     function pickManualPose(index) {
@@ -8802,8 +8825,8 @@ Tanpa tanda em dash.`;
       document.getElementById("char-status-text").textContent = mode === "manual"
         ? "Unggah satu foto untuk setiap pose."
         : slot === "b"
-          ? "Klik Buat Tokoh 2 untuk menghasilkan 2 foto via Gemini Image."
-          : "Klik Buat Karakter untuk menghasilkan 4 foto via Gemini Image.";
+          ? "Klik Buat 2 pose Tokoh 2 untuk menghasilkan 2 foto via Gemini Image."
+          : "Klik Buat 4 pose untuk menghasilkan 4 foto via Gemini Image.";
     }
 
     function setCharacterMode(mode) {
@@ -8895,7 +8918,7 @@ Tanpa tanda em dash.`;
         "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
         "identity-set-title": isB ? "Foto identitas Tokoh 2" : duo ? "Foto identitas Tokoh 1" : "Foto identitas",
         "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
-        "btn-generate-char-label": isB ? "Buat Tokoh 2 (2 Variasi)" : "Buat Karakter (4 Variasi)",
+        "btn-generate-char-label": poseButtonLabel(isB ? 2 : 4, isB),
         "manual-pose-title": isB ? "Buat 2 pose Tokoh 2 gratis di aplikasi Gemini" : "Buat 4 pose gratis di aplikasi Gemini",
         "manual-pose-step-2": isB
           ? "Di percakapan yang sama, kirim prompt pose 02 agar wajahnya tetap sama."
@@ -9186,7 +9209,7 @@ Tanpa tanda em dash.`;
       const slot = editSlot(proj);
       const images = (castCharacter(proj, slot).images || []).filter(img => img?.dataUrl);
       if (images.length === 0) {
-        showToast("Belum ada gambar karakter yang dibuat. Klik 'Buat Karakter' terlebih dahulu.");
+        showToast("Belum ada gambar karakter yang dibuat. Klik 'Buat 4 pose' terlebih dahulu.");
         return;
       }
       images.forEach((img, idx) => {
@@ -9896,9 +9919,9 @@ Tanpa tanda em dash.`;
       document.querySelectorAll("[data-duration-label]").forEach(el => { el.textContent = duration.label; });
       const end = duration.scenes * 8;
       const rhythm = duration.scenes === 2
-        ? { hook: "0-3d", body: "4-11d", "body-label": "Isi (1 poin):", cta: "12-15d" }
+        ? { hook: "0-3d", body: "4-11d", "body-label": "Isi (1 poin):", cta: "12-16d" }
         : duration.scenes === 4
-        ? { hook: "0-5d", body: "6-22d", "body-label": "Isi (2-3 poin):", cta: "23-30d" }
+        ? { hook: "0-5d", body: "6-22d", "body-label": "Isi (2-3 poin):", cta: "23-32d" }
         : { hook: "0-8d", body: `9-${end - 8}d`, "body-label": duration.scenes === 6 ? "Isi (cerita pendek dan 3 poin):" : "Isi (cerita dan 3-4 poin):", cta: `${end - 7}-${end}d` };
       Object.entries(rhythm).forEach(([key, text]) => {
         const el = document.querySelector(`[data-rhythm="${key}"]`);
@@ -9911,7 +9934,10 @@ Tanpa tanda em dash.`;
         if (seg && Number.isFinite(from) && Number.isFinite(to)) seg.style.flexGrow = String(Math.max(1, to - from + 1));
       });
       const targetLine = document.getElementById("script-target-line");
-      if (targetLine) targetLine.textContent = `Target: ±${isDuo(proj) ? duoWordsFor(proj).target : duration.target} kata ≈ ${duration.label} untuk ${duration.scenes} adegan`;
+      if (targetLine) {
+        const targetWords = isDuo(proj) ? duoWordsFor(proj).target : duration.target;
+        targetLine.textContent = `Target: ±${targetWords} kata ≈ ${Math.round(targetWords / 2.5)} detik bicara, untuk video ${duration.label} (${duration.scenes} adegan)`;
+      }
       const editor = document.getElementById("script-editor");
       editor.value = proj.script || "";
       renderScriptDuoHint(proj);
@@ -10041,7 +10067,7 @@ Tanpa tanda em dash.`;
       const words = countWords(duo ? stripSpeakerLabels(proj, text) : text);
       const estSeconds = Math.round(words / 2.5);
       const badge = document.getElementById("word-count-badge");
-      badge.textContent = `${words} kata (patokan ~${duo ? duoWordsFor(proj).target : durationFor(proj).target} kata)`;
+      badge.textContent = `${words} kata dari target ±${duo ? duoWordsFor(proj).target : durationFor(proj).target}`;
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
       renderScriptSceneTiming(text);
       renderScriptNumberCheck(text);
@@ -12866,13 +12892,14 @@ ${proj.script}`;
       const engine = engineOf(proj);
       const setupKeys = flowSetupKeysFor(proj);
       FLOW_SETUP_KEYS.forEach(key => {
+        const done = flowSetupDone(proj, key);
         const box = document.getElementById(`flow-setup-${key}`);
-        if (box) box.checked = flow.setup[key];
+        if (box) box.checked = done;
         const item = section.querySelector(`[data-setup="${key}"]`);
-        item?.classList.toggle("is-done", flow.setup[key]);
+        item?.classList.toggle("is-done", done);
         item?.classList.toggle("hidden", !setupKeys.includes(key));
       });
-      const setupDone = setupKeys.filter(key => flow.setup[key]).length;
+      const setupDone = setupKeys.filter(key => flowSetupDone(proj, key)).length;
       document.getElementById("flow-setup-progress").textContent = `${setupDone} dari ${setupKeys.length} selesai`;
       const navSetup = document.querySelector('[data-subnav-count="setup"]');
       if (navSetup) navSetup.textContent = `${setupDone}/${setupKeys.length}`;
@@ -12943,10 +12970,17 @@ ${proj.script}`;
         scenes: splitScriptToScenes(String(proj.script || "").trim(), count).map(part => captionHash(String(part || "").trim()))
       };
     }
+    // 13n-4: peringatan selalu menyebut bagian yang berubah. Caption dari versi
+    // sebelum 1.18.0 belum menyimpan rincian; untuknya disebut terus terang, plus
+    // nama produk yang memang tidak ada di teks caption.
+    const CAPTION_REDO = "Klik Buat ulang caption supaya isinya cocok.";
     function captionStaleText(proj, caption) {
-      const generic = "Naskah, format, atau nama produk sudah berubah sejak caption ini dibuat. Klik Buat ulang caption supaya isinya cocok.";
       const before = caption?.basedOnDetail;
-      if (!before || !Array.isArray(before.scenes)) return generic;
+      if (!before || !Array.isArray(before.scenes)) {
+        const name = String(proj.product?.name || "").trim();
+        const nameMissing = name && !String(caption?.text || "").toLowerCase().includes(name.toLowerCase());
+        return `${nameMissing ? `Nama produk berubah: "${name}" tidak ada di caption ini. ` : ""}Caption ini dibuat di versi lama adstudio yang belum mencatat rinciannya, jadi bagian lain yang berubah (naskah atau format) tidak bisa ditunjukkan. ${CAPTION_REDO}`;
+      }
       const now = captionBasisDetail(proj);
       const parts = [];
       if (before.format !== now.format) parts.push("Format konten");
@@ -12954,8 +12988,9 @@ ${proj.script}`;
       const changed = now.scenes.map((h, i) => h !== before.scenes[i] ? i : -1).filter(i => i >= 0);
       if (now.scenes.length !== before.scenes.length) parts.push("Jumlah adegan");
       else if (changed.length) parts.push(`Naskah adegan ${changed.map(i => sceneNo(i + 1)).join(", ")}`);
-      if (!parts.length) return generic;
-      return `${parts.join(" dan ")} berubah setelah caption ini dibuat. Klik Buat ulang caption supaya isinya cocok.`;
+      // Format dan nama sama tapi dasar caption beda: yang berubah pasti naskahnya.
+      if (!parts.length) parts.push("Naskah");
+      return `${parts.join(" dan ")} berubah setelah caption ini dibuat, jadi isinya masih mengikuti versi lama. ${CAPTION_REDO}`;
     }
 
     function captionBasis(proj) {
@@ -13096,7 +13131,7 @@ ${proj.script}`;
 
     function updateCaptionField(field, value) {
       const proj = getActiveProject();
-      if (!proj.caption) proj.caption = { text: "", hashtags: [], basedOn: captionBasis(proj) };
+      if (!proj.caption) proj.caption = { text: "", hashtags: [], basedOn: captionBasis(proj), basedOnDetail: captionBasisDetail(proj) };
       if (field === "text") proj.caption.text = String(value || "").replace(/\s*\u2014\s*/g, ", ");
       else proj.caption.hashtags = normalizeHashtags(value);
       saveToStorage();
@@ -13298,8 +13333,24 @@ ${proj.script}`;
       }).join("");
     }
 
+    // 13n-1: foto bahan wajib ada sebelum langkah "Unduh foto" boleh tercentang.
+    const FLOW_PHOTOS_MISSING = "Belum ada foto bahan. Unggah foto depan dan minimal 1 pose di Langkah 2, serta foto produk di Langkah 1, lalu unduh lagi.";
+    function flowPhotosReady(proj) {
+      return characterPhotosReady(proj) && productPhotosReady(proj);
+    }
+
+    function flowSetupDone(proj, key) {
+      const done = Boolean(ensureFlowState(proj).setup[key]);
+      return key === "photos" ? done && flowPhotosReady(proj) : done;
+    }
+
     function toggleFlowSetup(key, checked) {
       const proj = getActiveProject();
+      if (key === "photos" && checked && !flowPhotosReady(proj)) {
+        showToast(FLOW_PHOTOS_MISSING);
+        renderFlowWorkbench();
+        return;
+      }
       ensureFlowState(proj).setup[key] = !!checked;
       saveToStorage();
       renderFlowWorkbench();
@@ -13501,7 +13552,7 @@ ${proj.script}`;
         const url = URL.createObjectURL(blob);
         downloadSingleImage(url, `${ensureFlowState(proj).charName}-bahan-flow.zip`);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        toggleFlowSetup("photos", true);
+        if (flowPhotosReady(proj)) toggleFlowSetup("photos", true);
         showToast(files.length ? "File ZIP bahan (prompt dan foto) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
       } catch (err) {
         console.error("Gagal membuat ZIP:", err);
