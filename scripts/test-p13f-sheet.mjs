@@ -152,6 +152,8 @@ try {
   await page.locator('#location-photo-3').setInputFiles(file('props.png'));
   await page.waitForFunction(() => (getActiveProject().locationImages || []).length === 2);
   assert.equal(await page.locator('#location-photos-count').textContent(), '2 dari 4 foto', 'hitungan foto lokasi');
+  // 13i-4a: tanpa preset juga mengosongkan Latar, jadi latar diisi dulu sebelum disimpan.
+  if (!(await page.locator('#char-bg').inputValue()).trim()) await page.locator('#char-bg').fill('Ruang tamu rumah dengan sofa abu');
   await page.evaluate(() => saveCurrentLocationToLibrary());
   await page.waitForFunction(() => locationLibrary.length === 2);
   assert.deepEqual(await page.evaluate(() => locationLibrary[0].images.map(img => img.id)), ['loc-wide', 'loc-props'], 'foto ikut ke lokasi tersimpan');

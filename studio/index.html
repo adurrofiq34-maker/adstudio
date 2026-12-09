@@ -1640,6 +1640,7 @@
           </div>
 
           <div id="script-scene-timing" class="scene-timing hidden"></div>
+          <div id="script-number-check" class="soft-warn hidden" role="status"></div>
         </div>
 
       </div>
@@ -1652,7 +1653,7 @@
         </div>
         <p class="text-sm text-inkMuted max-w-[68ch]">Suara AI sering salah membaca kata asing, singkatan, dan angka. Tulis ejaan sesuai bunyinya, suku kata yang ditekan pakai huruf besar. Ejaan yang terisi otomatis ikut ke prompt Flow di adegan yang mengucapkan kata itu.</p>
         <ul id="voice-sheet-list" class="voice-list"></ul>
-        <p id="voice-sheet-empty" class="text-sm text-inkMuted hidden">Belum ada kata sulit di dialog. Kata asing, singkatan seperti BPOM, dan campuran angka huruf seperti 5x akan muncul di sini.</p>
+        <p id="voice-sheet-empty" class="text-sm text-inkMuted hidden">Belum ada kata sulit di dialog. Voice Sheet hanya mengatur cara baca: kata asing, singkatan seperti BPOM, dan campuran angka huruf seperti 5x akan muncul di sini. Kebenaran angka dan klaim dicek di bawah kotak naskah.</p>
         <div class="voice-add">
           <label for="voice-add-word" class="text-sm font-bold">Tambah kata lain</label>
           <div class="flex gap-2 items-stretch">
@@ -2166,7 +2167,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.14.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.15.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2220,21 +2221,21 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.14.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.15.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Product Sheet berbahasa Indonesia kini ikut diterjemahkan untuk proyek lama dan isian otomatis begitu API Key terpasang. Setelah selesai, peringatan hilang dan tiap adegan menampilkan "Product Sheet masuk prompt sebagai" berisi teks bahasa Inggrisnya. Bila terjemahan gagal, ada tombol Terjemahkan lagi.</li>
+        <li>Buat karakter sendiri tanpa preset kini juga membersihkan Latar dan Location Sheet dari preset.</li>
+        <li>Saat produk Cukup disebut, Harga tidak wajib lagi dan baris harga kosong tidak ikut ke naskah maupun caption.</li>
+        <li>Di bawah kotak naskah ada catatan Cek angka dan klaim untuk kalimat berisi angka seperti "2 kali sehari", supaya bisa dicek sebelum dipakai.</li>
+        <li>Tombol Unduh semua di Karakter kini menampilkan jumlah foto pose yang benar-benar ada.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.14.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Pakai ide ini di Langkah 4 kini membuka Langkah 5 Naskah lebih dulu. Baca dan edit naskah dari ide itu, lalu klik Pecah ke Storyboard. Naskah tidak lagi ditandai selesai sebelum kamu melihatnya.</li>
         <li>Ganti engine bolak-balik kini selalu mengembalikan prompt yang benar untuk engine yang dipilih. Ekor engine lama dilepas, termasuk yang ikut tertempel ke kotak prompt. Di bawah kotak prompt tertulis apa yang ditambahkan saat prompt disalin, dan pemberitahuan "disesuaikan" hanya muncul bila prompt memang berubah.</li>
         <li>Product Sheet berbahasa Indonesia kini diterjemahkan ke bahasa Inggris untuk prompt adegan bila API Key terpasang, dengan keterangan "Masuk prompt sebagai". Tanpa API Key, kolomnya, adegan di Storyboard, dan Render menampilkan peringatan bahwa teks itu belum diterjemahkan.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.13.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Product Sheet di Langkah 1 dan Custom Background di Langkah 6 kini langsung mengubah prompt adegan, tanpa perlu klik Susun ulang scene.</li>
-        <li>Tombol Buat karakter sendiri tanpa preset kini mengembalikan semua kolom karakter, termasuk pilihan usia, gaya, dan warna kulit, lalu Character Sheet dibangun ulang tanpa sisa preset. Rambut dan pakaian yang kosong tidak lagi diisi tebakan.</li>
-        <li>Perkiraan kredit Flow kini menyebut resolusinya di judul: ±96 kredit untuk 4 adegan di 720p, ±32 kredit di 360p untuk uji coba.</li>
-        <li>Unduh semua bahan (.zip) di Render kini selalu tersedia dan berisi file prompt (.txt) ditambah semua foto bahan. Tombol .txt di bawah bernama Unduh prompt saja (.txt).</li>
-        <li>Panduan PDF bisa dibuka dari tombol Panduan, Pengaturan API, dan Area pembeli.</li>
       </ul>
 
           </div>
@@ -2618,7 +2619,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.14.0";
+    const APP_VERSION = "1.15.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -5750,6 +5751,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         updateApiStatus();
         renderStoryboard();
         showToast("Pengaturan API tersimpan di perangkat ini.");
+        ensureProductSheetTranslated();
       } catch (err) {
         showToast("Browser tidak bisa menyimpan kunci. Periksa ruang penyimpanan perangkat.");
       }
@@ -5980,6 +5982,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       }
       if (stepNum === 4) renderIdeaPanel();
       if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
+      if (stepNum === 6 || stepNum === 7) ensureProductSheetTranslated();
       if (stepNum === 6) { renderStoryboard(); renderEngineUi(); renderVisualStyleControls(); }
       if (stepNum === 7) renderFlowWorkbench();
       renderStepper();
@@ -5998,6 +6001,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       document.getElementById("prod-problem").value = proj.product.problem || "";
       document.getElementById("prod-sheet").value = proj.product.sheet || "";
       renderProductSheetLang();
+      ensureProductSheetTranslated();
       document.getElementById("prod-pronunciation").value = proj.product.pronunciation || "";
       document.getElementById("prod-story").value = proj.product.story || "";
       renderPhoneColorOptions();
@@ -6070,6 +6074,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       document.getElementById("product-sheet-wrap")?.classList.toggle("hidden", kind === "disebut");
       const note = document.getElementById("prod-kind-note");
       if (note) note.textContent = PRODUCT_KIND_NOTES[kind];
+      const price = document.getElementById("prod-price");
+      if (price) price.required = kind !== "disebut";
+      const priceLabel = document.querySelector('label[for="prod-price"]');
+      if (priceLabel) priceLabel.textContent = kind === "disebut" ? "Harga (opsional)" : "Harga";
       renderProductHint();
     }
 
@@ -6102,15 +6110,20 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     const PRODUCT_REQUIRED = ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"];
+    // 13i-4b: produk "Cukup disebut" tidak tampil di video, jadi Harga boleh kosong.
+    function productRequiredIds(proj = getActiveProject()) {
+      return productKindOf(proj?.product) === "disebut" ? PRODUCT_REQUIRED.filter(id => id !== "prod-price") : PRODUCT_REQUIRED;
+    }
     function renderProductHint() {
-      const filled = PRODUCT_REQUIRED.filter(id => document.getElementById(id)?.value.trim()).length;
-      renderStepHint("hint-1", 1, {
-        text: `Isi ${PRODUCT_REQUIRED.length} kolom wajib. Detail produk boleh menyusul.`,
-        doneText: "Kolom wajib sudah lengkap. Lanjut ke Karakter.",
-        done: filled === PRODUCT_REQUIRED.length,
-        progress: `${filled} dari ${PRODUCT_REQUIRED.length}`
-      });
       const proj = getActiveProject();
+      const required = productRequiredIds(proj);
+      const filled = required.filter(id => document.getElementById(id)?.value.trim()).length;
+      renderStepHint("hint-1", 1, {
+        text: `Isi ${required.length} kolom wajib. Detail produk boleh menyusul.`,
+        doneText: "Kolom wajib sudah lengkap. Lanjut ke Karakter.",
+        done: filled === required.length,
+        progress: `${filled} dari ${required.length}`
+      });
       const kind = productKindOf(proj?.product);
       renderAdvGroup("product-adv", [
         { label: "cara baca", filled: Boolean(document.getElementById("prod-pronunciation")?.value.trim()) },
@@ -6387,14 +6400,14 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
         const filled = [];
         STORY_FIELDS.forEach(field => {
           if (field.key === "sheet" && kind !== "fisik") return;
-          const value = typeof parsed[field.key] === "string" ? parsed[field.key].replace(/\s*—\s*/g, ", ").trim().slice(0, field.max) : "";
+          const value = typeof parsed[field.key] === "string" ? parsed[field.key].replace(/\s*\u2014\s*/g, ", ").trim().slice(0, field.max) : "";
           if (!value) return;
           document.getElementById(field.el).value = value;
           filled.push(field.label);
         });
         syncProductFromInputs();
         if (PRODUCT_KINDS.includes(parsed.kind)) setProductKind(parsed.kind);
-        const missing = ["prod-name", "prod-benefit", "prod-price", "prod-audience", "prod-problem"]
+        const missing = productRequiredIds()
           .filter(id => !document.getElementById(id).value.trim())
           .map(id => STORY_FIELDS.find(field => field.el === id).label.toLowerCase());
         storyStatus(filled.length
@@ -6522,15 +6535,33 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       return Boolean(raw && !productSheetEnOf(proj) && looksIndonesian(raw));
     }
 
-    function productSheetLangText(proj) {
+    // 13i-1: status terjemahan Product Sheet per teks: "pending" saat sedang diterjemahkan,
+    // "failed" bila gagal. Hanya di memori; dibuka lagi dengan tombol Terjemahkan lagi.
+    const productSheetTranslateState = {};
+    function productSheetTranslateStatus(proj) {
+      return productSheetTranslateState[String(proj?.product?.sheet || "").trim()] || "";
+    }
+
+    // Satu sumber status untuk kolom Langkah 1, kartu adegan, dan Render.
+    // kind: "" (tidak ada catatan), "en" (sudah Inggris), "pending", "failed", "nokey".
+    function productSheetState(proj) {
       const raw = productSheetRawOf(proj);
-      if (!raw || isMentionOnly(proj)) return { warn: false, text: "" };
+      if (!raw || isMentionOnly(proj)) return { kind: "" };
       const en = productSheetEnOf(proj);
-      if (en) return { warn: false, text: `Masuk prompt sebagai: ${en}` };
-      if (!looksIndonesian(raw)) return { warn: false, text: "" };
-      return hasTextKey()
-        ? { warn: false, text: "Tulisan bahasa Indonesia diterjemahkan ke bahasa Inggris saat kolom ini ditinggalkan." }
-        : { warn: true, text: "Product Sheet ini masih bahasa Indonesia dan masuk ke prompt bahasa Inggris apa adanya. Tulis dalam bahasa Inggris, atau pasang API Key supaya diterjemahkan otomatis." };
+      if (en) return { kind: "en", en };
+      if (!looksIndonesian(raw)) return { kind: "" };
+      if (!hasTextKey()) return { kind: "nokey" };
+      const status = productSheetTranslateStatus(proj);
+      return { kind: status === "failed" ? "failed" : "pending" };
+    }
+
+    function productSheetLangText(proj) {
+      const state = productSheetState(proj);
+      if (state.kind === "en") return { warn: false, text: `Masuk prompt sebagai: ${state.en}` };
+      if (state.kind === "pending") return { warn: false, text: "Tulisan bahasa Indonesia sedang diterjemahkan ke bahasa Inggris untuk prompt adegan." };
+      if (state.kind === "failed") return { warn: true, retry: true, text: "Product Sheet belum berhasil diterjemahkan, jadi masuk ke prompt apa adanya. Periksa koneksi atau saldo API, lalu klik Terjemahkan lagi." };
+      if (state.kind === "nokey") return { warn: true, text: "Product Sheet ini masih bahasa Indonesia dan masuk ke prompt bahasa Inggris apa adanya. Tulis dalam bahasa Inggris, atau pasang API Key supaya diterjemahkan otomatis." };
+      return { warn: false, text: "" };
     }
 
     function renderProductSheetLang() {
@@ -6538,16 +6569,25 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       const proj = getActiveProject();
       if (!el || !proj) return;
       const state = productSheetLangText(proj);
-      el.textContent = state.text;
+      el.innerHTML = state.text ? `${escapeHtml(state.text)}${state.retry ? ` <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button>` : ""}` : "";
       el.classList.toggle("hidden", !state.text);
       el.classList.toggle("soft-warn", state.warn);
       el.classList.toggle("field-help", !state.warn);
     }
 
+    function renderProductSheetEverywhere() {
+      renderProductSheetLang();
+      if (currentStep === 6) renderStoryboard();
+      if (currentStep === 7) renderFlowWorkbench();
+    }
+
     async function translateProductSheet() {
       const proj = getActiveProject();
       const raw = String(proj?.product?.sheet || "").trim();
-      if (!raw || !hasTextKey() || !looksIndonesian(raw) || productSheetEnOf(proj)) { renderProductSheetLang(); return; }
+      if (!raw || isMentionOnly(proj) || !hasTextKey() || !looksIndonesian(raw) || productSheetEnOf(proj)) { renderProductSheetLang(); return; }
+      if (productSheetTranslateState[raw] === "pending") return;
+      productSheetTranslateState[raw] = "pending";
+      renderProductSheetLang();
       let en = "";
       try {
         const out = await requestText("Terjemahkan deskripsi fisik produk berikut ke bahasa Inggris untuk prompt video AI. Pertahankan persis seperti aslinya: nama merek, angka, ukuran, teks yang tertulis di label, dan teks di dalam tanda kutip. Jawab hanya terjemahannya dalam satu baris, tanpa tanda kutip pembuka atau penutup dan tanpa kalimat lain.", raw);
@@ -6556,23 +6596,46 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
         console.error("Gagal menerjemahkan Product Sheet:", err);
       }
       // Teks sudah diubah lagi selama menunggu: hasil lama dibuang.
-      if (!en || getActiveProject() !== proj || String(proj.product.sheet || "").trim() !== raw) { renderProductSheetLang(); return; }
+      if (String(proj.product.sheet || "").trim() !== raw) { delete productSheetTranslateState[raw]; renderProductSheetEverywhere(); return; }
+      if (!en) { productSheetTranslateState[raw] = "failed"; renderProductSheetEverywhere(); return; }
+      delete productSheetTranslateState[raw];
       proj.product.sheetEn = en;
       proj.product.sheetEnFor = raw;
       syncStoryboardProduct(proj);
       saveToStorage();
-      renderProductSheetLang();
-      if (currentStep === 6) renderStoryboard();
-      if (currentStep === 7) renderFlowWorkbench();
+      if (getActiveProject() === proj) renderProductSheetEverywhere();
       showToast("Product Sheet diterjemahkan ke bahasa Inggris untuk prompt adegan.");
     }
 
-    // Peringatan di Langkah 6, dekat tombol Salin, untuk adegan yang memuat Product Sheet Indonesia.
+    // 13i-1: proyek lama atau sheet yang terisi otomatis belum pernah diterjemahkan karena
+    // kolomnya tidak diubah. Saat API Key ada, terjemahan dijalankan sekali (tidak diulang
+    // bila gagal, sampai pengguna mengklik Terjemahkan lagi).
+    function ensureProductSheetTranslated() {
+      const proj = getActiveProject();
+      if (productSheetState(proj).kind !== "pending") return;
+      if (productSheetTranslateStatus(proj)) return;
+      translateProductSheet();
+    }
+
+    function retryProductSheetTranslate() {
+      const raw = String(getActiveProject()?.product?.sheet || "").trim();
+      if (productSheetTranslateState[raw] === "failed") delete productSheetTranslateState[raw];
+      translateProductSheet();
+    }
+
+    // Catatan Product Sheet di Langkah 6, dekat tombol Salin, hanya untuk adegan yang
+    // memuat Product Sheet: label "Masuk prompt sebagai" bila sudah Inggris, peringatan
+    // hanya bila teks Indonesia benar-benar ada di prompt adegan itu.
     function productSheetWarnHtml(proj, index) {
-      if (!productSheetUntranslated(proj)) return "";
-      const raw = productSheetRawOf(proj);
+      const state = productSheetState(proj);
+      if (!state.kind) return "";
       const prompt = realisticScenePrompt(proj, index);
-      if (!prompt.includes(raw)) return "";
+      if (state.kind === "en") {
+        return prompt.includes(state.en) ? `<p class="text-xs text-inkMuted" data-product-sheet-en="${index}" style="overflow-wrap:anywhere">Product Sheet masuk prompt sebagai: ${escapeHtml(state.en)}</p>` : "";
+      }
+      if (!prompt.includes(productSheetRawOf(proj))) return "";
+      if (state.kind === "pending") return `<p class="text-xs text-inkMuted" data-product-sheet-pending="${index}">Product Sheet sedang diterjemahkan ke bahasa Inggris. Prompt ini diperbarui otomatis.</p>`;
+      if (state.kind === "failed") return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">Product Sheet di prompt ini belum berhasil diterjemahkan ke bahasa Inggris. <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></p>`;
       return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">Product Sheet di prompt ini masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1 (Product Sheet), atau pasang API Key supaya diterjemahkan otomatis.</p>`;
     }
 
@@ -7631,11 +7694,12 @@ Tanpa tanda em dash.`;
       const character = castCharacter(proj, slot);
       const images = character.images || [];
 
-      if (images.length > 0) {
-        downloadAllBtn.classList.remove("hidden");
-      } else {
-        downloadAllBtn.classList.add("hidden");
-      }
+      // 13i-4d: label mengikuti jumlah foto pose yang benar-benar ada.
+      const readyCount = images.filter(img => img?.dataUrl).length;
+      downloadAllBtn.classList.toggle("hidden", images.length === 0);
+      downloadAllBtn.textContent = readyCount ? `Unduh semua (${readyCount} gambar)` : "Unduh semua (0 gambar)";
+      downloadAllBtn.disabled = readyCount === 0;
+      downloadAllBtn.title = readyCount ? "" : "Belum ada gambar karakter yang dibuat.";
 
       grid.innerHTML = castPoses(proj, slot).map((pose, index) => {
         const existing = images.find(img => img.id === pose.id);
@@ -7913,10 +7977,19 @@ Tanpa tanda em dash.`;
       const ethnicity = document.getElementById("char-ethnicity");
       ethnicity.value = ethnicity.defaultValue;
       ["char-face", "char-hair", "char-outfit"].forEach(id => { document.getElementById(id).value = ""; });
+      // 13i-4a: latar dan Location Sheet dari preset ikut dibersihkan (Tokoh 1, lokasi tidak dikunci).
+      // Latar kosong berarti Location Sheet memakai latar netral bawaan.
+      const resetLocation = editSlot(proj) === "a" && !locationLockOf(proj);
+      if (resetLocation) {
+        ["char-bg", "loc-props", "loc-lighting", "loc-mood"].forEach(id => { document.getElementById(id).value = ""; });
+        updateLocationFields();
+      }
       updateCharacterSheetPreview();
       syncStoryboardCharacter(proj);
       document.getElementById("char-hair").focus();
-      showToast("Semua kolom karakter kembali ke awal dan Character Sheet dibangun ulang. Isi sendiri sesuai tokohmu, preset tidak wajib.");
+      showToast(resetLocation
+        ? "Semua kolom karakter dan latar kembali ke awal, Character Sheet dan Location Sheet dibangun ulang. Isi sendiri sesuai tokohmu, preset tidak wajib."
+        : "Semua kolom karakter kembali ke awal dan Character Sheet dibangun ulang. Isi sendiri sesuai tokohmu, preset tidak wajib.");
     }
 
     // ----- 13f-2: foto lokasi dan foto latar per adegan -----
@@ -8310,7 +8383,6 @@ Tanpa tanda em dash.`;
         "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
         "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
         "btn-generate-char-label": isB ? "Buat Tokoh 2 (2 Variasi)" : "Buat Karakter (4 Variasi)",
-        "btn-download-all-chars": isB ? "Unduh semua (2 gambar)" : "Unduh semua (4 gambar)",
         "manual-pose-title": isB ? "Buat 2 pose Tokoh 2 gratis di aplikasi Gemini" : "Buat 4 pose gratis di aplikasi Gemini",
         "manual-pose-step-2": isB
           ? "Di percakapan yang sama, kirim prompt pose 02 agar wajahnya tetap sama."
@@ -8599,7 +8671,7 @@ Tanpa tanda em dash.`;
     function downloadAllCharacterImages() {
       const proj = getActiveProject();
       const slot = editSlot(proj);
-      const images = castCharacter(proj, slot).images || [];
+      const images = (castCharacter(proj, slot).images || []).filter(img => img?.dataUrl);
       if (images.length === 0) {
         showToast("Belum ada gambar karakter yang dibuat. Klik 'Buat Karakter' terlebih dahulu.");
         return;
@@ -8609,7 +8681,7 @@ Tanpa tanda em dash.`;
           downloadSingleImage(img.dataUrl, `${slot === "b" ? "tokoh2" : "karakter"}-${idx + 1}-${img.id}.png`);
         }, idx * 350);
       });
-      showToast(slot === "b" ? `Mengunduh ${images.length} gambar Tokoh 2...` : "Mengunduh 4 gambar karakter...");
+      showToast(slot === "b" ? `Mengunduh ${images.length} gambar Tokoh 2...` : `Mengunduh ${images.length} gambar karakter...`);
     }
 
     // Perpustakaan Karakter
@@ -9404,6 +9476,44 @@ Tanpa tanda em dash.`;
       badge.textContent = `${words} kata (patokan ~${duo ? duoWordsFor(proj).target : durationFor(proj).target} kata)`;
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
       renderScriptSceneTiming(text);
+      renderScriptNumberCheck(text);
+    }
+
+    // 13i-4c: penjaga angka dan klaim. Kalimat naskah yang memuat angka bersatuan
+    // (2 kali sehari, 7 hari, 100%, 500 pengguna) ditandai supaya dicek sebelum dipakai.
+    // Angka yang juga tertulis di data produk Langkah 1 diberi keterangan berbeda.
+    const NUMBER_UNIT = "(?:x|kali|hari|minggu|bulan|jam|menit|detik|tahun|%|persen|ml|gram|gr|kg|mg|orang|pengguna|pembeli|pelanggan|bintang)";
+    const NUMBER_WORD = "(?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belasan|puluhan|ratusan|ribuan|seratus|seribu|sejuta)";
+    const NUMBER_CLAIM_RE = new RegExp(String.raw`(?:\d+(?:[.,]\d+)?\s*${NUMBER_UNIT}(?![a-z])|\b${NUMBER_WORD}\s+${NUMBER_UNIT}(?![a-z]))`, "gi");
+    function numberClaimsIn(proj, text) {
+      const product = proj?.product || {};
+      const data = ["benefit", "problem", "story", "audience"].map(key => String(product[key] || "")).join(" ").toLowerCase();
+      const found = [];
+      String(text || "").split(/\n+/).forEach(paragraph => {
+        (paragraph.match(/[^.!?]+[.!?]*/g) || []).forEach(sentence => {
+          const clean = sentence.trim();
+          const hits = clean.match(NUMBER_CLAIM_RE);
+          if (!hits) return;
+          hits.forEach(hit => {
+            const phrase = hit.trim();
+            if (found.some(item => item.phrase.toLowerCase() === phrase.toLowerCase())) return;
+            found.push({ phrase, sentence: clean, inData: data.includes(phrase.toLowerCase()) });
+          });
+        });
+      });
+      return found;
+    }
+
+    function renderScriptNumberCheck(text) {
+      const el = document.getElementById("script-number-check");
+      if (!el) return;
+      const proj = getActiveProject();
+      const items = numberClaimsIn(proj, isDuo(proj) ? stripSpeakerLabels(proj, text) : text).slice(0, 6);
+      el.classList.toggle("hidden", !items.length);
+      if (!items.length) { el.innerHTML = ""; return; }
+      el.innerHTML = `<strong>Cek angka dan klaim sebelum dipakai</strong>
+        <ul class="mt-1 space-y-1">${items.map(item => `<li data-number-claim="${escapeHtml(item.phrase.toLowerCase())}">"${escapeHtml(item.phrase)}" di kalimat: ${escapeHtml(item.sentence)} <span class="text-inkMuted">(${item.inData ? "ada di data produk" : "tidak ada di data produk Langkah 1"})</span></li>`).join("")}</ul>
+        <span class="block mt-1">Pastikan angka ini benar dan sesuai aturan iklan platform. Voice Sheet hanya mengatur cara baca, tidak memeriksa kebenaran angka.</span>`;
     }
 
     const TIMING_WARN_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>`;
@@ -9516,8 +9626,7 @@ Aturan ketat:
 - ${person(nameB, b, voiceB)}
 - Nama produk: ${proj.product.name}
 - Manfaat utama: ${proj.product.benefit}
-- Harga: ${proj.product.price}
-- Target pembeli: ${proj.product.audience}
+${String(proj.product.price || "").trim() ? `- Harga: ${proj.product.price}\n` : ""}- Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
 ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
@@ -9979,8 +10088,7 @@ Aturan ketat:
 - Pembicara: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}
 - Nama produk: ${proj.product.name}
 - Manfaat utama: ${proj.product.benefit}
-- Harga: ${proj.product.price}
-- Target pembeli: ${proj.product.audience}
+${String(proj.product.price || "").trim() ? `- Harga: ${proj.product.price}\n` : ""}- Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
 ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
@@ -10965,7 +11073,7 @@ ${proj.script}`;
         "==========================================================",
         `Produk: ${proj.product.name}`,
         `Manfaat: ${proj.product.benefit}`,
-        `Harga: ${proj.product.price}`,
+        ...(String(proj.product.price || "").trim() ? [`Harga: ${proj.product.price}`] : []),
         `Format: ${formatObj.title}`,
         `Durasi: ${durationFor(proj).label}`,
         isMentionOnly(proj) ? "Produk: tidak tampil, cukup disebut di dialog" : `Foto produk: ${productPhotosInUse(proj).length} foto${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} (unggah sebagai bahan di Flow)`,
@@ -12084,8 +12192,17 @@ ${proj.script}`;
         ? FLOW_SCENES_HINT
         : `Unggah foto acuan, tempel prompt di kolom prompt ${escapeHtml(engine.name)}, lalu buat klipnya. Tunggu klip jadi, baru lanjut ke scene berikutnya.`;
       // 13h-3: Product Sheet Indonesia yang belum diterjemahkan diberi tanda sebelum prompt disalin.
-      if (scenesHint && productSheetUntranslated(proj) && (proj.storyboard || []).some(scene => buildFlowPrompt(proj, scene).includes(productSheetRawOf(proj)))) {
-        scenesHint.innerHTML += ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1, atau pasang API Key supaya diterjemahkan otomatis.</span>`;
+      // 13i-1: peringatan hanya bila teks Indonesia benar ada di prompt; dengan API Key
+      // tampil status terjemahan, setelah selesai tampil label "Masuk prompt sebagai".
+      const sheetState = productSheetState(proj);
+      if (scenesHint && sheetState.kind === "en" && (proj.storyboard || []).some(scene => buildFlowPrompt(proj, scene).includes(sheetState.en))) {
+        scenesHint.innerHTML += ` <span class="block mt-2 text-xs text-inkMuted" data-product-sheet-en="flow" style="overflow-wrap:anywhere">Product Sheet masuk prompt sebagai: ${escapeHtml(sheetState.en)}</span>`;
+      } else if (scenesHint && productSheetUntranslated(proj) && (proj.storyboard || []).some(scene => buildFlowPrompt(proj, scene).includes(productSheetRawOf(proj)))) {
+        scenesHint.innerHTML += sheetState.kind === "pending"
+          ? ` <span class="block mt-2 text-xs text-inkMuted" data-product-sheet-pending="flow">Product Sheet sedang diterjemahkan ke bahasa Inggris. Prompt diperbarui otomatis.</span>`
+          : sheetState.kind === "failed"
+            ? ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt belum berhasil diterjemahkan ke bahasa Inggris. <button type="button" class="quiet-btn" onclick="retryProductSheetTranslate()">Terjemahkan lagi</button></span>`
+            : ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1, atau pasang API Key supaya diterjemahkan otomatis.</span>`;
       }
       renderEngineUi();
 
@@ -12163,6 +12280,9 @@ ${proj.script}`;
     // Rapikan hasil AI atau isian: hashtag yang nyelip di teks dipindah ke daftar hashtag.
     function sanitizeCaption(raw, proj) {
       let text = cleanCaptionText(raw?.caption ?? raw?.text);
+      // 13i-4b: placeholder harga ([harga], {harga}, Rp xxx, Rp ...) dan baris "Harga:" kosong tidak ikut ke caption.
+      text = text.replace(/\[(?:harga|price)[^\]]*\]|\{(?:harga|price)\}|Rp\s?(?:x{2,}|\.{3}|…)/gi, "")
+        .split("\n").filter(line => !/^\s*harga\s*:?\s*[.,-]?\s*$/i.test(line)).join("\n");
       const inline = text.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || [];
       text = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
       const hashtags = normalizeHashtags([...(Array.isArray(raw?.hashtags) ? raw.hashtags : String(raw?.hashtags || "").split(/[\s,]+/)), ...inline.map(tag => tag.trim())]);
@@ -12212,8 +12332,7 @@ Aturan ketat:
       const userQuery = `Format video: ${formatObj.title} (${formatObj.desc})
 Nama produk: ${proj.product.name}
 Manfaat utama: ${proj.product.benefit}
-Harga: ${proj.product.price}
-Target pembeli: ${proj.product.audience}
+${String(proj.product.price || "").trim() ? `Harga: ${proj.product.price}\n` : ""}Target pembeli: ${proj.product.audience}
 Masalah yang diselesaikan: ${proj.product.problem}
 ${isDuo(proj) ? `Video ini dialog dua orang, ${castName(proj, "a")} dan ${castName(proj, "b")}. Tulis caption dari sudut pandang akun kreator, bukan salah satu tokoh, dan jangan menyalin label nama.\n` : ""}Naskah video:
 ${proj.script}`;

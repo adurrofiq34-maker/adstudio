@@ -23,10 +23,12 @@ async function buka(viewport) {
   return page;
 }
 
-async function potret(page, nama, siapkan) {
+// sasaran (opsional): selector yang digulir ke tengah layar, misalnya kartu adegan.
+async function potret(page, nama, siapkan, sasaran) {
   await page.evaluate(siapkan);
   await page.waitForTimeout(450);
   await page.evaluate(() => window.scrollTo(0, 0));
+  if (sasaran) await page.evaluate(sel => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), sasaran);
   await page.waitForTimeout(150);
   await page.screenshot({ path: `${TUJUAN}/${nama}.png` });
   console.log('ok', nama);
@@ -38,7 +40,7 @@ try {
   await potret(desk, 'langkah-2', () => goToStep(2));
   await potret(desk, 'langkah-3', () => goToStep(3));
   await potret(desk, 'langkah-4', () => goToStep(5));
-  await potret(desk, 'langkah-5', () => goToStep(6));
+  await potret(desk, 'langkah-5', () => goToStep(6), '[data-engine-prompt-note="0"]');
   await potret(desk, 'langkah-6', () => goToStep(7));
   await potret(desk, 'pengaturan-api', () => { goToStep(1); openApiSettings(); });
   await desk.keyboard.press('Escape');
