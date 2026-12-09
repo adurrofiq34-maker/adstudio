@@ -1000,6 +1000,7 @@
                   <textarea id="prod-sheet" rows="3"
                     class="w-full px-4 py-3 rounded-xl text-ink text-sm font-mono leading-relaxed transition"
                     placeholder="Contoh: botol kaca bening 30 ml dengan pipet hitam, label putih bertulisan Glow Serum warna emas"></textarea>
+                  <p id="prod-sheet-lang" class="field-help hidden" role="status" style="overflow-wrap:anywhere"></p>
                 </div>
               </div>
             </details>
@@ -2165,7 +2166,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.13.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.14.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2219,23 +2220,21 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.13.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.14.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Pakai ide ini di Langkah 4 kini membuka Langkah 5 Naskah lebih dulu. Baca dan edit naskah dari ide itu, lalu klik Pecah ke Storyboard. Naskah tidak lagi ditandai selesai sebelum kamu melihatnya.</li>
+        <li>Ganti engine bolak-balik kini selalu mengembalikan prompt yang benar untuk engine yang dipilih. Ekor engine lama dilepas, termasuk yang ikut tertempel ke kotak prompt. Di bawah kotak prompt tertulis apa yang ditambahkan saat prompt disalin, dan pemberitahuan "disesuaikan" hanya muncul bila prompt memang berubah.</li>
+        <li>Product Sheet berbahasa Indonesia kini diterjemahkan ke bahasa Inggris untuk prompt adegan bila API Key terpasang, dengan keterangan "Masuk prompt sebagai". Tanpa API Key, kolomnya, adegan di Storyboard, dan Render menampilkan peringatan bahwa teks itu belum diterjemahkan.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.13.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Product Sheet di Langkah 1 dan Custom Background di Langkah 6 kini langsung mengubah prompt adegan, tanpa perlu klik Susun ulang scene.</li>
         <li>Tombol Buat karakter sendiri tanpa preset kini mengembalikan semua kolom karakter, termasuk pilihan usia, gaya, dan warna kulit, lalu Character Sheet dibangun ulang tanpa sisa preset. Rambut dan pakaian yang kosong tidak lagi diisi tebakan.</li>
         <li>Perkiraan kredit Flow kini menyebut resolusinya di judul: ±96 kredit untuk 4 adegan di 720p, ±32 kredit di 360p untuk uji coba.</li>
         <li>Unduh semua bahan (.zip) di Render kini selalu tersedia dan berisi file prompt (.txt) ditambah semua foto bahan. Tombol .txt di bawah bernama Unduh prompt saja (.txt).</li>
         <li>Panduan PDF bisa dibuka dari tombol Panduan, Pengaturan API, dan Area pembeli.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.12.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Set foto identitas karakter: wajah depan, samping kiri, samping kanan, belakang atau full body, close-up ekspresi, dan detail pakaian. Unggah sendiri atau buat dengan Gemini, lalu simpan ke perpustakaan sebagai satu entri bersama Character Sheet.</li>
-        <li>Foto lokasi dari empat sudut di Langkah 2, ikut tersimpan di Lokasi tersimpan. Di Langkah 6 tiap adegan bisa memakai foto lokasi atau foto latar sendiri sebagai bahan Render.</li>
-        <li>Foto produk depan, belakang, tutup, dan label kini langsung terlihat di Langkah 1. Character, Location, dan Product Sheet tampil sejajar di Langkah 6 versi desktop.</li>
-        <li>Render punya daftar bahan untuk diunggah ulang di Flow, lengkap dengan nama file dan nama @, karena foto di adstudio tidak otomatis terkirim ke Flow. Google Flow diberi label paling hemat untuk pemula.</li>
-        <li>Langkah 2 lebih jelas: mode Buat dengan Gemini dan Unggah manual langsung menampilkan isinya, tombol yang terkunci menjelaskan alasannya, dan ada tombol Buat karakter sendiri tanpa preset.</li>
       </ul>
 
           </div>
@@ -2619,7 +2618,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.13.0";
+    const APP_VERSION = "1.14.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -5668,6 +5667,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     function updateApiStatus() {
+      renderProductSheetLang();
       const anyKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       const tested = (apiSettings.deepseek && testedProviders.deepseek) || (apiSettings.gemini && testedProviders.gemini);
       document.getElementById("api-status").textContent = tested ? "Terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
@@ -5997,6 +5997,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       document.getElementById("prod-audience").value = proj.product.audience || "";
       document.getElementById("prod-problem").value = proj.product.problem || "";
       document.getElementById("prod-sheet").value = proj.product.sheet || "";
+      renderProductSheetLang();
       document.getElementById("prod-pronunciation").value = proj.product.pronunciation || "";
       document.getElementById("prod-story").value = proj.product.story || "";
       renderPhoneColorOptions();
@@ -6028,6 +6029,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     function syncProductFromInputs() {
       const proj = getActiveProject();
       if (!proj) return;
+      const previous = proj.product || {};
       proj.product = {
         name: document.getElementById("prod-name").value.trim(),
         benefit: document.getElementById("prod-benefit").value.trim(),
@@ -6038,9 +6040,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         pronunciation: document.getElementById("prod-pronunciation").value.trim(),
         phoneColor: phoneColorOf({ phoneColor: document.getElementById("prod-phone-color").value }).id,
         kind: productKindOf(proj.product),
-        story: document.getElementById("prod-story").value.trim()
+        story: document.getElementById("prod-story").value.trim(),
+        // 13h-3: terjemahan Product Sheet ikut disimpan; hanya dipakai bila teksnya masih sama.
+        sheetEn: previous.sheetEn || "",
+        sheetEnFor: previous.sheetEnFor || ""
       };
       syncStoryboardProduct(proj);
+      renderProductSheetLang();
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) {
         activeLabel.textContent = projectTitle(proj) || "Proyek baru";
@@ -6052,6 +6058,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     ["prod-name", "prod-pronunciation", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet", "prod-phone-color", "prod-story"].forEach(id => {
       document.getElementById(id).addEventListener("input", syncProductFromInputs);
     });
+    // 13h-3: Product Sheet bahasa Indonesia diterjemahkan saat kolom ditinggalkan (butuh API Key).
+    document.getElementById("prod-sheet").addEventListener("change", translateProductSheet);
 
     function renderProductKind() {
       const kind = productKindOf(getActiveProject()?.product);
@@ -6482,9 +6490,90 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       renderProductPhotos();
     }
 
-    function productSheetOf(proj) {
+    // Product Sheet persis seperti ditulis penjual (untuk naskah bahasa Indonesia).
+    function productSheetRawOf(proj) {
       if (isMentionOnly(proj)) return "";
       return String(proj?.product?.sheet || "").trim().replace(/[.\s]+$/, "");
+    }
+
+    // 13h-3: terjemahan bahasa Inggris hanya berlaku untuk teks yang diterjemahkan.
+    function productSheetEnOf(proj) {
+      const raw = String(proj?.product?.sheet || "").trim();
+      const en = String(proj?.product?.sheetEn || "").trim();
+      return en && raw && proj.product.sheetEnFor === raw ? en.replace(/[.\s]+$/, "") : "";
+    }
+
+    // Product Sheet untuk prompt bahasa Inggris: terjemahan bila ada, selain itu apa adanya.
+    function productSheetOf(proj) {
+      if (isMentionOnly(proj)) return "";
+      return productSheetEnOf(proj) || productSheetRawOf(proj);
+    }
+
+    // Tebakan sederhana: teks memuat kata umum bahasa Indonesia untuk ciri produk.
+    const INDONESIAN_HINT_WORDS = ["dan", "dengan", "yang", "untuk", "dari", "atau", "botol", "tutup", "tutupnya", "bertuliskan", "bertulisan", "tulisan", "berlabel", "labelnya", "warna", "berwarna", "kaca", "putih", "hitam", "merah", "biru", "hijau", "kuning", "ungu", "coklat", "cokelat", "abu", "emas", "perak", "bening", "tua", "muda", "kemasan", "bungkus", "plastik", "kotak", "tabung", "kecil", "besar", "bulat", "persegi", "isi", "ukuran", "pipet", "kertas", "kardus", "sachet", "toples", "kaleng"];
+    function looksIndonesian(text) {
+      const words = String(text || "").toLowerCase().replace(/"[^"]*"/g, " ").match(/[a-z]+/g) || [];
+      return words.some(word => INDONESIAN_HINT_WORDS.includes(word));
+    }
+
+    // Product Sheet bahasa Indonesia yang masuk prompt tanpa terjemahan.
+    function productSheetUntranslated(proj) {
+      const raw = productSheetRawOf(proj);
+      return Boolean(raw && !productSheetEnOf(proj) && looksIndonesian(raw));
+    }
+
+    function productSheetLangText(proj) {
+      const raw = productSheetRawOf(proj);
+      if (!raw || isMentionOnly(proj)) return { warn: false, text: "" };
+      const en = productSheetEnOf(proj);
+      if (en) return { warn: false, text: `Masuk prompt sebagai: ${en}` };
+      if (!looksIndonesian(raw)) return { warn: false, text: "" };
+      return hasTextKey()
+        ? { warn: false, text: "Tulisan bahasa Indonesia diterjemahkan ke bahasa Inggris saat kolom ini ditinggalkan." }
+        : { warn: true, text: "Product Sheet ini masih bahasa Indonesia dan masuk ke prompt bahasa Inggris apa adanya. Tulis dalam bahasa Inggris, atau pasang API Key supaya diterjemahkan otomatis." };
+    }
+
+    function renderProductSheetLang() {
+      const el = document.getElementById("prod-sheet-lang");
+      const proj = getActiveProject();
+      if (!el || !proj) return;
+      const state = productSheetLangText(proj);
+      el.textContent = state.text;
+      el.classList.toggle("hidden", !state.text);
+      el.classList.toggle("soft-warn", state.warn);
+      el.classList.toggle("field-help", !state.warn);
+    }
+
+    async function translateProductSheet() {
+      const proj = getActiveProject();
+      const raw = String(proj?.product?.sheet || "").trim();
+      if (!raw || !hasTextKey() || !looksIndonesian(raw) || productSheetEnOf(proj)) { renderProductSheetLang(); return; }
+      let en = "";
+      try {
+        const out = await requestText("Terjemahkan deskripsi fisik produk berikut ke bahasa Inggris untuk prompt video AI. Pertahankan persis seperti aslinya: nama merek, angka, ukuran, teks yang tertulis di label, dan teks di dalam tanda kutip. Jawab hanya terjemahannya dalam satu baris, tanpa tanda kutip pembuka atau penutup dan tanpa kalimat lain.", raw);
+        en = String(out || "").replace(/^["']|["']$/g, "").replace(/\s*\u2014\s*/g, ", ").replace(/\s+/g, " ").trim().slice(0, 600);
+      } catch (err) {
+        console.error("Gagal menerjemahkan Product Sheet:", err);
+      }
+      // Teks sudah diubah lagi selama menunggu: hasil lama dibuang.
+      if (!en || getActiveProject() !== proj || String(proj.product.sheet || "").trim() !== raw) { renderProductSheetLang(); return; }
+      proj.product.sheetEn = en;
+      proj.product.sheetEnFor = raw;
+      syncStoryboardProduct(proj);
+      saveToStorage();
+      renderProductSheetLang();
+      if (currentStep === 6) renderStoryboard();
+      if (currentStep === 7) renderFlowWorkbench();
+      showToast("Product Sheet diterjemahkan ke bahasa Inggris untuk prompt adegan.");
+    }
+
+    // Peringatan di Langkah 6, dekat tombol Salin, untuk adegan yang memuat Product Sheet Indonesia.
+    function productSheetWarnHtml(proj, index) {
+      if (!productSheetUntranslated(proj)) return "";
+      const raw = productSheetRawOf(proj);
+      const prompt = realisticScenePrompt(proj, index);
+      if (!prompt.includes(raw)) return "";
+      return `<p class="soft-warn text-xs" data-product-sheet-warn="${index}">Product Sheet di prompt ini masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1 (Product Sheet), atau pasang API Key supaya diterjemahkan otomatis.</p>`;
     }
 
     // Gemini membaca foto produk lalu menulis Product Sheet bahasa Inggris
@@ -9430,7 +9519,7 @@ Aturan ketat:
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
@@ -9754,13 +9843,15 @@ Jumlah adegan per video: ${count}`;
         proj.idea = { ...picked, background, backgroundEn };
         proj.scriptAngle = picked.angleId;
         proj.script = keyReady ? await writeScriptFor(proj, false) : ideaTemplateScript(proj);
+        // 13h-1: naskah baru dibuka di Langkah 5 untuk dibaca dulu. Storyboard lama
+        // dikosongkan; Pecah ke Storyboard menyusunnya dari naskah ini.
         proj.storyboard = [];
         saveToStorage();
         ideaPicked = -1;
         updateScriptUI();
         renderScriptAngle();
-        goToStep(6);
-        await generateStoryboardFromScript(false);
+        goToStep(5);
+        showToast("Naskah ditulis ulang dari ide ini. Baca dan edit dulu, lalu klik Pecah ke Storyboard.");
       } catch (err) {
         console.error("Gagal memakai ide:", err);
         proj.idea = previous.idea;
@@ -9848,7 +9939,7 @@ Jumlah adegan per video: ${count}`;
             </label>
             <p class="text-xs text-inkMuted">Gaya visual: <strong data-visual-style-label>${escapeHtml(visualStyleOf(proj).label)}</strong>. Ganti di kartu Gaya visual.</p>
             <button type="button" id="btn-use-idea" onclick="useIdea(${i})" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Pakai ide ini</button>
-            <p class="text-xs text-inkMuted">Naskah di Langkah 5 akan ditulis ulang mengikuti ide ini, lalu storyboard langsung disusun di Langkah 6.</p>
+            <p class="text-xs text-inkMuted">Naskah di Langkah 5 akan ditulis ulang mengikuti ide ini. Kamu membacanya dulu di sana sebelum storyboard disusun.</p>
           </div>` : ""}
         </li>`;
       }).join("");
@@ -9891,7 +9982,7 @@ Aturan ketat:
 - Harga: ${proj.product.price}
 - Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetOf(proj) ? `- Ciri fisik produk: ${productSheetOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
@@ -10323,6 +10414,8 @@ ${proj.script}`;
                   <textarea rows="5" oninput="updateSceneField(${index}, 'visualPrompt', this.value)"
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
+                  <p class="text-xs text-inkMuted" data-engine-prompt-note="${index}" style="overflow-wrap:anywhere">${escapeHtml(enginePromptNote(proj))}</p>
+                  ${productSheetWarnHtml(proj, index)}
                   ${formulaSceneHtml(proj, index)}
                   <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}</button>
                 </div>
@@ -10986,7 +11079,7 @@ ${proj.script}`;
       if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
           !raw.product || typeof raw.product !== "object" || Array.isArray(raw.product) ||
           !Array.isArray(raw.storyboard)) throw new Error("Proyek tidak valid");
-      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem", "sheet", "pronunciation", "story"]
+      const product = Object.fromEntries(["name", "benefit", "price", "audience", "problem", "sheet", "sheetEn", "sheetEnFor", "pronunciation", "story"]
         .map(field => [field, safeBackupText(raw.product[field])]));
       product.phoneColor = phoneColorOf(raw.product).id;
       product.kind = productKindOf(raw.product);
@@ -11646,8 +11739,7 @@ ${proj.script}`;
     }
 
     // Kalimat penekanan per engine (bahasa Inggris, ditaruh di akhir prompt adegan). Flow kosong.
-    function engineEmphasis(proj) {
-      const id = engineOf(proj).id;
+    function engineEmphasis(proj, id = engineOf(proj).id) {
       const handheld = HANDHELD_FORMATS.includes(proj?.formatId);
       if (id === "kling") return "Stability: keep the same face, body, outfit, and product shape from the first to the last frame, steady camera with minimal movement, no sudden cuts, natural physics";
       if (id === "higgsfield") return handheld
@@ -11657,10 +11749,45 @@ ${proj.script}`;
       return "";
     }
 
+    // 13h-2: semua kalimat penekanan yang dikenal (keempat engine, juga varian handheld).
+    function allEngineEmphases() {
+      const set = new Set();
+      ENGINE_IDS.forEach(id => [false, true].forEach(handheld => {
+        const text = engineEmphasis({ formatId: handheld ? HANDHELD_FORMATS[0] : "" }, id);
+        if (text) set.add(text);
+      }));
+      return [...set];
+    }
+
+    // Lepas kalimat penekanan engine mana pun dari teks (misalnya prompt Kling yang
+    // disalin lalu ditempel ke kotak prompt), supaya ekor engine tidak menumpuk.
+    function stripEngineEmphasis(text) {
+      const original = String(text || "");
+      const found = allEngineEmphases().filter(emphasis => original.includes(emphasis));
+      if (!found.length) return original;
+      let out = original;
+      found.forEach(emphasis => {
+        out = out.split(`. ${emphasis}.`).join(".").split(`. ${emphasis}`).join("").split(`, ${emphasis}`).join("").split(emphasis).join("");
+      });
+      return out.replace(/\.\s*\.(?!\.)/g, ".").replace(/ {2,}/g, " ").trim();
+    }
+
+    // Prompt akhir selalu dibangun ulang dari teks dasar: ekor lama dilepas dulu,
+    // baru ekor engine aktif ditempel. Flow tidak punya ekor.
     function withEngineEmphasis(text, proj) {
+      if (!text) return text;
+      const base = stripEngineEmphasis(text);
       const emphasis = engineEmphasis(proj);
-      if (!text || !emphasis) return text;
-      return `${String(text).replace(/[.,\s]+$/, "")}. ${emphasis}.`;
+      if (!emphasis) return base;
+      return `${base.replace(/[.,\s]+$/, "")}. ${emphasis}.`;
+    }
+
+    function enginePromptNote(proj) {
+      const emphasis = engineEmphasis(proj);
+      const name = engineOf(proj).name;
+      return emphasis
+        ? `Saat disalin untuk ${name}, prompt ini ditambah: ${emphasis}.`
+        : `Prompt ini disalin untuk ${name} tanpa ekor tambahan.`;
     }
 
     // Gerak kamera di blok 02 formula ikut engine: Kling ditenangkan, Higgsfield dibuat sinematik.
@@ -11675,12 +11802,21 @@ ${proj.script}`;
     function setVideoEngine(id) {
       const proj = getActiveProject();
       if (!proj || !ENGINE_IDS.includes(id) || engineOf(proj).id === id) return;
+      const scenes = proj.storyboard || [];
+      const before = scenes.map((_, i) => realisticScenePrompt(proj, i));
       proj.engine = id;
+      // 13h-2: ekor engine yang terlanjur tersimpan di teks adegan ikut dilepas.
+      scenes.forEach(scene => {
+        if (!scene?.visualPrompt) return;
+        const clean = stripEngineEmphasis(scene.visualPrompt);
+        if (clean !== scene.visualPrompt) scene.visualPrompt = clean;
+      });
+      const changed = scenes.some((_, i) => realisticScenePrompt(proj, i) !== before[i]);
       saveToStorage();
-      if (document.getElementById("step-6") && (proj.storyboard || []).length) renderStoryboard();
+      if (document.getElementById("step-6") && scenes.length) renderStoryboard();
       renderFlowWorkbench();
       renderEngineUi();
-      showToast(`Prompt adegan disesuaikan untuk ${engineOf(proj).name}.`);
+      showToast(changed ? `Prompt adegan disesuaikan untuk ${engineOf(proj).name}.` : `Engine diganti ke ${engineOf(proj).name}.`);
     }
 
     function engineChipsHtml(proj) {
@@ -11947,6 +12083,10 @@ ${proj.script}`;
       if (scenesHint) scenesHint.innerHTML = engine.id === "flow"
         ? FLOW_SCENES_HINT
         : `Unggah foto acuan, tempel prompt di kolom prompt ${escapeHtml(engine.name)}, lalu buat klipnya. Tunggu klip jadi, baru lanjut ke scene berikutnya.`;
+      // 13h-3: Product Sheet Indonesia yang belum diterjemahkan diberi tanda sebelum prompt disalin.
+      if (scenesHint && productSheetUntranslated(proj) && (proj.storyboard || []).some(scene => buildFlowPrompt(proj, scene).includes(productSheetRawOf(proj)))) {
+        scenesHint.innerHTML += ` <span class="soft-warn block mt-2" data-product-sheet-warn="flow">Product Sheet di prompt masih bahasa Indonesia. Ubah ke bahasa Inggris di Langkah 1, atau pasang API Key supaya diterjemahkan otomatis.</span>`;
+      }
       renderEngineUi();
 
       const nameInput = document.getElementById("flow-char-name");

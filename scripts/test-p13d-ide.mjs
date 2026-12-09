@@ -77,6 +77,9 @@ try {
   await page.locator('#visual-style-4').selectOption('studio');
   assert.equal(await noHorizontalScroll(), true, 'detail ide 375px tanpa scroll horizontal');
   await page.locator('#btn-use-idea').click();
+  // 13h-1: naskah dibaca dulu di Langkah 5, lalu Pecah ke Storyboard.
+  await page.waitForFunction(() => currentStep === 5 && getActiveProject().idea);
+  await page.evaluate(() => proceedToStoryboard());
   await page.waitForFunction(() => currentStep === 6 && getActiveProject().storyboard.length > 0);
 
   const used = await page.evaluate(() => {
@@ -169,6 +172,9 @@ try {
   await page.locator('#idea-list .idea-card').nth(2).locator('.idea-pick').click();
   await page.locator('#idea-background').fill('taman di atap gedung yang cerah');
   await page.locator('#btn-use-idea').click();
+  // 13h-1: naskah dibaca dulu di Langkah 5, lalu Pecah ke Storyboard.
+  await page.waitForFunction(() => currentStep === 5 && getActiveProject().idea);
+  await page.evaluate(() => proceedToStoryboard());
   await page.waitForFunction(() => currentStep === 6 && getActiveProject().storyboard.length > 0);
   const ai = await page.evaluate(() => {
     const proj = getActiveProject();

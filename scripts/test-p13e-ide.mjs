@@ -109,6 +109,9 @@ try {
   assert.equal(await noHorizontalScroll(), true, 'kartu ide terbuka 375px tanpa scroll horizontal');
   const picked = await page.evaluate(() => getActiveProject().ideas[3]);
   await page.locator('#btn-use-idea').click();
+  // 13h-1: naskah dibaca dulu di Langkah 5, lalu Pecah ke Storyboard.
+  await page.waitForFunction(() => currentStep === 5 && getActiveProject().idea);
+  await page.evaluate(() => proceedToStoryboard());
   await page.waitForFunction(() => currentStep === 6 && getActiveProject().storyboard.length > 0);
   const used = await page.evaluate(() => {
     const p = getActiveProject();
@@ -124,7 +127,7 @@ try {
   used.notes.forEach((note, i) => assert.ok(note.includes(picked.beats[i]), `adegan ${i + 1} mengikuti alur ide`));
   used.prompts.forEach((text, i) => assert.ok(text.includes(CANDID), `gaya visual di prompt adegan ${i + 1}`));
   assert.ok(used.flow.some(text => text.includes('a bright campus library')), 'Custom Background semua adegan ikut prompt render');
-  assert.ok(await page.locator('#step-6').isVisible(), 'langsung di Langkah 6 Storyboard');
+  assert.ok(await page.locator('#step-6').isVisible(), 'Langkah 6 Storyboard setelah Pecah ke Storyboard');
   // Naskah menunjukkan ide yang dipakai
   await page.evaluate(() => goToStep(5));
   assert.ok(await page.locator('#idea-script-note').isVisible(), 'catatan ide tampil di Naskah');
