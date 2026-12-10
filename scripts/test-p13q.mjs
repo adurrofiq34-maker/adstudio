@@ -64,8 +64,8 @@ try {
     const [ch, pr, lo] = specs;
     assert.equal(ch.cols * ch.rows, 9, `${tag}: Character Sheet 3x3`);
     assert.equal(ch.width / ch.height, 0.75, `${tag}: Character Sheet potret 3:4`);
-    assert.deepEqual(ch.labels, ['FACE · FRONT', 'FACE · THREE-QUARTER', 'FACE · SIDE', 'UPPER BODY · FRONT', 'UPPER BODY · THREE-QUARTER', 'UPPER BODY · SIDE', 'FULL BODY · FRONT', 'FULL BODY · THREE-QUARTER', 'FULL BODY · BACK'], `${tag}: label Character Sheet`);
-    assert.deepEqual(ch.filled, [true, false, true, true, false, false, false, false, true], `${tag}: panel karakter hanya dari foto yang ada`);
+    assert.deepEqual(ch.labels, /* 13t-1: kisi dari slot foto */ ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · EXPRESSION', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: label Character Sheet`);
+    assert.deepEqual(ch.filled, [true, true, false, true, false, false, false, false, true], `${tag}: panel karakter hanya dari foto yang ada`);
     assert.deepEqual(ch.meta.map(m => m[0]), ['NAME', 'GENDER', 'HEIGHT', 'WEIGHT'], `${tag}: strip metadata`);
     assert.equal(ch.meta[2][1], 'Not provided', `${tag}: tinggi tidak ditebak`);
     assert.equal(ch.meta[3][1], 'Not provided', `${tag}: berat tidak ditebak`);
