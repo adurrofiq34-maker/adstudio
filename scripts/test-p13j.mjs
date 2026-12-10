@@ -155,7 +155,7 @@ try {
     await page.evaluate(() => { apiSettings.gemini = ''; goToStep(7); });
     assert.ok((await page.locator('[data-render-pose-note]').textContent()).includes(poseText), `${tag}: teks pose di Render`);
     const renderIdentity = await page.locator('[data-render-identity-note]').textContent();
-    assert.ok(renderIdentity.includes('Foto kiri, kanan, dan belakang ini opsional') && renderIdentity.includes('diunggah sekali di awal Flow'), `${tag}: penjelasan foto identitas di Render`);
+    assert.ok(renderIdentity.includes('sudah masuk Character Sheet') && renderIdentity.includes('diunggah sekali di awal Flow'), `${tag}: penjelasan foto identitas di Render`);
     const sceneCount = await page.evaluate(() => getActiveProject().storyboard.length);
     const labels = await page.locator('[data-scene-pose]').allTextContents();
     assert.equal(labels.length, sceneCount, `${tag}: label pose di tiap adegan`);

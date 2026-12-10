@@ -70,7 +70,7 @@ try {
   ['Paling realistis', 'Paling stabil', 'Paling sinematik', '6 dari 7 studi kasus Aksara', 'belum diuji sendiri oleh adstudio'].forEach(part =>
     assert.ok(notes.includes(part), `catatan perbandingan memuat "${part}"`));
   assert.equal(await page.locator('[data-engine-row]').count(), 4, 'baris perbandingan 4 engine');
-  assert.match(await page.locator('[data-engine-cost="flow"]').innerText(), /24 kredit/, 'biaya Flow tampil');
+  assert.match(await page.locator('[data-engine-cost="flow"]').innerText(), /3 kredit per detik/, 'biaya Flow tampil');
   for (const id of ['kling', 'higgsfield', 'seedance']) {
     const cost = await page.locator(`[data-engine-cost="${id}"]`).innerText();
     assert.ok(cost.includes('Belum kami verifikasi'), `${id}: biaya ditulis belum terverifikasi`);

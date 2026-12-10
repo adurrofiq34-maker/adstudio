@@ -138,7 +138,9 @@ try {
   // ===== P6-8: penjaga panjang dialog =====
   assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(6)), 'short', '6 kata: terlalu pendek');
   assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(20)), 'ok', '20 kata: tanpa peringatan');
-  assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(25)), 'ok', '25 kata: masih aman');
+  // 13q-2: batas 8 detik ikut patokan Aksara (14 sampai 21 kata).
+  assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(21)), 'ok', '21 kata: masih aman');
+  assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(22)), 'long', '22 kata: melebihi patokan 8 detik');
   assert.equal(await page.evaluate(n => dialogueTiming(n).status, words(30)), 'long', '30 kata: terlalu panjang');
 
   // Langkah 5, sebelum Pecah ke Storyboard.
@@ -146,7 +148,7 @@ try {
   await page.locator('#script-editor').fill([words(6), words(20), words(30), words(18)].join('\n\n'));
   const note = await page.locator('#script-scene-timing .scene-timing-note').textContent();
   assert.ok(note.includes('Scene 1 kurang dari 10 kata') && note.includes('Flow cenderung mengulang'), 'Langkah 5: peringatan pendek');
-  assert.ok(note.includes('Scene 3 lebih dari 25 kata') && note.includes('Flow cenderung memotong'), 'Langkah 5: peringatan panjang');
+  assert.ok(note.includes('Scene 3 lebih dari 21 kata') && note.includes('Flow cenderung memotong'), 'Langkah 5: peringatan panjang');
   assert.ok(!note.includes('Scene 2'), 'Langkah 5: 20 kata tanpa peringatan');
 
   // Langkah 6, di tiap kartu prompt scene.

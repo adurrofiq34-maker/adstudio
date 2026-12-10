@@ -535,7 +535,20 @@
     .timing-chip svg { flex-shrink: 0; }
     .film-dialog p.film-dialog-warn { margin-top: 8px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--blush); font-family: inherit; font-size: 13px; line-height: 1.45; letter-spacing: 0; }
     .film-dialog p.film-sound { margin-top: 8px; font-family: inherit; font-size: 13px; letter-spacing: 0; color: var(--text-muted); }
-    .film-dialog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
+    /* 13q-1: Sheet terkunci */
+    .sheet-merge { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+    .sheet-merge [data-sheet-preview] { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .sheet-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: var(--sh-sm); }
+    .sheet-preview img { width: 100%; max-width: 420px; height: auto; border: 2px solid var(--ink); border-radius: 12px; background: #FDFCF8; }
+    .sheet-preview figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    @media (min-width: 768px) { .sheet-preview { grid-template-columns: 220px minmax(0, 1fr); align-items: start; } }
+    /* 13q-2: durasi per adegan */
+    .clip-picker { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .clip-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+    .clip-chip { padding: 0 6px; font-size: 13px; }
+    .clip-chip[aria-pressed="true"] { background: var(--lime-soft); box-shadow: var(--sh-md); }
+    .clip-words { font-size: 12px; color: var(--text-muted); }
+    .film-dialog-head { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
     .film-dialog-head .film-label { margin-bottom: 0; }
     .film-link { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border-warm); border-radius: 12px; background: var(--bg-paper); }
     .film-link .film-label { margin-bottom: 0; }
@@ -1201,6 +1214,11 @@
               <p id="product-photos-tip" class="field-help text-ink">Opsional, tapi disarankan 2 foto: depan dan belakang. Maksimal 4 foto. <span id="product-photos-example">Contoh foto tube skincare: depan, belakang, tutup.</span></p>
               <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
               <div id="product-photos-grid" class="product-photos"></div>
+              <div class="sheet-merge" data-sheet-merge="product">
+                <p class="field-help">Di Flow cukup unggah satu Product Sheet: foto di atas disusun jadi satu gambar 6 panel (depan, samping, tiga-perempat, belakang, tutup atau bawah, detail).</p>
+                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('product', this)">Gabung jadi Sheet terkunci</button>
+                <div data-sheet-preview="product" aria-live="polite"></div>
+              </div>
               <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
               <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
             </fieldset>
@@ -1326,6 +1344,16 @@
         <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
         <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
         <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
+      </section>
+
+      <!-- 13q-1: foto karakter digabung jadi satu Character Sheet untuk Flow -->
+      <section class="work-card" aria-labelledby="char-sheet-merge-title" style="gap:10px">
+        <div class="work-card-head"><h2 id="char-sheet-merge-title" class="font-bold">Character Sheet terkunci</h2></div>
+        <div class="sheet-merge" data-sheet-merge="character">
+          <p class="field-help">Di Flow cukup unggah satu Character Sheet: foto karakter disusun jadi satu gambar 9 panel (wajah, badan atas, badan penuh). Panel tanpa foto dibiarkan kosong.</p>
+          <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('character', this)">Gabung jadi Sheet terkunci</button>
+          <div data-sheet-preview="character" aria-live="polite"></div>
+        </div>
       </section>
 
 
@@ -1617,6 +1645,11 @@
           <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 6 dan muncul di daftar bahan Render.</p>
           <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
           <div id="location-photos-grid" class="photo-grid-4"></div>
+              <div class="sheet-merge" data-sheet-merge="location">
+                <p class="field-help">Di Flow cukup unggah satu Location Sheet: foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat).</p>
+                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
+                <div data-sheet-preview="location" aria-live="polite"></div>
+              </div>
           <p class="upload-note" data-upload-note>Foto ini disimpan sebagai bahan referensi di AdStudio. Foto ini tidak otomatis terkirim ke Google Flow. Untuk dipakai di Flow, unggah ulang foto yang sama di Flow sebagai Ingredients / Character.</p>
         </fieldset>
         <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
@@ -1648,7 +1681,7 @@
       <div class="step-head">
         <div>
           <h1 class="font-bold">Pilih jumlah adegan dan pendekatan cerita</h1>
-          <p class="step-sub">Tiap adegan jadi satu klip 8 detik di Google Flow dengan dialog 15 sampai 20 kata. Format mengatur cara karakter bicara dan sudut kamera.</p>
+          <p class="step-sub">Tiap adegan jadi satu klip di Google Flow, bawaan 8 detik dengan dialog 15 sampai 20 kata. Format mengatur cara karakter bicara dan sudut kamera.</p>
         </div>
       </div>
 
@@ -1656,7 +1689,7 @@
       <section class="work-card" aria-label="Jumlah adegan dan rasio video">
         <div class="format-setup">
           <div class="space-y-3 min-w-0">
-            <div class="format-setup-head"><h2 class="text-lg font-bold">Jumlah adegan</h2><span class="field-help">8 detik per adegan</span></div>
+            <div class="format-setup-head"><h2 class="text-lg font-bold">Jumlah adegan</h2><span class="field-help">Bawaan 8 detik per adegan, bisa diubah 4 sampai 10 detik di Langkah 6</span></div>
             <div id="duration-options" class="duration-options" role="group" aria-label="Pilih jumlah adegan"></div>
           </div>
           <div class="space-y-3 min-w-0">
@@ -1667,10 +1700,10 @@
         <div class="credit-strip">
           <h3 class="credit-strip-title">Perkiraan kredit Google Flow</h3>
           <table id="format-credit-table" class="credit-table">
-            <thead><tr><th scope="col">Resolusi</th><th scope="col">Per adegan</th><th scope="col" id="format-credit-total-head">Total 4 adegan</th></tr></thead>
+            <thead><tr><th scope="col">Resolusi</th><th scope="col">Tarif</th><th scope="col" id="format-credit-total-head">Total 4 adegan</th></tr></thead>
             <tbody id="format-credit-body"></tbody>
           </table>
-          <p class="field-help">Flow menyediakan 360p dan 720p. Kuota gratis akun Google sekitar 50 kredit per hari, cukup untuk uji coba 4 adegan di 360p. Angka dari tampilan Flow dan bisa berubah.</p>
+          <p class="field-help">Kredit dihitung dari jumlah detik semua adegan. Kuota gratis akun Google sekitar 50 kredit per hari, cukup untuk uji coba 4 adegan 8 detik di 360p. <span data-flow-rate-note></span> Dicek <span data-flow-date-l3></span>.</p>
         </div>
       </section>
 
@@ -2091,15 +2124,15 @@
           <!-- Daftar bahan unggah ulang (P13f): foto tidak otomatis terkirim ke Flow -->
           <section id="render-materials" aria-labelledby="render-materials-title" class="render-materials space-y-3">
             <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
-            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah ulang foto karakter, lokasi, dan produk dari daftar bahan di bawah ini, lalu tempel promptnya.</p>
+            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet, Location Sheet), lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
-            <p class="text-sm text-ink" data-render-identity-note>Foto kiri, kanan, dan belakang ini opsional. Bawalah ke Flow bila karaktermu sering menoleh atau bergerak. Foto-foto ini membantu Flow mengenali wajah dari semua sudut sehingga wajah lebih stabil dan video lebih realistis. Bila karaktermu hanya menghadap depan di semua adegan, cukup bawa foto depan saja, video tetap jadi. Jadi: bawa bila berguna, lewati bila tidak perlu. Foto karakter diunggah sekali di awal Flow saat mendaftarkan Character, bukan diulang per adegan.</p>
+            <p class="text-sm text-ink" data-render-identity-note>Foto kiri, kanan, dan belakang sudah masuk Character Sheet, jadi tidak perlu diunggah satu-satu. Bila karaktermu hanya menghadap depan di semua adegan, Sheet dengan foto depan saja sudah cukup. Sheet diunggah sekali di awal Flow, bukan diulang per adegan.</p>
             <p class="text-sm text-ink" data-render-pose-note>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose tiap adegan tertulis di kartu adegan di bawah.</p>
             <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
-              <li>Unduh foto bahan satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt) dan semua foto bahan.</li>
-              <li>Di Flow, daftarkan foto karakter di menu Karakter (Character) dengan nama @ yang tertulis.</li>
-              <li>Unggah foto lokasi dan produk lewat tombol + di kolom prompt sebagai Ingredients.</li>
-              <li>Tempel prompt adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
+              <li>Unduh ketiga Sheet satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt), 3 Sheet, dan folder foto-sumber.</li>
+              <li>Di Flow, unggah Character Sheet, Product Sheet, dan Location Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.</li>
+              <li>Cek panel wajah di Character Sheet sama dengan foto sumber. Bila beda, pakai foto sumber.</li>
+              <li>Tempel prompt adegan, atur durasi sesuai adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
             </ol>
             <div id="render-materials-list"></div>
           </section>
@@ -2266,7 +2299,8 @@
                       </figure>
                     </div>
                     <div class="flow-credit">
-                      <p class="flow-credit-line">Perkiraan biaya: <strong>± <span data-flow-credit-scene>24</span> kredit</strong> per scene, <strong>± <span data-flow-credit-total>96</span> kredit (720p)</strong> untuk <span data-flow-scene-count>4</span> scene. Kredit terbatas? Uji dulu di <strong>360p</strong> (± <span data-flow-credit-scene-low>8</span> kredit per scene, ± <span data-flow-credit-total-low>32</span> kredit total), lalu ulangi scene terbaik di 720p.</p>
+                      <p class="flow-credit-line">Perkiraan biaya: <strong><span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene>3</span> kredit/detik = ± <span data-flow-credit-total>96</span> kredit (720p)</strong> untuk <span data-flow-scene-count>4</span> scene. Kredit terbatas? Uji dulu di <strong>360p</strong> (<span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene-low>1</span> kredit/detik = ± <span data-flow-credit-total-low>32</span> kredit total), lalu ulangi scene terbaik di 720p.</p>
+                      <p class="text-xs text-inkMuted" data-flow-rate-note></p>
                       <details class="group">
                         <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold list-none">
                           <span>Detail kredit dan harga paket Google AI</span>
@@ -2279,7 +2313,7 @@
                             <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Pro</span><span class="text-right">Rp 309.000 / bulan</span></div>
                             <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Ultra</span><span class="text-right">mulai Rp 1.579.000 / bulan</span></div>
                           </div>
-                          <p class="text-xs text-inkMuted">Harga per <span data-flow-date>28 November 2026</span>. Langganan dan kredit dibayar langsung ke Google, bukan lewat adstudio.</p>
+                          <p class="text-xs text-inkMuted">Harga paket per <span data-plan-date>28 November 2026</span>. Langganan dan kredit dibayar langsung ke Google, bukan lewat adstudio.</p>
                           <a href="https://one.google.com/about/google-ai-plans/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-4">Cek harga terbaru di Google</a>
                         </div>
                       </details>
@@ -2562,10 +2596,17 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.21.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.23.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Tombol Gabung jadi Sheet terkunci menyusun foto karakter, produk, dan lokasi jadi satu gambar per peran: Character Sheet 9 panel, Product Sheet 6 panel, dan Location Sheet 4 arah. Panel tanpa foto dibiarkan kosong, tidak ditebak.</li>
+        <li>Langkah 7 kini cukup meminta 3 Sheet diunggah ke Flow sebagai Bahan/Ingredients. Foto satu-satu tetap ada di lipatan opsional, dan ZIP berisi 3 Sheet plus folder foto-sumber.</li>
+        <li>Tiap adegan di Langkah 6 bisa memilih durasi 4, 6, 8, atau 10 detik (bawaan 8), dengan patokan kata di sampingnya. Dialog yang melebihi patokan diberi peringatan, tidak dipotong otomatis.</li>
+        <li>Perkiraan kredit Flow dihitung dari jumlah detik semua adegan, misalnya 30 detik × 3 kredit per detik di 720p, dan tanggal ceknya diperbarui.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.21.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Prompt adegan tidak lagi memuat frasa jerawat dan pori-pori. Gantinya kunci cahaya: satu cahaya keras dari satu arah, white balance netral, dan warna kulit sesuai foto karakter.</li>
         <li>Langkah 5 punya kolom Hook. Bila diisi, muncul peringatan saat kalimat pertama naskah tidak sama persis dengan hook. Naskah tidak diubah otomatis.</li>
         <li>Tiap adegan di Langkah 6 punya Keadaan awal, Keadaan akhir, dan Handoff. Keadaan awal mengikuti adegan sebelumnya, dan ketiganya tercatat di file Prompt Formula.</li>
@@ -2573,13 +2614,6 @@
         <li>Langkah 7 punya Cek sebelum render yang dicentang otomatis dari data proyek, dan QC per klip: Pass, Revise, atau Fail dengan jenis kerusakan dan saran perbaikan untuk adegan itu saja.</li>
         <li>Foto dan acuan kini berlabel ID dan peran (CHAR_01, WARD_01, PROD_01, LOC_01, LOOK_01), dan tiap adegan menyebut foto yang dipakainya.</li>
         <li>Prompt tidak lagi menulis Character Sheet dua kali, tidak menyebut foto referensi produk saat foto produk kosong, dan nama produk keluar tanpa tulisan (Salinan).</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.20.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Produk dan Karakter di navigasi langkah baru bertanda selesai bila fotonya ada: foto produk, serta foto depan dan minimal 1 pose. Centang Unduh foto di Langkah 7 juga menunggu foto itu.</li>
-        <li>Durasi ditulis sesuai hitungan adegan × 8 detik: ±16, ±32, ±48, dan ±64 detik, sama dengan waktu adegan di Langkah 6. Target kata Langkah 5 menyebut detik bicara dan panjang videonya.</li>
-        <li>Langkah 2: tombol per foto kini berlabel Buat dari foto depan, tombol massal bernama Buat 6 foto identitas, dan hanya ada satu tombol Buat 4 pose dengan biayanya tertulis di tombol.</li>
-        <li>Catatan caption usang menyebut bagian yang berubah, dan baris nama produk di Voice Sheet punya contoh ejaan, termasuk ejaan angka.</li>
       </ul>
       
 
@@ -2964,7 +2998,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.21.0";
+    const APP_VERSION = "1.23.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4554,23 +4588,52 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Ambang P6-8 dari 6 klip uji Flow (1 Des 2026): ±6 kata diulang, ±20 kata bersih,
     // ±30 kata terpotong. Target 15 sampai 20 kata.
     const WORDS_PER_SECOND = 2.5;
+    // 13q-2 (1.23.0): durasi per adegan 4, 6, 8, atau 10 detik (bawaan 8). Patokan kata dari
+    // tabel Aksara. Batas atas 8 detik ikut tabel (21 kata, sebelumnya 25). Tidak ada 15 detik:
+    // adegan panjang lebih stabil dipecah jadi dua adegan 8 detik.
+    const CLIP_SECONDS = [4, 6, 8, 10];
+    const DEFAULT_CLIP_SEC = 8;
+    const CLIP_WORD_RANGE = { 4: [8, 13], 6: [11, 16], 8: [14, 21], 10: [18, 27] };
     const DIALOGUE_MIN_WORDS = 10;
-    const DIALOGUE_MAX_WORDS = 25;
+    const DIALOGUE_MAX_WORDS = CLIP_WORD_RANGE[DEFAULT_CLIP_SEC][1];
     const DIALOGUE_WARNINGS = {
       short: "Terlalu pendek, Flow cenderung mengulang dialognya. Tambah sampai sekitar 15 kata.",
       long: "Terlalu panjang, Flow cenderung memotong lalu mengulang. Pendekkan jadi sekitar 20 kata."
     };
+
+    function clipSecOf(scene) {
+      const n = Number(scene?.clipSec);
+      return CLIP_SECONDS.includes(n) ? n : DEFAULT_CLIP_SEC;
+    }
+
+    function clipWordRange(sec) {
+      return CLIP_WORD_RANGE[CLIP_SECONDS.includes(sec) ? sec : DEFAULT_CLIP_SEC];
+    }
+
+    function clipMinWords(sec) {
+      return Math.round(DIALOGUE_MIN_WORDS * sec / DEFAULT_CLIP_SEC);
+    }
+
+    // Peringatan per durasi; 8 detik memakai kalimat lama supaya tidak berubah.
+    function dialogueWarning(status, sec = DEFAULT_CLIP_SEC) {
+      if (sec === DEFAULT_CLIP_SEC || !DIALOGUE_WARNINGS[status]) return DIALOGUE_WARNINGS[status] || "";
+      const [lo, hi] = clipWordRange(sec);
+      return status === "long"
+        ? `Melebihi patokan ${sec} detik (${lo} sampai ${hi} kata). Pendekkan dialog, atau pilih durasi lebih panjang.`
+        : `Terlalu pendek untuk ${sec} detik, Flow cenderung mengulang dialognya. Tambah sampai sekitar ${lo} kata, atau pilih durasi lebih pendek.`;
+    }
 
     function countWords(text) {
       const clean = String(text || "").trim();
       return clean ? clean.split(/\s+/).length : 0;
     }
 
-    function dialogueTiming(text) {
+    function dialogueTiming(text, clipSec = DEFAULT_CLIP_SEC) {
+      const sec = CLIP_SECONDS.includes(clipSec) ? clipSec : DEFAULT_CLIP_SEC;
       const words = countWords(text);
       const seconds = words / WORDS_PER_SECOND;
-      const status = words > DIALOGUE_MAX_WORDS ? "long" : words < DIALOGUE_MIN_WORDS ? "short" : "ok";
-      return { words, seconds, status };
+      const status = words > clipWordRange(sec)[1] ? "long" : words < clipMinWords(sec) ? "short" : "ok";
+      return { words, seconds, status, clipSec: sec };
     }
 
     function dialogueTimingLabel(timing) {
@@ -4758,18 +4821,29 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return durationFor(proj).scenes;
     }
 
-    function sceneTimeRange(index, total) {
+    // Rentang waktu adegan. Tanpa daftar scene semua adegan dianggap 8 detik (storyboard
+    // baru); dengan daftar scene, waktu mulai dijumlah dari durasi adegan sebelumnya (13q-2).
+    function sceneTimeRange(index, total, scenes) {
       const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-      return `${fmt(index * 8)} - ${fmt((index + 1) * 8)}`;
+      if (!Array.isArray(scenes)) return `${fmt(index * DEFAULT_CLIP_SEC)} - ${fmt((index + 1) * DEFAULT_CLIP_SEC)}`;
+      const start = scenes.slice(0, index).reduce((sum, scene) => sum + clipSecOf(scene), 0);
+      return `${fmt(start)} - ${fmt(start + clipSecOf(scenes[index]))}`;
     }
 
-    // Satu klip Flow selalu 8 detik. Storyboard lama memotong scene terakhir jadi
-    // 6 detik ("00:24 - 00:30"); rentang waktu disamakan lagi dari nomor scene.
+    // Total detik video dari durasi tiap adegan; tanpa storyboard: jumlah adegan x 8 detik.
+    function storyboardTotalSec(proj) {
+      const scenes = proj?.storyboard || [];
+      return scenes.length ? scenes.reduce((sum, scene) => sum + clipSecOf(scene), 0) : sceneCountFor(proj) * DEFAULT_CLIP_SEC;
+    }
+
+    // Rentang waktu disamakan lagi dari durasi tiap adegan (bawaan 8 detik). Storyboard lama
+    // memotong scene terakhir jadi 6 detik ("00:24 - 00:30") tanpa clipSec, jadi kembali 8.
     function normalizeSceneDurations(proj) {
       const scenes = proj?.storyboard || [];
       let changed = false;
       scenes.forEach((scene, index) => {
-        const range = sceneTimeRange(index, scenes.length);
+        if (scene && scene.clipSec !== undefined && !CLIP_SECONDS.includes(Number(scene.clipSec))) { delete scene.clipSec; changed = true; }
+        const range = sceneTimeRange(index, scenes.length, scenes);
         if (scene && scene.duration !== range) { scene.duration = range; changed = true; }
       });
       return changed;
@@ -5263,16 +5337,24 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return lines.map(line => String(line.text || "").trim()).filter(Boolean).join(" ");
     }
 
-    function duoTiming(lines) {
+    // 13q-2: ambang dua orang diskalakan sebanding durasi adegan (8 detik = 10 sampai 22 kata).
+    function duoTiming(lines, clipSec = DEFAULT_CLIP_SEC) {
+      const sec = CLIP_SECONDS.includes(clipSec) ? clipSec : DEFAULT_CLIP_SEC;
+      const max = Math.round(DUO_MAX_WORDS * sec / DEFAULT_CLIP_SEC);
+      const min = Math.round(DUO_MIN_WORDS * sec / DEFAULT_CLIP_SEC);
       const words = lines.reduce((sum, line) => sum + countWords(line.text), 0);
       const turns = lines.length;
-      const status = words > DUO_MAX_WORDS ? "long" : words < DUO_MIN_WORDS ? "short" : turns > DUO_MAX_TURNS ? "turns" : "ok";
-      return { words, seconds: words / WORDS_PER_SECOND, status, turns };
+      const status = words > max ? "long" : words < min ? "short" : turns > DUO_MAX_TURNS ? "turns" : "ok";
+      return { words, seconds: words / WORDS_PER_SECOND, status, turns, clipSec: sec, max, min };
     }
 
     function duoTimingWarnings(timing) {
       const warnings = [];
-      if (timing.status === "long" || timing.status === "short") warnings.push(DUO_DIALOGUE_WARNINGS[timing.status]);
+      if (timing.status === "long" || timing.status === "short") warnings.push(!timing.clipSec || timing.clipSec === DEFAULT_CLIP_SEC
+        ? DUO_DIALOGUE_WARNINGS[timing.status]
+        : timing.status === "long"
+          ? `Melebihi patokan ${timing.clipSec} detik untuk berdua (paling banyak ${timing.max} kata). Pendekkan, atau pilih durasi lebih panjang.`
+          : `Terlalu pendek untuk ${timing.clipSec} detik, tambah sampai sekitar ${timing.min + 2} kata untuk berdua.`);
       if (timing.turns > DUO_MAX_TURNS) warnings.push(DUO_DIALOGUE_WARNINGS.turns);
       return warnings;
     }
@@ -8781,6 +8863,250 @@ Tanpa tanda em dash.`;
       return (/^data:image\/(png|jpeg|webp)/.exec(img.dataUrl)?.[1] || "png").replace("jpeg", "jpg");
     }
 
+    // ===== 13q-1 (1.23.0): Sheet terkunci =====
+    // Foto di slot disusun jadi SATU gambar per peran (susunan Aksara): Character Sheet 3x3,
+    // Product Sheet 3x2, Location Sheet 2x2. Disusun di browser lewat canvas, tanpa AI: panel
+    // tanpa foto dibiarkan kosong berlabel, tidak diisi gambar tebakan. Sheet tidak disimpan,
+    // selalu dibuat ulang dari slot terbaru. Slot foto satu-satu tetap ada.
+    const SHEET_EMPTY_LABEL = "Belum ada foto";
+    const SHEET_NOT_PROVIDED = "Not provided";
+    const SHEET_RECON_NOTE = "Panel badan penuh tanpa foto sengaja dikosongkan. Bagian yang tidak ada di foto sumber adalah rekonstruksi, bukan foto asli, jadi jangan dianggap fakta.";
+    const SHEET_FLOW_NOTE = "Unggah ketiga Sheet ini di Flow sebagai Bahan/Ingredients. Foto sumber asli tetap menjadi referensi utama; bila satu panel wajahnya beda dari foto sumber, Sheet itu tidak bisa diandalkan.";
+    const SHEET_ROWS_CHARACTER = ["Face", "Upper body", "Full body"];
+
+    function findImg(list, id) {
+      return (list || []).find(img => img && img.id === id && img.dataUrl) || null;
+    }
+
+    function characterSheetPanels(character) {
+      const set = character?.setImages || [];
+      const poses = character?.images || [];
+      const side = findImg(set, "set-left") || findImg(set, "set-right");
+      return [
+        { label: "FACE · FRONT", img: findImg(set, "set-front") },
+        { label: "FACE · THREE-QUARTER", img: null },
+        { label: side?.id === "set-right" ? "FACE · SIDE (RIGHT)" : "FACE · SIDE", img: side },
+        { label: "UPPER BODY · FRONT", img: findImg(poses, "medium") },
+        { label: "UPPER BODY · THREE-QUARTER", img: null },
+        { label: "UPPER BODY · SIDE", img: null },
+        { label: "FULL BODY · FRONT", img: null },
+        { label: "FULL BODY · THREE-QUARTER", img: null },
+        { label: "FULL BODY · BACK", img: findImg(set, "set-back") }
+      ];
+    }
+
+    function productSheetPanels(proj) {
+      const photos = productPhotosInUse(proj);
+      const app = productKindOf(proj?.product) === "aplikasi";
+      const cap = findImg(photos, "prod-3");
+      if (app) {
+        return [
+          ...PRODUCT_PHOTO_SLOTS.map(slot => ({ label: slot.general.toUpperCase(), img: findImg(photos, slot.id) })),
+          { label: "EXTRA", img: null },
+          { label: "EXTRA", img: null }
+        ];
+      }
+      return [
+        { label: "FRONT", img: findImg(photos, "prod-1") },
+        { label: "SIDE", img: null },
+        { label: "THREE-QUARTER", img: null },
+        { label: "BACK", img: findImg(photos, "prod-2") },
+        // Sudut bawah tidak ada slotnya; diganti sudut yang memang terlihat (tutup).
+        cap ? { label: "TOP / CAP", img: cap } : { label: "BOTTOM / BASE", img: null },
+        { label: "DETAIL", img: findImg(photos, "prod-4") }
+      ];
+    }
+
+    function locationSheetPanels(proj) {
+      const photos = locationPhotosInUse(proj);
+      return [
+        { label: "UTARA (NORTH)", img: findImg(photos, "loc-wide") },
+        { label: "TIMUR (EAST)", img: findImg(photos, "loc-right") },
+        { label: "SELATAN (SOUTH)", img: null },
+        { label: "BARAT (WEST)", img: findImg(photos, "loc-left") }
+      ];
+    }
+
+    function characterSheetMeta(proj, slot = "a") {
+      const character = slot === "b" ? proj?.character2 : proj?.character;
+      const flow = ensureFlowState(proj);
+      const name = String((slot === "b" ? flow.charNameB : flow.charName) || "").trim();
+      const gender = String(character?.gender || "").trim();
+      return [["NAME", name || SHEET_NOT_PROVIDED], ["GENDER", gender || SHEET_NOT_PROVIDED], ["HEIGHT", SHEET_NOT_PROVIDED], ["WEIGHT", SHEET_NOT_PROVIDED]];
+    }
+
+    // Daftar Sheet proyek (data murni, tanpa canvas). Peran tanpa satu foto pun dilewati.
+    function sheetSpecs(proj, kinds = ["character", "product", "location"]) {
+      const specs = [];
+      if (!proj) return specs;
+      if (kinds.includes("character")) {
+        (isDuoStoryboard(proj) || isDuo(proj) ? CAST_SLOTS : ["a"]).forEach(slot => {
+          const character = slot === "b" ? proj.character2 : proj.character;
+          if (!character) return;
+          const id = slot === "b" ? "CHAR_02" : "CHAR_01";
+          const panels = characterSheetPanels(character);
+          specs.push({
+            kind: "character", id, slot, title: `Character Sheet${slot === "b" ? " tokoh 2" : ""}`, file: `${id}-character-sheet.png`,
+            cols: 3, rows: 3, width: 1500, height: 2000, panels, rowLabels: SHEET_ROWS_CHARACTER, meta: characterSheetMeta(proj, slot),
+            notes: panels.slice(6).some(panel => !panel.img) ? [SHEET_RECON_NOTE] : []
+          });
+        });
+      }
+      if (kinds.includes("product") && !isMentionOnly(proj)) {
+        specs.push({ kind: "product", id: "PROD_01", title: "Product Sheet", file: "PROD_01-product-sheet.png",
+          cols: 3, rows: 2, width: 1800, height: 1400, panels: productSheetPanels(proj), meta: [], notes: ["Panel tanpa foto dikosongkan. Sisi yang tidak terlihat di foto sumber tidak digambar."] });
+      }
+      if (kinds.includes("location")) {
+        specs.push({ kind: "location", id: "LOC_01", title: "Location Sheet", file: "LOC_01-location-sheet.png",
+          cols: 2, rows: 2, width: 1600, height: 1600, panels: locationSheetPanels(proj), meta: [], notes: ["UTARA sesuai foto sumber. Panel tanpa foto dikosongkan, tanpa furnitur baru."] });
+      }
+      return specs.map(spec => ({ ...spec, filled: spec.panels.filter(panel => panel.img).length }))
+        .filter(spec => spec.filled > 0);
+    }
+
+    function loadSheetImage(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Gambar tidak terbaca"));
+        img.src = dataUrl;
+      });
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach(word => {
+        const next = line ? `${line} ${word}` : word;
+        if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; } else line = next;
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // Satu gambar PNG dari spec. Latar putih polos, foto dimuat utuh (contain) di panelnya.
+    async function composeSheet(spec) {
+      const canvas = document.createElement("canvas");
+      canvas.width = spec.width;
+      canvas.height = spec.height;
+      const ctx = canvas.getContext("2d");
+      const ink = "#181815", muted = "#6B675C", line = "#D9D5C8";
+      const font = (size, weight = 600) => `${weight} ${size}px "Plus Jakarta Sans", Arial, sans-serif`;
+      const pad = Math.round(spec.width * 0.03);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, spec.width, spec.height);
+      ctx.fillStyle = ink;
+      ctx.textBaseline = "top";
+      ctx.font = font(Math.round(spec.width * 0.032), 800);
+      ctx.fillText(spec.title.toUpperCase(), pad, pad);
+      let top = pad + Math.round(spec.width * 0.05);
+      if (spec.meta.length) {
+        ctx.font = font(Math.round(spec.width * 0.016), 600);
+        const cell = (spec.width - pad * 2) / spec.meta.length;
+        spec.meta.forEach(([key, value], i) => {
+          ctx.fillStyle = muted;
+          ctx.fillText(key, pad + cell * i, top);
+          ctx.fillStyle = ink;
+          ctx.fillText(value, pad + cell * i, top + Math.round(spec.width * 0.022));
+        });
+        top += Math.round(spec.width * 0.06);
+      }
+      const noteSize = Math.round(spec.width * 0.014);
+      ctx.font = font(noteSize, 500);
+      const noteLines = spec.notes.flatMap(note => wrapCanvasText(ctx, note, spec.width - pad * 2));
+      const bottom = spec.height - pad - noteLines.length * noteSize * 1.4;
+      const rowLabelW = spec.rowLabels ? Math.round(spec.width * 0.035) : 0;
+      const gap = Math.round(spec.width * 0.012);
+      const labelH = Math.round(spec.width * 0.026);
+      const cellW = (spec.width - pad * 2 - rowLabelW - gap * (spec.cols - 1)) / spec.cols;
+      const cellH = (bottom - top - gap * spec.rows) / spec.rows;
+      const imgH = cellH - labelH;
+      const images = await Promise.all(spec.panels.map(panel => panel.img ? loadSheetImage(panel.img.dataUrl).catch(() => null) : null));
+      spec.panels.forEach((panel, i) => {
+        const col = i % spec.cols, row = Math.floor(i / spec.cols);
+        const x = pad + rowLabelW + col * (cellW + gap);
+        const y = top + row * (cellH + gap);
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, cellW, imgH);
+        const img = images[i];
+        if (img) {
+          const scale = Math.min(cellW / img.width, imgH / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, x + (cellW - w) / 2, y + (imgH - h) / 2, w, h);
+        } else {
+          ctx.fillStyle = muted;
+          ctx.font = font(Math.round(spec.width * 0.015), 600);
+          const tw = ctx.measureText(SHEET_EMPTY_LABEL).width;
+          ctx.fillText(SHEET_EMPTY_LABEL, x + (cellW - tw) / 2, y + imgH / 2 - 10);
+        }
+        ctx.fillStyle = ink;
+        ctx.font = font(Math.round(spec.width * 0.0125), 700);
+        ctx.fillText(panel.label, x, y + imgH + Math.round(labelH * 0.25));
+        if (spec.rowLabels && col === 0) {
+          ctx.save();
+          ctx.translate(pad + rowLabelW * 0.3, y + imgH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = muted;
+          ctx.font = font(Math.round(spec.width * 0.013), 700);
+          const text = spec.rowLabels[row].toUpperCase();
+          ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
+          ctx.restore();
+        }
+      });
+      ctx.fillStyle = muted;
+      ctx.font = font(noteSize, 500);
+      noteLines.forEach((text, i) => ctx.fillText(text, pad, bottom + i * noteSize * 1.4 + 4));
+      return canvas.toDataURL("image/png");
+    }
+
+    async function composeSheets(proj, kinds) {
+      const specs = sheetSpecs(proj, kinds);
+      const out = [];
+      for (const spec of specs) out.push({ ...spec, dataUrl: await composeSheet(spec) });
+      return out;
+    }
+
+    const SHEET_KINDS_EMPTY = {
+      character: "Belum ada foto karakter. Isi foto depan, samping, belakang, atau pose setengah badan dulu.",
+      product: "Belum ada foto produk, atau produk hanya disebut. Isi foto produk dulu.",
+      location: "Belum ada foto lokasi. Isi wide shot, sudut kiri, atau sudut kanan dulu."
+    };
+
+    async function mergeSheet(kind, btn) {
+      const box = document.querySelector(`[data-sheet-preview="${kind}"]`);
+      if (!box) return;
+      const proj = getActiveProject();
+      if (btn) btn.disabled = true;
+      try {
+        const sheets = await composeSheets(proj, [kind]);
+        if (!sheets.length) {
+          box.innerHTML = `<p class="text-sm text-ink" role="status">${escapeHtml(SHEET_KINDS_EMPTY[kind])}</p>`;
+          return;
+        }
+        box.innerHTML = sheets.map((sheet, i) => `
+          <figure class="sheet-preview" data-sheet-id="${sheet.id}">
+            <img src="${sheet.dataUrl}" alt="Pratinjau ${escapeHtml(sheet.title)}" loading="lazy">
+            <figcaption>
+              <span class="text-sm font-bold">${escapeHtml(sheet.title)}</span>
+              <span class="text-xs text-inkMuted">${sheet.filled} dari ${sheet.panels.length} panel berisi foto. Panel lain kosong, tidak ditebak.</span>
+              <button type="button" class="chip-btn btn-transition" data-sheet-download="${i}">Unduh ${escapeHtml(sheet.title)} (.png)</button>
+            </figcaption>
+          </figure>`).join("") + `<p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`;
+        box.querySelectorAll("[data-sheet-download]").forEach(button => {
+          const sheet = sheets[Number(button.dataset.sheetDownload)];
+          button.addEventListener("click", () => downloadSingleImage(sheet.dataUrl, sheet.file));
+        });
+      } catch (err) {
+        console.error("Gagal menyusun Sheet:", err);
+        box.innerHTML = `<p class="text-sm text-ink" role="status">Sheet belum bisa disusun di browser ini. Coba muat ulang halaman, lalu klik lagi.</p>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+
     // Semua foto yang perlu diunggah ulang di Flow, dengan nama file dan nama @ di Flow.
     function flowMaterialItems(proj) {
       const flow = ensureFlowState(proj);
@@ -8831,23 +9157,59 @@ Tanpa tanda em dash.`;
       return items;
     }
 
+    // 13q-1: daftar utama Render berisi Sheet saja (3, atau 4 untuk dua tokoh). Foto satu-satu
+    // pindah ke lipatan opsional dan ikut ZIP di folder foto-sumber.
+    function sheetFlowTarget(proj, spec) {
+      const flow = ensureFlowState(proj);
+      if (spec.kind === "character") return { flowName: `@${spec.slot === "b" ? flow.charNameB : flow.charName}`, where: "Bahan/Ingredients lewat tombol +, atau menu Karakter (Character)" };
+      if (spec.kind === "product") return { flowName: `@${productFlowName(proj)}`, where: "Bahan/Ingredients lewat tombol +" };
+      return { flowName: `@${locationFlowName(proj)}`, where: "Bahan/Ingredients lewat tombol +" };
+    }
+
+    function materialItemHtml(item) {
+      return `
+        <li data-material="${item.kind}"${item.sheetId ? ` data-sheet-id="${item.sheetId}"` : ""}>
+          ${item.dataUrl ? `<img src="${item.dataUrl}" alt="" class="material-thumb" loading="lazy">` : `<span class="material-thumb" aria-hidden="true"></span>`}
+          <div class="min-w-0">
+            <p class="text-sm font-bold">${escapeHtml(item.label)}</p>
+            ${item.sub ? `<p class="text-xs text-inkMuted">${escapeHtml(item.sub)}</p>` : ""}
+            <p class="text-xs text-ink"><span class="material-key">File</span> <code>${escapeHtml(item.name)}</code></p>
+            <p class="text-xs text-ink"><span class="material-key">Di Flow</span> <code>${escapeHtml(item.flowName)}</code>, ${escapeHtml(item.where)}</p>
+          </div>
+        </li>`;
+    }
+
+    let renderMaterialsToken = 0;
     function renderRenderMaterials(proj) {
       const list = document.getElementById("render-materials-list");
       if (!list || !proj) return;
       const items = flowMaterialItems(proj);
-      if (!items.length) {
+      const specs = sheetSpecs(proj);
+      if (!items.length && !specs.length) {
         list.innerHTML = `<p class="text-sm text-ink">Belum ada foto bahan di proyek ini. Tambah foto produk di Langkah 1, lalu foto karakter dan lokasi di Langkah 2.</p>`;
         return;
       }
-      list.innerHTML = `<ul class="material-list">${items.map(item => `
-        <li data-material="${item.kind}">
-          <img src="${item.dataUrl}" alt="" class="material-thumb" loading="lazy">
-          <div class="min-w-0">
-            <p class="text-sm font-bold">${escapeHtml(item.label)}</p>
-            <p class="text-xs text-ink"><span class="material-key">File</span> <code>${escapeHtml(item.name)}</code></p>
-            <p class="text-xs text-ink"><span class="material-key">Di Flow</span> <code>${escapeHtml(item.flowName)}</code>, ${escapeHtml(item.where)}</p>
-          </div>
-        </li>`).join("")}</ul>`;
+      const sheetItem = (spec, dataUrl = "") => ({
+        kind: "sheet", sheetId: spec.id, label: spec.title, name: spec.file, dataUrl,
+        sub: `${spec.filled} dari ${spec.panels.length} panel berisi foto, panel lain kosong`, ...sheetFlowTarget(proj, spec)
+      });
+      const sheetsHtml = items => `<ul class="material-list" data-sheet-list>${items.map(materialItemHtml).join("")}</ul>`;
+      list.innerHTML = `
+        <h3 class="text-base font-bold" data-sheet-total>${specs.length} Sheet untuk diunggah ke Flow</h3>
+        <p class="text-sm text-ink" data-sheet-flow-note>${escapeHtml(SHEET_FLOW_NOTE)}</p>
+        <div data-sheet-slot>${specs.length ? sheetsHtml(specs.map(spec => sheetItem(spec))) : `<p class="text-sm text-ink">Belum ada foto untuk disusun jadi Sheet.</p>`}</div>
+        ${items.length ? `<details class="adv-group material-optional" data-material-optional>
+          <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold">Foto satu-satu (opsional, ${items.length} file)</summary>
+          <p class="text-xs text-inkMuted">Tidak wajib diunggah. Pakai bila satu adegan butuh pose atau latar tertentu. Semua foto ini juga ada di ZIP, folder foto-sumber.</p>
+          <ul class="material-list">${items.map(materialItemHtml).join("")}</ul>
+        </details>` : ""}`;
+      if (!specs.length) return;
+      const token = ++renderMaterialsToken;
+      composeSheets(proj).then(sheets => {
+        if (token !== renderMaterialsToken) return;
+        const slot = list.querySelector("[data-sheet-slot]");
+        if (slot) slot.innerHTML = sheetsHtml(sheets.map(sheet => sheetItem(sheet, sheet.dataUrl)));
+      }).catch(err => console.error("Gagal menyusun Sheet:", err));
     }
 
     // Gemini menjawab 200 tetapi tanpa isi saat permintaan diblokir filter keamanannya.
@@ -9815,7 +10177,7 @@ Tanpa tanda em dash.`;
       document.getElementById("multi-format-summary").textContent = n === 0
         ? "Belum ada format dipilih. Klik kartu format di bawah."
         : `${n} dari ${MULTI_FORMAT_MAX} dipilih: ${titles.join(", ")}. ` + (hasKey
-          ? `Butuh ${n * 2} permintaan teks ke AI, dijalankan satu per satu. Render di Flow nanti sekitar ${FLOW_CREDIT_PER_SCENE * scenes * n} kredit untuk semua video.`
+          ? `Butuh ${n * 2} permintaan teks ke AI, dijalankan satu per satu. Render di Flow nanti sekitar ${flowCredits(scenes * DEFAULT_CLIP_SEC * n, "720p")} kredit (720p) untuk semua video.`
           : "Belum ada API Key, jadi naskah proyek ini dipakai di tiap format dan storyboard contoh disusun otomatis.");
       const btn = document.getElementById("btn-multi-format");
       btn.disabled = n === 0 || multiFormatBusy;
@@ -9944,7 +10306,7 @@ Tanpa tanda em dash.`;
         <button type="button" class="duration-card btn-transition" aria-pressed="${opt.sec === current.sec}" onclick="selectDuration(${opt.sec})">
           <strong>${opt.title || opt.label}</strong>
           <span>${opt.desc}</span>
-          <span class="duration-credit" data-duration-credit>${opt.scenes} klip Flow, ± ${FLOW_CREDIT_PER_SCENE * opt.scenes} kredit (720p)</span>
+          <span class="duration-credit" data-duration-credit>${opt.scenes} klip Flow, ± ${flowCredits(opt.scenes * DEFAULT_CLIP_SEC, "720p")} kredit (720p)</span>
         </button>`).join("");
       renderFormatCreditTable(current);
     }
@@ -9954,12 +10316,17 @@ Tanpa tanda em dash.`;
       const body = document.getElementById("format-credit-body");
       if (!body) return;
       const n = current.scenes;
+      // 13q-3: total detik dari storyboard bila jumlah adegannya sama, selain itu n x 8 detik.
+      const proj = getActiveProject();
+      const sec = (proj?.storyboard || []).length === n ? storyboardTotalSec(proj) : n * DEFAULT_CLIP_SEC;
       const head = document.getElementById("format-credit-total-head");
       if (head) head.textContent = `Total ${n} adegan`;
+      document.querySelectorAll("[data-flow-rate-note]").forEach(el => { el.textContent = FLOW_RATE_NOTE; });
+      document.querySelectorAll("[data-flow-date-l3]").forEach(el => { el.textContent = FLOW_INFO_DATE; });
       body.innerHTML = [
-        ["360p", "uji coba", FLOW_CREDIT_PER_SCENE_LOW],
-        ["720p", "siap posting", FLOW_CREDIT_PER_SCENE]
-      ].map(([res, use, per]) => `<tr><th scope="row">${res} <span>${use}</span></th><td>± ${per} kredit</td><td>± ${per * n} kredit</td></tr>`).join("");
+        ["360p", "uji coba"],
+        ["720p", "siap posting"]
+      ].map(([res, use]) => `<tr><th scope="row">${res} <span>${use}</span></th><td>± ${FLOW_CREDIT_PER_SEC[res]} kredit/detik</td><td data-credit-calc="${res}">${sec} detik × ${FLOW_CREDIT_PER_SEC[res]} = ± ${flowCredits(sec, res)} kredit</td></tr>`).join("");
     }
 
     function selectDuration(sec) {
@@ -10287,7 +10654,7 @@ Tanpa tanda em dash.`;
       const paragraphs = String(text || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
       box.classList.toggle("hidden", paragraphs.length === 0);
       if (!paragraphs.length) { box.innerHTML = ""; return; }
-      const timings = splitScriptToScenes(text, count).map(dialogueTiming);
+      const timings = splitScriptToScenes(text, count).map(part => dialogueTiming(part));
       const long = timings.map((t, i) => t.status === "long" ? i : -1).filter(i => i >= 0);
       const short = timings.map((t, i) => t.status === "short" ? i : -1).filter(i => i >= 0);
       const notes = [];
@@ -10307,7 +10674,7 @@ Tanpa tanda em dash.`;
       const { blocks, issues } = parseDuoScript(proj, text);
       box.classList.toggle("hidden", blocks.length === 0);
       if (!blocks.length) { box.innerHTML = ""; return; }
-      const timings = duoScenesFromScript(proj, text, count).map(duoTiming);
+      const timings = duoScenesFromScript(proj, text, count).map(lines => duoTiming(lines));
       const pick = test => timings.map((t, i) => test(t) ? i : -1).filter(i => i >= 0);
       const long = pick(t => t.status === "long");
       const short = pick(t => t.status === "short");
@@ -11302,10 +11669,9 @@ ${proj.script}`;
         return;
       }
       const copied = scenes.filter(scene => scene.copied).length;
-      const match = DURATION_OPTIONS.find(opt => opt.scenes === scenes.length);
       const stats = [
-        [`${scenes.length} adegan`, "Masing-masing sekitar 8 detik"],
-        [match ? `±${match.video} detik` : `${scenes.length * 8} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${FLOW_CREDIT_PER_SCENE * scenes.length} kredit Flow (720p)` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
+        [`${scenes.length} adegan`, clipSummaryText(proj).replace(/^./, c => c.toUpperCase())],
+        [`±${storyboardTotalSec(proj)} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${flowCredits(storyboardTotalSec(proj), "720p")} kredit Flow (720p)` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
         [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
@@ -11389,14 +11755,15 @@ ${proj.script}`;
               ${sceneMetaHtml(proj, index)}
               <div class="film-layers">
                 <div class="film-layer film-details">
+                  ${clipPickerHtml(scene, index)}
                   <div class="film-dialog">
                     ${duoBoard ? duoDialogHtml(proj, scene, index) : `
                     <div class="film-dialog-head">
                       <span class="film-label">Yang diucapkan</span>
-                      ${(() => { const t = dialogueTiming(scene.dialogue); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
+                      ${(() => { const t = dialogueTiming(scene.dialogue, clipSecOf(scene)); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
                     </div>
                     <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
-                    ${(() => { const t = dialogueTiming(scene.dialogue); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(DIALOGUE_WARNINGS[t.status])}</p>`; })()}`}
+                    ${(() => { const t = dialogueTiming(scene.dialogue, clipSecOf(scene)); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(dialogueWarning(t.status, t.clipSec))}</p>`; })()}`}
                     ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
                   </div>
                   <label class="film-activity">
@@ -11490,7 +11857,7 @@ ${proj.script}`;
     // jadi pembicara yang tertukar bisa dibetulkan tanpa menyusun ulang.
     function duoDialogHtml(proj, scene, index) {
       const lines = sceneLines(scene);
-      const t = duoTiming(lines);
+      const t = duoTiming(lines, clipSecOf(scene));
       return `
                   <div class="film-dialog-head">
                     <span class="film-label">Dialog dua orang</span>
@@ -11701,6 +12068,41 @@ ${proj.script}`;
       return clauses.length
         ? `Ditambahkan otomatis saat prompt disalin, diunduh, dan dipakai di ${engineOf(proj).name}: ${clauses.join(", ")}.${engineNote}`
         : `Semua kunci realisme sudah tertulis di prompt ini.${engineNote}`;
+    }
+
+    // 13q-2: pilihan durasi per adegan, dengan patokan kata di sampingnya.
+    function clipPickerHtml(scene, index) {
+      const current = clipSecOf(scene);
+      const [lo, hi] = clipWordRange(current);
+      return `
+                  <div class="clip-picker" data-clip-picker="${index}">
+                    <span class="film-label" id="clip-label-${index}">Durasi adegan</span>
+                    <div class="clip-options" role="group" aria-labelledby="clip-label-${index}">
+                      ${CLIP_SECONDS.map(sec => `<button type="button" class="chip-btn clip-chip btn-transition" data-clip-sec="${sec}" aria-pressed="${sec === current}" onclick="setSceneClipSec(${index}, ${sec})" aria-label="${sec} detik, patokan ${CLIP_WORD_RANGE[sec][0]} sampai ${CLIP_WORD_RANGE[sec][1]} kata">${sec} dtk</button>`).join("")}
+                    </div>
+                    <span class="clip-words" data-clip-words="${index}">Patokan ${lo} sampai ${hi} kata. Atur durasi yang sama di Flow.</span>
+                  </div>`;
+    }
+
+    // Ringkasan durasi: "8 detik per adegan" bila semua sama, selain itu rentangnya.
+    function clipSummaryText(proj) {
+      const secs = (proj?.storyboard || []).map(clipSecOf);
+      if (!secs.length) return `${DEFAULT_CLIP_SEC} detik per adegan`;
+      const min = Math.min(...secs), max = Math.max(...secs);
+      return min === max ? `${min} detik per adegan` : `${min} sampai ${max} detik per adegan`;
+    }
+
+    function setSceneClipSec(index, sec) {
+      const proj = getActiveProject();
+      const scene = (proj.storyboard || [])[index];
+      if (!scene || !CLIP_SECONDS.includes(sec) || clipSecOf(scene) === sec) return;
+      if (sec === DEFAULT_CLIP_SEC) delete scene.clipSec; else scene.clipSec = sec;
+      normalizeSceneDurations(proj);
+      saveToStorage();
+      activeSceneMobile = index;
+      renderStoryboard();
+      renderFormatCreditTable();
+      showToast(`Adegan ${sceneNo(index + 1)} jadi ${sec} detik. Total video ${storyboardTotalSec(proj)} detik.`);
     }
 
     function setSceneTone(index, value) {
@@ -12145,14 +12547,14 @@ ${proj.script}`;
         "--- NASKAH LENGKAP (BAHASA INDONESIA) ---",
         proj.script,
         "",
-        `--- STORYBOARD ${(proj.storyboard || []).length} SCENE (${aspectFor(proj).label.toUpperCase()}, 8 DETIK/SCENE) ---`
+        `--- STORYBOARD ${(proj.storyboard || []).length} SCENE (${aspectFor(proj).label.toUpperCase()}, ${clipSummaryText(proj).toUpperCase()}, TOTAL ${storyboardTotalSec(proj)} DETIK) ---`
       ];
 
       (proj.storyboard || []).forEach((s, i) => {
-        const timing = duoBoard ? duoTiming(sceneLines(s)) : dialogueTiming(s.dialogue);
+        const timing = duoBoard ? duoTiming(sceneLines(s), clipSecOf(s)) : dialogueTiming(s.dialogue, clipSecOf(s));
         const sound = pronunciationNote(proj, s.dialogue);
         lines.push("");
-        lines.push(`[SCENE ${sceneNo(s.sceneNumber)} | ${s.duration}]`);
+        lines.push(`[SCENE ${sceneNo(s.sceneNumber)} | ${s.duration} | ${clipSecOf(s)} DETIK]`);
         lines.push(`Prompt Visual (Inggris): ${realisticScenePrompt(proj, i)}`);
         if (duoBoard) lines.push("Dialog (Indonesia, urut):", duoDialogLines(proj, s));
         else lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
@@ -12255,6 +12657,7 @@ ${proj.script}`;
         return {
           sceneNumber: index + 1,
           duration: safeBackupText(scene.duration),
+          ...(CLIP_SECONDS.includes(Number(scene.clipSec)) && Number(scene.clipSec) !== DEFAULT_CLIP_SEC ? { clipSec: Number(scene.clipSec) } : {}),
           visualPrompt: safeBackupText(scene.visualPrompt),
           dialogue: safeBackupText(scene.dialogue),
           onScreenText: safeBackupText(scene.onScreenText),
@@ -12947,9 +13350,19 @@ ${proj.script}`;
     // =========================================================================
     const FLOW_URL = "https://flow.google.com";
     const FLOW_MODEL = "Omni 1.2 Flash";
-    const FLOW_CREDIT_PER_SCENE = 24;
-    const FLOW_CREDIT_PER_SCENE_LOW = 8; // 360p
-    const FLOW_INFO_DATE = "28 November 2026";
+    // 13q-3 (1.23.0): kredit dihitung dari jumlah detik semua adegan, bukan jumlah adegan.
+    // Tarif per detik diturunkan dari klip 8 detik: 360p 8 kredit (uji produksi 8 Des 2026),
+    // 720p 24 kredit (tampilan Flow 28 Nov 2026). Tampilan Flow 10 Des 2026: klip 15 detik
+    // 360p = 20 kredit, jadi tarif per detik tidak selalu tetap. Belum dicek untuk 4, 6, 10 detik.
+    const FLOW_CREDIT_PER_SEC = { "360p": 1, "720p": 3 };
+    const FLOW_CREDIT_PER_SCENE = FLOW_CREDIT_PER_SEC["720p"] * 8;
+    const FLOW_CREDIT_PER_SCENE_LOW = FLOW_CREDIT_PER_SEC["360p"] * 8; // 360p
+    const FLOW_INFO_DATE = "10 Desember 2026";
+    const FLOW_RATE_NOTE = "Tarif per detik diperkirakan dari klip 8 detik (8 kredit di 360p, 24 kredit di 720p). Klip 15 detik di 360p tercatat 20 kredit, jadi klip panjang bisa lebih mahal per detik. Angka pasti selalu tampil di Flow sebelum kamu klik generate.";
+
+    function flowCredits(seconds, res = "720p") {
+      return Math.round(seconds * FLOW_CREDIT_PER_SEC[res]);
+    }
     // "engine" = persiapan umum untuk engine selain Flow (P13d).
     const FLOW_SETUP_KEYS = ["photos", "project", "character", "settings", "engine"];
 
@@ -13080,7 +13493,7 @@ ${proj.script}`;
 
     function engineCostText(engine) {
       return engine.id === "flow"
-        ? `± ${FLOW_CREDIT_PER_SCENE} kredit per scene (720p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}. ${FLOW_RECOMMENDED.credit}`
+        ? `± ${FLOW_CREDIT_PER_SEC["720p"]} kredit per detik video (720p), ± ${FLOW_CREDIT_PER_SEC["360p"]} kredit per detik (360p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}. ${FLOW_RECOMMENDED.credit}`
         : `Belum kami verifikasi, cek di situs resminya (dicek ${ENGINE_COST_CHECKED}). Angkanya berubah menurut model, resolusi, dan paket.`;
     }
 
@@ -13307,12 +13720,16 @@ ${proj.script}`;
           : "Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.";
       });
       section.querySelectorAll("[data-flow-date]").forEach(el => { el.textContent = FLOW_INFO_DATE; });
-      section.querySelectorAll("[data-flow-credit-scene]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE; });
+      // 13q-3: biaya dari jumlah detik semua adegan.
       const flowSceneCount = (proj.storyboard || []).length || sceneCountFor(proj);
-      section.querySelectorAll("[data-flow-credit-total]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE * flowSceneCount; });
+      const flowSec = storyboardTotalSec(proj);
+      section.querySelectorAll("[data-flow-credit-scene]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SEC["720p"]; });
+      section.querySelectorAll("[data-flow-total-sec]").forEach(el => { el.textContent = flowSec; });
+      section.querySelectorAll("[data-flow-credit-total]").forEach(el => { el.textContent = flowCredits(flowSec, "720p"); });
       section.querySelectorAll("[data-flow-scene-count]").forEach(el => { el.textContent = flowSceneCount; });
-      section.querySelectorAll("[data-flow-credit-scene-low]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE_LOW; });
-      section.querySelectorAll("[data-flow-credit-total-low]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SCENE_LOW * flowSceneCount; });
+      section.querySelectorAll("[data-flow-credit-scene-low]").forEach(el => { el.textContent = FLOW_CREDIT_PER_SEC["360p"]; });
+      section.querySelectorAll("[data-flow-credit-total-low]").forEach(el => { el.textContent = flowCredits(flowSec, "360p"); });
+      section.querySelectorAll("[data-flow-rate-note]").forEach(el => { el.textContent = FLOW_RATE_NOTE; });
       const longRun = flowSceneCount >= 6;
       document.getElementById("flow-long-character-note")?.classList.toggle("hidden", !longRun);
       section.querySelector('[data-setup="character"]')?.toggleAttribute("data-emphasis", longRun);
@@ -13688,12 +14105,12 @@ ${proj.script}`;
       if (!productPhotosReady(proj)) missing.push("foto produk (PROD_01) di Langkah 1");
       if (!scenes.length) missing.push("storyboard di Langkah 6");
       const styleInfo = contentStyleInfo(proj);
-      // Tiap klip 8 detik (Veo di Flow: 4, 6, atau 8 detik; adstudio memakai 8).
+      // 13q-2: tiap klip 4, 6, 8, atau 10 detik sesuai pilihan adegan (bawaan 8).
       const badClip = scenes.findIndex(scene => {
         const [a, b] = String(scene.duration || "").split("-").map(t => t.trim().split(":").reduce((m, x) => m * 60 + Number(x), 0));
-        return !(Number.isFinite(a) && Number.isFinite(b)) || b - a !== 8;
+        return !(Number.isFinite(a) && Number.isFinite(b)) || b - a !== clipSecOf(scene);
       });
-      const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(sceneLines(scene)) : dialogueTiming(scene.dialogue) })).filter(x => x.t.status === "long").map(x => x.i + 1);
+      const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(sceneLines(scene), clipSecOf(scene)) : dialogueTiming(scene.dialogue, clipSecOf(scene)) })).filter(x => x.t.status === "long").map(x => x.i + 1);
       const promises = [...new Set((String(proj.script || "").match(RISKY_PROMISE) || []).map(word => word.toLowerCase()))];
       const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
       return [
@@ -13704,7 +14121,7 @@ ${proj.script}`;
         { id: "style", label: "Gaya konten sudah dipilih", state: styleInfo.source === "pilihan" ? "pass" : "fail",
           note: styleInfo.source === "pilihan" ? `Gaya ${styleInfo.style.label} dari Langkah 3.` : `Belum dipilih, sementara memakai ${styleInfo.style.label}. Pilih di Langkah 3.` },
         { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail",
-          note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Adegan ${badClip + 1} tidak 8 detik. Susun ulang durasi di Langkah 3.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} lebih dari 8 detik. Pendekkan di Langkah 6.${engineNote}` : `Semua klip 8 detik dan dialognya muat.${engineNote}` },
+          note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 6.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 6.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
         { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass",
           note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 5.` : "Tidak ada kata janji berisiko di naskah." }
       ];
@@ -13852,6 +14269,7 @@ ${proj.script}`;
                 <div class="flex items-center gap-2 flex-wrap">
                   <h3 class="text-lg font-bold">Scene ${i + 1}</h3>
                   <span class="text-xs text-inkMuted">${escapeHtml(scene.duration || "")}</span>
+                  <span class="flow-chip" data-flow-clip-sec="${i}">Durasi Flow ${clipSecOf(scene)} detik</span>
                   ${state.done ? `<span class="flow-chip flow-chip-done">Klip selesai</span>` : state.copied ? `<span class="flow-chip">Prompt disalin</span>` : ""}
                 </div>
                 <p class="text-xs font-bold text-ink mt-1" data-scene-pose="${i}">${escapeHtml(scenePoseLabel(proj, i))}</p>
@@ -14108,9 +14526,20 @@ ${proj.script}`;
       return files;
     }
 
-    function downloadFlowImagesZip(btn) {
+    // 13q-1: Sheet di folder utama ZIP, foto sumber satu-satu di folder foto-sumber.
+    const ZIP_SOURCE_DIR = "foto-sumber/";
+    async function flowZipEntries(proj) {
+      let sheets = [];
+      try { sheets = await composeSheets(proj); } catch (err) { console.error("Gagal menyusun Sheet:", err); }
+      return [
+        ...sheets.map(sheet => ({ name: sheet.file, dataUrl: sheet.dataUrl })),
+        ...flowDownloadFiles(proj).map(file => ({ name: `${ZIP_SOURCE_DIR}${file.name}`, dataUrl: file.dataUrl }))
+      ];
+    }
+
+    async function downloadFlowImagesZip(btn) {
       const proj = getActiveProject();
-      const files = flowDownloadFiles(proj);
+      const files = await flowZipEntries(proj);
       const promptFile = { name: promptFormulaFileName(proj), bytes: new TextEncoder().encode(promptFormulaText(proj)) };
       try {
         const blob = buildStoredZip([promptFile, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
@@ -14118,11 +14547,11 @@ ${proj.script}`;
         downloadSingleImage(url, `${ensureFlowState(proj).charName}-bahan-flow.zip`);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
         if (flowPhotosReady(proj)) toggleFlowSetup("photos", true);
-        showToast(files.length ? "File ZIP bahan (prompt dan foto) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
+        showToast(files.length ? "File ZIP bahan (prompt, Sheet, dan foto sumber) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
       } catch (err) {
         console.error("Gagal membuat ZIP:", err);
         downloadPromptFormulaTxt();
-        files.forEach((file, idx) => setTimeout(() => downloadSingleImage(file.dataUrl, file.name), (idx + 1) * 350));
+        files.forEach((file, idx) => setTimeout(() => downloadSingleImage(file.dataUrl, file.name.replace(ZIP_SOURCE_DIR, "")), (idx + 1) * 350));
         showToast("ZIP belum bisa dibuat, jadi prompt dan foto diunduh satu per satu.");
       }
     }

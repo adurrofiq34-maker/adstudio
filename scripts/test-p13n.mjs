@@ -162,7 +162,7 @@ try {
     // Tanggal cek kredit bertahun.
     await page.evaluate(() => goToStep(7));
     const dates = await page.locator('[data-flow-date]').allTextContents();
-    assert.ok(dates.length >= 3 && dates.every(d => /^\d{1,2} \p{L}+ 20\d\d$/u.test(d)), `${tag}: tanggal cek kredit bertahun: ${dates.join(' | ')}`);
+    assert.ok(dates.length >= 2 && dates.every(d => /^\d{1,2} \p{L}+ 20\d\d$/u.test(d)), `${tag}: tanggal cek kredit bertahun: ${dates.join(' | ')}`);
 
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     assert.deepEqual(aiCalls, [], `${tag}: tanpa panggilan AI`);

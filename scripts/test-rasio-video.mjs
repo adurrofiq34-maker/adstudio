@@ -75,7 +75,7 @@ try {
   // 5. Ekspor teks dan backup membawa rasio.
   const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadPromptFormulaTxt())]);
   const txt = readFileSync(await download.path(), 'utf8');
-  assert.ok(txt.includes('SCENE (LANSKAP 16:9, 8 DETIK/SCENE)'), 'ekspor menyebut lanskap');
+  assert.ok(txt.includes('SCENE (LANSKAP 16:9, 8 DETIK PER ADEGAN, TOTAL'), 'ekspor menyebut lanskap');
   assert.ok(!/vertical 9:16/.test(txt), 'ekspor tanpa vertical 9:16');
   const backup = await page.evaluate(() => {
     const proj = getActiveProject();
