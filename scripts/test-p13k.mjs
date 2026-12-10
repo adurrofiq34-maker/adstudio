@@ -88,8 +88,9 @@ try {
       assert.equal(times, 1, `${tag}: 13k-3 label ${label} muncul sekali (${times})`);
     }
     const tap = await card.locator('.identity-row-actions button').evaluateAll(els => els.every(el => {
+      // Dibulatkan: tata letak pecahan kadang mengukur 43,9999px untuk tombol 44px.
       const r = el.getBoundingClientRect();
-      return r.height >= 44 && r.width >= 44;
+      return Math.round(r.height) >= 44 && Math.round(r.width) >= 44;
     }));
     assert.ok(tap, `${tag}: tombol baris minimal 44x44px`);
 
