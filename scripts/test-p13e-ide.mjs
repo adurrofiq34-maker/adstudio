@@ -1,4 +1,4 @@
-// Uji P13e (pelengkap P8-7): langkah Ide terpisah (7 langkah), boleh dilewati, proyek
+// Uji P13e (pelengkap P8-7), disesuaikan P13r: Ide jadi lipatan di Naskah (6 langkah), boleh dilewati, proyek
 // lama tetap terbuka, pakai ide dari templat jadi naskah dan storyboard, Gaya visual
 // milik proyek (Langkah 4 dan 6), Custom Background per adegan, judul Render.
 // Tanpa API Key asli dan tanpa engine video. Butuh: npm run build.
@@ -27,38 +27,37 @@ try {
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const nextLabel = () => page.locator('#mobile-next-label').textContent();
 
-  // ===== 7 langkah, Ide di urutan 4, langkah terakhir bernama Render =====
+  // ===== P13r: 6 langkah, Ide jadi lipatan di Naskah, langkah terakhir bernama Render =====
   assert.deepEqual(await page.evaluate(() => STEPS.map(step => `${step.num}:${step.label}`)),
-    ['1:Produk', '2:Karakter', '3:Format', '4:Ide', '5:Naskah', '6:Storyboard', '7:Render'], 'urutan 7 langkah');
-  for (let n = 1; n <= 7; n++) assert.equal(await page.locator(`#step-${n}`).count(), 1, `section step-${n} ada`);
-  assert.equal(await page.locator('#step-8').count(), 0, 'tidak ada step-8');
+    ['1:Produk', '2:Karakter', '3:Format', '5:Naskah', '6:Storyboard', '7:Render'], 'urutan 6 langkah');
+  for (const n of [1, 2, 3, 5, 6, 7]) assert.equal(await page.locator(`#step-${n}`).count(), 1, `section step-${n} ada`);
+  assert.equal(await page.locator('#step-4').count(), 0, 'tidak ada section Ide lagi');
 
-  // Bilah bawah HP: Format lanjut ke Ide, Ide ke Naskah, Naskah ke Storyboard
+  // Bilah bawah HP: Format lanjut ke Naskah, Naskah ke Storyboard
   await page.evaluate(() => goToStep(3));
-  assert.equal(await nextLabel(), 'Lanjut ke Ide', 'Langkah 3 lanjut ke Ide');
-  assert.equal(await page.locator('.stepper-toggle-pos').textContent(), '3 dari 7', 'posisi 3 dari 7');
-  await page.locator('#mobile-next-btn').click();
-  assert.equal(await page.evaluate(() => currentStep), 4, 'tombol Lanjut membuka Ide');
-  assert.ok(await page.locator('#step-4').isVisible(), 'Langkah Ide tampil');
-  assert.equal(await page.locator('.stepper-toggle-name').textContent(), 'Ide', 'stepper menyebut Ide');
-  assert.equal(await nextLabel(), 'Lanjut ke Naskah', 'Langkah 4 lanjut ke Naskah');
-  assert.ok(await page.locator('#idea-empty').isVisible(), 'pesan belum ada ide tampil');
-  assert.equal(await noHorizontalScroll(), true, 'Langkah Ide 375px tanpa scroll horizontal');
-
-  // ===== Langkah Ide boleh dilewati =====
+  assert.equal(await nextLabel(), 'Lanjut ke Naskah', 'Langkah 3 lanjut ke Naskah');
+  assert.equal(await page.locator('.stepper-toggle-pos').textContent(), '3 dari 6', 'posisi 3 dari 6');
   const before = await page.evaluate(() => JSON.stringify({ s: getActiveProject().script, b: getActiveProject().storyboard }));
-  await page.getByRole('button', { name: 'Lewati, saya sudah punya naskah' }).click();
-  assert.equal(await page.evaluate(() => currentStep), 5, 'Lewati membuka Naskah');
+  await page.locator('#mobile-next-btn').click();
+  assert.equal(await page.evaluate(() => currentStep), 5, 'tombol Lanjut membuka Naskah');
+  assert.equal(await page.locator('.stepper-toggle-name').textContent(), 'Naskah', 'stepper menyebut Naskah');
+  assert.equal(await page.locator('.stepper-toggle-pos').textContent(), '4 dari 6', 'posisi 4 dari 6');
+  assert.ok(await page.locator('#idea-fold').isVisible(), 'lipatan Butuh ide tampil di Naskah');
+
+  // ===== Ide boleh dilewati: tidak membuka lipatan, tidak menambah data =====
   assert.equal(await page.evaluate(() => 'idea' in getActiveProject() || 'ideas' in getActiveProject()), false, 'melewati tidak menambah data ide');
   assert.equal(await page.evaluate(() => JSON.stringify({ s: getActiveProject().script, b: getActiveProject().storyboard })), before, 'naskah dan storyboard tidak berubah');
   assert.equal(await page.locator('#idea-script-note').isVisible(), false, 'tanpa ide, catatan ide di Naskah tersembunyi');
-  assert.equal(await nextLabel(), 'Pecah ke Storyboard', 'Langkah 5 tetap Pecah ke Storyboard');
+  assert.equal(await nextLabel(), 'Pecah ke Storyboard', 'Naskah tetap Pecah ke Storyboard');
+  await page.evaluate(() => { document.getElementById('idea-fold').open = true; });
+  assert.ok(await page.locator('#idea-empty').isVisible(), 'pesan belum ada ide tampil di lipatan');
+  assert.equal(await noHorizontalScroll(), true, 'lipatan ide 375px tanpa scroll horizontal');
   await page.locator('#mobile-prev-btn').click();
-  assert.equal(await page.evaluate(() => currentStep), 4, 'Kembali dari Naskah ke Ide');
+  assert.equal(await page.evaluate(() => currentStep), 3, 'Kembali dari Naskah ke Format');
 
-  // Langkah 7 berjudul Render, tombol terakhir tetap Kembali ke Awal atau Ke scene
+  // Langkah terakhir berjudul Render, tombol terakhir tetap Kembali ke Awal atau Ke scene
   await page.evaluate(() => goToStep(7));
-  assert.equal(await page.locator('#step-pill-7').textContent().then(t => t.includes('Render')), true, 'chip Langkah 7 bernama Render');
+  assert.equal(await page.locator('#step-pill-7').textContent().then(t => t.includes('Render')), true, 'chip Render ada');
 
   // ===== Proyek lama 1.10.0: gaya di ide, tanpa field P13e, tetap terbuka =====
   const legacy = await page.evaluate(([candid]) => {
@@ -105,7 +104,7 @@ try {
   assert.equal(await page.evaluate(() => hasTextKey()), false, 'tanpa API Key');
   await page.locator('#idea-target').fill('mahasiswa yang sering begadang');
   await page.locator('#btn-ideas').click();
-  assert.equal(await page.locator('#idea-list .idea-card').count(), 10, '10 ide templat');
+  assert.equal(await page.locator('#idea-list .idea-card').count(), 5, '5 ide templat');
   assert.equal(await page.locator('#idea-empty').isVisible(), false, 'pesan kosong hilang');
   await page.locator('#idea-list .idea-card').nth(3).locator('.idea-pick').click();
   await page.locator('#idea-background').fill('a bright campus library');

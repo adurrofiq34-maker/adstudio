@@ -33,6 +33,9 @@ try {
   await page.evaluate(() => goToStep(5));
   await page.locator('#voice-sheet-card').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('#voice-sheet-card').isVisible(), true, 'kartu Voice Sheet tampil di Langkah 5');
+  // P13r: kata sulit selain nama produk ada di lipatan tertutup.
+  assert.equal(await page.evaluate(() => document.getElementById('voice-more').open), false, 'lipatan kata sulit tertutup');
+  await page.locator('#voice-more > summary').click();
   const rows = await page.locator('[data-voice-row]').evaluateAll(els => els.map(el => el.dataset.voiceRow));
   assert.equal(rows[0], 'produk', 'baris pertama nama produk');
   assert.ok(rows.includes('blueprint') && rows.includes('link') && rows.includes('carousel'), `kata sulit terdeteksi: ${rows.join(', ')}`);
@@ -67,6 +70,7 @@ try {
   assert.ok(await page.locator('[data-voice-suggest="cod"]').count() === 1, 'COD diberi saran');
 
   // Tambah kata manual, lalu hapus.
+  await page.evaluate(() => { document.getElementById('voice-more').open = true; });
   await page.locator('#voice-add-word').fill('Hyaluronic');
   await page.locator('#voice-add-word').press('Enter');
   await page.locator('[data-voice-input="hyaluronic"]').fill('hai-a-lu-RO-nik');

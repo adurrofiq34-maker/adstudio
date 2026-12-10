@@ -1,5 +1,5 @@
 // Uji P13d bagian 2 (P8-7 di roadmap): Ide dulu, lalu storyboard otomatis dari ide.
-// Sejak P13e panel ini jadi Langkah 4 sendiri (7 langkah): target, masalah, solusi
+// Sejak P13r (1.24.0) panel ini lipatan di Langkah Naskah (6 langkah), 5 ide per klik: target, masalah, solusi
 // jadi 10 ide (templat tanpa API Key, atau AI). Pakai satu ide: Sudut cerita disetel,
 // naskah ditulis mengikuti ide, storyboard langsung disusun, latar khusus lewat jalur
 // lokasi (kunci lokasi tetap menang), gaya visual di prompt adegan. Proyek tanpa ide tetap.
@@ -40,9 +40,9 @@ try {
 
   // ===== Panel di Langkah 5, tanpa nomor langkah baru =====
   await page.evaluate(() => goToStep(4));
-  assert.equal(await page.evaluate(() => STEPS.length), 7, 'P13e: 7 langkah');
+  assert.equal(await page.evaluate(() => STEPS.length), 6, 'P13r: 6 langkah');
   const panel = page.locator('#idea-panel');
-  assert.equal(await panel.evaluate(el => el.closest('.step-section').id), 'step-4', 'panel ide ada di Langkah 4 (P13e)');
+  assert.equal(await panel.evaluate(el => el.closest('.step-section').id), 'step-5', 'panel ide ada di lipatan Naskah (P13r)');
   const product = await page.evaluate(() => getActiveProject().product);
   assert.equal(await page.locator('#idea-target').inputValue(), product.audience.trim(), 'target terisi dari data produk');
   assert.equal(await page.locator('#idea-problem').inputValue(), product.problem.trim(), 'masalah terisi dari data produk');
@@ -56,12 +56,12 @@ try {
 
   // ===== Tanpa API Key: 10 ide dari templat =====
   await page.locator('#btn-ideas').click();
-  assert.equal(await page.locator('#idea-list .idea-card').count(), 10, '10 ide muncul tanpa API Key');
+  assert.equal(await page.locator('#idea-list .idea-card').count(), 5, '5 ide muncul tanpa API Key');
   assert.ok(await page.locator('#idea-source-note').isVisible(), 'catatan ide dari templat tampil');
   const ideas = await page.evaluate(() => getActiveProject().ideas);
   const count = await page.evaluate(() => sceneCountFor(getActiveProject()));
-  assert.equal(new Set(ideas.map(idea => idea.title)).size, 10, '10 judul berbeda');
-  assert.equal(new Set(ideas.map(idea => idea.angleId)).size, 10, '10 sudut cerita berbeda');
+  assert.equal(new Set(ideas.map(idea => idea.title)).size, 5, '5 judul berbeda');
+  assert.equal(new Set(ideas.map(idea => idea.angleId)).size, 5, '5 sudut cerita berbeda');
   ideas.forEach((idea, i) => {
     assert.ok(idea.hook.includes('pekerja kantoran yang sering lembur') || idea.hook.includes(product.name) || idea.hook.length > 20, `ide ${i + 1} punya kalimat pembuka`);
     assert.equal(idea.lines.length, count, `ide ${i + 1}: satu baris per adegan`);
@@ -141,7 +141,7 @@ try {
     requestText = async (system, user, jsonMode) => {
       __ai.calls.push({ system, user, jsonMode });
       if (system.includes('ide video')) {
-        const n = __ai.mode === 'short' ? 9 : 10;
+        const n = __ai.mode === 'short' ? 4 : 5;
         const beats = [...Array(sceneCountFor(getActiveProject()))].map((_, i) => `Alur AI adegan ${i + 1}`);
         return JSON.stringify({ ideas: [...Array(n)].map((_, i) => ({ title: `Ide AI nomor ${i + 1}`, angleId: i === 2 ? 'mitos' : 'tidak-ada', hook: `Pembuka AI ${i + 1} yang singkat`, beats })) });
       }
@@ -156,7 +156,7 @@ try {
       })) });
     };
   }, [BG_AI]);
-  // Jawaban AI kurang dari 10 ide ditolak, daftar lama tetap
+  // Jawaban AI kurang dari 5 ide ditolak, daftar lama tetap
   await page.evaluate(() => { __ai.mode = 'short'; });
   await page.locator('#btn-ideas').click();
   await page.waitForFunction(() => !document.getElementById('btn-ideas').disabled);
@@ -164,7 +164,7 @@ try {
   await page.evaluate(() => { __ai.mode = 'ok'; });
   await page.locator('#btn-ideas').click();
   await page.waitForFunction(() => getActiveProject().ideas[0].source === 'ai');
-  assert.equal(await page.locator('#idea-list .idea-card').count(), 10, '10 ide AI');
+  assert.equal(await page.locator('#idea-list .idea-card').count(), 5, '5 ide AI');
   assert.equal(await page.locator('#idea-source-note').isVisible(), false, 'tanpa catatan templat');
   const ideaCall = await page.evaluate(() => __ai.calls.at(-1));
   assert.ok(ideaCall.jsonMode && ideaCall.user.includes('Target market: pekerja kantoran yang sering lembur') && ideaCall.user.includes('Masalah:') && ideaCall.user.includes('Solusi:'), 'permintaan ide memuat target, masalah, solusi');
@@ -212,7 +212,7 @@ try {
   });
   assert.equal(backup.title, 'Ide AI nomor 3', 'backup menyimpan ide terpakai');
   assert.equal(backup.bg, BG_AI, 'backup menyimpan latar');
-  assert.equal(backup.ideas, 10, 'backup menyimpan 10 ide');
+  assert.equal(backup.ideas, 5, 'backup menyimpan 5 ide');
   assert.equal(backup.target, 'pekerja kantoran yang sering lembur', 'backup menyimpan isian');
   assert.equal(backup.brokenIdea, undefined, 'ide rusak dibuang');
   assert.deepEqual(backup.brokenIdeas, ['masalah'], 'daftar ide rusak disaring');

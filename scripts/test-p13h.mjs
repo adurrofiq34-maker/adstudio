@@ -43,7 +43,7 @@ try {
     await page.evaluate(() => goToStep(4));
     await page.locator('#btn-ideas').click();
     await page.locator('#idea-list .idea-card').nth(1).locator('.idea-pick').click();
-    assert.ok((await page.locator('#idea-list').textContent()).includes('Kamu membacanya dulu di sana'), `${tag}: kartu ide menjelaskan naskah dibaca dulu`);
+    assert.ok((await page.locator('#idea-list').textContent()).includes('Baca dan edit dulu sebelum storyboard disusun'), `${tag}: kartu ide menjelaskan naskah dibaca dulu`);
     const picked = await page.evaluate(() => getActiveProject().ideas[1]);
     await page.locator('#btn-use-idea').click();
     await page.waitForFunction(() => currentStep === 5);

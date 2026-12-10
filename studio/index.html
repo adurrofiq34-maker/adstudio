@@ -372,6 +372,8 @@
     .material-key { display: inline-block; min-width: 44px; font-weight: 700; }
     .flow-badge { display: inline-flex; align-items: center; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-size: 12px; font-weight: 700; color: var(--ink); }
     .flow-recommended { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); display: flex; flex-direction: column; gap: 4px; }
+    .idea-fold .idea-fold-body { padding-top: 4px; }
+    .idea-more:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
     .adv-body.sheet-panel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .sheet-col { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-card); }
     @media (min-width: 1024px) { .adv-body.sheet-panel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1048,7 +1050,7 @@
             <button type="button" onclick="dismissSampleNotice()" class="sample-notice-close" aria-label="Tutup penjelasan proyek contoh">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
-            <p>Semua kolom sudah terisi, jadi kamu bisa klik Lanjut sampai Langkah 7 tanpa API Key untuk melihat hasil akhirnya: prompt siap tempel di Google Flow.</p>
+            <p>Semua kolom sudah terisi, jadi kamu bisa klik Lanjut sampai Langkah 6 tanpa API Key untuk melihat hasil akhirnya: prompt siap tempel di Google Flow.</p>
             <div class="sample-notice-actions">
               <button type="button" onclick="startOwnProject()" class="min-h-[48px] px-5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition inline-flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="color: #D3F94F"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1576,7 +1578,7 @@
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
             </div>
-            <p class="text-xs text-ink" data-pose-usage>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose yang dipakai tiap adegan tertulis di kartu adegan di Langkah 7 Render.</p>
+            <p class="text-xs text-ink" data-pose-usage>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose yang dipakai tiap adegan tertulis di kartu adegan di Langkah 6 Render.</p>
             <p id="pose-lock-reason" class="lock-reason hidden" role="status"></p>
             <div id="character-poses-grid" class="grid">
               <!-- Diisi oleh JS -->
@@ -1642,7 +1644,7 @@
         <!-- Foto lokasi multi-sudut (P13f) -->
         <fieldset id="location-photos-wrap" class="space-y-2.5">
           <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
-          <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 6 dan muncul di daftar bahan Render.</p>
+          <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 5 dan muncul di daftar bahan Render.</p>
           <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
           <div id="location-photos-grid" class="photo-grid-4"></div>
               <div class="sheet-merge" data-sheet-merge="location">
@@ -1689,7 +1691,7 @@
       <section class="work-card" aria-label="Jumlah adegan dan rasio video">
         <div class="format-setup">
           <div class="space-y-3 min-w-0">
-            <div class="format-setup-head"><h2 class="text-lg font-bold">Jumlah adegan</h2><span class="field-help">Bawaan 8 detik per adegan, bisa diubah 4 sampai 10 detik di Langkah 6</span></div>
+            <div class="format-setup-head"><h2 class="text-lg font-bold">Jumlah adegan</h2><span class="field-help">Bawaan 8 detik per adegan, bisa diubah 4 sampai 10 detik di Langkah 5</span></div>
             <div id="duration-options" class="duration-options" role="group" aria-label="Pilih jumlah adegan"></div>
           </div>
           <div class="space-y-3 min-w-0">
@@ -1760,70 +1762,6 @@
         <button type="button" onclick="goToStep(2)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Kembali ke Karakter
         </button>
-        <button type="button" onclick="goToStep(4)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
-          <span>Lanjut ke Ide</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== LANGKAH 4: IDE (P13e, opsional) ==================== -->
-    <section id="step-4" class="step-section hidden space-y-6 sm:space-y-7">
-      <div class="step-head">
-        <div>
-          <h1 class="font-bold">Cari ide video dulu</h1>
-          <p class="step-sub">Isi target, masalah, dan solusi. adstudio menyusun 10 ide, lalu ide yang kamu pakai jadi naskah dan storyboard. Langkah ini boleh dilewati kalau kamu sudah punya naskah.</p>
-        </div>
-        <div class="step-head-aside">
-          <button type="button" onclick="goToStep(5)" class="chip-btn btn-transition">Lewati, saya sudah punya naskah</button>
-          <p class="field-help">Langkah ini opsional. Naskahmu sendiri bisa langsung ditempel di Langkah 5.</p>
-        </div>
-      </div>
-
-      <!-- P13l: bahan ide satu baris selebar layar -->
-      <section id="idea-panel" class="work-card" aria-labelledby="idea-brief-title">
-        <h2 id="idea-brief-title" class="text-lg font-bold">Bahan ide</h2>
-        <div class="idea-brief">
-          <label class="block space-y-1.5">
-            <span class="text-sm font-bold block">Target market</span>
-            <input id="idea-target" type="text" maxlength="200" oninput="updateIdeaBrief('target', this.value)" placeholder="Contoh: ibu bekerja yang sering begadang"
-              class="w-full min-h-[48px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-          </label>
-          <label class="block space-y-1.5">
-            <span class="text-sm font-bold block">Masalah</span>
-            <textarea id="idea-problem" rows="2" maxlength="300" oninput="updateIdeaBrief('problem', this.value)" placeholder="Contoh: wajah kusam dan susah fokus di pagi hari"
-              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
-          </label>
-          <label class="block space-y-1.5">
-            <span class="text-sm font-bold block">Solusi</span>
-            <textarea id="idea-solution" rows="2" maxlength="300" oninput="updateIdeaBrief('solution', this.value)" placeholder="Contoh: serum ringan yang cepat meresap sebelum berangkat"
-              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
-          </label>
-        </div>
-        <div class="flex justify-end">
-          <button type="button" id="btn-ideas" onclick="generateIdeas()" class="w-full lg:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2"><span>Buat 10 ide</span></button>
-        </div>
-      </section>
-
-      <section class="space-y-3 min-w-0" aria-labelledby="idea-list-title">
-        <h2 id="idea-list-title" class="text-lg font-bold">10 ide video</h2>
-        <div id="idea-status"></div>
-        <div id="idea-source-note" class="idea-source-note hidden" role="note"></div>
-        <p id="idea-empty" class="text-sm text-inkMuted">Belum ada ide. Isi bahan ide, lalu klik Buat 10 ide.</p>
-        <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
-      </section>
-
-      <p class="text-sm text-inkMuted" data-content-style-note="4">Gaya konten: <strong data-content-style-label></strong> (diambil dari Langkah 3). Ganti di Langkah 3 Format.</p>
-
-      <!-- Navigasi Bawah Langkah 4 (Desktop) -->
-      <div class="step-actions hidden md:flex items-center justify-between">
-        <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
-          Kembali ke Format
-        </button>
         <button type="button" onclick="goToStep(5)" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Lanjut ke Naskah</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1833,7 +1771,6 @@
         </button>
       </div>
     </section>
-
     <!-- ==================== LANGKAH 5: NASKAH ==================== -->
     <section id="step-5" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="step-head">
@@ -1843,7 +1780,54 @@
         </div>
       </div>
 
-      <!-- Ide yang dipakai (P13e): ide sekarang punya langkah sendiri, Langkah 4 -->
+      <!-- 13r-2 (1.24.0): Ide bukan langkah sendiri lagi, tapi lipatan di atas Naskah -->
+      <details id="idea-fold" class="adv-group idea-fold" ontoggle="ideaFoldToggled(this.open)">
+        <summary>
+          <span class="adv-text"><span class="adv-title">Butuh ide? Buat 5 ide dulu</span><span class="adv-sum" data-idea-fold-sum>Opsional. Pilih satu ide, arah cerita dan naskah di bawah langsung mengikuti.</span></span>
+          <span class="adv-count" data-idea-fold-count>opsional</span>
+          <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="adv-body idea-fold-body space-y-6">
+          <section id="idea-panel" class="space-y-4" aria-labelledby="idea-brief-title">
+            <h2 id="idea-brief-title" class="text-lg font-bold">Bahan ide</h2>
+            <div class="idea-brief">
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Target market</span>
+                <input id="idea-target" type="text" maxlength="200" oninput="updateIdeaBrief('target', this.value)" placeholder="Contoh: ibu bekerja yang sering begadang"
+                  class="w-full min-h-[48px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Masalah</span>
+                <textarea id="idea-problem" rows="2" maxlength="300" oninput="updateIdeaBrief('problem', this.value)" placeholder="Contoh: wajah kusam dan susah fokus di pagi hari"
+                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-sm font-bold block">Solusi</span>
+                <textarea id="idea-solution" rows="2" maxlength="300" oninput="updateIdeaBrief('solution', this.value)" placeholder="Contoh: serum ringan yang cepat meresap sebelum berangkat"
+                  class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></textarea>
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" id="btn-ideas" onclick="generateIdeas()" class="w-full lg:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2"><span>Buat 5 ide</span></button>
+            </div>
+          </section>
+
+          <section class="space-y-3 min-w-0" aria-labelledby="idea-list-title">
+            <h2 id="idea-list-title" class="text-lg font-bold">Ide video</h2>
+            <div id="idea-status"></div>
+            <div id="idea-source-note" class="idea-source-note hidden" role="note"></div>
+            <p id="idea-empty" class="text-sm text-inkMuted">Belum ada ide. Isi bahan ide, lalu klik Buat 5 ide.</p>
+            <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
+            <div id="idea-more" class="idea-more hidden">
+              <button type="button" id="btn-more-ideas" onclick="generateIdeas(true)" class="chip-btn btn-transition"><span>Tambah 5 ide lagi</span></button>
+              <p class="field-help">Ide lama tidak hilang. Tanpa API Key, ide disusun dari templat dan tetap gratis.</p>
+            </div>
+            <p class="text-sm text-inkMuted" data-content-style-note="4">Gaya konten: <strong data-content-style-label></strong> (diambil dari Langkah 3). Ganti di Langkah 3 Format.</p>
+          </section>
+        </div>
+      </details>
+
+      <!-- Ide yang dipakai (P13e) -->
       <div id="idea-script-note" class="hidden"></div>
 
       <!-- P13l: target panjang dan alur ritme dalam satu strip -->
@@ -1966,20 +1950,31 @@
           <div id="script-number-check" class="soft-warn claim-check hidden" role="status"></div>
           <!-- ========== VOICE SHEET (P13c, P8-4) ========== -->
           <section id="voice-sheet-card" aria-labelledby="voice-sheet-title" class="work-card" style="gap:12px">
+            <!-- 13r-3 (1.24.0): Voice Sheet ringkas. Nama produk selalu tampil, kata sulit lain di lipatan. -->
             <div class="flex flex-wrap items-end justify-between gap-2">
-              <h2 id="voice-sheet-title" class="text-lg sm:text-xl font-bold">Voice Sheet: cara baca kata sulit</h2>
+              <h2 id="voice-sheet-title" class="text-lg sm:text-xl font-bold">Cara baca nama produk</h2>
               <span id="voice-sheet-count" class="text-xs font-semibold text-inkMuted" aria-live="polite"></span>
             </div>
-            <p class="text-sm text-inkMuted">Suara AI sering salah membaca kata asing, singkatan, dan angka. Tulis ejaan sesuai bunyinya, suku kata yang ditekan pakai huruf besar. Ejaan yang terisi otomatis ikut ke prompt Flow di adegan yang mengucapkan kata itu.</p>
-            <ul id="voice-sheet-list" class="voice-list"></ul>
-            <p id="voice-sheet-empty" class="text-sm text-inkMuted hidden">Belum ada kata sulit di dialog. Voice Sheet hanya mengatur cara baca: kata asing, singkatan seperti BPOM, dan campuran angka huruf seperti 5x akan muncul di sini. Kebenaran angka dan klaim dicek di bawah kotak naskah.</p>
-            <div class="voice-add">
-              <label for="voice-add-word" class="text-sm font-bold">Tambah kata lain</label>
-              <div class="flex gap-2 items-stretch">
-                <input id="voice-add-word" type="text" maxlength="40" autocomplete="off" spellcheck="false" class="voice-input flex-1 min-w-0" placeholder="Contoh: Hyaluronic" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addVoiceWord(); }">
-                <button type="button" onclick="addVoiceWord()" class="chip-btn btn-transition shrink-0">Tambah</button>
+            <p class="text-sm text-inkMuted">Tulis sesuai bunyinya, suku kata yang ditekan pakai huruf besar. Ejaan ikut ke prompt Flow supaya suara AI tidak salah baca.</p>
+            <ul id="voice-product-list" class="voice-list"></ul>
+            <details id="voice-more" class="adv-group">
+              <summary>
+                <span class="adv-text"><span class="adv-title" data-voice-more-title>Kata sulit lain, opsional</span><span class="adv-sum">Kata asing, singkatan, dan campuran angka huruf di dialog.</span></span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body space-y-3">
+                <p class="text-sm text-inkMuted">Suara AI sering salah membaca kata asing, singkatan, dan angka. Tulis ejaan sesuai bunyinya, suku kata yang ditekan pakai huruf besar. Ejaan yang terisi otomatis ikut ke prompt Flow di adegan yang mengucapkan kata itu.</p>
+                <ul id="voice-sheet-list" class="voice-list"></ul>
+                <p id="voice-sheet-empty" class="text-sm text-inkMuted hidden">Belum ada kata sulit di dialog. Voice Sheet hanya mengatur cara baca: kata asing, singkatan seperti BPOM, dan campuran angka huruf seperti 5x akan muncul di sini. Kebenaran angka dan klaim dicek di bawah kotak naskah.</p>
+                <div class="voice-add">
+                  <label for="voice-add-word" class="text-sm font-bold">Tambah kata lain</label>
+                  <div class="flex gap-2 items-stretch">
+                    <input id="voice-add-word" type="text" maxlength="40" autocomplete="off" spellcheck="false" class="voice-input flex-1 min-w-0" placeholder="Contoh: Hyaluronic" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addVoiceWord(); }">
+                    <button type="button" onclick="addVoiceWord()" class="chip-btn btn-transition shrink-0">Tambah</button>
+                  </div>
+                </div>
               </div>
-            </div>
+            </details>
           </section>
         </div>
       </div>
@@ -1987,8 +1982,8 @@
       <!-- Navigasi Bawah Langkah 5 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
-        <button type="button" onclick="goToStep(4)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
-          Kembali ke Ide
+        <button type="button" onclick="goToStep(3)" class="min-h-[46px] px-6 py-2.5 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
+          Kembali ke Format
         </button>
         <button type="button" onclick="proceedToStoryboard()" class="min-h-[48px] px-7 py-3 rounded-full bg-limeAccent text-ink font-bold text-base border border-ink hover:bg-limeHover btn-transition flex items-center gap-2">
           <span>Pecah ke Storyboard</span>
@@ -2100,7 +2095,7 @@
         <div id="lock-indicator-7" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
         <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel mt-4 max-w-[68ch]">
           <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
-          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 6 dan 7 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
+          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 5 dan 6 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
           <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
           <div data-flow-recommended-slot></div>
           <div id="engine-notes" class="space-y-2"></div>
@@ -2108,7 +2103,7 @@
       </div>
 
       <!-- P13l: sub-menu Langkah 7, menempel saat digulir -->
-      <nav id="render-subnav" class="render-subnav" aria-label="Bagian Langkah 7">
+      <nav id="render-subnav" class="render-subnav" aria-label="Bagian Langkah 6">
         <a href="#r7-setup" onclick="return jumpRenderSection('r7-setup')">Persiapan <span data-subnav-count="setup">0/4</span></a>
         <a href="#r7-scenes" onclick="return jumpRenderSection('r7-scenes')">Adegan <span data-subnav-count="scenes">0/4</span></a>
         <a href="#merge-panel" onclick="return jumpRenderSection('merge-panel')">Gabung</a>
@@ -2392,7 +2387,7 @@
                 <button type="button" id="btn-copy-voice-sheet" onclick="copyVoiceSheet(this)" class="chip-btn btn-transition">Salin Voice Sheet</button>
               </div>
               <ul id="audio-voice-summary" class="text-sm text-ink space-y-1"></ul>
-              <p class="text-xs text-inkMuted">Ubah ejaan kata sulit di Langkah 5, karakter suara di Langkah 2.</p>
+              <p class="text-xs text-inkMuted">Ubah ejaan kata sulit di Langkah 4, karakter suara di Langkah 2.</p>
             </div>
 
             <div class="space-y-2">
@@ -2508,7 +2503,7 @@
           <p class="text-sm text-inkMuted">Supaya tahu bagian mana yang bikin video lebih ditonton, buat versi B yang hanya beda satu hal dari versi ini.</p>
           <ol class="text-sm text-ink space-y-1.5 list-decimal pl-5">
             <li>Pilih satu hal yang diuji: jenis hook di adegan 1, ajakan di adegan terakhir, atau adegan pembuka. Karakter, produk, lokasi, musik, dan jam posting dibiarkan sama.</li>
-            <li>Duplikat proyek ini di Proyek tersimpan, lalu di Langkah 5 ganti satu hal itu (misalnya jenis hook) dan klik Tulis ulang.</li>
+            <li>Duplikat proyek ini di Proyek tersimpan, lalu di Langkah 4 ganti satu hal itu (misalnya jenis hook) dan klik Tulis ulang.</li>
             <li>Unggah kedua versi di hari dan jam yang mirip. Setelah 2 sampai 3 hari, bandingkan berapa banyak yang menonton lewat 3 detik pertama, yang menyimpan, dan yang berkomentar.</li>
             <li>Pakai versi yang lebih baik sebagai dasar video berikutnya, lalu uji satu hal lain.</li>
           </ol>
@@ -2542,7 +2537,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.20.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.24.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2596,24 +2591,20 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.23.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.24.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
-        <li>Tombol Gabung jadi Sheet terkunci menyusun foto karakter, produk, dan lokasi jadi satu gambar per peran: Character Sheet 9 panel, Product Sheet 6 panel, dan Location Sheet 4 arah. Panel tanpa foto dibiarkan kosong, tidak ditebak.</li>
-        <li>Langkah 7 kini cukup meminta 3 Sheet diunggah ke Flow sebagai Bahan/Ingredients. Foto satu-satu tetap ada di lipatan opsional, dan ZIP berisi 3 Sheet plus folder foto-sumber.</li>
-        <li>Tiap adegan di Langkah 6 bisa memilih durasi 4, 6, 8, atau 10 detik (bawaan 8), dengan patokan kata di sampingnya. Dialog yang melebihi patokan diberi peringatan, tidak dipotong otomatis.</li>
-        <li>Perkiraan kredit Flow dihitung dari jumlah detik semua adegan, misalnya 30 detik × 3 kredit per detik di 720p, dan tanggal ceknya diperbarui.</li>
+        <li>Ide tidak lagi punya langkah sendiri. Bagian Butuh ide? ada di atas Langkah 4 Naskah, jadi alurnya tinggal 6 langkah: Produk, Karakter, Format, Naskah, Storyboard, Render.</li>
+        <li>Ide dibuat 5 dulu. Tombol Tambah 5 ide lagi menambah 5 ide berikutnya tanpa menghapus yang lama. Ide yang dipakai langsung mengisi naskah di bawahnya.</li>
+        <li>Voice Sheet diringkas jadi Cara baca nama produk. Kata sulit lain tetap ada di lipatan opsional, lengkap dengan saran ejaan.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.21.0</p>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.23.0</p>
       <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Prompt adegan tidak lagi memuat frasa jerawat dan pori-pori. Gantinya kunci cahaya: satu cahaya keras dari satu arah, white balance netral, dan warna kulit sesuai foto karakter.</li>
-        <li>Langkah 5 punya kolom Hook. Bila diisi, muncul peringatan saat kalimat pertama naskah tidak sama persis dengan hook. Naskah tidak diubah otomatis.</li>
-        <li>Tiap adegan di Langkah 6 punya Keadaan awal, Keadaan akhir, dan Handoff. Keadaan awal mengikuti adegan sebelumnya, dan ketiganya tercatat di file Prompt Formula.</li>
-        <li>Gaya visual di Langkah 4 dan 6 diganti satu pilihan Gaya konten di Langkah 3, misalnya UGC natural, Commercial, atau Product review. Gaya ini mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt.</li>
-        <li>Langkah 7 punya Cek sebelum render yang dicentang otomatis dari data proyek, dan QC per klip: Pass, Revise, atau Fail dengan jenis kerusakan dan saran perbaikan untuk adegan itu saja.</li>
-        <li>Foto dan acuan kini berlabel ID dan peran (CHAR_01, WARD_01, PROD_01, LOC_01, LOOK_01), dan tiap adegan menyebut foto yang dipakainya.</li>
-        <li>Prompt tidak lagi menulis Character Sheet dua kali, tidak menyebut foto referensi produk saat foto produk kosong, dan nama produk keluar tanpa tulisan (Salinan).</li>
+        <li>Tombol Gabung jadi Sheet terkunci menyusun foto karakter, produk, dan lokasi jadi satu gambar per peran: Character Sheet 9 panel, Product Sheet 6 panel, dan Location Sheet 4 arah. Panel tanpa foto dibiarkan kosong, tidak ditebak.</li>
+        <li>Langkah Render kini cukup meminta 3 Sheet diunggah ke Flow sebagai Bahan/Ingredients. Foto satu-satu tetap ada di lipatan opsional, dan ZIP berisi 3 Sheet plus folder foto-sumber.</li>
+        <li>Tiap adegan di Langkah Storyboard bisa memilih durasi 4, 6, 8, atau 10 detik (bawaan 8), dengan patokan kata di sampingnya. Dialog yang melebihi patokan diberi peringatan, tidak dipotong otomatis.</li>
+        <li>Perkiraan kredit Flow dihitung dari jumlah detik semua adegan, misalnya 30 detik × 3 kredit per detik di 720p, dan tanggal ceknya diperbarui.</li>
       </ul>
       
 
@@ -2998,7 +2989,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.23.0";
+    const APP_VERSION = "1.24.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3065,11 +3056,17 @@
       { num: 1, label: "Produk" },
       { num: 2, label: "Karakter" },
       { num: 3, label: "Format" },
-      { num: 4, label: "Ide" },
       { num: 5, label: "Naskah" },
       { num: 6, label: "Storyboard" },
       { num: 7, label: "Render" }
     ];
+
+    // 13r-2 (1.24.0): Ide pindah ke lipatan di Langkah Naskah, jadi tinggal 6 langkah.
+    // Nomor internal (step-5, goToStep(6)) tetap; yang tampil di layar memakai urutan 1 sampai 6.
+    function stepPos(num) {
+      const idx = STEPS.findIndex(step => step.num === num);
+      return idx === -1 ? 1 : idx + 1;
+    }
 
     const FORMAT_MODES = [
       {
@@ -4388,7 +4385,14 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           </div>
         </li>`;
       }).join("");
-      box.innerHTML = productRow + wordRows;
+      const productBox = document.getElementById("voice-product-list");
+      if (productBox) {
+        productBox.innerHTML = productRow;
+        productBox.classList.toggle("hidden", !productRow);
+        box.innerHTML = wordRows;
+      } else box.innerHTML = productRow + wordRows;
+      const moreTitle = document.querySelector("[data-voice-more-title]");
+      if (moreTitle) moreTitle.textContent = rows.length ? `Kata sulit lain (${rows.length}), opsional` : "Kata sulit lain, opsional";
       const empty = document.getElementById("voice-sheet-empty");
       if (empty) empty.classList.toggle("hidden", rows.length > 0);
       const count = document.getElementById("voice-sheet-count");
@@ -4566,7 +4570,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         ...slots.map(slot => `<li>Karakter suara <strong>${escapeHtml(castName(proj, slot))}</strong>: ${escapeHtml(castVoiceProfile(proj, slot)?.label || "Natural dan ekspresif")}</li>`),
         ...(words.length
           ? words.map(line => `<li data-voice-summary>${escapeHtml(line)}</li>`)
-          : ["<li class=\"text-inkMuted\">Belum ada ejaan kata sulit. Isi di Voice Sheet Langkah 5 bila ada kata asing atau singkatan.</li>"])
+          : ["<li class=\"text-inkMuted\">Belum ada ejaan kata sulit. Isi di Voice Sheet Langkah 4 bila ada kata asing atau singkatan.</li>"])
       ].join("");
 
       const eleven = document.getElementById("audio-eleven-settings");
@@ -6396,10 +6400,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         <button type="button" class="stepper-toggle" aria-expanded="${open}" aria-controls="stepper-list" onclick="toggleStepperList()">
           <span class="stepper-toggle-row">
             <span class="stepper-toggle-name">${activeStep.label}</span>
-            <span class="stepper-toggle-pos">${currentStep} dari ${STEPS.length}</span>
+            <span class="stepper-toggle-pos">${stepPos(currentStep)} dari ${STEPS.length}</span>
             <svg class="stepper-toggle-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </span>
-          <span class="stepper-bar" aria-hidden="true"><span style="width: ${(currentStep / STEPS.length) * 100}%"></span></span>
+          <span class="stepper-bar" aria-hidden="true"><span style="width: ${(stepPos(currentStep) / STEPS.length) * 100}%"></span></span>
           <span class="sr-only">Buka daftar langkah</span>
         </button>
         <ol class="stepper-list" id="stepper-list">
@@ -6411,7 +6415,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
               ${idx > 0 ? '<li class="stepper-link" aria-hidden="true"></li>' : ''}
               <li class="stepper-item">
                 <button type="button" id="step-pill-${step.num}" onclick="goToStep(${step.num})" class="stepper-chip btn-transition" data-state="${state}" ${missingPhoto ? 'data-missing-photo="true" title="Belum ada foto"' : ''} ${state === "active" ? 'aria-current="step"' : ''}>
-                  <span class="stepper-dot">${state === "done" ? checkIcon : step.num}</span>
+                  <span class="stepper-dot">${state === "done" ? checkIcon : idx + 1}</span>
                   <span>${step.label}</span>
                   ${state === "done" ? '<span class="sr-only">(selesai)</span>' : missingPhoto ? '<span class="sr-only">(belum ada foto)</span>' : ''}
                 </button>
@@ -6445,8 +6449,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const nextLabels = {
         1: "Lanjut ke Karakter",
         2: "Lanjut ke Format",
-        3: "Lanjut ke Ide",
-        4: "Lanjut ke Naskah",
+        3: "Lanjut ke Naskah",
         5: "Pecah ke Storyboard",
         6: `Lanjut ke ${engineOf(getActiveProject()).short}`,
         7: "Kembali ke Awal"
@@ -6468,9 +6471,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     function handleMobilePrev() {
-      if (currentStep > 1) {
-        goToStep(currentStep - 1);
-      }
+      const idx = STEPS.findIndex(step => step.num === currentStep);
+      if (idx > 0) goToStep(STEPS[idx - 1].num);
     }
 
     function handleMobileNext() {
@@ -6484,13 +6486,15 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       } else if (currentStep === 5) {
         proceedToStoryboard();
       } else if (currentStep < 7) {
-        goToStep(currentStep + 1);
+        goToStep(STEPS[STEPS.findIndex(step => step.num === currentStep) + 1].num);
       } else {
         scrollToNextFlowScene();
       }
     }
 
     function goToStep(stepNum) {
+      // Tautan lama ke Langkah Ide membuka Naskah dengan lipatan ide terbuka.
+      if (stepNum === 4) { goToStep(5); openIdeaFold(); return; }
       currentStep = stepNum;
       document.getElementById("stepper-nav")?.classList.remove("is-open");
       document.querySelectorAll(".step-section").forEach(sec => {
@@ -6503,8 +6507,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         void target.offsetWidth;
         target.classList.add("step-animate");
       }
-      if (stepNum === 3 || stepNum === 4) renderVisualStyleControls();
-      if (stepNum === 4) renderIdeaPanel();
+      if (stepNum === 3) renderVisualStyleControls();
+      if (stepNum === 5) { renderIdeaPanel(); syncIdeaFold(); }
       if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
       if (stepNum === 6 || stepNum === 7) ensureProductSheetTranslated();
       if (stepNum === 6) { renderStoryboard(); renderEngineUi(); renderVisualStyleControls(); }
@@ -6695,7 +6699,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderProductKind();
       renderProductPhotos();
       renderCharacterPoses();
-      if (changed && (proj.storyboard || []).length) showToast("Jenis produk diganti. Klik Susun ulang scene di Langkah 6 supaya adegannya ikut berubah.");
+      if (changed && (proj.storyboard || []).length) showToast("Jenis produk diganti. Klik Susun ulang scene di Langkah 5 supaya adegannya ikut berubah.");
     }
 
     function renderPhoneColorOptions() {
@@ -7750,7 +7754,7 @@ Tanpa tanda em dash.`;
            <button type="button" onclick="${isChar ? "unlockCharacter()" : "unlockLocation()"}" class="chip-btn btn-transition">Ubah kunci</button>`
         : `<button type="button" onclick="${isChar ? "lockCharacter()" : "lockLocation()"}" class="chip-btn btn-transition">${LOCK_ICON}<span>Kunci ${name}</span></button>
            ${isChar ? "" : `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>`}
-           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Kunci kalau semua adegan mau di satu tempat. Tanpa kunci, tiap adegan bisa pindah tempat lewat menu Aktivitas atau lokasi di Langkah 6."}</span>`;
+           <span class="text-xs text-inkMuted">${isChar ? "Sekali dikunci, prompt semua adegan memakai teks ini persis sama." : "Kunci kalau semua adegan mau di satu tempat. Tanpa kunci, tiap adegan bisa pindah tempat lewat menu Aktivitas atau lokasi di Langkah 5."}</span>`;
     }
 
     function renderLockControls() {
@@ -9426,7 +9430,7 @@ Tanpa tanda em dash.`;
         activeCastSlot = "a";
         notes.push("Kembali ke 1 orang. Data Tokoh 2 tetap tersimpan kalau nanti mau dipakai lagi.");
       }
-      if (castMismatch(proj)) notes.push("Storyboard disusun ulang saat kamu lanjut ke Langkah 6.");
+      if (castMismatch(proj)) notes.push("Storyboard disusun ulang saat kamu lanjut ke Langkah 5.");
       saveToStorage();
       loadActiveProjectIntoUI();
       showToast(notes.join(" "));
@@ -9883,7 +9887,7 @@ Tanpa tanda em dash.`;
       snippetTargetScene = Number.isInteger(sceneIndex) ? sceneIndex : null;
       const note = document.getElementById("snippet-target-note");
       note.textContent = snippetTargetScene === null
-        ? "Kelola cuplikan prompt. Sisipkan dari tombol di setiap scene Langkah 6."
+        ? "Kelola cuplikan prompt. Sisipkan dari tombol di setiap scene Langkah 5."
         : `Pilih cuplikan untuk scene ${snippetTargetScene + 1}. Teksnya ditambahkan di akhir prompt scene dan ikut ke prompt Google Flow.`;
       resetSnippetForm();
       renderSnippetList();
@@ -10117,8 +10121,8 @@ Tanpa tanda em dash.`;
         proj.sceneActivities = formatActivitiesFor(mode);
         (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index, true));
         notes.push(mode.id === "day-in-life"
-          ? "Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 6."
-          : "Aktivitas tiap adegan diisi suasana rumahan. Kamu bisa menggantinya di Langkah 6.");
+          ? "Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 5."
+          : "Aktivitas tiap adegan diisi suasana rumahan. Kamu bisa menggantinya di Langkah 5.");
       }
       if (mode.recommendedSec && mode.recommendedSec !== durationFor(proj).sec) {
         notes.push(`Format ini paling pas ${DURATION_OPTIONS.find(opt => opt.sec === mode.recommendedSec)?.title || `${mode.recommendedSec} detik`}. Ganti jumlah adegannya di bawah bila mau.`);
@@ -10247,7 +10251,7 @@ Tanpa tanda em dash.`;
       const source = getActiveProject();
       const hasKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       if (!hasKey && !String(source.script || "").trim()) {
-        showToast("Belum ada API Key dan naskah. Tulis naskah dulu di Langkah 5, atau pasang API Key lewat Pengaturan API.");
+        showToast("Belum ada API Key dan naskah. Tulis naskah dulu di Langkah 4, atau pasang API Key lewat Pengaturan API.");
         return;
       }
       multiFormatBusy = true;
@@ -10340,7 +10344,7 @@ Tanpa tanda em dash.`;
       renderStoryboard();
       const opt = durationFor(proj);
       showToast(proj.script?.trim()
-        ? `${opt.title} dipilih (±${opt.video} detik). Klik Tulis ulang di Langkah 5 supaya panjang naskah pas ${opt.scenes} adegan.`
+        ? `${opt.title} dipilih (±${opt.video} detik). Klik Tulis ulang di Langkah 4 supaya panjang naskah pas ${opt.scenes} adegan.`
         : `${opt.title} dipilih (±${opt.video} detik).`);
     }
 
@@ -10752,7 +10756,9 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     // kunci lokasi P12 tetap menang). Gaya visual sekarang milik proyek (visualStyleOf),
     // Custom Background per adegan ada di menu aktivitas Langkah 6. Tanpa ide, prompt tetap.
     // =========================================================================
-    const IDEA_COUNT = 10;
+    // 13r-1 (1.24.0): ide dibuat 5 per klik; Tambah 5 ide lagi sampai 10 tanpa menghapus yang lama.
+    const IDEA_COUNT = 5;
+    const IDEA_MAX = 10;
     const IDEA_ANGLE_IDS = ["masalah", "pertanyaan", "mitos", "kesalahan", "hasil", "daftar", "curhat", "pov", "perbandingan", "rahasia"];
     // Gaya visual proyek (P13e): satu pilihan untuk semua adegan, diatur di Langkah 4 atau 6.
     const VISUAL_STYLES = [
@@ -10765,7 +10771,7 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       { id: "temaram", label: "Malam temaram", desc: "Suasana malam dengan lampu hangat yang redup.", en: "cozy night look with dim warm practical lamps and soft shadows" },
       { id: "dokumenter", label: "Dokumenter jujur", desc: "Apa adanya, seperti liputan sehari-hari.", en: "honest documentary look with available light and unpolished everyday framing" }
     ];
-    const JSON_HINT_IDEAS = " Jawab hanya JSON valid berbentuk objek dengan properti ideas berisi tepat 10 ide. Tanpa markdown.";
+    const JSON_HINT_IDEAS = ` Jawab hanya JSON valid berbentuk objek dengan properti ideas berisi tepat ${IDEA_COUNT} ide. Tanpa markdown.`;
     // Templat tanpa AI: judul dan kalimat pembuka per sudut cerita.
     const IDEA_HOOKS = {
       masalah: { title: "Mulai dari masalahnya", hook: p => `Jujur, ${p.problem} itu bikin hari terasa lebih berat dari seharusnya.` },
@@ -11065,7 +11071,7 @@ ${beats.map((beat, i) => `- Scene ${i + 1}: ${beat}`).join("\n")}
       });
     }
 
-    function ideaPromptsFor(proj) {
+    function ideaPromptsFor(proj, existing = []) {
       const brief = ideaBriefOf(proj);
       const count = sceneCountFor(proj);
       const angles = SCRIPT_ANGLES.filter(angle => angle.id !== "acak");
@@ -11073,7 +11079,7 @@ ${beats.map((beat, i) => `- Scene ${i + 1}: ${beat}`).join("\n")}
 Buat tepat ${IDEA_COUNT} ide video yang berbeda satu sama lain untuk satu produk.
 Aturan:
 1. "title": judul ide 3 sampai 8 kata, Bahasa Indonesia, huruf kapital hanya di awal.
-2. "angleId": pilih SATU id sudut cerita dari daftar: ${angles.map(angle => `${angle.id} (${angle.label})`).join(", ")}. Usahakan 10 ide memakai sudut yang berbeda.
+2. "angleId": pilih SATU id sudut cerita dari daftar: ${angles.map(angle => `${angle.id} (${angle.label})`).join(", ")}. Usahakan ${IDEA_COUNT} ide memakai sudut yang berbeda.${existing.length ? ` Jangan mengulang ide yang sudah ada: ${existing.map(idea => `"${idea.title}" (${idea.angleId})`).join(", ")}. Pakai sudut lain bila bisa.` : ""}
 3. "hook": kalimat pembuka yang diucapkan di detik pertama, maksimal 15 kata, tanpa sapaan basa-basi.
 4. "beats": tepat ${count} kalimat pendek Bahasa Indonesia, satu per adegan 8 detik, menjelaskan apa yang terjadi dan apa yang dikatakan di adegan itu. Adegan terakhir berisi satu ajakan.
 5. Jujur: jangan membuat klaim hasil, angka, testimoni, atau pengalaman memakai yang tidak ada di data. Jangan memakai tanda em dash dan kata klise iklan.
@@ -11092,8 +11098,8 @@ Jumlah adegan per video: ${count}`;
       return Boolean(apiSettings[selectedTextProvider()]);
     }
 
-    async function aiIdeasFor(proj) {
-      const { systemPrompt, userQuery } = ideaPromptsFor(proj);
+    async function aiIdeasFor(proj, existing = []) {
+      const { systemPrompt, userQuery } = ideaPromptsFor(proj, existing);
       const raw = await requestText(systemPrompt, userQuery, true, JSON_HINT_IDEAS);
       let parsed;
       try { parsed = JSON.parse(raw); } catch { throw { detail: "invalid-json" }; }
@@ -11110,25 +11116,39 @@ Jumlah adegan per video: ${count}`;
       saveToStorage();
     }
 
-    async function generateIdeas() {
+    // more = true: tambah 5 ide di belakang ide lama (sampai IDEA_MAX), selain itu 5 ide baru.
+    async function generateIdeas(more = false) {
       const proj = getActiveProject();
       const brief = ideaBriefOf(proj);
       if (!brief.target || !brief.problem) {
-        showToast("Isi target market dan masalah dulu, lalu klik Buat 10 ide.");
+        showToast("Isi target market dan masalah dulu, lalu klik Buat 5 ide.");
         return;
       }
-      const btn = document.getElementById("btn-ideas");
+      const current = (proj.ideas || []).map(normalizeIdea).filter(Boolean);
+      const adding = more && current.length > 0 && current.length < IDEA_MAX;
+      const btn = document.getElementById(adding ? "btn-more-ideas" : "btn-ideas");
       const label = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = "<span>Menyusun 10 ide...</span>";
+      btn.innerHTML = `<span>Menyusun ${IDEA_COUNT} ide...</span>`;
       try {
+        const base = adding ? current : [];
+        let fresh;
         if (hasTextKey()) {
-          proj.ideas = await aiIdeasFor(proj);
-          showToast("10 ide siap. Buka satu yang paling cocok, lalu pakai.");
+          fresh = await aiIdeasFor(proj, base);
         } else {
-          proj.ideas = templateIdeas(proj);
-          showToast("Belum ada API Key. 10 ide disusun dari templat; buka Pengaturan API untuk ide dari AI.");
+          const used = new Set(base.map(idea => idea.angleId));
+          fresh = templateIdeas(proj).filter(idea => !used.has(idea.angleId)).slice(0, IDEA_COUNT);
+          if (!adding && current.length && current.every(idea => idea.source === "templat")) {
+            // Ganti dengan 5 ide baru dari templat: pakai sudut yang belum tampil di daftar sekarang.
+            const shown = new Set(current.map(idea => idea.angleId));
+            const rest = templateIdeas(proj).filter(idea => !shown.has(idea.angleId));
+            if (rest.length >= IDEA_COUNT) fresh = rest.slice(0, IDEA_COUNT);
+          }
         }
+        proj.ideas = [...base, ...fresh].slice(0, IDEA_MAX);
+        showToast(hasTextKey()
+          ? `${adding ? "5 ide tambahan" : "5 ide"} siap. Buka satu yang paling cocok, lalu pakai.`
+          : `Belum ada API Key. ${adding ? "5 ide tambahan" : "5 ide"} disusun dari templat; buka Pengaturan API untuk ide dari AI.`);
         ideaPicked = -1;
         saveToStorage();
         renderIdeaPanel();
@@ -11138,7 +11158,34 @@ Jumlah adegan per video: ${count}`;
       } finally {
         btn.disabled = false;
         btn.innerHTML = label;
+        renderIdeaPanel();
       }
+    }
+
+    // Lipatan ide: terbuka bila naskah masih kosong, tertutup bila naskah sudah ada.
+    // Pilihan buka/tutup pengguna diingat per proyek selama sesi ini.
+    const ideaFoldTouched = new Set();
+    function syncIdeaFold() {
+      const fold = document.getElementById("idea-fold");
+      const proj = getActiveProject();
+      if (!fold || !proj || ideaFoldTouched.has(proj.id)) return;
+      fold.open = !String(proj.script || "").trim();
+    }
+
+    function ideaFoldToggled(open) {
+      const proj = getActiveProject();
+      if (proj && document.getElementById("step-5") && !document.getElementById("step-5").classList.contains("hidden")) ideaFoldTouched.add(proj.id);
+      if (open) renderIdeaPanel();
+    }
+
+    function openIdeaFold() {
+      const fold = document.getElementById("idea-fold");
+      if (!fold) return;
+      fold.open = true;
+      const proj = getActiveProject();
+      if (proj) ideaFoldTouched.add(proj.id);
+      renderIdeaPanel();
+      fold.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function pickIdea(index) {
@@ -11193,7 +11240,11 @@ Jumlah adegan per video: ${count}`;
         ideaPicked = -1;
         updateScriptUI();
         renderScriptAngle();
-        goToStep(5);
+        renderIdeaPanel();
+        const fold = document.getElementById("idea-fold");
+        if (fold) fold.open = false;
+        if (currentStep !== 5) goToStep(5);
+        else document.getElementById("script-editor")?.scrollIntoView({ behavior: "smooth", block: "center" });
         showToast("Naskah ditulis ulang dari ide ini. Baca dan edit dulu, lalu klik Pecah ke Storyboard.");
       } catch (err) {
         console.error("Gagal memakai ide:", err);
@@ -11248,7 +11299,7 @@ Jumlah adegan per video: ${count}`;
           <div class="idea-used" role="status">
             <p class="text-sm">${usedLine}</p>
             ${lockWarn}
-            <button type="button" onclick="goToStep(4)" class="chip-btn btn-transition">Ubah di Langkah 4</button>
+            <button type="button" onclick="openIdeaFold()" class="chip-btn btn-transition">Ubah ide</button>
           </div>` : "";
       }
       const fromTemplate = ideas.length && ideas.every(idea => idea.source === "templat");
@@ -11259,6 +11310,11 @@ Jumlah adegan per video: ${count}`;
         note.classList.toggle("hidden", !fromTemplate);
       }
       document.getElementById("idea-empty")?.classList.toggle("hidden", ideas.length > 0);
+      const genBtn = document.getElementById("btn-ideas");
+      if (genBtn && !genBtn.disabled) genBtn.innerHTML = `<span>${ideas.length ? "Ganti dengan 5 ide baru" : "Buat 5 ide"}</span>`;
+      document.getElementById("idea-more")?.classList.toggle("hidden", !(ideas.length > 0 && ideas.length < IDEA_MAX));
+      const foldCount = document.querySelector("[data-idea-fold-count]");
+      if (foldCount) foldCount.textContent = used ? "ide dipakai" : ideas.length ? `${ideas.length} ide` : "opsional";
       const list = document.getElementById("idea-list");
       if (!list) return;
       if (ideaPicked >= ideas.length) ideaPicked = -1;
@@ -11282,11 +11338,11 @@ Jumlah adegan per video: ${count}`;
               <span class="text-xs font-bold text-inkMuted block">Custom Background semua adegan (opsional)</span>
               <input id="idea-background" type="text" maxlength="200" value="${escapeHtml(isUsed ? used.background : "")}" placeholder="Contoh: dapur rumah minimalis pagi hari"
                 class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-              <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Latar per adegan bisa diubah lagi di Langkah 6. Kunci lokasi di Langkah 2 tetap menang.</span>
+              <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Latar per adegan bisa diubah lagi di Langkah 5. Kunci lokasi di Langkah 2 tetap menang.</span>
             </label>
             <p class="text-xs text-inkMuted">Gaya konten: <strong data-content-style-label>${escapeHtml(contentStyleOf(proj).label)}</strong>. Ganti di Langkah 3 Format.</p>
             <button type="button" id="btn-use-idea" onclick="useIdea(${i})" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Pakai ide ini</button>
-            <p class="text-xs text-inkMuted">Naskah di Langkah 5 akan ditulis ulang mengikuti ide ini. Kamu membacanya dulu di sana sebelum storyboard disusun.</p>
+            <p class="text-xs text-inkMuted">Naskah di bawah akan ditulis ulang mengikuti ide ini. Baca dan edit dulu sebelum storyboard disusun.</p>
           </div>` : ""}
         </li>`;
       }).join("");
@@ -11871,7 +11927,7 @@ ${proj.script}`;
                       </select>
                       <p>&ldquo;${escapeHtml(line.text)}&rdquo;</p>
                     </li>`).join("")}
-                  </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 5, lalu klik Susun ulang scene.</p>`}
+                  </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 4, lalu klik Susun ulang scene.</p>`}
                   ${duoTimingWarnings(t).map(text => `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(text)}</p>`).join("")}`;
     }
 
@@ -13185,7 +13241,7 @@ ${proj.script}`;
     const FEEDBACK_MAX = 1000;
     const FEEDBACK_PLACEHOLDERS = {
       usul: "Contoh: Saya ingin bisa memilih 3 adegan, karena iklan saya biasanya 20 detik.",
-      kendala: "Contoh: Di Langkah 6, tombol Salin prompt tidak bereaksi di HP Samsung saya."
+      kendala: "Contoh: Di Langkah 5, tombol Salin prompt tidak bereaksi di HP Samsung saya."
     };
     let feedbackKind = "usul";
     let feedbackSending = false;
@@ -13708,7 +13764,7 @@ ${proj.script}`;
       const abCurrent = document.getElementById("ab-current");
       if (abCurrent) abCurrent.textContent = isStructured(proj)
         ? `Versi ini: struktur ${scriptStructureOf(proj).label}, hook ${hookTypeOf(proj).label.split(":")[0]}, awareness ${awarenessOf(proj).label.split(":")[0]}. Untuk versi B, cukup ganti salah satunya.`
-        : "Versi ini memakai struktur Bebas. Untuk versi B, coba struktur 5 bagian atau PAS dengan jenis hook tertentu di Langkah 5.";
+        : "Versi ini memakai struktur Bebas. Untuk versi B, coba struktur 5 bagian atau PAS dengan jenis hook tertentu di Langkah 4.";
       section.querySelectorAll("[data-flow-model]").forEach(el => { el.textContent = FLOW_MODEL; });
       const aspect = aspectFor(proj);
       section.querySelectorAll("[data-flow-aspect]").forEach(el => { el.textContent = aspect.id; });
@@ -13955,7 +14011,7 @@ ${proj.script}`;
     async function generateCaption() {
       const proj = getActiveProject();
       if (!(proj.storyboard || []).length) {
-        showToast("Susun storyboard dulu di Langkah 6, lalu buat caption.");
+        showToast("Susun storyboard dulu di Langkah 5, lalu buat caption.");
         return;
       }
       const btn = document.getElementById("btn-make-caption");
@@ -14103,7 +14159,7 @@ ${proj.script}`;
       if (proj.formatId !== "pov-hand" && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("foto depan karakter (CHAR_01) di Langkah 2");
       if (!(character.images || []).some(img => img.dataUrl)) missing.push("minimal 1 foto pose di Langkah 2");
       if (!productPhotosReady(proj)) missing.push("foto produk (PROD_01) di Langkah 1");
-      if (!scenes.length) missing.push("storyboard di Langkah 6");
+      if (!scenes.length) missing.push("storyboard di Langkah 5");
       const styleInfo = contentStyleInfo(proj);
       // 13q-2: tiap klip 4, 6, 8, atau 10 detik sesuai pilihan adegan (bawaan 8).
       const badClip = scenes.findIndex(scene => {
@@ -14115,15 +14171,15 @@ ${proj.script}`;
       const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
       return [
         { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail",
-          note: hook === null ? "Hook tidak diisi di Langkah 5, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 5." },
+          note: hook === null ? "Hook tidak diisi di Langkah 4, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
         { id: "assets", label: "Aset sudah dipetakan", state: missing.length ? "fail" : "pass",
           note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Foto karakter, pose, produk, dan storyboard siap. Tiap adegan menyebut foto yang dipakai." },
         { id: "style", label: "Gaya konten sudah dipilih", state: styleInfo.source === "pilihan" ? "pass" : "fail",
           note: styleInfo.source === "pilihan" ? `Gaya ${styleInfo.style.label} dari Langkah 3.` : `Belum dipilih, sementara memakai ${styleInfo.style.label}. Pilih di Langkah 3.` },
         { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail",
-          note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 6.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 6.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
+          note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 5.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 5.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
         { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass",
-          note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 5.` : "Tidak ada kata janji berisiko di naskah." }
+          note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 4.` : "Tidak ada kata janji berisiko di naskah." }
       ];
     }
 
@@ -14153,10 +14209,10 @@ ${proj.script}`;
       { id: "pale", label: "Kulit pucat atau abu", fix: "Tambahkan di akhir prompt adegan ini: skin tone matches the character reference, correct exposure on the face. Generate ulang adegan ini saja." },
       { id: "light", label: "Cahaya hilang atau rata", fix: "Tambahkan di akhir prompt adegan ini: one hard key light from one side of the face, visible shadow direction, crisp shadow edge, minimal fill. Generate ulang adegan ini saja." },
       { id: "handheld", label: "Handheld tidak terasa", fix: "Pilih gaya UGC natural di Langkah 3 bila belum, atau tambahkan: visible irregular hand shake, breathing bob, slightly late framing corrections. Generate ulang adegan ini saja." },
-      { id: "hook", label: "Hook salah ucap", fix: "Samakan dialog adegan 1 dengan hook di Langkah 5, lalu generate ulang adegan 1 saja." },
+      { id: "hook", label: "Hook salah ucap", fix: "Samakan dialog adegan 1 dengan hook di Langkah 4, lalu generate ulang adegan 1 saja." },
       { id: "product", label: "Produk berubah", fix: "Unggah foto PROD_01 (depan dan belakang) sebagai bahan untuk adegan ini, lalu generate ulang adegan ini saja." },
       { id: "hands", label: "Tangan atau jari aneh", fix: "Sederhanakan aksi tangan di prompt adegan ini (satu tangan memegang, satu diam), lalu generate ulang adegan ini saja." },
-      { id: "dialog", label: "Dialog terpotong atau terulang", fix: "Pendekkan dialog adegan ini menjadi 15 sampai 20 kata di Langkah 6, lalu generate ulang adegan ini saja." }
+      { id: "dialog", label: "Dialog terpotong atau terulang", fix: "Pendekkan dialog adegan ini menjadi 15 sampai 20 kata di Langkah 5, lalu generate ulang adegan ini saja." }
     ];
 
     function qcOf(proj) {
@@ -14235,8 +14291,8 @@ ${proj.script}`;
       if (scenes.length === 0) {
         container.innerHTML = `
           <div class="bg-paperMuted border border-borderWarm rounded-card p-5 space-y-2">
-            <p class="text-sm text-ink">Storyboard belum dibuat. Pecah naskah menjadi beberapa scene di Langkah 6 dulu.</p>
-            <button type="button" onclick="goToStep(6)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 6</button>
+            <p class="text-sm text-ink">Storyboard belum dibuat. Pecah naskah menjadi beberapa scene di Langkah 5 dulu.</p>
+            <button type="button" onclick="goToStep(6)" class="min-h-[44px] px-4 py-2 rounded-full border border-ink text-xs font-semibold hover:bg-paperCard btn-transition">Buka Langkah 5</button>
           </div>`;
         return;
       }
@@ -14253,8 +14309,8 @@ ${proj.script}`;
         : (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
       const castNote = castMismatch(proj)
         ? `<p class="soft-warn" role="status" data-cast-mismatch>${isDuo(proj)
-          ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 6 lalu klik Susun ulang scene sebelum menyalin prompt."
-          : "Pemeran sudah diganti ke 1 orang, tapi storyboard masih untuk dialog 2 orang. Buka Langkah 6 lalu klik Susun ulang scene sebelum menyalin prompt."}</p>`
+          ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."
+          : "Pemeran sudah diganti ke 1 orang, tapi storyboard masih untuk dialog 2 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."}</p>`
         : "";
 
       container.innerHTML = castNote + scenes.map((scene, i) => {
@@ -14307,8 +14363,8 @@ ${proj.script}`;
               <button type="button" onclick="downloadSceneImage(${i})" class="min-h-[44px] px-3 rounded-full border border-ink text-xs font-semibold shrink-0 btn-transition">Unduh</button>
             </div>` : imageFirst ? `
             <div class="soft-warn space-y-2" role="status" data-image-first-note="missing">
-              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 6 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
-              <button type="button" onclick="goToStep(6)" class="chip-btn btn-transition">Buka Langkah 6</button>
+              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 5 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
+              <button type="button" onclick="goToStep(6)" class="chip-btn btn-transition">Buka Langkah 5</button>
             </div>` : ""}
 
             ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>` : ""}

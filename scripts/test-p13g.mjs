@@ -45,8 +45,8 @@ try {
     const landing = await browser.newPage({ viewport });
     await landing.goto(pathToFileURL(resolve('dist/index.html')).href, { waitUntil: 'domcontentloaded' });
     const text = await landing.evaluate(() => document.body.textContent);
-    assert.equal(/6 langkah/.test(text), false, 'tidak ada lagi 6 langkah');
-    assert.ok(text.includes('alur 7 langkah'), 'FAQ 7 menyebut 7 langkah');
+    assert.equal(/7 langkah/.test(text), false, 'tidak ada lagi 7 langkah');
+    assert.ok(text.includes('alur 6 langkah'), 'FAQ 7 menyebut 6 langkah');
     assert.equal(/3 foto produk/.test(text), false, 'tidak ada lagi 3 foto produk');
     assert.ok(text.includes('sampai 4 foto produk'), 'FAQ 6 menyebut 4 foto produk');
     assert.equal(/15 sampai 60 detik/.test(text), false, 'durasi tanpa ± sudah hilang');
