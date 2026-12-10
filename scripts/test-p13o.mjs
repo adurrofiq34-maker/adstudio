@@ -173,7 +173,7 @@ try {
     assert.ok((await page.evaluate(() => realisticScenePrompt(getActiveProject(), 0))).includes('hand-to-product contact readable'), `${tag}: Product review menekankan kontak tangan`);
     await page.evaluate(() => goToStep(6));
     const meta = await page.locator('[data-scene-meta="0"]').textContent();
-    assert.ok(meta.includes('Product review / demonstrasi') && meta.includes('diambil dari Langkah 3'), `${tag}: adegan menyebut gaya dan asalnya`);
+    assert.ok(meta.includes('Product review / demonstrasi') && meta.includes('dipilih di Langkah 3'), `${tag}: adegan menyebut gaya dan asalnya`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 6 tanpa scroll horizontal`);
 
     // ===== 13o-6: ID dan peran referensi =====
@@ -217,8 +217,9 @@ try {
       renderFlowWorkbench();
     });
     assert.equal(await state('hook'), 'pass', `${tag}: hook sama dengan kalimat pertama lolos`);
-    assert.equal(await state('style'), 'fail', `${tag}: gaya belum dipilih kurang`);
-    assert.match(await page.locator('[data-preflight="style"]').textContent(), /Pilih di Langkah 3/, `${tag}: gaya kurang menyebut caranya`);
+    // 13s-1: gaya bawaan format dihitung sebagai pilihan dan ditulis (default).
+    assert.equal(await state('style'), 'pass', `${tag}: gaya default lolos`);
+    assert.match(await page.locator('[data-preflight="style"]').textContent(), /\(default\).*Ganti di Langkah 3/, `${tag}: gaya default menyebut asal dan cara ganti`);
     assert.equal(await state('assets'), 'fail', `${tag}: aset kurang`);
     assert.match(await page.locator('[data-preflight="assets"]').textContent(), /foto depan karakter \(CHAR_01\).*foto produk \(PROD_01\)/, `${tag}: aset menyebut yang kurang`);
     assert.equal(await state('promise'), 'fail', `${tag}: janji berisiko terdeteksi`);

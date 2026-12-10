@@ -50,7 +50,7 @@ try {
     assert.equal(/3 foto produk/.test(text), false, 'tidak ada lagi 3 foto produk');
     assert.ok(text.includes('sampai 4 foto produk'), 'FAQ 6 menyebut 4 foto produk');
     assert.equal(/15 sampai 60 detik/.test(text), false, 'durasi tanpa ± sudah hilang');
-    const durations = text.split('±15, ±30, ±45, atau ±60 detik (16/32/48/64 detik, adegan × 8 detik)').length - 1;
+    const durations = text.split('±15, ±30, ±45, atau ±60 detik (bawaan 8 detik per adegan, tiap adegan bisa 4, 6, 8, atau 10 detik)').length - 1;
     assert.equal(durations, 3, 'durasi ± dan durasi aktual di alur, paket, dan FAQ 2');
     const links = await landing.locator('a[href="panduan/panduan-adstudio.pdf"]').evaluateAll(els => els.map(el => ({ text: el.textContent.trim(), resolved: el.href })));
     assert.equal(links.length, 1, 'Panduan PDF tertaut di Termasuk');
@@ -133,7 +133,8 @@ try {
   assert.ok(summary.includes('± 96 kredit Flow (720p)'), 'ringkasan Storyboard menyebut 720p');
   await page.evaluate(() => goToStep(7));
   const render = await page.locator('#step-7').innerText();
-  assert.ok(render.includes('±32 kredit Flow, 360p untuk uji coba'), 'kotak Flow Render menyebut 360p');
+  // 13s-2: kotak Flow menghitung dari total durasi adegan proyek dan menyebut resolusinya.
+  assert.ok(render.includes('32 detik × 1 kredit/detik = ±32 kredit di 360p (uji coba)'), 'kotak Flow Render menyebut 360p');
   assert.ok(render.includes('kredit (720p)'), 'biaya total 720p di persiapan Flow');
   assert.equal(/±\s?32 kredit\)/.test(render), false, 'tidak ada lagi 32 kredit tanpa resolusi');
 
