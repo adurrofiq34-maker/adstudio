@@ -296,6 +296,18 @@
     .photo-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 640px) { .photo-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .product-slot-frame.is-portrait { aspect-ratio: 3 / 4; }
+    .preflight-list { display: flex; flex-direction: column; gap: 8px; }
+    .preflight-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); }
+    .preflight-mark { flex-shrink: 0; min-width: 64px; padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.7; text-align: center; background: var(--bg-muted); }
+    .preflight-item[data-state="pass"] .preflight-mark { background: var(--accent-lime); }
+    .preflight-item[data-state="fail"] .preflight-mark { background: var(--blush); }
+    .qc-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg-muted); }
+    .qc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qc-row .chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg-card); }
+    .qc-fix { font-size: 13px; line-height: 1.45; }
+    .ref-id { display: inline-block; margin: 2px 6px 0; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sky); font-size: 11px; font-weight: 700; line-height: 1.6; align-self: flex-start; white-space: nowrap; }
+    .identity-row-meta .ref-id, .pose-meta .ref-id { margin: 0; }
+    .scene-meta { display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg-muted); font-size: 12px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
     .slot-tag { display: inline-block; margin: 2px 6px 0; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 11px; font-weight: 700; line-height: 1.6; align-self: flex-start; }
     .slot-tag.is-main { background: var(--lime-soft); }
     /* P13k: set identitas sebagai baris ringkas, tombol menempel di barisnya */
@@ -1698,6 +1710,17 @@
         </div>
       </section>
 
+      <!-- Gaya konten dominan (13o-4): satu pilihan untuk semua adegan -->
+      <section class="work-card space-y-3" id="content-style-card" aria-labelledby="content-style-title">
+        <div class="work-card-head"><h2 id="content-style-title" class="font-bold">Gaya konten</h2></div>
+        <p class="text-sm text-inkMuted">Satu gaya untuk seluruh video. Gaya ini mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt semua adegan.</p>
+        <label for="content-style" class="sr-only">Pilih gaya konten</label>
+        <select id="content-style" onchange="setContentStyle(this.value)"
+          class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+        <p class="text-xs text-inkMuted" data-content-style-desc aria-live="polite"></p>
+        <p class="text-xs text-inkMuted" data-content-style-source></p>
+      </section>
+
       <!-- Navigasi Bawah Langkah 3 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
         <p class="step-actions-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="m9 15 2 2 4-4"></path></svg>Tersimpan otomatis di perangkat ini</p>
@@ -1760,17 +1783,7 @@
         <ol id="idea-list" class="idea-list" aria-label="Daftar ide"></ol>
       </section>
 
-      <section class="work-card visual-style-strip" aria-labelledby="visual-style-title-4">
-        <div class="min-w-0">
-          <label id="visual-style-title-4" for="visual-style-4" class="block text-base font-bold">Gaya visual proyek</label>
-          <p class="field-help">Satu pilihan untuk semua adegan. Kontrol yang sama ada di Langkah 6, jadi bisa diganti nanti.</p>
-        </div>
-        <div class="min-w-0 space-y-1.5">
-          <select id="visual-style-4" data-visual-style onchange="setVisualStyle(this.value)"
-            class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
-          <p class="text-xs text-inkMuted" data-visual-style-desc aria-live="polite"></p>
-        </div>
-      </section>
+      <p class="text-sm text-inkMuted" data-content-style-note="4">Gaya konten: <strong data-content-style-label></strong> (diambil dari Langkah 3). Ganti di Langkah 3 Format.</p>
 
       <!-- Navigasi Bawah Langkah 4 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
@@ -1892,6 +1905,15 @@
             <button type="button" id="btn-duo-sample" onclick="useDuoSampleScript()" class="chip-btn btn-transition hidden">Pakai contoh dialog Scripta</button>
           </div>
 
+          <div class="space-y-2" id="hook-lock-card">
+            <label for="hook-line" class="block text-sm font-bold">Hook (kalimat pertama yang diucapkan)<span class="opt-tag">opsional</span></label>
+            <input type="text" id="hook-line" maxlength="300" oninput="setHookLine(this.value)"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"
+              placeholder="Satu kalimat. Contoh: Tiga langkah mudah bikin naskah konten supaya kamu tidak buntu ide lagi.">
+            <p class="field-help">Bila diisi, kalimat pertama naskah harus sama persis dengan hook ini. Naskah tidak diubah otomatis.</p>
+            <p id="hook-lock-warning" class="soft-warn hidden" role="status" aria-live="polite">Kalimat pertama naskah berbeda dengan hook. Hook harus menjadi kalimat pertama yang diucapkan.</p>
+          </div>
+
           <div>
             <label for="script-editor" class="sr-only">Editor Naskah Video</label>
             <textarea id="script-editor" rows="11" oninput="handleScriptEdit(this.value)"
@@ -1986,12 +2008,9 @@
             </summary>
             <div id="formula-panel-body" class="adv-body"></div>
           </details>
-        <section class="sb-style" aria-labelledby="visual-style-6-label">
-          <label id="visual-style-6-label" for="visual-style-6" class="text-sm font-bold">Gaya visual proyek</label>
-          <select id="visual-style-6" data-visual-style onchange="setVisualStyle(this.value)"
-            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
-          <p class="text-xs text-inkMuted" data-visual-style-desc aria-live="polite"></p>
-          <p class="text-xs text-inkMuted">Sama dengan pilihan di Langkah 4.</p>
+        <section class="sb-style" aria-labelledby="content-style-6-label">
+          <p id="content-style-6-label" class="text-sm font-bold">Gaya konten: <span data-content-style-label></span></p>
+          <p class="text-xs text-inkMuted"><span data-content-style-source></span> Arahan kamera, akting, komposisi, tempo, dan suara di semua adegan mengikuti gaya ini.</p>
         </section>
       </div>
 
@@ -2272,6 +2291,14 @@
             <p class="text-xs text-inkMuted">Tampilan Flow bisa sedikit berbeda karena sering diperbarui Google. Panduan ini dicek per <span data-flow-date>28 November 2026</span>.</p>
           </section>
 
+          <!-- ========== CEK SEBELUM RENDER (13o-5) ========== -->
+          <section id="r7-preflight" class="work-card space-y-3" aria-labelledby="preflight-title">
+            <div class="work-card-head"><h2 id="preflight-title" class="font-bold">Cek sebelum render</h2></div>
+            <p class="text-sm text-inkMuted">Dicentang otomatis dari data proyek. Item yang belum lolos menyebut apa yang kurang, supaya kredit tidak habis untuk klip yang pasti diulang.</p>
+            <p id="preflight-summary" class="text-sm font-bold" aria-live="polite"></p>
+            <ul id="preflight-list" class="preflight-list"></ul>
+          </section>
+
           <!-- ========== BAGIAN B: MEJA KERJA SCENE ========== -->
           <section id="r7-scenes" aria-labelledby="flow-scenes-title" class="space-y-4">
             <div class="flex items-end justify-between gap-3 flex-wrap">
@@ -2535,22 +2562,24 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.20.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.21.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Prompt adegan tidak lagi memuat frasa jerawat dan pori-pori. Gantinya kunci cahaya: satu cahaya keras dari satu arah, white balance netral, dan warna kulit sesuai foto karakter.</li>
+        <li>Langkah 5 punya kolom Hook. Bila diisi, muncul peringatan saat kalimat pertama naskah tidak sama persis dengan hook. Naskah tidak diubah otomatis.</li>
+        <li>Tiap adegan di Langkah 6 punya Keadaan awal, Keadaan akhir, dan Handoff. Keadaan awal mengikuti adegan sebelumnya, dan ketiganya tercatat di file Prompt Formula.</li>
+        <li>Gaya visual di Langkah 4 dan 6 diganti satu pilihan Gaya konten di Langkah 3, misalnya UGC natural, Commercial, atau Product review. Gaya ini mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt.</li>
+        <li>Langkah 7 punya Cek sebelum render yang dicentang otomatis dari data proyek, dan QC per klip: Pass, Revise, atau Fail dengan jenis kerusakan dan saran perbaikan untuk adegan itu saja.</li>
+        <li>Foto dan acuan kini berlabel ID dan peran (CHAR_01, WARD_01, PROD_01, LOC_01, LOOK_01), dan tiap adegan menyebut foto yang dipakainya.</li>
+        <li>Prompt tidak lagi menulis Character Sheet dua kali, tidak menyebut foto referensi produk saat foto produk kosong, dan nama produk keluar tanpa tulisan (Salinan).</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.20.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Produk dan Karakter di navigasi langkah baru bertanda selesai bila fotonya ada: foto produk, serta foto depan dan minimal 1 pose. Centang Unduh foto di Langkah 7 juga menunggu foto itu.</li>
         <li>Durasi ditulis sesuai hitungan adegan × 8 detik: ±16, ±32, ±48, dan ±64 detik, sama dengan waktu adegan di Langkah 6. Target kata Langkah 5 menyebut detik bicara dan panjang videonya.</li>
         <li>Langkah 2: tombol per foto kini berlabel Buat dari foto depan, tombol massal bernama Buat 6 foto identitas, dan hanya ada satu tombol Buat 4 pose dengan biayanya tertulis di tombol.</li>
         <li>Catatan caption usang menyebut bagian yang berubah, dan baris nama produk di Voice Sheet punya contoh ejaan, termasuk ejaan angka.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.19.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Proyek kini bisa diberi nama sendiri lewat tombol Ganti nama di panel Proyek Tersimpan, misalnya Scripta versi promo dan Scripta versi edukasi.</li>
-        <li>Nama proyek hanya label di daftar proyek dan tombol proyek di kiri atas. Nama ini tidak masuk ke naskah, prompt adegan, atau Character Sheet.</li>
-        <li>Kosongkan nama proyek untuk kembali memakai nama produk, seperti sebelumnya.</li>
-        <li>Duplikat kini menandai salinan di nama proyek, bukan di nama produk. Proyek salinan lama mungkin masih punya tulisan (Salinan) di kolom Nama produk: hapus dari Langkah 1 sebelum membuat naskah.</li>
-        <li>Nama proyek ikut tersimpan di Ekspor Backup dan kembali saat backup diimpor.</li>
       </ul>
       
 
@@ -2935,7 +2964,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.20.0";
+    const APP_VERSION = "1.21.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3636,7 +3665,14 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // otomatis, suntingan manual tetap utuh, dan setiap kalimat hanya muncul sekali.
     // =========================================================================
     const HAND_GUARD = "only two hands, each with five fingers, correct anatomy, no extra limbs";
-    const SKIN_GUARD = "realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin";
+    // 13o-1 (Aksara): realisme dari cahaya dan gerak yang believable, bukan cacat kulit buatan.
+    // Frasa lama ("visible pores, faint acne scars, natural imperfections") membuat wajah
+    // berjerawat acak di klip Makuku 4-5, jadi dibuang dari semua prompt yang keluar.
+    const SKIN_GUARD = "natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin";
+    const LEGACY_SKIN_GUARDS = ["realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin"];
+    // Kunci cahaya dan warna (13o-1): satu cahaya keras dari satu arah, WB netral, kulit sesuai referensi.
+    // Ditulis sekali per prompt adegan, tidak di format animasi.
+    const LIGHT_LOCK = "one hard key light from a single visible direction, the lit side of the face, the shadow direction, and a crisp shadow edge stay the same in every clip, minimal fill light, neutral white balance so whites stay white with no yellow or orange cast, skin tone matches the character reference, no global orange color grade";
     const PHONE_SCREEN_GUARD = "phone screen facing the camera showing the app interface";
     // Ciri foto asli (P10): tanpa ini model gambar cenderung membuat foto terlalu mulus
     // seperti render 3D. Dipakai di foto pose Langkah 2 dan gambar scene.
@@ -3648,6 +3684,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       { id: "biru-tua", label: "Biru tua", en: "dark navy blue" }
     ];
     const PHONE_MENTION = /\b(smart)?phones?\b|\bHP\b|\bhandphone\b|\bponsel\b/i;
+
+    // 13o (perbaikan kecil): proyek salinan lama (sebelum 1.19.0) menulis "(Salinan)" di kolom
+    // Nama produk. Semua keluaran (prompt, ekspor, cara baca) memakai nama produk tanpa
+    // penanda itu. Kolom di Langkah 1 dan data proyek tidak diubah.
+    function productNameOf(proj) {
+      return String(proj?.product?.name || "").replace(/\s*\(salinan(?:\s*\d+)?\)\s*$/i, "").trim();
+    }
 
     function phoneColorOf(product) {
       return PHONE_COLORS.find(color => color.id === product?.phoneColor) || PHONE_COLORS[0];
@@ -3756,7 +3799,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (hasProductPhoto(proj)) return "the exact product from the product reference photo";
       const sheet = productSheetOf(proj);
       if (sheet) return `the product (${sheet})`;
-      const name = String(proj?.product?.name || "").trim();
+      const name = String(productNameOf(proj)).trim();
       return name ? `the product "${name}"` : "the product being promoted";
     }
 
@@ -3765,7 +3808,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // mencatat frasa yang tertulis; proyek lama tanpa catatan dikenali dari polanya.
     // Prompt yang frasanya sudah diedit tangan dibiarkan.
     function productPhraseCandidates(proj, scenes) {
-      const name = String(proj?.product?.name || "").trim();
+      const name = String(productNameOf(proj)).trim();
       const known = ["the exact product from the product reference photo", "the product being promoted", ...(name ? [`the product "${name}"`] : [])];
       const found = new Set();
       scenes.forEach(scene => {
@@ -3810,7 +3853,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         };
       }
       if (isAppProduct(proj)) {
-        const name = String(proj.product?.name || "").trim();
+        const name = String(productNameOf(proj)).trim();
         return {
           ...pose,
           promptSuffix: `medium shot holding a ${phoneColorOf(proj.product).en} smartphone naturally near chest level, screen facing the camera showing the ${name ? `"${name}" ` : ""}app`,
@@ -3828,7 +3871,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (pose.id !== "holding") return style[pose.id] ? { ...pose, ...style[pose.id] } : pose;
       if (isMentionOnly(proj)) return { ...pose, use: "Gerak tangan saat menjelaskan, bahan di Flow", ...style.explain };
       if (isAppProduct(proj)) {
-        const name = String(proj.product?.name || "").trim();
+        const name = String(productNameOf(proj)).trim();
         return { ...pose, ...style.hold(`a ${phoneColorOf(proj.product).en} smartphone with the screen facing the camera showing the ${name ? `"${name}" ` : ""}app`, "the phone") };
       }
       return { ...pose, ...style.hold(`${heldProductPhrase(proj)} with the front label facing the camera`, "the product") };
@@ -3849,12 +3892,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     // Kalimat realisme yang belum tertulis di teks visual scene.
     function realismClauses(proj, index, visual) {
-      const text = String(visual || "");
+      // 13o-4: kalimat gaya konten ("phone camera") bukan HP di adegan, jadi tidak ikut diperiksa.
+      const text = stripContentStyle(String(visual || ""));
       const duo = isDuoStoryboard(proj);
       const hands = duo ? DUO_HAND_GUARD : HAND_GUARD;
       const clauses = formatOf(proj).stylized
         ? [hands, backgroundLockClause(proj, index)]
-        : [hands, SKIN_GUARD, backgroundLockClause(proj, index)];
+        : [hands, SKIN_GUARD, LIGHT_LOCK, backgroundLockClause(proj, index)];
       if (duo) clauses.push(DUO_POSITION_GUARD);
       if (PHONE_MENTION.test(text)) clauses.push(phoneClause(proj));
       const productLock = productLockClause(proj);
@@ -3892,7 +3936,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const text = String(visual || "");
       const clauses = [];
       const duo = isDuoStoryboard(proj);
-      const previousEnd = index > 0 ? sceneEndFrame(proj, index - 1) : "";
+      // 13o-3: keadaan awal yang diketik sendiri menggantikan keadaan akhir adegan sebelumnya.
+      const previousEnd = index > 0 ? sceneStartState(proj, index) : "";
       if (previousEnd) {
         const moved = sceneBackground(proj, index) !== sceneBackground(proj, index - 1);
         clauses.push(`the clip opens in the exact ${duo ? "positions" : "pose"} the previous clip ended on (${previousEnd})${moved ? ", now in this clip's own location as a match cut" : ""}, then moves naturally into the action`);
@@ -3909,10 +3954,56 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const scene = (proj?.storyboard || [])[index];
       // Karakter terkunci (P12): teks kunci dipasang sebelum gaya format, supaya semua
       // adegan memuat teks yang sama persis. Dua orang (P7b): blok pemeran kiri dan kanan.
-      // Gaya visual proyek (P13e) dipasang saat prompt keluar, jadi ganti gaya langsung berlaku.
-      return withVisualStyle(proj, isDuoStoryboard(proj)
+      // Gaya konten proyek (13o-4) dipasang saat prompt keluar, jadi ganti gaya langsung berlaku.
+      const core = isDuoStoryboard(proj)
         ? duoVisualCore(proj, index)
-        : applyFormatStyle(proj, lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, "")));
+        : applyFormatStyle(proj, dropRepeatedSheet(lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)), characterLockOf(proj) || proj?.character?.sheet).replace(/[.,\s]+$/, ""));
+      return withVisualStyle(proj, cleanPromptClaims(proj, core), { camera: !formulaBlocksOn(proj, index).has("camera") });
+    }
+
+    // 13o-1: kalimat yang tidak boleh keluar lagi dari prompt tersimpan. Frasa kulit lama
+    // dibuang (yang baru dipasang realismClauses), dan tanpa foto produk prompt tidak
+    // boleh mengaku memakai foto referensi produk. Data proyek tidak diubah.
+    const NO_PRODUCT_PHOTO_PHRASE = "described by the Product Sheet text only, no reference photo";
+    function cleanPromptClaims(proj, text) {
+      let value = String(text || "");
+      LEGACY_SKIN_GUARDS.forEach(old => { value = cutClause(value, old); });
+      value = value.replace(/,?\s*faint acne scars/gi, "");
+      if (!hasProductPhoto(proj) && !isMentionOnly(proj)) {
+        value = value.replace(/\b(?:from|in|shown in|matching) the (?:product )?reference photos?\b/gi, (match, offset, all) =>
+          /product|holds?|holding|bottle|package|app|phone/i.test(all.slice(Math.max(0, offset - 90), offset)) || /product/i.test(match) ? NO_PRODUCT_PHOTO_PHRASE : match);
+      }
+      return value;
+    }
+
+    // 13o-1: AI storyboard kadang menulis Character Sheet dua kali di satu prompt (salinan
+    // kedua sedikit beda tanda baca). Salinan kedua dibuang; pembanding mengabaikan huruf
+    // besar, spasi, dan tanda baca. Bila mirip kurang dari 80% sheet, teks dibiarkan.
+    function dropRepeatedSheet(text, sheet) {
+      const value = String(text || "");
+      const body = String(sheet || "").trim().replace(new RegExp(`,?\\s*${CHARACTER_SHEET_END}.*$`, "i"), "");
+      if (!value || body.length < 40) return value;
+      const norm = [];
+      const map = [];
+      for (let i = 0; i < value.length; i++) {
+        const ch = value[i].toLowerCase();
+        if (/[\p{L}\p{N}]/u.test(ch)) { norm.push(ch); map.push(i); }
+      }
+      const normText = norm.join("");
+      const normBody = body.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      const head = normBody.slice(0, 40);
+      const first = normText.indexOf(head);
+      if (first < 0) return value;
+      const second = normText.indexOf(head, first + head.length);
+      if (second < 0) return value;
+      let same = 0;
+      while (same < normBody.length && normText[second + same] === normBody[same]) same++;
+      if (same < normBody.length * 0.8) return value;
+      const start = map[second];
+      const end = map[second + same - 1] + 1;
+      const before = value.slice(0, start).replace(/[,\s]+$/, "");
+      const after = value.slice(end).replace(/^[\s.,]+/, "");
+      return tidyClauses(after ? `${before}, ${after}` : before);
     }
 
     function realisticVisual(proj, index, { continuity = true, still = false } = {}) {
@@ -4009,7 +4100,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const move = isDuoStoryboard(proj)
         ? "steady two-shot with a slight handheld drift, both people stay in frame"
         : FORMULA_CAMERA[scenePose(count, index, proj)?.id] || FORMULA_CAMERA.medium;
-      return engineCameraMove(proj, proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${move}` : move);
+      // 13o-4: gerak kamera gaya konten memimpin, gerak per pose menyusul.
+      const styled = `${contentStyleOf(proj).camera}, ${move}`;
+      return engineCameraMove(proj, proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${styled}` : styled);
     }
 
     // Prompt adegan berformula: main = subjek dan aksi, blocks = blok berlabel.
@@ -4037,7 +4130,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       // Kunci yang dipindah ke blok tidak ikut di ekor prompt.
       const moved = new Set([
         ...(on.has("setting") ? [background] : []),
-        ...(on.has("antiAi") ? [hands, SKIN_GUARD] : [])
+        ...(on.has("antiAi") ? [hands, SKIN_GUARD] : []),
+        ...(on.has("global") ? [LIGHT_LOCK] : [])
       ]);
       const realism = realismClauses(proj, index, [visual, ...links].join(", ")).filter(clause => !moved.has(clause));
       let main = [core, ...links, ...realism].filter(Boolean).join(", ");
@@ -4045,7 +4139,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const items = {
         global: stylized
           ? [ANIMATED_STYLE_TEXT, aspect.promptTag, "clean consistent 3D animation look with one soft color palette across the whole video"]
-          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video"],
+          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video", LIGHT_LOCK],
         camera: still ? [] : [formulaCameraMove(proj, index)],
         // Kalimat aktivitas sudah menyebut lokasinya, jadi kunci latar cukup tanpa mengulang nama tempat.
         setting: [activity, "the background stays exactly the same for the whole clip, no location change"],
@@ -4058,7 +4152,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           ? ["virtual camera at eye level with soft depth of field"]
           : [`eye-level camera, 35mm lens, natural autofocus locked on the face, balanced exposure${still ? "" : ", smooth 30fps motion"}`],
         // Gambar scene sudah menutup dengan larangan teks sendiri, jadi tidak diulang di sini.
-        endNote: still ? ["keep the same face, outfit, and product as in the reference photos"] : ["keep the same face, outfit, and product in every clip", NO_TEXT_GUARD]
+        endNote: still ? [hasProductPhoto(proj) || isMentionOnly(proj) ? "keep the same face, outfit, and product as in the reference photos" : "keep the same face and outfit as in the reference photos, and the product exactly as described in the Product Sheet"] : ["keep the same face, outfit, and product in every clip", NO_TEXT_GUARD]
       };
       const blocks = FORMULA_BLOCKS
         .filter(block => on.has(block.id) && items[block.id].length)
@@ -4071,7 +4165,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     function pronunciationNote(proj, dialogue) {
       const text = String(dialogue || "");
       const notes = [];
-      const name = String(proj?.product?.name || "").trim();
+      const name = String(productNameOf(proj)).trim();
       const sound = String(proj?.product?.pronunciation || "").trim();
       if (name && sound && text.toLowerCase().includes(name.toLowerCase())) notes.push(`${name}, pronounced ${sound}`);
       voiceSheetOf(proj).forEach(entry => {
@@ -4161,7 +4255,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     // Kata sulit yang terdeteksi di dialog, tanpa kata dari nama produk (punya baris sendiri).
     function detectHardWords(proj) {
-      const productWords = new Set(String(proj?.product?.name || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+      const productWords = new Set(String(productNameOf(proj)).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
       const castWords = new Set([castName(proj, "a"), isDuo(proj) ? castName(proj, "b") : ""].join(" ").toLowerCase().split(/\s+/).filter(Boolean));
       const found = new Map();
       (spokenTextOf(proj).match(/[\p{L}\p{N}][\p{L}\p{N}%/+]*/gu) || []).forEach(raw => {
@@ -4235,7 +4329,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const box = document.getElementById("voice-sheet-list");
       const proj = getActiveProject();
       if (!box || !proj) return;
-      const name = String(proj.product?.name || "").trim();
+      const name = String(productNameOf(proj)).trim();
       const rows = voiceSheetRows(proj);
       voiceSheetRowCache = rows;
       const productRow = name ? `
@@ -4284,7 +4378,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Teks Voice Sheet untuk disalin atau diunduh (Langkah 7 dan .txt).
     function voiceSheetLines(proj) {
       const lines = [];
-      const name = String(proj?.product?.name || "").trim();
+      const name = String(productNameOf(proj)).trim();
       if (name && proj.product.pronunciation) lines.push(`${name} = ${proj.product.pronunciation}`);
       voiceSheetOf(proj).filter(entry => entry.sound).forEach(entry => lines.push(`${entry.word} = ${entry.sound}`));
       return lines;
@@ -5232,7 +5326,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     function isScriptaSample(proj) {
-      return String(proj?.product?.name || "").trim().toLowerCase() === "scripta";
+      return String(productNameOf(proj)).trim().toLowerCase() === "scripta";
     }
 
     function duoWordsFor(proj) {
@@ -6327,6 +6421,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         void target.offsetWidth;
         target.classList.add("step-animate");
       }
+      if (stepNum === 3 || stepNum === 4) renderVisualStyleControls();
       if (stepNum === 4) renderIdeaPanel();
       if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
       if (stepNum === 6 || stepNum === 7) ensureProductSheetTranslated();
@@ -6841,6 +6936,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
                 : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>`}
             </div>
             <span class="product-slot-label">${escapeHtml(label)}</span>
+            ${refTagHtml("PROD_01")}
             <div class="product-slot-actions">
               <label for="product-photo-${index}">${existing ? "Ganti" : "Unggah"}</label>
               <input id="product-photo-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label="Foto produk ${escapeHtml(label)}" onchange="uploadProductPhoto(event, '${slot.id}')">
@@ -7068,7 +7164,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       const label = btn.textContent;
       btn.disabled = true;
       btn.textContent = "Membaca foto...";
-      const sellerName = proj.product.name ? `\nThe product name given by the seller: ${proj.product.name}.` : "";
+      const sellerName = proj.product.name ? `\nThe product name given by the seller: ${productNameOf(proj)}.` : "";
       // Barang fisik: tiap foto diberi nama sisinya, lalu label depan, label belakang,
       // tutup, dan warna ditulis berurutan supaya bisa dikunci di setiap adegan.
       const bySide = isPhysicalProduct(proj);
@@ -8136,6 +8232,7 @@ Tanpa tanda em dash.`;
             </div>
             <div class="pose-meta">
               <span class="text-xs font-semibold truncate">${pose.label}</span>
+              ${refTagHtml(charRefId(slot), `pose 0${index + 1}`)}
               ${existing && existing.dataUrl
                 ? `<button type="button" onclick="downloadSingleImage('${existing.dataUrl}', '${slot === "b" ? "tokoh2" : "karakter"}-${pose.id}.png')"
                     class="pose-download btn-transition">
@@ -8179,6 +8276,7 @@ Tanpa tanda em dash.`;
                 : `<span class="slot-empty">Belum ada</span>`}
             </div>
             <span class="product-slot-label">${escapeHtml(o.label)}</span>
+            ${o.refId ? refTagHtml(o.refId) : ""}
             ${o.tag ? `<span class="slot-tag${o.tagMain ? " is-main" : ""}" data-slot-tag="${o.tagMain ? "main" : "optional"}">${escapeHtml(o.tag)}</span>` : ""}
             <div class="product-slot-actions">
               <button type="button" class="slot-upload" onclick="${o.pick}" ${o.blocked ? `aria-disabled="true" title="${escapeHtml(o.blocked)}"` : ""}>${o.image ? "Ganti" : "Unggah"}</button>
@@ -8218,6 +8316,7 @@ Tanpa tanda em dash.`;
                 <span class="identity-row-label">${label}</span>
                 <span class="identity-row-meta">
                   <span class="slot-tag${isFront ? " is-main" : ""}" data-slot-tag="${isFront ? "main" : "optional"}">${isFront ? "Foto utama" : "Opsional"}</span>
+                  ${item.id === "set-detail" ? refTagHtml("WARD_01") : refTagHtml(charRefId(editSlot(getActiveProject())))}
                   <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : "Belum ada"}</span>
                 </span>
               </span>
@@ -8537,6 +8636,7 @@ Tanpa tanda em dash.`;
         label: item.label,
         image: images.find(img => img.id === item.id && img.dataUrl),
         alt: `Foto lokasi: ${item.label}`,
+        refId: "LOC_01",
         inputId: `location-photo-${index}`,
         pick: `pickLocationPhoto(${index})`,
         change: `uploadLocationPhoto(event, '${item.id}')`,
@@ -8670,11 +8770,11 @@ Tanpa tanda em dash.`;
 
     // ----- 13f-5: daftar bahan Render -----
     function productFlowName(proj) {
-      return slugFlowName(`produk_${proj?.product?.name || "iklan"}`) || "produk_iklan";
+      return slugFlowName(`produk_${productNameOf(proj) || "iklan"}`) || "produk_iklan";
     }
 
     function locationFlowName(proj) {
-      return slugFlowName(`lokasi_${proj?.product?.name || "iklan"}`) || "lokasi_iklan";
+      return slugFlowName(`lokasi_${productNameOf(proj) || "iklan"}`) || "lokasi_iklan";
     }
 
     function imageExt(img) {
@@ -9678,6 +9778,7 @@ Tanpa tanda em dash.`;
       saveToStorage();
       renderFormats();
       renderPoseVoiceOptions();
+      renderVisualStyleControls();
       if (notes.length) showToast(notes.join(" "));
     }
 
@@ -9938,6 +10039,8 @@ Tanpa tanda em dash.`;
         const targetWords = isDuo(proj) ? duoWordsFor(proj).target : duration.target;
         targetLine.textContent = `Target: ±${targetWords} kata ≈ ${Math.round(targetWords / 2.5)} detik bicara, untuk video ${duration.label} (${duration.scenes} adegan)`;
       }
+      const hookInput = document.getElementById("hook-line");
+      if (hookInput) hookInput.value = proj.hookLine || "";
       const editor = document.getElementById("script-editor");
       editor.value = proj.script || "";
       renderScriptDuoHint(proj);
@@ -10060,6 +10163,51 @@ Tanpa tanda em dash.`;
       scheduleVoiceSheetRender();
     }
 
+    // =========================================================================
+    // HOOK LOCK (13o-2, Aksara): hook yang diisi pengguna harus menjadi kalimat pertama
+    // yang diucapkan. Dibandingkan huruf per huruf; hanya spasi berlebih dan tanda baca
+    // penutup kalimat yang diabaikan. Naskah tidak pernah diubah otomatis.
+    // =========================================================================
+    function hookLineOf(proj) {
+      return String(proj?.hookLine || "").replace(/\s+/g, " ").trim().slice(0, 300);
+    }
+
+    // Kalimat ucapan pertama naskah (label nama pembicara dua orang dibuang).
+    function scriptSpokenText(proj) {
+      const raw = isDuo(proj) ? stripSpeakerLabels(proj, proj?.script || "") : String(proj?.script || "");
+      return raw.replace(/\s+/g, " ").trim();
+    }
+
+    // null = hook kosong (tidak diperiksa), true = sama, false = berbeda.
+    function hookMatchesScript(proj) {
+      const hook = hookLineOf(proj).replace(/[.!?…]+$/, "").trim();
+      if (!hook) return null;
+      const text = scriptSpokenText(proj);
+      if (!text.startsWith(hook)) return false;
+      const rest = text.slice(hook.length);
+      return rest === "" || /^[.!?…]/.test(rest);
+    }
+
+    function renderHookCheck() {
+      const proj = getActiveProject();
+      const warn = document.getElementById("hook-lock-warning");
+      if (!proj || !warn) return;
+      warn.classList.toggle("hidden", hookMatchesScript(proj) !== false);
+    }
+
+    function setHookLine(value) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      proj.hookLine = String(value || "").slice(0, 300);
+      saveToStorage();
+      renderHookCheck();
+    }
+
+    function hookLineQuery(proj) {
+      const hook = hookLineOf(proj);
+      return hook ? `- Kalimat pertama naskah WAJIB persis seperti ini, huruf per huruf: "${hook}"\n` : "";
+    }
+
     function updateWordCounter(text) {
       const proj = getActiveProject();
       const duo = isDuo(proj);
@@ -10071,6 +10219,7 @@ Tanpa tanda em dash.`;
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
       renderScriptSceneTiming(text);
       renderScriptNumberCheck(text);
+      renderHookCheck();
     }
 
     // 13i-4c: penjaga angka dan klaim. Kalimat naskah yang memuat angka bersatuan
@@ -10218,11 +10367,11 @@ Aturan ketat:
 - Format video: ${formatObj.title} (${formatObj.desc})
 - ${person(nameA, a, voiceA)}
 - ${person(nameB, b, voiceB)}
-- Nama produk: ${proj.product.name}
+- Nama produk: ${productNameOf(proj)}
 - Manfaat utama: ${proj.product.benefit}
 ${String(proj.product.price || "").trim() ? `- Harga: ${proj.product.price}\n` : ""}- Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${hookLineQuery(proj)}${isRewrite ? "Catatan: Buat alur obrolan dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
@@ -10337,41 +10486,160 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       return VISUAL_STYLES.find(style => style.id === id) || VISUAL_STYLES[0];
     }
 
-    // Kalimat gaya lama dibuang dulu (termasuk yang tertanam di prompt versi 1.10.0),
-    // lalu gaya yang dipilih dipasang sekali di akhir.
-    function withVisualStyle(proj, text) {
+    // =========================================================================
+    // GAYA KONTEN DOMINAN (13o-4, Aksara): satu pilihan di Langkah 3 untuk seluruh video.
+    // Tiap gaya mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt,
+    // bukan sekadar label. Menggantikan "Gaya visual proyek" (Langkah 4 dan 6). Proyek
+    // lama tanpa pilihan memakai gaya lama yang dipetakan, atau gaya yang cocok dengan
+    // formatnya, sampai pengguna memilih sendiri.
+    // =========================================================================
+    const CONTENT_STYLES = [
+      { id: "ugc", label: "UGC natural", en: "UGC natural", desc: "Seperti direkam sendiri pakai HP. Goyangan tangan, napas, dan koreksi framing terasa.",
+        camera: "handheld selfie camera held at arm's length by the person, irregular hand shake that is clearly visible, slight up-and-down bob from breathing, framing corrections that land a fraction of a second late, an occasional tiny refocus, not a gimbal, not a smooth dolly",
+        acting: "talks casually to the lens like to a friend, natural pauses and small self-corrections",
+        composition: "slightly off-center selfie framing, face in the upper third, real everyday background",
+        pacing: "one continuous take, no cuts",
+        audio: "on-camera microphone sound with light natural room echo, no music" },
+      { id: "commercial", label: "Commercial / TVC", en: "commercial TVC", desc: "Iklan rapi. Framing produk terarah dan hero close-up produk.",
+        camera: "controlled camera on a tripod or slider, deliberate product-led framing, a clean hero close-up of the product with the label readable, only smooth motivated moves",
+        acting: "confident polished delivery, purposeful gestures that present the product",
+        composition: "product on a rule-of-thirds power point, clean uncluttered background, the product always readable in frame",
+        pacing: "measured, every beat lands on the product",
+        audio: "clean close-mic voice, quiet room tone" },
+      { id: "review", label: "Product review / demonstrasi", en: "product review demonstration", desc: "Close-up tangan dan produk. Kontak tangan dengan produk jelas terbaca.",
+        camera: "close framing on the hands and the product, steady camera that keeps the hand-to-product contact readable, slow push-in to show details",
+        acting: "explains while using the product, fingers touch, open, press, or apply it so the contact is clearly visible",
+        composition: "hands and product fill the lower half of the frame, face partly visible above",
+        pacing: "step by step, one action per beat",
+        audio: "clear voice with natural handling sounds of the product" },
+      { id: "vlog", label: "Vlog", en: "vlog", desc: "Kamera dipegang sambil bergerak, tempat terlihat jelas.",
+        camera: "handheld vlog camera at arm's length while walking, natural step bounce, quick glances between the lens and the surroundings",
+        acting: "chatty and in the moment",
+        composition: "wider selfie framing that shows the place",
+        pacing: "moving, a slice of the day",
+        audio: "ambient sound of the place under the voice" },
+      { id: "testimonial", label: "Testimoni", en: "testimonial", desc: "Seperti wawancara jujur, kamera tenang, tempo pelan.",
+        camera: "static camera at eye level with only a slight natural drift, framed like a sincere interview",
+        acting: "sincere, slower delivery, recalls a real experience with honest expressions",
+        composition: "medium close-up, person slightly off-center looking at the lens",
+        pacing: "calm, lets pauses breathe",
+        audio: "quiet room, intimate close voice" },
+      { id: "storytelling", label: "Storytelling", en: "storytelling", desc: "Kamera mengikuti emosi cerita, close-up untuk perasaan.",
+        camera: "motivated camera that follows the emotional beat, close-up for feelings, wider for context",
+        acting: "expressive, emotions change with the story",
+        composition: "framing changes with the story beat",
+        pacing: "builds tension, then releases",
+        audio: "the voice carries the story, soft ambient sound" },
+      { id: "documentary", label: "Dokumenter", en: "documentary", desc: "Apa adanya, kamera mengamati, tidak berakting ke kamera.",
+        camera: "observational handheld camera, the operator reacts to the action, available light only",
+        acting: "unposed, does the activity instead of performing for the lens",
+        composition: "candid, sometimes partly blocked by foreground objects",
+        pacing: "real time, unhurried",
+        audio: "natural location sound" },
+      { id: "educational", label: "Edukasi", en: "educational", desc: "Kamera stabil, penjelasan mudah diikuti, satu poin per klip.",
+        camera: "stable eye-level camera with minimal movement so the explanation is easy to follow",
+        acting: "clear teacher-like delivery, counts points on the fingers, points at what is explained",
+        composition: "medium shot with room for hand gestures",
+        pacing: "one point per clip",
+        audio: "clear articulate voice, quiet room" },
+      { id: "lifestyle", label: "Lifestyle", en: "lifestyle", desc: "Produk muncul wajar di rutinitas, kamera lembut mengikuti.",
+        camera: "smooth handheld camera following everyday moments with gentle movement",
+        acting: "relaxed, the product appears naturally within the routine",
+        composition: "airy framing that shows the environment and the person using the product",
+        pacing: "easygoing",
+        audio: "soft ambient everyday sounds" },
+      { id: "hybrid", label: "Hybrid", en: "hybrid UGC and product demo", desc: "Bicara gaya HP, lalu close-up produk yang stabil saat produk ditunjukkan.",
+        camera: "handheld selfie feel while talking, switching to a steady product close-up when the product is shown",
+        acting: "casual talk to the lens, then a clear product demonstration",
+        composition: "selfie framing for talking, tight product framing for the demo",
+        pacing: "alternates talk and demo",
+        audio: "on-camera microphone voice, clear product handling sounds" }
+    ];
+    const CONTENT_STYLE_IDS = CONTENT_STYLES.map(style => style.id);
+    const LEGACY_STYLE_MAP = { candid: "ugc", studio: "commercial", sinematik: "commercial", hangat: "lifestyle", ceria: "lifestyle", temaram: "storytelling", dokumenter: "documentary" };
+    const FORMAT_STYLE_MAP = {
+      "ugc-review": "ugc", testimoni: "testimonial", podcast: "ugc", "talking-head": "educational", "reply-comment": "ugc",
+      "unboxing-pov": "review", "pov-hand": "review", "mirror-selfie": "ugc", "asmr-product": "review", "try-on": "review", "product-demo": "review", "place-review": "review",
+      storytelling: "storytelling", "daily-vlog": "vlog", "short-drama": "storytelling", "light-comedy": "storytelling", "story-viral": "storytelling", "day-in-life": "lifestyle", "vlog-candid": "vlog",
+      "commercial-ad": "commercial", "studio-commercial": "commercial", "premium-tvc": "commercial", animasi: "commercial", "ai-viral": "hybrid"
+    };
+
+    // { style, source }: source "pilihan" (dipilih di Langkah 3), "lama" (gaya visual lama), "format".
+    function contentStyleInfo(proj) {
+      const find = id => CONTENT_STYLES.find(style => style.id === id);
+      if (find(proj?.contentStyle)) return { style: find(proj.contentStyle), source: "pilihan" };
+      const legacy = LEGACY_STYLE_MAP[proj?.visualStyle ?? ideaOf(proj)?.styleId];
+      if (legacy) return { style: find(legacy), source: "lama" };
+      return { style: find(FORMAT_STYLE_MAP[proj?.formatId]) || CONTENT_STYLES[0], source: "format" };
+    }
+
+    function contentStyleOf(proj) {
+      return contentStyleInfo(proj).style;
+    }
+
+    function contentStyleSourceText(proj) {
+      const info = contentStyleInfo(proj);
+      return info.source === "pilihan" ? "Diambil dari Langkah 3." : info.source === "lama"
+        ? "Diambil dari gaya visual lama proyek ini. Pilih sendiri di Langkah 3 untuk menguncinya."
+        : "Belum dipilih, sementara mengikuti format konten. Pilih sendiri di Langkah 3.";
+    }
+
+    // Kalimat gaya di prompt. camera: false bila blok formula 02 Gerak kamera sudah memuatnya.
+    function contentStyleClause(proj, { camera = true } = {}) {
+      const style = contentStyleOf(proj);
+      return [`dominant content style: ${style.en}`, camera ? `camera: ${style.camera}` : "", `acting: ${style.acting}`, `composition: ${style.composition}`, `pacing: ${style.pacing}`, `audio: ${style.audio}`]
+        .filter(Boolean).join("; ");
+    }
+
+    // Proyek 1.10.0 menyimpan gaya di ide; tetap dibaca untuk pemetaan gaya lama.
+    function visualStyleOf(proj) {
+      const id = proj?.visualStyle ?? ideaOf(proj)?.styleId;
+      return VISUAL_STYLES.find(style => style.id === id) || VISUAL_STYLES[0];
+    }
+
+    function stripContentStyle(text) {
+      let value = String(text || "");
+      if (!value.includes("dominant content style:")) return value;
+      CONTENT_STYLES.forEach(style => [true, false].forEach(camera => {
+        const clause = contentStyleClause({ contentStyle: style.id }, { camera });
+        value = value.split(`, ${clause}`).join("").split(clause).join("");
+      }));
+      return value;
+    }
+
+    // Kalimat gaya visual lama dan gaya konten dibuang dulu (termasuk yang tertanam di
+    // prompt tersimpan), lalu gaya konten proyek dipasang sekali di akhir.
+    function withVisualStyle(proj, text, { camera = true } = {}) {
       let value = String(text || "");
       if (!value) return value;
       VISUAL_STYLES.forEach(style => {
         if (style.en) value = value.split(`, ${style.en}`).join("").split(style.en).join("");
       });
+      value = stripContentStyle(value);
       value = value.replace(/,\s*,/g, ",").replace(/[.,\s]+$/, "");
-      const style = visualStyleOf(proj);
-      return style.en ? `${value}, ${style.en}` : value;
+      return `${value}, ${contentStyleClause(proj, { camera })}`;
     }
 
-    function setVisualStyle(id) {
+    function setContentStyle(id) {
       const proj = getActiveProject();
-      if (!proj || !VISUAL_STYLES.some(style => style.id === id)) return;
-      proj.visualStyle = id;
+      if (!proj || !CONTENT_STYLE_IDS.includes(id)) return;
+      proj.contentStyle = id;
       saveToStorage();
-      // Daftar ide tidak digambar ulang, supaya isian Custom Background yang sedang diketik tidak hilang.
       renderVisualStyleControls();
       if (currentStep === 6) renderStoryboard();
       if (currentStep === 7) renderFlowWorkbench();
-      const style = visualStyleOf(proj);
-      showToast(style.en ? `Gaya visual ${style.label} dipasang di prompt semua adegan.` : "Gaya visual mengikuti format konten.");
+      showToast(`Gaya ${contentStyleOf(proj).label} dipasang di prompt semua adegan.`);
     }
 
     function renderVisualStyleControls() {
       const proj = getActiveProject();
       if (!proj) return;
-      const current = visualStyleOf(proj);
-      document.querySelectorAll("[data-visual-style]").forEach(select => {
-        select.innerHTML = VISUAL_STYLES.map(style => `<option value="${style.id}" ${style.id === current.id ? "selected" : ""}>${escapeHtml(style.label)}</option>`).join("");
-      });
-      document.querySelectorAll("[data-visual-style-desc]").forEach(el => { el.textContent = current.desc; });
-      document.querySelectorAll("[data-visual-style-label]").forEach(el => { el.textContent = current.label; });
+      const current = contentStyleOf(proj);
+      const select = document.getElementById("content-style");
+      if (select) select.innerHTML = CONTENT_STYLES.map(style => `<option value="${style.id}" ${style.id === current.id ? "selected" : ""}>${escapeHtml(style.label)}</option>`).join("");
+      document.querySelectorAll("[data-content-style-desc]").forEach(el => { el.textContent = current.desc; });
+      document.querySelectorAll("[data-content-style-label]").forEach(el => { el.textContent = current.label; });
+      document.querySelectorAll("[data-content-style-source]").forEach(el => { el.textContent = contentStyleSourceText(proj); });
     }
 
     // Sesuaikan daftar alur dengan jumlah adegan: digabung bila lebih, diulang bila kurang.
@@ -10413,7 +10681,7 @@ ${beats.map((beat, i) => `- Scene ${i + 1}: ${beat}`).join("\n")}
         target: ideaPhrase(brief.target) || "kamu",
         problem: ideaPhrase(brief.problem) || "masalah sehari-hari",
         solution: ideaPhrase(brief.solution) || "semuanya terasa lebih praktis",
-        name: String(proj?.product?.name || "").trim() || "produk ini"
+        name: String(productNameOf(proj)).trim() || "produk ini"
       };
       const plan = IDEA_PLANS[count] || IDEA_PLANS[4];
       return IDEA_ANGLE_IDS.map(angleId => {
@@ -10443,7 +10711,7 @@ Aturan:
 4. "beats": tepat ${count} kalimat pendek Bahasa Indonesia, satu per adegan 8 detik, menjelaskan apa yang terjadi dan apa yang dikatakan di adegan itu. Adegan terakhir berisi satu ajakan.
 5. Jujur: jangan membuat klaim hasil, angka, testimoni, atau pengalaman memakai yang tidak ada di data. Jangan memakai tanda em dash dan kata klise iklan.
 Bentuk jawaban: {"ideas": [{"title": "...", "angleId": "...", "hook": "...", "beats": ["..."]}]}`;
-      const userQuery = `Produk: ${proj.product?.name || "-"}
+      const userQuery = `Produk: ${productNameOf(proj) || "-"}
 Format video: ${formatOf(proj).title}
 Target market: ${brief.target}
 Masalah: ${brief.problem}
@@ -10649,7 +10917,7 @@ Jumlah adegan per video: ${count}`;
                 class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
               <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Latar per adegan bisa diubah lagi di Langkah 6. Kunci lokasi di Langkah 2 tetap menang.</span>
             </label>
-            <p class="text-xs text-inkMuted">Gaya visual: <strong data-visual-style-label>${escapeHtml(visualStyleOf(proj).label)}</strong>. Ganti di kartu Gaya visual proyek di bawah.</p>
+            <p class="text-xs text-inkMuted">Gaya konten: <strong data-content-style-label>${escapeHtml(contentStyleOf(proj).label)}</strong>. Ganti di Langkah 3 Format.</p>
             <button type="button" id="btn-use-idea" onclick="useIdea(${i})" class="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">Pakai ide ini</button>
             <p class="text-xs text-inkMuted">Naskah di Langkah 5 akan ditulis ulang mengikuti ide ini. Kamu membacanya dulu di sana sebelum storyboard disusun.</p>
           </div>` : ""}
@@ -10689,11 +10957,11 @@ Aturan ketat:
       const userQuery = `Buatkan naskah video ${duration.label} dengan detail berikut:
 - Format video: ${formatObj.title} (${formatObj.desc})
 - Pembicara: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}
-- Nama produk: ${proj.product.name}
+- Nama produk: ${productNameOf(proj)}
 - Manfaat utama: ${proj.product.benefit}
 ${String(proj.product.price || "").trim() ? `- Harga: ${proj.product.price}\n` : ""}- Target pembeli: ${proj.product.audience}
 - Masalah yang diselesaikan: ${proj.product.problem}
-${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
+${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` : ""}${ideaScriptLines(proj, duration.scenes)}${hookLineQuery(proj)}${isRewrite ? "Catatan: Buat sudut pandang cerita dan kalimat hook yang berbeda dari versi sebelumnya." : ""}`;
       return { systemPrompt, userQuery, angle };
     }
 
@@ -10789,7 +11057,7 @@ Bentuk jawaban: {"scenes": [{"visualPrompt": "...", "handPosition": "...", "endF
       const userQuery = `Susun ${count} scene untuk dialog berikut:
 Format konten: ${formatObj.title} (${formatObj.desc})
 Skenario: ${scenario.label}
-Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
+Produk: ${productNameOf(proj)} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}The person on the left adalah ${nameA}, ${scenario.roleA}. The person on the right adalah ${nameB}, ${scenario.roleB}.
 Aktivitas/lokasi per scene (ditempel otomatis, aksi harus cocok dengan aktivitas ini):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
@@ -10822,6 +11090,7 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
       proj.storyboardCast = "duo";
       (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index));
       ensureFlowState(proj).scenes = Array.from({ length: MAX_SCENES }, () => ({ copied: false, done: false }));
+      delete proj.qc;
       markStoryboardFresh(proj);
     }
 
@@ -10863,7 +11132,7 @@ ${scenes.map((lines, idx) => `Scene ${idx + 1}:\n${lines.length ? lines.map(line
       const systemPrompt = `Kamu adalah sutradara video pendek ${aspectFor(proj).label} untuk Google Flow / Veo.
 Pecah naskah Bahasa Indonesia menjadi tepat ${count} scene berurutan (masing-masing 8 detik, total sekitar ${duration.label}).
 Aturan wajib:
-1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "${aspectFor(proj).promptTag}". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip.${productKindRule}${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
+1. Field "visualPrompt" HARUS dalam Bahasa Inggris, siap tempel ke Google Flow. Awali dengan deskripsi karakter persis seperti Character Sheet yang diberikan, lanjutkan dengan kalimat aktivitas/lokasi scene tersebut persis seperti yang diberikan (jangan mengganti lokasinya), lalu tambahkan aksi/ekspresi adegan, framing kamera, pencahayaan natural, dan "${aspectFor(proj).promptTag}". Jangan menambah lokasi atau latar lain di luar kalimat aktivitas scene itu; latar harus tetap sama sepanjang klip. Tulis Character Sheet hanya SATU kali di awal, jangan diulang di tengah prompt.${hasProductPhoto(proj) || isMentionOnly(proj) ? "" : " Tidak ada foto produk: jangan menulis \"reference photo\" untuk produk, gambarkan produk dari Product Sheet saja."}${productKindRule}${formatObj.direction ? `\n   Gaya visual format ini: ${formatObj.direction}.` : ""}${hasProductPhoto ? `\n   Produk punya foto acuan. Sebut "the product from the reference photo" saat produk tampil, jangan mengarang warna, logo, atau bentuk kemasan.` : ""}${productSheet ? `\n   Saat produk tampil, gambarkan dalam bahasa Inggris sesuai Product Sheet yang diberikan. Jangan mengubah bentuk, warna, ukuran, atau tulisan labelnya.` : ""}
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).
@@ -10875,7 +11144,7 @@ Aturan wajib:
 
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
-Produk: ${proj.product.name} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
+Produk: ${productNameOf(proj)} (${isMentionOnly(proj) ? "tidak tampil, cukup disebut" : isAppProduct(proj) ? "aplikasi di HP" : "barang fisik"})
 ${productSheet ? `Product Sheet (ciri fisik produk): ${productSheet}\n` : ""}Character Sheet (wajib dipakai di setiap visualPrompt): ${proj.character.sheet}
 Karakter suara: ${voiceProfileOf(proj)?.label || "natural dan ekspresif"}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
@@ -10915,6 +11184,7 @@ ${proj.script}`;
       delete proj.storyboardCast;
       syncSceneActivities(proj);
       ensureFlowState(proj).scenes = Array.from({ length: MAX_SCENES }, () => ({ copied: false, done: false }));
+      delete proj.qc;
       markStoryboardFresh(proj);
     }
 
@@ -11116,6 +11386,7 @@ ${proj.script}`;
             </div>
 
             <div class="film-scene-content">
+              ${sceneMetaHtml(proj, index)}
               <div class="film-layers">
                 <div class="film-layer film-details">
                   <div class="film-dialog">
@@ -11259,20 +11530,161 @@ ${proj.script}`;
         : `Adegan ${sceneNo(index)} belum punya posisi akhir, jadi adegan ini belum tersambung.`;
     }
 
+    // =========================================================================
+    // ID DAN PERAN REFERENSI (13o-6, Aksara). Tiap foto atau teks acuan punya ID dan
+    // satu peran, dan hanya berwenang untuk perannya: CHAR (wajah dan identitas), WARD
+    // (baju), PROD (produk), LOC (lokasi), LOOK (cahaya dan warna). Cara unggah tidak
+    // berubah; label ini hanya tampil di slot foto, di tiap adegan, dan di ekspor.
+    // =========================================================================
+    const REF_ROLES = {
+      CHAR: { label: "Identitas karakter", rule: "hanya untuk wajah dan identitas, bukan untuk lokasi atau baju" },
+      WARD: { label: "Baju", rule: "hanya untuk baju dan aksesoris" },
+      PROD: { label: "Produk", rule: "hanya untuk bentuk, warna, dan label produk" },
+      LOC: { label: "Lokasi", rule: "hanya untuk lokasi, tidak boleh dipakai sebagai acuan wajah" },
+      LOOK: { label: "Tampilan dan cahaya", rule: "hanya untuk arah cahaya, white balance, dan warna" }
+    };
+
+    function charRefId(slot) {
+      return slot === "b" ? "CHAR_02" : "CHAR_01";
+    }
+
+    function refTagHtml(id, extra = "") {
+      const role = REF_ROLES[id.split("_")[0]];
+      return `<span class="ref-id" data-ref-id="${id}">${id} · ${escapeHtml(role.label)}${extra ? ` ${escapeHtml(extra)}` : ""}</span>`;
+    }
+
+    // Daftar acuan satu adegan, dari data proyek: foto yang benar-benar ada, atau teks sheet.
+    function sceneRefItems(proj, index) {
+      const items = [];
+      const count = (proj?.storyboard || []).slice(0, MAX_SCENES).length || sceneCountFor(proj);
+      const pose = scenePoseNumber(count, index);
+      const charRef = slot => {
+        const character = castCharacter(proj, slot);
+        const front = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
+        const hasPose = (character.images || []).some(img => img.id === castPoses(proj, slot)[pose - 1]?.id && img.dataUrl);
+        const parts = [front ? "depan" : "", hasPose ? `pose 0${pose}` : ""].filter(Boolean);
+        return `${charRefId(slot)} ${parts.length ? parts.join(" + ") : "(belum ada foto, teks Character Sheet)"}`;
+      };
+      items.push(charRef("a"));
+      if (isDuoStoryboard(proj)) items.push(charRef("b"));
+      const detail = (proj?.character?.setImages || []).some(img => img.id === "set-detail" && img.dataUrl);
+      items.push(detail ? "WARD_01 detail pakaian" : "WARD_01 (teks pakaian di Character Sheet)");
+      if (!isMentionOnly(proj)) {
+        const sides = productPhotosInUse(proj).map(img => productSlotOf(img).side);
+        items.push(sides.length ? `PROD_01 ${sides.join(", ")}` : "PROD_01 (teks Product Sheet, tanpa foto)");
+      }
+      const choice = sceneBgChoice(proj, index);
+      const bg = sceneBgImage(proj, index);
+      const locSlot = LOCATION_PHOTO_SLOTS.find(slot => slot.id === choice);
+      items.push(bg ? `LOC_01 ${locSlot ? locSlot.label.toLowerCase() : `foto latar adegan ${index + 1}`}` : "LOC_01 (teks Location Sheet)");
+      if (!formatOf(proj).stylized) items.push("LOOK_01 kunci cahaya (teks)");
+      return items;
+    }
+
+    function sceneRefText(proj, index) {
+      return sceneRefItems(proj, index).join(", ");
+    }
+
+    function sceneMetaHtml(proj, index) {
+      return `<p class="scene-meta" data-scene-meta="${index}"><span>Gaya: <strong>${escapeHtml(contentStyleOf(proj).label)}</strong> (${contentStyleInfo(proj).source === "pilihan" ? "diambil dari Langkah 3" : "belum dipilih, mengikuti format"})</span><span data-scene-refs="${index}">Foto yang dipakai di adegan ini: ${escapeHtml(sceneRefText(proj, index))}</span></p>`;
+    }
+
+    function refRuleLines(proj) {
+      const ids = ["CHAR_01", ...(isDuoStoryboard(proj) ? ["CHAR_02"] : []), "WARD_01", ...(isMentionOnly(proj) ? [] : ["PROD_01"]), "LOC_01", ...(formatOf(proj).stylized ? [] : ["LOOK_01"])];
+      return ids.map(id => `${id} (${REF_ROLES[id.split("_")[0]].label}): ${REF_ROLES[id.split("_")[0]].rule}`);
+    }
+
+    // =========================================================================
+    // KEADAAN AWAL, KEADAAN AKHIR, HANDOFF (13o-3, Aksara). Keadaan akhir = endFrame
+    // (sudah ada sejak P11). Keadaan awal adegan N+1 mengikuti keadaan akhir adegan N,
+    // kecuali diketik sendiri (scene.startState); bila beda, muncul peringatan. Handoff
+    // = yang wajib diwariskan ke adegan berikutnya, bawaannya dirakit dari keadaan akhir.
+    // Ketiganya ikut ekspor .txt sebagai baris berlabel; isi PROMPT tidak berubah.
+    // =========================================================================
+    function sceneStartOverride(proj, index) {
+      return cleanEndFrame((proj?.storyboard || [])[index]?.startState);
+    }
+
+    function sceneStartState(proj, index) {
+      return sceneStartOverride(proj, index) || (index > 0 ? sceneEndFrame(proj, index - 1) : "");
+    }
+
+    function sceneStartMismatch(proj, index) {
+      if (index === 0) return false;
+      const own = sceneStartOverride(proj, index);
+      const previous = sceneEndFrame(proj, index - 1);
+      return Boolean(own && previous && own !== previous);
+    }
+
+    function defaultHandoff(proj, index) {
+      const scenes = proj?.storyboard || [];
+      const end = sceneEndFrame(proj, index);
+      if (!end || index >= scenes.length - 1) return "";
+      return `the next clip starts from: ${end}; keep the same face, outfit, product in the same hand, location continuity, and light direction`;
+    }
+
+    function sceneHandoff(proj, index) {
+      return cleanEndFrame((proj?.storyboard || [])[index]?.handoff) || defaultHandoff(proj, index);
+    }
+
+    function sceneStateLines(proj, index) {
+      const start = sceneStartState(proj, index);
+      const end = sceneEndFrame(proj, index);
+      const handoff = sceneHandoff(proj, index);
+      return [
+        `Keadaan awal: ${start || (index === 0 ? "adegan pembuka" : "belum ada")}${sceneStartMismatch(proj, index) ? ` (PERINGATAN: beda dengan keadaan akhir adegan ${sceneNo(index)})` : ""}`,
+        `Keadaan akhir: ${end || "belum ada"}`,
+        `Handoff: ${handoff || (index === (proj.storyboard || []).length - 1 ? "adegan terakhir, tidak ada" : "belum ada")}`
+      ];
+    }
+
+    const START_MISMATCH_TEXT = index => `Keadaan awal berbeda dengan keadaan akhir adegan ${sceneNo(index)}. Samakan supaya sambungan klip tidak meloncat, atau kosongkan kolom ini untuk mengikuti adegan ${sceneNo(index)}.`;
+
+    // Perbarui kotak keadaan adegan ini dan adegan sesudahnya tanpa menggambar ulang.
+    function refreshSceneStates(proj, index) {
+      [index, index + 1].forEach(i => {
+        if (!(proj.storyboard || [])[i]) return;
+        const from = document.querySelector(`[data-continuity-from="${i}"]`);
+        if (from) from.textContent = continuityFromText(proj, i);
+        const start = document.querySelector(`[data-start-state="${i}"]`);
+        if (start && document.activeElement !== start) start.value = sceneStartState(proj, i);
+        const warn = document.querySelector(`[data-start-warning="${i}"]`);
+        if (warn) {
+          warn.textContent = START_MISMATCH_TEXT(i);
+          warn.classList.toggle("hidden", !sceneStartMismatch(proj, i));
+        }
+        const handoff = document.querySelector(`[data-handoff="${i}"]`);
+        if (handoff && document.activeElement !== handoff) handoff.value = sceneHandoff(proj, i);
+      });
+    }
+
     function renderSceneLink(proj, index) {
       const scenes = proj.storyboard || [];
       const last = index === scenes.length - 1;
+      const box = "w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed";
       return `
         <div class="film-link">
           <span class="film-label-strong">Sambungan adegan</span>
           <p class="film-link-from" data-continuity-from="${index}">${escapeHtml(continuityFromText(proj, index))}</p>
           <label class="film-activity">
-            <span class="film-label">${last ? "Posisi akhir, jadi gambar penutup video" : `Posisi akhir, jadi awal adegan ${sceneNo(index + 2)}`}</span>
+            <span class="film-label">Keadaan awal${index === 0 ? ", pose pembuka video" : `, mengikuti keadaan akhir adegan ${sceneNo(index)}`}</span>
+            <textarea rows="2" data-start-state="${index}" oninput="updateSceneField(${index}, 'startState', this.value)"
+              aria-label="Keadaan awal scene ${index + 1}" placeholder="${index === 0 ? "sitting at the desk, both hands on the laptop, looking at the screen" : "kosongkan untuk mengikuti adegan sebelumnya"}"
+              class="${box}">${escapeHtml(sceneStartState(proj, index))}</textarea>
+          </label>
+          <p class="soft-warn ${sceneStartMismatch(proj, index) ? "" : "hidden"}" role="status" data-start-warning="${index}">${escapeHtml(START_MISMATCH_TEXT(index))}</p>
+          <label class="film-activity">
+            <span class="film-label">${last ? "Keadaan akhir, jadi gambar penutup video" : `Keadaan akhir, jadi keadaan awal adegan ${sceneNo(index + 2)}`}</span>
             <textarea rows="2" oninput="updateSceneField(${index}, 'endFrame', this.value)"
               aria-label="Posisi akhir scene ${index + 1}" placeholder="leaning toward the camera, both hands relaxed, looking into the lens with a relieved smile"
-              class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scenes[index]?.endFrame || "")}</textarea>
+              class="${box}">${escapeHtml(scenes[index]?.endFrame || "")}</textarea>
           </label>
-          <p class="film-link-hint">Tulis dalam bahasa Inggris: pose, posisi tangan, arah pandang, dan ekspresi di detik terakhir. Ikut tersalin otomatis di prompt adegan ini${last ? "" : " dan adegan berikutnya"}.</p>
+          ${last ? "" : `<label class="film-activity">
+            <span class="film-label">Handoff, yang wajib diwariskan ke adegan ${sceneNo(index + 2)}</span>
+            <textarea rows="2" data-handoff="${index}" oninput="updateSceneField(${index}, 'handoff', this.value)"
+              aria-label="Handoff scene ${index + 1}" class="${box}">${escapeHtml(sceneHandoff(proj, index))}</textarea>
+          </label>`}
+          <p class="film-link-hint">Tulis dalam bahasa Inggris: pose, posisi tangan, posisi produk, arah pandang, dan ekspresi. Keadaan awal dan akhir ikut tersalin otomatis di prompt; ketiganya juga tercatat di file Prompt Formula.</p>
         </div>`;
     }
 
@@ -11303,9 +11715,9 @@ ${proj.script}`;
       const proj = getActiveProject();
       if (proj.storyboard[index]) {
         proj.storyboard[index][field] = value;
-        if (field === "endFrame") {
-          const next = document.querySelector(`[data-continuity-from="${index + 1}"]`);
-          if (next) next.textContent = continuityFromText(proj, index + 1);
+        if (field === "endFrame" || field === "startState") {
+          if (field === "startState") proj.storyboard[index][field] = cleanEndFrame(value) ? value : "";
+          refreshSceneStates(proj, index);
         }
         if (field === "visualPrompt") {
           const note = document.querySelector(`[data-realism-note="${index}"]`);
@@ -11467,7 +11879,7 @@ ${proj.script}`;
       }
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
       else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
-      else if (proj.product.name) lines.push(`The product is "${proj.product.name}".`);
+      else if (productNameOf(proj)) lines.push(`The product is "${productNameOf(proj)}".`);
       if (productSheetOf(proj) && !productLockClause(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
       lines.push(`Scene: ${visual.replace(/[.\s]+$/, "")}.`);
       if (openingPose) lines.push(`Show the opening moment of this scene, in the same pose the previous scene ended on: ${openingPose}.`);
@@ -11683,7 +12095,7 @@ ${proj.script}`;
 
     // Nama file prompt .txt, dipakai unduhan .txt dan ZIP bahan (13g-5).
     function promptFormulaFileName(proj) {
-      const safeName = (proj.product.name || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const safeName = (productNameOf(proj) || "proyek").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       return `prompt-formula-${safeName}.txt`;
     }
 
@@ -11710,7 +12122,7 @@ ${proj.script}`;
         `STUDIO VIDEO REALISTIS - PROMPT FORMULA UNTUK ${engineOf(proj).name.toUpperCase()}`,
         ...(isFlowEngine(proj) ? [] : [`Engine video: ${engineOf(proj).name} (${engineOf(proj).strength.toLowerCase()}), prompt sudah diberi penekanan untuk engine ini`]),
         "==========================================================",
-        `Produk: ${proj.product.name}`,
+        `Produk: ${productNameOf(proj)}`,
         `Manfaat: ${proj.product.benefit}`,
         ...(String(proj.product.price || "").trim() ? [`Harga: ${proj.product.price}`] : []),
         `Format: ${formatObj.title}`,
@@ -11720,8 +12132,13 @@ ${proj.script}`;
         "",
         ...promptFormulaCastLines(proj),
         "",
+        `Gaya konten: ${contentStyleOf(proj).label} (${contentStyleSourceText(proj)})`,
+        "",
+        "--- PETA REFERENSI (TIAP ASET HANYA UNTUK PERANNYA) ---",
+        ...refRuleLines(proj),
+        "",
         ...(isAppProduct(proj) ? [`Warna HP di video: ${phoneColorOf(proj.product).label}`] : []),
-        ...(proj.product.pronunciation ? [`Cara baca nama produk: ${proj.product.name}, pronounced ${proj.product.pronunciation}`] : []),
+        ...(proj.product.pronunciation ? [`Cara baca nama produk: ${productNameOf(proj)}, pronounced ${proj.product.pronunciation}`] : []),
         ...(voiceSheetOf(proj).some(entry => entry.sound) ? ["", "--- VOICE SHEET (CARA BACA KATA SULIT) ---", ...voiceSheetOf(proj).filter(entry => entry.sound).map(entry => `${entry.word} = ${entry.sound}`)] : []),
         "",
         ...(productSheetOf(proj) ? ["--- PRODUCT SHEET (CIRI FISIK PRODUK) ---", productSheetOf(proj), ""] : []),
@@ -11744,6 +12161,9 @@ ${proj.script}`;
         if (sound) lines.push(`Cara baca: ${sound}`);
         lines.push(`Teks Layar: ${s.onScreenText}`);
         lines.push(`Catatan Kamera: ${s.cameraNotes}`);
+        sceneStateLines(proj, i).forEach(line => lines.push(line));
+        lines.push(`Gaya konten: ${contentStyleOf(proj).label}`);
+        lines.push(`Referensi adegan ini: ${sceneRefText(proj, i)}`);
       });
 
       if (composeCaption(proj.caption)) {
@@ -11842,6 +12262,8 @@ ${proj.script}`;
           activityText: safeBackupText(scene.activityText),
           handPosition: safeBackupText(scene.handPosition),
           endFrame: cleanEndFrame(safeBackupText(scene.endFrame)),
+          ...(cleanEndFrame(safeBackupText(scene.startState)) ? { startState: cleanEndFrame(safeBackupText(scene.startState)) } : {}),
+          ...(cleanEndFrame(safeBackupText(scene.handoff)) ? { handoff: cleanEndFrame(safeBackupText(scene.handoff)) } : {}),
           ...(SCENE_TONES.some(tone => tone.id === scene.toneId) ? { toneId: scene.toneId } : {}),
           ...(Array.isArray(scene.lines) ? { lines: readBackupLines(scene.lines) } : {})
         };
@@ -11867,6 +12289,8 @@ ${proj.script}`;
         // Struktur naskah (P13b): backup lama tanpa field ini tetap Bebas.
         scriptStructure: SCRIPT_STRUCTURES.some(item => item.id === raw.scriptStructure) ? raw.scriptStructure : undefined,
         hookType: HOOK_TYPES.some(item => item.id === raw.hookType) ? raw.hookType : undefined,
+        // Hook Lock (13o-2): backup lama tanpa field ini tetap tanpa hook.
+        ...(typeof raw.hookLine === "string" && raw.hookLine.trim() ? { hookLine: raw.hookLine.slice(0, 300) } : {}),
         awareness: AWARENESS_LEVELS.some(item => item.id === raw.awareness) ? raw.awareness : undefined,
         storyboardStructure: Object.hasOwn(STRUCTURE_MAPS, raw.storyboardStructure ?? "") ? raw.storyboardStructure : undefined,
         storyboard,
@@ -11897,6 +12321,8 @@ ${proj.script}`;
             ? { text: cleanIdeaText(item.text, 200), en: typeof item.en === "string" ? cleanIdeaText(item.en, 200) : "" } : null)
           : undefined,
         visualStyle: VISUAL_STYLES.some(style => style.id === raw.visualStyle) ? raw.visualStyle : undefined,
+        // Gaya konten (13o-4): backup lama tanpa field ini memakai gaya lama atau format.
+        ...(CONTENT_STYLE_IDS.includes(raw.contentStyle) ? { contentStyle: raw.contentStyle } : {}),
         storyboardStaleScenes: Array.isArray(raw.storyboardStaleScenes)
           ? raw.storyboardStaleScenes.filter(index => Number.isInteger(index) && index >= 0 && index < storyboard.length)
           : [],
@@ -11928,6 +12354,8 @@ ${proj.script}`;
           setup: raw.flow.setup && typeof raw.flow.setup === "object" ? raw.flow.setup : {},
           scenes: Array.isArray(raw.flow.scenes) ? raw.flow.scenes.slice(0, MAX_SCENES) : []
         } : undefined,
+        // QC per adegan (13o-5): backup lama tanpa field ini tetap tanpa penandaan.
+        ...(Array.isArray(raw.qc) ? { qc: qcOf({ qc: raw.qc }) } : {}),
         // Voice Sheet dan checklist finishing (P13c): backup lama tanpa field ini tetap kosong.
         voiceSheet: Array.isArray(raw.voiceSheet) ? voiceSheetOf({ voiceSheet: raw.voiceSheet.filter(entry => entry && typeof entry === "object") }) : undefined,
         finishing: raw.finishing && typeof raw.finishing === "object" && !Array.isArray(raw.finishing) ? {
@@ -12714,12 +13142,12 @@ ${proj.script}`;
     }
 
     function defaultFlowCharName(proj) {
-      return slugFlowName(`karakter_${proj?.product?.name || "iklan"}`) || "karakter_iklan";
+      return slugFlowName(`karakter_${productNameOf(proj) || "iklan"}`) || "karakter_iklan";
     }
 
     // Nama Tokoh 2 di Flow (P7b): nama tokoh + produk, selalu beda dari nama Tokoh 1.
     function defaultFlowCharNameB(proj, charNameA = "") {
-      const base = slugFlowName(`${castName(proj, "b")}_${proj?.product?.name || "iklan"}`) || "tokoh2_iklan";
+      const base = slugFlowName(`${castName(proj, "b")}_${productNameOf(proj) || "iklan"}`) || "tokoh2_iklan";
       return base === charNameA ? `${base.slice(0, 38)}_2` : base;
     }
 
@@ -12863,6 +13291,7 @@ ${proj.script}`;
       document.getElementById("flow-open-link").href = FLOW_URL;
       renderAudioPanel();
       renderFinishingPanel();
+      renderPreflight(proj);
       const abCurrent = document.getElementById("ab-current");
       if (abCurrent) abCurrent.textContent = isStructured(proj)
         ? `Versi ini: struktur ${scriptStructureOf(proj).label}, hook ${hookTypeOf(proj).label.split(":")[0]}, awareness ${awarenessOf(proj).label.split(":")[0]}. Untuk versi B, cukup ganti salah satunya.`
@@ -12966,7 +13395,7 @@ ${proj.script}`;
       const count = sceneCountFor(proj);
       return {
         format: String(proj.formatId || ""),
-        name: captionHash(String(proj.product?.name || "")),
+        name: captionHash(String(productNameOf(proj))),
         scenes: splitScriptToScenes(String(proj.script || "").trim(), count).map(part => captionHash(String(part || "").trim()))
       };
     }
@@ -12977,7 +13406,7 @@ ${proj.script}`;
     function captionStaleText(proj, caption) {
       const before = caption?.basedOnDetail;
       if (!before || !Array.isArray(before.scenes)) {
-        const name = String(proj.product?.name || "").trim();
+        const name = String(productNameOf(proj)).trim();
         const nameMissing = name && !String(caption?.text || "").toLowerCase().includes(name.toLowerCase());
         return `${nameMissing ? `Nama produk berubah: "${name}" tidak ada di caption ini. ` : ""}Caption ini dibuat di versi lama adstudio yang belum mencatat rinciannya, jadi bagian lain yang berubah (naskah atau format) tidak bisa ditunjukkan. ${CAPTION_REDO}`;
       }
@@ -13062,11 +13491,11 @@ ${proj.script}`;
       const cta = paragraphs.length > 1 ? paragraphs[paragraphs.length - 1] : "Cek link di bio ya.";
       const lines = [
         hook,
-        [product.name, product.benefit].filter(Boolean).join(": ") + (product.benefit ? "." : ""),
+        [productNameOf(proj), product.benefit].filter(Boolean).join(": ") + (product.benefit ? "." : ""),
         product.price ? `Harga: ${product.price}.` : "",
         cta
       ].map(line => line.trim()).filter((line, idx, all) => line && line !== "." && all.indexOf(line) === idx);
-      const nameTag = String(product.name || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+      const nameTag = String(productNameOf(proj)).replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
       return sanitizeCaption({
         caption: lines.join("\n\n"),
         hashtags: [nameTag, FORMAT_HASHTAGS[proj.formatId] || "#reviewproduk", "#rekomendasiproduk", "#reviewproduk", "#belanjaonline"]
@@ -13087,7 +13516,7 @@ Aturan ketat:
 7. JANGAN mengaku sebagai pelanggan sungguhan atau sudah memakai produk bila data tidak menyebutnya.
 8. Field "hashtags" berisi tepat ${HASHTAG_MAX} hashtag yang relevan dengan produk, kategori, dan target pembeli, tanpa spasi. Jangan taruh hashtag di dalam field "caption".`;
       const userQuery = `Format video: ${formatObj.title} (${formatObj.desc})
-Nama produk: ${proj.product.name}
+Nama produk: ${productNameOf(proj)}
 Manfaat utama: ${proj.product.benefit}
 ${String(proj.product.price || "").trim() ? `Harga: ${proj.product.price}\n` : ""}Target pembeli: ${proj.product.audience}
 Masalah yang diselesaikan: ${proj.product.problem}
@@ -13241,6 +13670,140 @@ ${proj.script}`;
       return -1;
     }
 
+    // =========================================================================
+    // PREFLIGHT DAN QC (13o-5, Aksara). Preflight dicentang dari data proyek, bukan dari
+    // ingatan pembeli. QC per adegan setelah generate: Pass, Revise, atau Fail, lalu satu
+    // jenis kerusakan dengan satu saran perbaikan untuk adegan itu saja. Data generate
+    // (prompt, klip selesai) tidak diubah; QC disimpan terpisah di proj.qc.
+    // =========================================================================
+    const RISKY_PROMISE = /\b(?:dijamin|pasti (?:berhasil|sembuh|laku|kaya|untung|cuan|hilang)|100 persen|permanen|selamanya|instan|langsung (?:kaya|sembuh|laku|cuan|hilang)|tanpa efek samping|garansi hasil|anti gagal|terbukti (?:ampuh|manjur))\b|\b100\s?%/gi;
+
+    function preflightItems(proj) {
+      const scenes = proj.storyboard || [];
+      const hook = hookMatchesScript(proj);
+      const missing = [];
+      const character = proj.character || {};
+      if (proj.formatId !== "pov-hand" && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("foto depan karakter (CHAR_01) di Langkah 2");
+      if (!(character.images || []).some(img => img.dataUrl)) missing.push("minimal 1 foto pose di Langkah 2");
+      if (!productPhotosReady(proj)) missing.push("foto produk (PROD_01) di Langkah 1");
+      if (!scenes.length) missing.push("storyboard di Langkah 6");
+      const styleInfo = contentStyleInfo(proj);
+      // Tiap klip 8 detik (Veo di Flow: 4, 6, atau 8 detik; adstudio memakai 8).
+      const badClip = scenes.findIndex(scene => {
+        const [a, b] = String(scene.duration || "").split("-").map(t => t.trim().split(":").reduce((m, x) => m * 60 + Number(x), 0));
+        return !(Number.isFinite(a) && Number.isFinite(b)) || b - a !== 8;
+      });
+      const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(sceneLines(scene)) : dialogueTiming(scene.dialogue) })).filter(x => x.t.status === "long").map(x => x.i + 1);
+      const promises = [...new Set((String(proj.script || "").match(RISKY_PROMISE) || []).map(word => word.toLowerCase()))];
+      const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
+      return [
+        { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail",
+          note: hook === null ? "Hook tidak diisi di Langkah 5, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 5." },
+        { id: "assets", label: "Aset sudah dipetakan", state: missing.length ? "fail" : "pass",
+          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Foto karakter, pose, produk, dan storyboard siap. Tiap adegan menyebut foto yang dipakai." },
+        { id: "style", label: "Gaya konten sudah dipilih", state: styleInfo.source === "pilihan" ? "pass" : "fail",
+          note: styleInfo.source === "pilihan" ? `Gaya ${styleInfo.style.label} dari Langkah 3.` : `Belum dipilih, sementara memakai ${styleInfo.style.label}. Pilih di Langkah 3.` },
+        { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail",
+          note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Adegan ${badClip + 1} tidak 8 detik. Susun ulang durasi di Langkah 3.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} lebih dari 8 detik. Pendekkan di Langkah 6.${engineNote}` : `Semua klip 8 detik dan dialognya muat.${engineNote}` },
+        { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass",
+          note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 5.` : "Tidak ada kata janji berisiko di naskah." }
+      ];
+    }
+
+    function renderPreflight(proj) {
+      const list = document.getElementById("preflight-list");
+      if (!list) return;
+      const items = preflightItems(proj);
+      const fails = items.filter(item => item.state === "fail").length;
+      document.getElementById("preflight-summary").textContent = fails ? `${fails} dari ${items.length} item belum lolos` : "Semua item lolos, siap render";
+      const mark = { pass: "Lolos", fail: "Kurang", skip: "Dilewati" };
+      list.innerHTML = items.map(item => `
+        <li class="preflight-item" data-preflight="${item.id}" data-state="${item.state}">
+          <span class="preflight-mark">${mark[item.state]}</span>
+          <span class="min-w-0"><strong>${escapeHtml(item.label)}</strong><span class="block text-xs text-inkMuted">${escapeHtml(item.note)}</span></span>
+        </li>`).join("");
+    }
+
+    const QC_STATUSES = [
+      { id: "pass", label: "Pass" },
+      { id: "revise", label: "Revise" },
+      { id: "fail", label: "Fail" }
+    ];
+    const QC_ISSUES = [
+      { id: "face", label: "Wajah berubah", fix: "Unggah ulang foto CHAR_01 depan sebagai bahan untuk adegan ini, lalu generate ulang adegan ini saja. Prompt adegan lain jangan diubah." },
+      { id: "location", label: "Lokasi berubah", fix: "Cek kalimat lokasi adegan ini sama dengan Location Sheet (LOC_01). Bila ada foto latar, unggah sebagai bahan, lalu generate ulang adegan ini saja." },
+      { id: "yellow", label: "Warna kuning atau oranye", fix: "Tambahkan di akhir prompt adegan ini: neutral white balance, whites stay white, no yellow or orange cast. Generate ulang adegan ini saja." },
+      { id: "pale", label: "Kulit pucat atau abu", fix: "Tambahkan di akhir prompt adegan ini: skin tone matches the character reference, correct exposure on the face. Generate ulang adegan ini saja." },
+      { id: "light", label: "Cahaya hilang atau rata", fix: "Tambahkan di akhir prompt adegan ini: one hard key light from one side of the face, visible shadow direction, crisp shadow edge, minimal fill. Generate ulang adegan ini saja." },
+      { id: "handheld", label: "Handheld tidak terasa", fix: "Pilih gaya UGC natural di Langkah 3 bila belum, atau tambahkan: visible irregular hand shake, breathing bob, slightly late framing corrections. Generate ulang adegan ini saja." },
+      { id: "hook", label: "Hook salah ucap", fix: "Samakan dialog adegan 1 dengan hook di Langkah 5, lalu generate ulang adegan 1 saja." },
+      { id: "product", label: "Produk berubah", fix: "Unggah foto PROD_01 (depan dan belakang) sebagai bahan untuk adegan ini, lalu generate ulang adegan ini saja." },
+      { id: "hands", label: "Tangan atau jari aneh", fix: "Sederhanakan aksi tangan di prompt adegan ini (satu tangan memegang, satu diam), lalu generate ulang adegan ini saja." },
+      { id: "dialog", label: "Dialog terpotong atau terulang", fix: "Pendekkan dialog adegan ini menjadi 15 sampai 20 kata di Langkah 6, lalu generate ulang adegan ini saja." }
+    ];
+
+    function qcOf(proj) {
+      const raw = Array.isArray(proj?.qc) ? proj.qc : [];
+      return Array.from({ length: MAX_SCENES }, (_, i) => {
+        const item = raw[i] && typeof raw[i] === "object" ? raw[i] : {};
+        return {
+          status: QC_STATUSES.some(st => st.id === item.status) ? item.status : "",
+          issue: QC_ISSUES.some(issue => issue.id === item.issue) ? item.issue : ""
+        };
+      });
+    }
+
+    function qcFixText(proj, index) {
+      const qc = qcOf(proj)[index];
+      if (!qc.status || qc.status === "pass") return "";
+      const issue = QC_ISSUES.find(item => item.id === qc.issue);
+      if (!issue) return "Pilih jenis kerusakannya dulu, supaya saran perbaikannya tepat untuk adegan ini.";
+      return `${qc.status === "fail" ? "Fail: buang klip ini. " : "Revise: "}${issue.fix}`;
+    }
+
+    function qcBlockHtml(proj, i) {
+      const qc = qcOf(proj)[i];
+      const needsIssue = qc.status === "revise" || qc.status === "fail";
+      return `
+            <div class="qc-box" data-qc="${i}" data-qc-status="${qc.status || "none"}">
+              <p class="text-xs font-bold">QC klip adegan ${i + 1}</p>
+              <div class="qc-row" role="group" aria-label="Hasil QC adegan ${i + 1}">
+                ${QC_STATUSES.map(st => `<button type="button" class="chip-btn btn-transition" data-qc-status-btn="${st.id}" aria-pressed="${qc.status === st.id}" onclick="setSceneQc(${i}, '${st.id}')">${st.label}</button>`).join("")}
+              </div>
+              ${needsIssue ? `
+              <label class="block space-y-1">
+                <span class="text-xs font-semibold">Jenis kerusakan</span>
+                <select data-qc-issue="${i}" onchange="setSceneQcIssue(${i}, this.value)" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
+                  <option value="">Pilih jenis kerusakan</option>
+                  ${QC_ISSUES.map(issue => `<option value="${issue.id}" ${qc.issue === issue.id ? "selected" : ""}>${escapeHtml(issue.label)}</option>`).join("")}
+                </select>
+              </label>
+              <p class="qc-fix" data-qc-fix="${i}">${escapeHtml(qcFixText(proj, i))}</p>` : ""}
+            </div>`;
+    }
+
+    function setSceneQc(index, status) {
+      const proj = getActiveProject();
+      if (!proj || !QC_STATUSES.some(st => st.id === status)) return;
+      const qc = qcOf(proj);
+      qc[index] = { status: qc[index].status === status ? "" : status, issue: status === "pass" ? "" : qc[index].issue };
+      proj.qc = qc;
+      saveToStorage();
+      const box = document.querySelector(`[data-qc="${index}"]`);
+      if (box) box.outerHTML = qcBlockHtml(proj, index);
+    }
+
+    function setSceneQcIssue(index, issue) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const qc = qcOf(proj);
+      qc[index].issue = QC_ISSUES.some(item => item.id === issue) ? issue : "";
+      proj.qc = qc;
+      saveToStorage();
+      const fix = document.querySelector(`[data-qc-fix="${index}"]`);
+      if (fix) fix.textContent = qcFixText(proj, index);
+    }
+
     function renderFlowScenes(proj) {
       const container = document.getElementById("flow-scenes");
       const flow = ensureFlowState(proj);
@@ -13292,6 +13855,7 @@ ${proj.script}`;
                   ${state.done ? `<span class="flow-chip flow-chip-done">Klip selesai</span>` : state.copied ? `<span class="flow-chip">Prompt disalin</span>` : ""}
                 </div>
                 <p class="text-xs font-bold text-ink mt-1" data-scene-pose="${i}">${escapeHtml(scenePoseLabel(proj, i))}</p>
+                ${sceneMetaHtml(proj, i)}
                 <p class="text-xs text-inkMuted mt-1">${escapeHtml(reminder)}</p>
               </div>
             </div>
@@ -13314,6 +13878,7 @@ ${proj.script}`;
                 <span>Klip sudah jadi</span>
               </label>
             </div>
+            ${qcBlockHtml(proj, i)}
 
             ${sceneImageFor(proj, i) ? `
             <div class="flex items-center gap-3 bg-paper border border-borderWarm rounded-xl p-2.5">

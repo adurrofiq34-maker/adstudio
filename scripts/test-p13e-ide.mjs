@@ -77,20 +77,27 @@ try {
     const p = getActiveProject();
     return {
       style: visualStyleOf(p).id,
+      content: contentStyleInfo(p),
       prompt: p.storyboard.length ? realisticScenePrompt(p, 0) : '',
-      select: document.getElementById('visual-style-4').value
+      select: document.getElementById('content-style').value
     };
   }, [CANDID]);
   assert.equal(legacy.style, 'candid', 'gaya dari ide lama dipakai');
-  assert.equal(legacy.select, 'candid', 'pilihan Gaya visual Langkah 4 terisi gaya lama');
-  if (legacy.prompt) assert.equal(legacy.prompt.split(CANDID).length - 1, 1, 'gaya lama tidak tertulis dua kali');
+  // 13o-4: gaya lama dipetakan ke Gaya konten (candid jadi UGC natural), kalimat lama dibuang.
+  assert.equal(legacy.content.style.id, 'ugc', 'gaya lama candid dipetakan ke UGC natural');
+  assert.equal(legacy.content.source, 'lama', 'sumbernya gaya lama');
+  assert.equal(legacy.select, 'ugc', 'pilihan Gaya konten terisi gaya lama yang dipetakan');
+  if (legacy.prompt) {
+    assert.equal(legacy.prompt.split(CANDID).length - 1, 0, 'kalimat gaya lama tidak ikut keluar');
+    assert.equal(legacy.prompt.split('dominant content style: UGC natural').length - 1, 1, 'gaya konten tertulis sekali');
+  }
   // Lepas ide: gaya pindah ke proyek
   await page.getByRole('button', { name: 'Lepas ide' }).click();
   assert.equal(await page.evaluate(() => getActiveProject().visualStyle), 'candid', 'gaya ide dipindah ke gaya proyek saat dilepas');
   // Ganti gaya: kalimat gaya lama diganti, bukan ditambah
-  await page.locator('#visual-style-4').selectOption('temaram');
+  await page.evaluate(() => setContentStyle('storytelling'));
   const swapped = await page.evaluate(() => getActiveProject().storyboard.length ? realisticScenePrompt(getActiveProject(), 0) : '');
-  if (swapped) assert.ok(swapped.includes(' cozy night look') && !swapped.includes(CANDID), 'gaya lama diganti gaya baru');
+  if (swapped) assert.ok(swapped.includes('dominant content style: storytelling') && !swapped.includes('UGC natural'), 'gaya lama diganti gaya baru');
   // Kembali ke proyek Scripta
   await page.evaluate(() => { activeProjectId = projects[0].id; saveToStorage(); loadActiveProjectIntoUI(); goToStep(4); });
 
@@ -103,9 +110,9 @@ try {
   await page.locator('#idea-list .idea-card').nth(3).locator('.idea-pick').click();
   await page.locator('#idea-background').fill('a bright campus library');
   // Ganti Gaya visual setelah mengetik latar: isian tidak hilang
-  await page.locator('#visual-style-4').selectOption('candid');
+  await page.evaluate(() => setContentStyle('ugc'));
   assert.equal(await page.locator('#idea-background').inputValue(), 'a bright campus library', 'isian latar tetap setelah ganti gaya');
-  assert.equal(await page.locator('[data-visual-style-label]').textContent(), 'Candid HP', 'label gaya di kartu ide ikut');
+  assert.equal(await page.locator('#idea-list [data-content-style-label]').textContent(), 'UGC natural', 'label gaya di kartu ide ikut');
   assert.equal(await noHorizontalScroll(), true, 'kartu ide terbuka 375px tanpa scroll horizontal');
   const picked = await page.evaluate(() => getActiveProject().ideas[3]);
   await page.locator('#btn-use-idea').click();
@@ -125,7 +132,7 @@ try {
   assert.equal(used.script.split(/\n\s*\n/)[0].trim(), picked.hook, 'naskah dibuka dengan kalimat pembuka ide');
   assert.equal(used.scenes, used.count, 'storyboard terbentuk otomatis');
   used.notes.forEach((note, i) => assert.ok(note.includes(picked.beats[i]), `adegan ${i + 1} mengikuti alur ide`));
-  used.prompts.forEach((text, i) => assert.ok(text.includes(CANDID), `gaya visual di prompt adegan ${i + 1}`));
+  used.prompts.forEach((text, i) => assert.ok(text.includes('dominant content style: UGC natural'), `gaya konten di prompt adegan ${i + 1}`));
   assert.ok(used.flow.some(text => text.includes('a bright campus library')), 'Custom Background semua adegan ikut prompt render');
   assert.ok(await page.locator('#step-6').isVisible(), 'Langkah 6 Storyboard setelah Pecah ke Storyboard');
   // Naskah menunjukkan ide yang dipakai
@@ -147,14 +154,12 @@ try {
 
   // ===== Gaya visual di Langkah 6 =====
   await page.evaluate(() => goToStep(6));
-  assert.equal(await page.locator('#visual-style-6').inputValue(), 'candid', 'Langkah 6 memakai gaya yang sama');
-  assert.equal(await page.locator('#visual-style-6 option').count(), 8, '8 pilihan Gaya visual');
-  await page.locator('#visual-style-6').selectOption('temaram');
-  const night = await page.evaluate(() => getActiveProject().storyboard.map((_, i) => realisticScenePrompt(getActiveProject(), i)));
-  night.forEach((text, i) => assert.ok(text.includes(NIGHT) && !text.includes(CANDID), `adegan ${i + 1} pindah ke Malam temaram`));
-  await page.locator('#visual-style-6').selectOption('ikut');
-  const plain = await page.evaluate(() => realisticScenePrompt(getActiveProject(), 0));
-  assert.ok(!plain.includes(NIGHT) && !plain.includes(CANDID), 'Ikuti format tanpa kalimat gaya');
+  // 13o-4: Langkah 6 hanya menampilkan gaya dari Langkah 3, tanpa pilihan sendiri.
+  assert.equal(await page.locator('#visual-style-6').count(), 0, 'pilihan gaya di Langkah 6 sudah tidak ada');
+  assert.ok((await page.locator('#content-style-6-label').textContent()).includes('UGC natural'), 'Langkah 6 menampilkan gaya yang sama');
+  await page.evaluate(() => setContentStyle('commercial'));
+  const tvc = await page.evaluate(() => getActiveProject().storyboard.map((_, i) => realisticScenePrompt(getActiveProject(), i)));
+  tvc.forEach((text, i) => assert.ok(text.includes('dominant content style: commercial TVC') && !text.includes('UGC natural') && !text.includes(NIGHT), `adegan ${i + 1} pindah ke Commercial`));
 
   // ===== Custom Background per adegan =====
   await page.evaluate(() => clearIdea());

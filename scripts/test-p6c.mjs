@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
-const SKIN = 'realistic skin texture, visible pores';
+const SKIN = 'natural skin texture true to the character reference';
 const HIJAB = 'a dusty pink pashmina hijab';
 const words = n => Array.from({ length: n }, (_, i) => `kata${i}`).join(' ');
 

@@ -77,7 +77,8 @@ try {
 
     // ===== 13l-4: ide dan gaya visual =====
     await page.evaluate(() => goToStep(4));
-    assert.equal(await page.locator('.visual-style-strip').isVisible(), true, `${tag}: kartu Gaya visual proyek`);
+    // 13o-4: kartu Gaya visual di Langkah 4 diganti catatan Gaya konten dari Langkah 3.
+    assert.equal(await page.locator('[data-content-style-note="4"]').isVisible(), true, `${tag}: catatan Gaya konten`);
     if (viewport.width >= 1024) {
       const cols = await page.locator('#idea-list').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
       assert.equal(cols, 2, `${tag}: daftar ide dua kolom`);

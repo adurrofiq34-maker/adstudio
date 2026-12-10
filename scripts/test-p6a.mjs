@@ -10,7 +10,7 @@ import { pasangLisensiUji } from './lisensi.mjs';
 import { bukaAturAdegan } from './grup-v4.mjs';
 
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
-const SKIN = 'realistic skin texture, visible pores';
+const SKIN = 'natural skin texture true to the character reference';
 const HIJAB = 'a dusty pink pashmina hijab';
 const NEW_FORMATS = ['ai-viral', 'story-viral', 'day-in-life', 'premium-tvc', 'animasi'];
 

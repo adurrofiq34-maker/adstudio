@@ -10,7 +10,8 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
 
-const STUDIO_STYLE = 'clean studio-style ad look with a tidy set and soft even lighting';
+// 13o-4: Gaya visual proyek diganti satu Gaya konten di Langkah 3.
+const STUDIO_STYLE = 'dominant content style: commercial TVC';
 const BG_TEMPLATE = 'a cozy home kitchen in the morning';
 const BG_AI = 'a sunny rooftop garden';
 
@@ -74,7 +75,7 @@ try {
   assert.equal(await page.locator('#idea-list .idea-card').nth(1).getAttribute('data-open'), 'true', 'ide terbuka');
   assert.equal(await page.locator('#idea-list .idea-beats li').count(), count, 'alur per adegan tampil');
   await page.locator('#idea-background').fill(BG_TEMPLATE);
-  await page.locator('#visual-style-4').selectOption('studio');
+  await page.evaluate(() => setContentStyle('commercial'));
   assert.equal(await noHorizontalScroll(), true, 'detail ide 375px tanpa scroll horizontal');
   await page.locator('#btn-use-idea').click();
   // 13h-1: naskah dibaca dulu di Langkah 5, lalu Pecah ke Storyboard.

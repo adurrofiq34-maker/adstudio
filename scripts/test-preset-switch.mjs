@@ -10,7 +10,7 @@ import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const HANDS = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
-const SKIN = 'realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin';
+const SKIN = 'natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin';
 const count = (text, part) => text.split(part).length - 1;
 
 const browser = await chromium.launch({
