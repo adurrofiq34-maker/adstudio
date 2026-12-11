@@ -892,6 +892,22 @@
     .studio-workspace #formats-container { gap: 12px; }
     @media (min-width: 1180px) { .studio-workspace #formats-container { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .format-card .format-note { margin-top: 4px; font-size: 13px; font-weight: 600; }
+    /* 13z-3: dua arah video di kartu Gaya konten */
+    .style-pick-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .style-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .studio-workspace .format-card.style-pick { align-items: flex-start; min-height: 0; }
+    .studio-workspace .format-card.style-pick h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: 0; }
+    .format-card.style-pick .format-desc { display: block; -webkit-line-clamp: unset; }
+    /* 13z-2: panduan naskah Raw Amateur */
+    .raw-guide-list { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; list-style: disc; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+    .raw-guide-list strong { color: var(--ink); }
+    .raw-mode-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+    .raw-mode-group legend { margin-bottom: 8px; }
+    @media (min-width: 768px) { .raw-mode-group { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .raw-mode { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-size: 14px; line-height: 1.4; cursor: pointer; }
+    .raw-mode input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--ink); }
+    .raw-mode:has(input:checked) { background: var(--lime-soft); box-shadow: var(--sh-sm); }
+    .raw-mode:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
     .format-num { flex-shrink: 0; }
     .format-radio { flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; }
     .format-card[data-selected="true"] .format-radio { background: var(--ink); color: var(--accent-lime); }
@@ -1843,7 +1859,9 @@
       <section class="work-card space-y-3" id="content-style-card" aria-labelledby="content-style-title">
         <div class="work-card-head"><h2 id="content-style-title" class="font-bold">Gaya konten</h2></div>
         <p class="text-sm text-inkMuted">Satu gaya untuk seluruh video. Gaya ini mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt semua adegan.</p>
-        <label for="content-style" class="sr-only">Pilih gaya konten</label>
+        <!-- 13z-3: dua arah yang paling sering dipilih tampil sebagai kartu; 11 gaya tetap di menu di bawahnya. -->
+        <div id="style-direction" class="style-pick-grid" role="group" aria-label="Arah video"></div>
+        <label for="content-style" class="block text-sm font-bold pt-1">Atau pilih gaya lain</label>
         <select id="content-style" onchange="setContentStyle(this.value)"
           class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
         <p class="text-xs text-inkMuted" data-content-style-desc aria-live="polite"></p>
@@ -1923,6 +1941,30 @@
 
       <!-- Ide yang dipakai (P13e) -->
       <div id="idea-script-note" class="hidden"></div>
+
+      <!-- 13z-2: panduan naskah dan pilihan dialog, hanya saat gaya Raw Amateur dipakai -->
+      <section id="raw-script-guide" class="work-card hidden" aria-labelledby="raw-guide-title" style="gap:14px">
+        <div class="work-card-head">
+          <h2 id="raw-guide-title" class="font-bold">Naskah gaya Raw Amateur</h2>
+          <p>Rekaman candid, bukan naskah jualan yang dibacakan ke kamera. Dialog boleh kosong.</p>
+        </div>
+        <ul class="raw-guide-list">
+          <li><strong>Hook 3 detik.</strong> Adegan 1 langsung menunjukkan momen atau ucapan spontan yang bikin penasaran, tanpa sapaan.</li>
+          <li><strong>Satu emosi, satu pesan.</strong> Pilih satu rasa (kaget, lega, gemas) dan satu hal yang ingin diingat penonton.</li>
+          <li><strong>Jembatan ke produk di akhir.</strong> Adegan terakhir menunjukkan produk dengan label terbaca. Ajakan halus lewat ucapan pendek, atau tulis di caption bila tanpa dialog.</li>
+        </ul>
+        <fieldset class="raw-mode-group">
+          <legend class="text-sm font-bold">Dialog di video</legend>
+          <label class="raw-mode">
+            <input type="radio" name="raw-dialog" value="pendek" onchange="setRawDialog(this.value)">
+            <span><strong>Dialog pendek sambil lalu</strong><span class="block text-xs text-inkMuted">Satu baris per adegan, 3 sampai 10 kata. Tulis tanda - untuk adegan tanpa dialog.</span></span>
+          </label>
+          <label class="raw-mode">
+            <input type="radio" name="raw-dialog" value="ambient" onchange="setRawDialog(this.value)">
+            <span><strong>Tanpa dialog, suara ambient saja</strong><span class="block text-xs text-inkMuted">Sesuai formula aslinya. Naskah boleh kosong, langsung klik Pecah ke Storyboard.</span></span>
+          </label>
+        </fieldset>
+      </section>
 
       <!-- P13l: target panjang dan alur ritme dalam satu strip -->
       <section class="work-card" aria-labelledby="script-target-title" style="gap:14px">
@@ -2688,7 +2730,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal"><span id="whats-new-label">Yang baru di versi 1.29.0</span> <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal"><span id="whats-new-label">Yang baru di versi 1.30.0</span> <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2742,10 +2784,18 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.29.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.30.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Gaya konten baru: Raw Amateur / POV lingkungan, dari formula rekaman HP mentah Aksara. Kamera goyang dan tidak sempurna, suara ambient, tanpa narator. Cocok untuk hook candid dan jualan halus.</li>
+        <li>Langkah 3 punya dua kartu arah video: Bicara ke kamera (UGC natural, jualan langsung) dan Rekaman candid POV (Raw Amateur, jualan halus). Sembilan gaya lain tetap di menu di bawahnya, dan bawaannya tetap UGC natural.</li>
+        <li>Di gaya Raw Amateur, dialog jadi opsional: pilih dialog pendek sambil lalu atau tanpa dialog. Adegan tanpa dialog memakai suara ambient saja, dan Cek sebelum render menandai dialog sebagai Dilewati, bukan Kurang.</li>
+        <li>Naskah gaya ini punya panduan singkat: hook 3 detik, satu emosi, satu pesan, dan jembatan ke produk di adegan terakhir.</li>
+        <li>Prompt Raw Amateur tetap mengunci wajah, baju, produk, dan lokasi. Yang dibuat tidak sempurna hanya kamera dan framing, dan kamera tenang serta fokus di adegan produk dan penutup supaya label terbaca.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.29.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Jalur utama di tiap langkah tampil lebih dulu. Produk, Karakter, dan Lokasi memakai kartu 3 langkah yang sama: unggah 1 foto, salin prompt, unggah Sheet hasilnya. Lokasi kini kartu sendiri.</li>
         <li>Fitur lanjutan pindah ke Cara lanjutan yang tertutup: 9 foto identitas, pose, generate dengan API Key, semua format, engine lain, frame awal, serta gabung, audio, QC, caption, dan uji A/B. Proyek lama yang sudah memakainya membuka lipatan itu sendiri.</li>
         <li>Langkah 3 dimulai dari 3 resep: UGC vertikal (bawaan, 9:16, 4 adegan × 8 detik), Iklan lanskap 16:9, dan Testimoni vertikal.</li>
@@ -2754,13 +2804,6 @@
         <li>Adegan bawaan mengikuti lokasi utama atau Location Sheet, produk terlihat di hook dan ajakan, dan karakter menatap kamera di adegan ajakan.</li>
         <li>Cek sebelum render menulis yang kurang dengan bahasa sehari-hari dan punya tombol ke slot unggah yang tepat. Isi ZIP ditulis sebelum diunduh, nama filenya sama dengan tombol unduh.</li>
         <li>Nama proyek bisa diisi di Langkah 1, Kosongkan formulir pindah ke Proyek tersimpan, dan API Key ditandai opsional.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.28.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Langkah 1 dan 2 kini dimulai dari jalur 1 foto jadi 1 Sheet: unggah 1 foto produk, karakter, atau lokasi, salin prompt Sheet, generate di ChatGPT atau Nano Banana, lalu unggah Sheet hasilnya.</li>
-        <li>Tombol baru Salin prompt Character Sheet, Product Sheet, dan Location Sheet. Isinya prompt Sheet lengkap, dengan nama tokoh, jenis kelamin, dan nama produk terisi dari proyekmu; data yang tidak ada ditulis Not provided.</li>
-        <li>Sheet yang kamu unggah langsung dipakai di Render, masuk ZIP, dan dikenali Cek sebelum render. Foto tiap sudut dan tombol Gabung jadi Sheet terkunci tetap ada di bagian Cara lanjutan.</li>
-        <li>Render punya kotak panduan untuk API Key gratis: generate gambar di dalam AdStudio butuh billing aktif, jadi jalurnya lewat salin prompt dan unggah Sheet.</li>
       </ul>
       
 
@@ -3147,7 +3190,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.29.0";
+    const APP_VERSION = "1.30.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4100,7 +4143,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const hands = duo ? DUO_HAND_GUARD : HAND_GUARD;
       const clauses = formatOf(proj).stylized
         ? [hands, backgroundLockClause(proj, index)]
-        : [hands, SKIN_GUARD, LIGHT_LOCK, backgroundLockClause(proj, index)];
+        : [hands, SKIN_GUARD, lightLockFor(proj), backgroundLockClause(proj, index)];
       if (duo) clauses.push(DUO_POSITION_GUARD);
       if (PHONE_MENTION.test(text)) clauses.push(phoneClause(proj));
       const productLock = productLockClause(proj);
@@ -4127,6 +4170,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Posisi akhir cadangan: bergerak ke posisi tangan adegan berikutnya, supaya
     // sambungannya cocok dengan pose yang memang dipakai adegan itu.
     function defaultEndFrame(count, idx, proj = getActiveProject()) {
+      // 13z-2: Raw Amateur tidak menatap lensa; hanya melirik HP sebentar.
+      if (isRawStyle(proj)) return idx < count - 1
+        ? `${defaultHandPosition(count, idx + 1, proj)}, glancing at the phone for a moment`
+        : `${isMentionOnly(proj) ? "a small natural smile" : "the product still clearly readable in frame"}, the camera holding steady for a moment`;
       return idx < count - 1
         ? `${defaultHandPosition(count, idx + 1, proj)}, looking into the camera`
         : "a warm smile straight into the lens, holding still for a moment";
@@ -4160,7 +4207,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const core = isDuoStoryboard(proj)
         ? duoVisualCore(proj, index)
         : applyFormatStyle(proj, dropRepeatedSheet(lockCharacterBlock(proj, stripNoTextGuard(scene?.visualPrompt)), characterLockOf(proj) || proj?.character?.sheet).replace(/[.,\s]+$/, ""));
-      return withVisualStyle(proj, cleanPromptClaims(proj, core), { camera: !formulaBlocksOn(proj, index).has("camera") });
+      return withVisualStyle(proj, cleanPromptClaims(proj, core), { camera: !formulaBlocksOn(proj, index).has("camera"), index });
     }
 
     // 13o-1: kalimat yang tidak boleh keluar lagi dari prompt tersimpan. Frasa kulit lama
@@ -4303,7 +4350,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         ? "steady two-shot with a slight handheld drift, both people stay in frame"
         : FORMULA_CAMERA[scenePose(count, index, proj)?.id] || FORMULA_CAMERA.medium;
       // 13o-4: gerak kamera gaya konten memimpin, gerak per pose menyusul.
-      const styled = `${contentStyleOf(proj).camera}, ${move}`;
+      // 13z-1: Raw Amateur tanpa gerak per pose (push-in pelan bertentangan dengan formulanya).
+      const styled = isRawStyle(proj) ? contentStyleOf(proj).camera : `${contentStyleOf(proj).camera}, ${move}`;
       return engineCameraMove(proj, proj?.formatId === "vlog-candid" ? `handheld follow camera with natural shake, ${styled}` : styled);
     }
 
@@ -4333,7 +4381,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const moved = new Set([
         ...(on.has("setting") ? [background] : []),
         ...(on.has("antiAi") ? [hands, SKIN_GUARD] : []),
-        ...(on.has("global") ? [LIGHT_LOCK] : [])
+        ...(on.has("global") ? [lightLockFor(proj)] : [])
       ]);
       const realism = realismClauses(proj, index, [visual, ...links].join(", ")).filter(clause => !moved.has(clause));
       let main = [core, ...links, ...realism].filter(Boolean).join(", ");
@@ -4341,7 +4389,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const items = {
         global: stylized
           ? [ANIMATED_STYLE_TEXT, aspect.promptTag, "clean consistent 3D animation look with one soft color palette across the whole video"]
-          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video", LIGHT_LOCK],
+          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video", lightLockFor(proj)],
         camera: still ? [] : [formulaCameraMove(proj, index)],
         // Kalimat aktivitas sudah menyebut lokasinya, jadi kunci latar cukup tanpa mengulang nama tempat.
         setting: [activity, "the background stays exactly the same for the whole clip, no location change"],
@@ -4352,7 +4400,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
             : "natural blinking and micro-expressions, no waxy over-smoothed face, no morphing, warping, or melting between frames, subtle natural film grain"],
         instruction: stylized
           ? ["virtual camera at eye level with soft depth of field"]
-          : [`eye-level camera, 35mm lens, natural autofocus locked on the face, balanced exposure${still ? "" : ", smooth 30fps motion"}`],
+          : isRawStyle(proj)
+            // 13z-1: kamera HP biasa, fokus dan exposure tidak sempurna (lapis Camera Imperfection).
+            ? [still ? "ordinary phone main camera snapshot, slightly imperfect focus and framing, light sensor grain" : "ordinary phone main camera held by hand, autofocus that hunts and briefly misses before recovering, focus breathing, exposure that shifts imperfectly, light sensor grain"]
+            : [`eye-level camera, 35mm lens, natural autofocus locked on the face, balanced exposure${still ? "" : ", smooth 30fps motion"}`],
         // Gambar scene sudah menutup dengan larangan teks sendiri, jadi tidak diulang di sini.
         endNote: still ? [hasProductPhoto(proj) || isMentionOnly(proj) ? "keep the same face, outfit, and product as in the reference photos" : "keep the same face and outfit as in the reference photos, and the product exactly as described in the Product Sheet"] : ["keep the same face, outfit, and product in every clip", NO_TEXT_GUARD]
       };
@@ -5023,8 +5074,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       document.querySelectorAll("[data-duration-label]").forEach(el => { el.textContent = durationTotalLabel(proj); });
       const targetLine = document.getElementById("script-target-line");
       if (targetLine) {
-        const targetWords = isDuo(proj) ? duoWordsFor(proj).target : duration.target;
-        targetLine.textContent = `Target: ±${targetWords} kata ≈ ${Math.round(targetWords / 2.5)} detik bicara, untuk video ${durationTotalLabel(proj)} (${duration.scenes} adegan)`;
+        targetLine.textContent = scriptTargetText(proj, duration);
       }
       renderScriptSceneTiming(document.getElementById("script-editor")?.value || "");
     }
@@ -10882,6 +10932,23 @@ Tanpa tanda em dash.`;
     // =========================================================================
     // LANGKAH 5: NASKAH (GEMINI TEXT GENERATION)
     // =========================================================================
+    // 13z-2: Raw Amateur tidak punya target kata; dialog pendek atau kosong.
+    function scriptTargetText(proj, duration = durationFor(proj)) {
+      if (isRawStyle(proj)) return `Gaya Raw Amateur: ${rawAmbientOnly(proj) ? "tanpa dialog, naskah boleh kosong" : "dialog pendek atau kosong, satu baris per adegan"}, untuk video ${durationTotalLabel(proj)} (${duration.scenes} adegan)`;
+      const targetWords = isDuo(proj) ? duoWordsFor(proj).target : duration.target;
+      return `Target: ±${targetWords} kata ≈ ${Math.round(targetWords / 2.5)} detik bicara, untuk video ${durationTotalLabel(proj)} (${duration.scenes} adegan)`;
+    }
+
+    // 13z-2: segarkan bagian Naskah yang bergantung pada gaya Raw Amateur saja.
+    function refreshRawScriptParts(proj = getActiveProject()) {
+      if (!proj) return;
+      const targetLine = document.getElementById("script-target-line");
+      if (targetLine) targetLine.textContent = scriptTargetText(proj);
+      renderRawScriptGuide(proj);
+      const editor = document.getElementById("script-editor");
+      if (editor) updateWordCounter(editor.value);
+    }
+
     function updateScriptUI() {
       const proj = getActiveProject();
       renderIdeaPanel();
@@ -10907,9 +10974,9 @@ Tanpa tanda em dash.`;
       });
       const targetLine = document.getElementById("script-target-line");
       if (targetLine) {
-        const targetWords = isDuo(proj) ? duoWordsFor(proj).target : duration.target;
-        targetLine.textContent = `Target: ±${targetWords} kata ≈ ${Math.round(targetWords / 2.5)} detik bicara, untuk video ${durationTotalLabel(proj)} (${duration.scenes} adegan)`;
+        targetLine.textContent = scriptTargetText(proj, duration);
       }
+      renderRawScriptGuide(proj);
       const hookInput = document.getElementById("hook-line");
       if (hookInput) hookInput.value = proj.hookLine || "";
       const editor = document.getElementById("script-editor");
@@ -11045,7 +11112,9 @@ Tanpa tanda em dash.`;
 
     // Kalimat ucapan pertama naskah (label nama pembicara dua orang dibuang).
     function scriptSpokenText(proj) {
-      const raw = isDuo(proj) ? stripSpeakerLabels(proj, proj?.script || "") : String(proj?.script || "");
+      let raw = isDuo(proj) ? stripSpeakerLabels(proj, proj?.script || "") : String(proj?.script || "");
+      // 13z-2: baris "-" (adegan tanpa dialog) di gaya Raw Amateur tidak diucapkan.
+      if (isRawStyle(proj)) raw = raw.split(/\n+/).map(rawLine).filter(Boolean).join("\n");
       return raw.replace(/\s+/g, " ").trim();
     }
 
@@ -11053,6 +11122,8 @@ Tanpa tanda em dash.`;
     function hookMatchesScript(proj) {
       const hook = hookLineOf(proj).replace(/[.!?…]+$/, "").trim();
       if (!hook) return null;
+      // 13z-2: Raw Amateur, hook diucapkan hanya diperiksa bila dialog diisi.
+      if (isRawStyle(proj) && (rawAmbientOnly(proj) || !rawLine(scriptSpokenText(proj)))) return null;
       const text = scriptSpokenText(proj);
       if (!text.startsWith(hook)) return false;
       const rest = text.slice(hook.length);
@@ -11074,7 +11145,21 @@ Tanpa tanda em dash.`;
       renderHookCheck();
     }
 
+    // 13z-2: aturan naskah gaya Raw Amateur. Menggantikan pola naskah penjualan 15-20 kata per
+    // paragraf: hook 3 detik, satu emosi, satu pesan, dialog pendek atau kosong, jembatan produk di akhir.
+    function rawScriptRules(proj, count) {
+      if (!isRawStyle(proj)) return "";
+      return `
+Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP candid yang terasa asli, bukan iklan. Aturan berikut MENGGANTIKAN aturan 3, 7, dan 8 di atas:
+- Ini BUKAN naskah penjualan yang dibacakan ke kamera. Tulis tepat ${count} baris, satu baris per adegan, berisi ucapan pendek sambil lalu yang tertangkap mikrofon HP (3 sampai 10 kata), atau satu tanda - bila adegan itu cukup suara ambient tanpa dialog.
+- Baris 1 adalah hook 3 detik: reaksi atau ucapan spontan yang langsung bikin penasaran, tanpa sapaan.
+- Seluruh video membawa SATU emosi yang jelas (misalnya kaget, lega, gemas, senang) dan SATU pesan saja.
+- Baris terakhir menjembatani ke produk dengan halus: sebut nama produk atau ajakan ringan (misalnya cek keranjang kuning atau link di bio), tetap terdengar spontan, bukan kalimat iklan.
+- Tanpa narasi panjang, tanpa voice-over, tanpa judul atau keterangan kamera.`;
+    }
+
     function hookLineQuery(proj) {
+      if (rawAmbientOnly(proj)) return "";
       const hook = hookLineOf(proj);
       return hook ? `- Kalimat pertama naskah WAJIB persis seperti ini, huruf per huruf: "${hook}"\n` : "";
     }
@@ -11163,6 +11248,7 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       const count = sceneCountFor(proj);
       if (isDuo(proj)) { renderDuoScriptTiming(box, proj, text, count); return; }
+      if (isRawStyle(proj)) { renderRawScriptTiming(box, proj, text, count); return; }
       const paragraphs = String(text || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
       box.classList.toggle("hidden", paragraphs.length === 0);
       if (!paragraphs.length) { box.innerHTML = ""; return; }
@@ -11183,6 +11269,29 @@ Tanpa tanda em dash.`;
         <p class="text-xs font-semibold text-ink" data-dialog-guide>Panjang dialog per scene mengikuti durasinya (${CLIP_WORD_GUIDE})</p>
         <ul>
           ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1} (${secs[i]} detik)</strong><span class="text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}${scriptPartChipHtml(proj, count, i)}</li>`).join("")}
+        </ul>
+        ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
+    }
+
+    // 13z-2: Raw Amateur, dialog opsional. Baris kosong atau "-" = suara ambient, tidak ada
+    // peringatan "terlalu pendek"; yang diperingatkan hanya baris yang terlalu panjang.
+    function renderRawScriptTiming(box, proj, text, count) {
+      const paragraphs = String(text || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
+      box.classList.toggle("hidden", paragraphs.length === 0);
+      if (!paragraphs.length) { box.innerHTML = ""; return; }
+      const secs = scriptClipSecs(proj, count);
+      const ambient = rawAmbientOnly(proj);
+      const lines = splitScriptToScenes(text, count).map(rawLine);
+      const timings = lines.map((line, i) => dialogueTiming(line, secs[i]));
+      const long = ambient ? [] : timings.map((t, i) => t.status === "long" ? i : -1).filter(i => i >= 0);
+      const notes = [];
+      if (ambient) notes.push("Mode tanpa dialog: naskah ini tidak masuk prompt. Semua adegan memakai suara ambient saja.");
+      else if (paragraphs.length !== count) notes.push(`Naskah berisi ${paragraphs.length} baris, jadi dibagi otomatis ke ${count} scene. Tulis ${count} baris, satu per adegan, dan tanda - untuk adegan tanpa dialog.`);
+      if (long.length) notes.push(`Scene ${joinSceneNames(long)} terlalu panjang untuk gaya ini. Pendekkan jadi ucapan sambil lalu, sekitar 10 kata.`);
+      box.innerHTML = `
+        <p class="text-xs font-semibold text-ink" data-dialog-guide>Dialog per scene, gaya Raw Amateur (opsional, ucapan pendek sambil lalu)</p>
+        <ul>
+          ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1} (${secs[i]} detik)</strong><span class="text-inkMuted">${ambient || !t.words ? "Suara ambient saja" : `${t.words} kata`}</span>${!ambient && t.status === "long" ? timingChip(t) : ""}</li>`).join("")}
         </ul>
         ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
     }
@@ -11441,9 +11550,88 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
         acting: "casual talk to the lens, then a clear product demonstration",
         composition: "selfie framing for talking, tight product framing for the demo",
         pacing: "alternates talk and demo",
-        audio: "on-camera microphone voice, clear product handling sounds" }
+        audio: "on-camera microphone voice, clear product handling sounds" },
+      // 13z-1 (1.30.0): formula Aksara "Raw Amateur Smartphone Footage", lima lapis (Global Style,
+      // Camera Movement, Extreme Amateur Degradation, Anti-AI/Anti-Cinematic, Camera Imperfection)
+      // diadaptasi: yang didegradasi kamera dan framing, bukan identitas; produk terbaca di adegan
+      // ungkap produk dan adegan penutup; dialog opsional (lihat rawDialogOf).
+      { id: "raw", label: "Raw Amateur / POV lingkungan", en: "raw amateur smartphone footage, pure environmental POV as if the phone just happened to be recording real life, real and alive, not cinematic and not perfect",
+        desc: "Rekaman HP mentah dari sudut pandang orang di sekitar: tanpa narator, suara ambient, kamera goyang dan tidak sempurna. Cocok untuk hook candid yang terasa asli, bukan untuk jualan langsung.",
+        camera: "an ordinary person holding a phone while walking, unstable handheld movement with footstep bounce, small tremors, hesitant starts and stops, wrist rotation, late reactions, autofocus hunting and exposure pumping, at least one visible amateur flaw in the clip such as a shaky entry, a tilted horizon, framing too close, missed focus, the subject cut off, a downward tilt, or an overcorrection, no smooth dolly, no crane, no drone, no tripod, no gimbal, no cinematic orbit, no slow dramatic push-in, no symmetrical hero framing",
+        acting: "human presence feels incidental and unscripted, the person goes about the moment instead of performing for the lens, reacts a beat late and glances at the phone only briefly, the face, outfit, and product stay exactly as in the reference sheets because only the camera and framing are imperfect, never the identity",
+        composition: "imperfect off-center framing, awkward headroom, empty space on the wrong side, the subject sometimes cut off or briefly blocked by a shoulder, an object, or someone passing, an occasional finger at the edge of the frame, motion blur, soft edges, a slight lens smear, light grain, natural available light with highlights a little blown out, nothing looks lit, styled, glossy, painterly, or symmetrical, not a movie trailer, documentary, travel ad, or commercial",
+        pacing: "uneven shot energy, some moments feel awkward, late, messy, or partly blocked, important action starts or ends imperfectly, but when the product is revealed and in the closing clip the camera settles for one to two seconds, steady and in focus, so the product and its label are clearly readable",
+        audio: "raw ambient sound of the place: background chatter, murmurs, laughter, breathing, footsteps, and movement sounds, the world never feels silent or empty, no narrator, no voice-over, no music, any spoken line is a short offhand remark caught by the phone mic, not a pitch read to the camera" }
     ];
     const CONTENT_STYLE_IDS = CONTENT_STYLES.map(style => style.id);
+
+    // 13z: gaya Raw Amateur dan pilihan dialognya ("pendek" bawaan, atau "ambient" tanpa dialog).
+    const RAW_STYLE_ID = "raw";
+    const RAW_DIALOG_MODES = ["pendek", "ambient"];
+    function isRawStyle(proj) {
+      return contentStyleOf(proj)?.id === RAW_STYLE_ID;
+    }
+    function rawDialogOf(proj) {
+      return RAW_DIALOG_MODES.includes(proj?.rawDialog) ? proj.rawDialog : "pendek";
+    }
+    // Mode tanpa dialog: dialog adegan tidak masuk prompt dan tidak diperiksa.
+    function rawAmbientOnly(proj) {
+      return isRawStyle(proj) && rawDialogOf(proj) === "ambient";
+    }
+    // Baris naskah "-" (atau kosong) berarti adegan itu tanpa dialog, suara ambient saja.
+    function rawLine(text) {
+      const value = String(text || "").trim();
+      return /^[-–—.\s]*$/.test(value) || /^\(?\s*(tanpa dialog|ambient)\s*\)?$/i.test(value) ? "" : value;
+    }
+    // Dialog yang benar-benar diucapkan di klip ini (sumber yang sama untuk prompt dan Cek).
+    function spokenDialogueOf(proj, scene) {
+      if (!isRawStyle(proj)) return String(scene?.dialogue || "").trim();
+      return rawAmbientOnly(proj) ? "" : rawLine(scene?.dialogue);
+    }
+
+    // Peran adegan untuk gaya Raw Amateur: hook (pertama), penutup (terakhir), ungkap produk
+    // (adegan berpose memegang produk), sisanya suasana. Degradasi kuat hanya di hook dan suasana.
+    function rawSceneRole(proj, index) {
+      const count = (proj?.storyboard || []).length || sceneCountFor(proj);
+      if (index >= count - 1) return "closing";
+      if (index === 0) return "hook";
+      return scenePose(count, index, proj)?.id === "holding" ? "reveal" : "middle";
+    }
+    function rawProductSubject(kind) {
+      if (kind === "disebut") return "";
+      return kind === "aplikasi" ? "the phone screen with the app" : "the product and its front label";
+    }
+    const RAW_MIDDLE_MOMENTS = [
+      "this clip: the phone follows while walking with footstep bounce, briefly blocked by a shoulder or an object in the foreground, then finds the person again",
+      "this clip: the person reacts a beat late to something off-frame, the phone pans unsteadily and overcorrects, the horizon slightly tilted",
+      "this clip: the phone dips toward the floor for a moment and tilts back up, autofocus hunts and then recovers"
+    ];
+    function rawMomentText(role, kind, index = 0) {
+      const subject = rawProductSubject(kind);
+      if (role === "hook") return "this clip, the hook: the phone catches the moment a beat late with a shaky start, the person is already mid-action and not posing, framing a little too close or slightly cut off";
+      if (role === "middle") return RAW_MIDDLE_MOMENTS[Math.max(0, index - 1) % RAW_MIDDLE_MOMENTS.length];
+      if (role === "reveal") return subject
+        ? `this clip, the product moment: after a rough start the camera settles for one to two seconds, steady and in focus, ${subject} clearly readable`
+        : "this clip: after a rough start the camera settles for one to two seconds, steady and in focus on the person";
+      return subject
+        ? `this clip, the closing: the camera calms down and holds steady and in focus for the last two seconds, ${subject} clearly readable, the person glances at the phone briefly and naturally`
+        : "this clip, the closing: the camera calms down and holds steady and in focus on the person's face for the last two seconds, the person glances at the phone briefly and naturally";
+    }
+    function rawSceneMoment(proj, index) {
+      return rawMomentText(rawSceneRole(proj, index), productKindOf(proj?.product), index);
+    }
+    // Semua kemungkinan kalimat momen, supaya prompt tersimpan yang memuatnya bisa dibersihkan.
+    const RAW_MOMENT_TEXTS = [...new Set(["hook", "middle", "reveal", "closing"].flatMap(role =>
+      ["fisik", "aplikasi", "disebut"].flatMap(kind => role === "middle"
+        ? RAW_MIDDLE_MOMENTS
+        : [rawMomentText(role, kind)])))];
+
+    // Cahaya gaya Raw Amateur: cahaya tersedia, bukan lampu yang ditata, tapi arah cahaya, white
+    // balance, dan warna kulit tetap dikunci sama di semua klip (pengganti LIGHT_LOCK).
+    const RAW_LIGHT_LOCK = "natural available light from one direction, nothing looks lit, the light direction and the shadow side of the face stay the same in every clip, neutral white balance so whites stay white with no yellow or orange cast, skin tone matches the character reference, no global orange color grade";
+    function lightLockFor(proj) {
+      return isRawStyle(proj) ? RAW_LIGHT_LOCK : LIGHT_LOCK;
+    }
     const LEGACY_STYLE_MAP = { candid: "ugc", studio: "commercial", sinematik: "commercial", hangat: "lifestyle", ceria: "lifestyle", temaram: "storytelling", dokumenter: "documentary" };
     const FORMAT_STYLE_MAP = {
       "ugc-review": "ugc", testimoni: "testimonial", podcast: "ugc", "talking-head": "educational", "reply-comment": "ugc",
@@ -11481,9 +11669,11 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     }
 
     // Kalimat gaya di prompt. camera: false bila blok formula 02 Gerak kamera sudah memuatnya.
-    function contentStyleClause(proj, { camera = true } = {}) {
+    // 13z-1: gaya Raw Amateur menambah satu kalimat momen per adegan (index) di akhir.
+    function contentStyleClause(proj, { camera = true, index = null } = {}) {
       const style = contentStyleOf(proj);
-      return [`dominant content style: ${style.en}`, camera ? `camera: ${style.camera}` : "", `acting: ${style.acting}`, `composition: ${style.composition}`, `pacing: ${style.pacing}`, `audio: ${style.audio}`]
+      const moment = style.id === RAW_STYLE_ID && Number.isInteger(index) ? rawSceneMoment(proj, index) : "";
+      return [`dominant content style: ${style.en}`, camera ? `camera: ${style.camera}` : "", `acting: ${style.acting}`, `composition: ${style.composition}`, `pacing: ${style.pacing}`, `audio: ${style.audio}`, moment]
         .filter(Boolean).join("; ");
     }
 
@@ -11498,6 +11688,11 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       if (!value.includes("dominant content style:")) return value;
       CONTENT_STYLES.forEach(style => [true, false].forEach(camera => {
         const clause = contentStyleClause({ contentStyle: style.id }, { camera });
+        // Raw Amateur: kalimat gaya plus momen adegan dibuang utuh lebih dulu.
+        if (style.id === RAW_STYLE_ID) RAW_MOMENT_TEXTS.forEach(moment => {
+          const full = `${clause}; ${moment}`;
+          value = value.split(`, ${full}`).join("").split(full).join("");
+        });
         value = value.split(`, ${clause}`).join("").split(clause).join("");
       }));
       return value;
@@ -11505,7 +11700,7 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
 
     // Kalimat gaya visual lama dan gaya konten dibuang dulu (termasuk yang tertanam di
     // prompt tersimpan), lalu gaya konten proyek dipasang sekali di akhir.
-    function withVisualStyle(proj, text, { camera = true } = {}) {
+    function withVisualStyle(proj, text, { camera = true, index = null } = {}) {
       let value = String(text || "");
       if (!value) return value;
       VISUAL_STYLES.forEach(style => {
@@ -11513,15 +11708,19 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       });
       value = stripContentStyle(value);
       value = value.replace(/,\s*,/g, ",").replace(/[.,\s]+$/, "");
-      return `${value}, ${contentStyleClause(proj, { camera })}`;
+      return `${value}, ${contentStyleClause(proj, { camera, index })}`;
     }
 
     function setContentStyle(id) {
       const proj = getActiveProject();
       if (!proj || !CONTENT_STYLE_IDS.includes(id)) return;
+      const wasRaw = isRawStyle(proj);
       proj.contentStyle = id;
       saveToStorage();
       renderVisualStyleControls();
+      // Hanya bagian naskah yang berubah karena Raw Amateur yang disegarkan, jadi ketikan di
+      // panel ide dan editor naskah tidak tertimpa.
+      if (currentStep === 5 && wasRaw !== isRawStyle(proj)) refreshRawScriptParts(proj);
       if (currentStep === 6) renderStoryboard();
       if (currentStep === 7) renderFlowWorkbench();
       showToast(`Gaya ${contentStyleOf(proj).label} dipasang di prompt semua adegan.`);
@@ -11536,6 +11735,55 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       document.querySelectorAll("[data-content-style-desc]").forEach(el => { el.textContent = current.desc; });
       document.querySelectorAll("[data-content-style-label]").forEach(el => { el.textContent = contentStyleLabel(proj); });
       document.querySelectorAll("[data-content-style-source]").forEach(el => { el.textContent = contentStyleSourceText(proj); });
+      renderStyleDirection(proj);
+      renderRawScriptGuide(proj);
+    }
+
+    // 13z-3: dua arah video dengan bahasa sederhana. Kartu menyala bila gaya itu yang masuk ke
+    // prompt (termasuk UGC natural bawaan format). Gaya lain tetap di menu di bawahnya.
+    const STYLE_DIRECTIONS = [
+      { id: "ugc", title: "Bicara ke kamera", desc: "Jualan langsung. Karakter ngobrol ke kamera seperti ke teman, lengkap dengan dialog dan ajakan.", note: "Gaya UGC natural" },
+      { id: RAW_STYLE_ID, title: "Rekaman candid POV", desc: "Hook viral, jualan halus. Seperti rekaman HP orang di sekitar: goyang, suara ambient, dialog boleh kosong.", note: "Gaya Raw Amateur" }
+    ];
+    function renderStyleDirection(proj) {
+      const wrap = document.getElementById("style-direction");
+      if (!wrap || !proj) return;
+      const current = contentStyleOf(proj).id;
+      wrap.innerHTML = STYLE_DIRECTIONS.map(item => {
+        const on = item.id === current;
+        return `
+          <button type="button" class="format-card style-pick btn-transition" data-style-pick="${item.id}" data-selected="${on}" aria-pressed="${on}" onclick="setContentStyle('${item.id}')">
+            <span class="format-text">
+              <h3 class="text-ink">${escapeHtml(item.title)}</h3>
+              <span class="format-desc">${escapeHtml(item.desc)}</span>
+              <span class="format-note block">${escapeHtml(item.note)}</span>
+            </span>
+            ${on ? '<span class="format-badge">Terpilih</span>' : '<span class="format-radio" aria-hidden="true"></span>'}
+          </button>`;
+      }).join("");
+    }
+
+    // 13z-2: panduan naskah Raw Amateur dan pilihan dialog (pendek atau ambient saja).
+    function renderRawScriptGuide(proj) {
+      const card = document.getElementById("raw-script-guide");
+      if (!card || !proj) return;
+      const raw = isRawStyle(proj);
+      card.classList.toggle("hidden", !raw);
+      if (!raw) return;
+      const mode = rawDialogOf(proj);
+      card.querySelectorAll('input[name="raw-dialog"]').forEach(input => { input.checked = input.value === mode; });
+    }
+
+    function setRawDialog(mode) {
+      const proj = getActiveProject();
+      if (!proj || !RAW_DIALOG_MODES.includes(mode)) return;
+      proj.rawDialog = mode;
+      saveToStorage();
+      refreshRawScriptParts(proj);
+      if (currentStep === 6) renderStoryboard();
+      showToast(mode === "ambient"
+        ? "Tanpa dialog: semua adegan memakai suara ambient saja. Naskah boleh kosong."
+        : "Dialog pendek sambil lalu dipakai. Adegan dengan tanda - tetap tanpa dialog.");
     }
 
     // Sesuaikan daftar alur dengan jumlah adegan: digabung bila lebih, diulang bila kurang.
@@ -11898,7 +12146,7 @@ Aturan ketat:
 5. JANGAN gunakan tanda em dash. Gunakan titik atau koma.
 6. JANGAN mengaku sudah membeli atau memakai produk bila tidak disebutkan, dan jangan membuat klaim hasil, angka, atau testimoni yang tidak ada di data produk.
 7. Tulis HANYA teks narasi/dialog yang diucapkan oleh karakter, pisahkan per paragraf pendek (${duration.scenes} paragraf untuk ${duration.scenes} scene). Tanpa judul, tanpa keterangan kamera, tanpa label [Hook] atau [CTA].
-8. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.`;
+8. Setiap paragraf dipakai untuk satu klip video 8 detik, jadi panjangnya 15 sampai 20 kata (sekitar 6 sampai 8 detik ucapan). Jangan lebih dari 20 kata dan jangan kurang dari 10 kata per paragraf.${rawScriptRules(proj, duration.scenes)}`;
 
       const userQuery = `Buatkan naskah video ${duration.label} dengan detail berikut:
 - Format video: ${formatObj.title} (${formatObj.desc})
@@ -11961,7 +12209,8 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     async function proceedToStoryboard() {
       const proj = getActiveProject();
       const currentScript = document.getElementById("script-editor").value.trim();
-      if (!currentScript) {
+      // 13z-2: gaya Raw Amateur boleh tanpa naskah, semua adegan memakai suara ambient.
+      if (!currentScript && !isRawStyle(proj)) {
         showToast("Isi atau tulis naskah terlebih dahulu sebelum ke Storyboard.");
         return;
       }
@@ -12095,7 +12344,7 @@ Aturan wajib:
 6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.
 7. Field "toneId" berisi nada bicara scene itu, pilih SATU id dari daftar: ${SCENE_TONES.filter(t => t.id !== "ikut").map(t => `${t.id} (${t.label.toLowerCase()})`).join(", ")}. Sesuaikan dengan emosi dialognya dan buat arc emosi: scene pembuka bertenaga atau bikin penasaran, tengah bervariasi, scene terakhir biasanya ajakan atau hangat. Jangan pakai nada yang sama di semua scene.${voiceProfileOf(proj)?.id === "lembut" ? " Untuk suara lembut berbisik, utamakan berbisik dan hangat." : ""}
 8. Variasi visual: setiap scene memakai framing yang berbeda dari scene sebelumnya (close-up, medium, wide, over-the-shoulder, sudut rendah, POV) dan gerak tubuh yang berbeda (berjalan mendekat, mencondongkan badan ke kamera, menoleh, memakai produk, menunjuk penonton, tertawa, reaksi kaget). Jangan membuat semua scene duduk diam menghadap depan. Cukup satu gerakan kamera yang jelas per klip, dan ekspresi wajah harus cocok dengan nada bicaranya.${poseStyleOf(proj).direction ? `\n   Gaya pose karakter: ${poseStyleOf(proj).direction}.` : ""}
-9. Kesinambungan antar scene, seperti sutradara memotong klip: field "endFrame" berisi posisi akhir scene itu dalam Bahasa Inggris, 8 sampai 20 kata, pada detik terakhir klip: pose badan, posisi kedua tangan dan benda yang dipegang, arah pandang, dan ekspresi (contoh: "right hand lowering to the side, leaning toward the camera, looking into the lens with a relieved smile"). Scene berikutnya dibuka tepat dari posisi itu, jadi tulis aksi di visualPrompt scene berikutnya sebagai kelanjutan yang wajar, meski framing kameranya berganti. Benda yang dipegang tetap di tangan yang sama kecuali ada aksi meletakkan atau memindahkannya. Arah gerak dan arah pandang tidak berbalik tanpa alasan. Pencahayaan, jam, dan suasana warna sama di semua scene. endFrame scene terakhir adalah gambar penutup video. Jangan menulis isi endFrame di dalam visualPrompt.`;
+${rawStoryboardRules(proj)}9. Kesinambungan antar scene, seperti sutradara memotong klip: field "endFrame" berisi posisi akhir scene itu dalam Bahasa Inggris, 8 sampai 20 kata, pada detik terakhir klip: pose badan, posisi kedua tangan dan benda yang dipegang, arah pandang, dan ekspresi (contoh: "right hand lowering to the side, leaning toward the camera, looking into the lens with a relieved smile"). Scene berikutnya dibuka tepat dari posisi itu, jadi tulis aksi di visualPrompt scene berikutnya sebagai kelanjutan yang wajar, meski framing kameranya berganti. Benda yang dipegang tetap di tangan yang sama kecuali ada aksi meletakkan atau memindahkannya. Arah gerak dan arah pandang tidak berbalik tanpa alasan. Pencahayaan, jam, dan suasana warna sama di semua scene. endFrame scene terakhir adalah gambar penutup video. Jangan menulis isi endFrame di dalam visualPrompt.`;
 
       const userQuery = `Pecah naskah berikut menjadi tepat ${count} scene:
 Format Konten: ${formatObj.title} (${formatObj.desc})
@@ -12105,7 +12354,7 @@ Karakter suara: ${voiceProfileOf(proj)?.label || "natural dan ekspresif"}
 Aktivitas/lokasi per scene (wajib dipakai persis di visualPrompt scene tersebut):
 ${Array.from({ length: count }, (_, idx) => `- Scene ${idx + 1}: ${sceneActivityClause(proj, idx)}`).join("\n")}
 ${structureStoryboardLines(proj, count)}${ideaStoryboardLines(proj, count)}Naskah lengkap:
-${proj.script}`;
+${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       return { systemPrompt, userQuery, count };
     }
 
@@ -12118,7 +12367,9 @@ ${proj.script}`;
       try { parsedResult = JSON.parse(rawJson); }
       catch { throw { detail: "invalid-json" }; }
       const parsedScenes = Array.isArray(parsedResult) ? parsedResult : parsedResult?.scenes;
-      if (!(Array.isArray(parsedScenes) && parsedScenes.length === count && parsedScenes.every(s => s.visualPrompt && s.dialogue && s.onScreenText && s.cameraNotes))) {
+      // 13z-2: Raw Amateur boleh mengirim dialog kosong.
+      const raw = isRawStyle(proj);
+      if (!(Array.isArray(parsedScenes) && parsedScenes.length === count && parsedScenes.every(s => s && s.visualPrompt && (s.dialogue || raw) && s.onScreenText && s.cameraNotes))) {
         throw { detail: "invalid-json" };
       }
       proj.storyboard = parsedScenes.slice(0, count).map((s, idx) => {
@@ -12129,7 +12380,7 @@ ${proj.script}`;
           duration: sceneTimeRange(idx, count),
           visualPrompt: withNoTextGuard(replaceCharacterBlock(visual.includes(hands) ? visual : `${visual}, ${hands}`, (proj.character.sheet || "").trim())),
           handPosition: hands,
-          dialogue: s.dialogue,
+          dialogue: raw ? (rawAmbientOnly(proj) ? "" : rawLine(s.dialogue)) : s.dialogue,
           onScreenText: s.onScreenText,
           cameraNotes: s.cameraNotes,
           endFrame: cleanEndFrame(s.endFrame) || defaultEndFrame(count, idx, proj),
@@ -12142,6 +12393,24 @@ ${proj.script}`;
       delete proj.qc;
       markStoryboardFresh(proj);
     }
+
+    // 13z-2: aturan tambahan penyusun storyboard untuk gaya Raw Amateur (kosong untuk gaya lain).
+    function rawStoryboardRules(proj) {
+      if (!isRawStyle(proj)) return "";
+      const ambient = rawAmbientOnly(proj);
+      return `   Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP mentah seolah tidak sengaja merekam kehidupan nyata. Aturan berikut menggantikan aturan 2, 6, aturan menatap kamera di aturan 5, dan pilihan gerak di aturan 8:
+   - visualPrompt menulis aksi candid di lokasi scene itu: berjalan, menoleh, terhalang bahu atau benda sebentar, bereaksi terlambat, melirik HP sebentar. Jangan pose ke kamera dan jangan menulis gerak kamera sinematik, gimbal, drone, atau push-in dramatis.
+   - Scene yang menunjukkan produk dan scene terakhir: kamera tenang sebentar dan fokus, produk dan labelnya terbaca jelas. Scene terakhir menjembatani ke produk dengan halus; karakter cukup melirik HP sebentar.
+   - ${ambient ? 'Video ini tanpa dialog: field "dialogue" di semua scene berisi string kosong "".' : 'Field "dialogue" berisi ucapan pendek sambil lalu dari naskah, paling banyak 10 kata, atau string kosong "" bila scene itu cukup suara ambient. Baris naskah "-" berarti scene tanpa dialog.'}
+   - Field "onScreenText" tetap diisi sebagai saran teks CapCut, tapi singkat; teks di layar menutupi rasa mentah gaya ini.
+`;
+    }
+    const RAW_CAMERA_NOTES = {
+      hook: "Rekaman HP candid: mulai goyang dan sedikit telat, framing terlalu dekat. Suara ambient.",
+      middle: "Kamera HP dibawa berjalan, goyang, sempat terhalang. Suara ambient tempat itu.",
+      reveal: "Kamera tenang 1 sampai 2 detik dan fokus, produk dan labelnya terbaca.",
+      closing: "Kamera tenang dan fokus di 2 detik terakhir, produk terbaca jelas, melirik HP sebentar."
+    };
 
     // Teks layar cadangan: 5 kata pertama dialog adegan itu, bukan label "Poin 1".
     function fallbackOnScreenText(dialogue) {
@@ -12156,7 +12425,9 @@ ${proj.script}`;
       delete proj.storyboardCast;
       const formatObj = formatOf(proj);
       const count = sceneCountFor(proj);
-      const dialogues = splitScriptToScenes(proj.script, count);
+      const raw = isRawStyle(proj);
+      // 13z-2: Raw Amateur, baris "-" berarti tanpa dialog; mode tanpa dialog mengosongkan semua.
+      const dialogues = splitScriptToScenes(proj.script, count).map(line => !raw ? line : rawAmbientOnly(proj) ? "" : rawLine(line));
       proj.storyboard = Array.from({ length: count }, (_, idx) => ({
         sceneNumber: idx + 1,
         duration: sceneTimeRange(idx, count),
@@ -12165,7 +12436,7 @@ ${proj.script}`;
         handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || "",
         onScreenText: fallbackOnScreenText(dialogues[idx] || ""),
-        cameraNotes: ideaOf(proj)?.beats.length ? `Alur ide: ${fitIdeaList(ideaOf(proj).beats, count)[idx]}` : "Medium close-up, pencahayaan natural, suasana percakapan santai.",
+        cameraNotes: ideaOf(proj)?.beats.length ? `Alur ide: ${fitIdeaList(ideaOf(proj).beats, count)[idx]}` : raw ? RAW_CAMERA_NOTES[rawSceneRole({ ...proj, storyboard: [] }, idx)] : "Medium close-up, pencahayaan natural, suasana percakapan santai.",
         endFrame: defaultEndFrame(count, idx, proj),
         toneId: defaultToneId(proj, count, idx)
       }));
@@ -12178,7 +12449,7 @@ ${proj.script}`;
       const container = document.getElementById("storyboard-film-sheet");
       const count = sceneCountFor(proj);
 
-      if (!proj.script.trim()) {
+      if (!String(proj.script || "").trim() && !isRawStyle(proj)) {
         showToast("Isi naskah terlebih dahulu, lalu susun storyboard.");
         return;
       }
@@ -12253,7 +12524,10 @@ ${proj.script}`;
       let hands = String(pose.hands || "");
       const first = idx === 0;
       const last = idx === count - 1;
-      if (last) {
+      // 13z-2: Raw Amateur memakai aksi candid per peran adegan (tetap di lokasi utama), bukan
+      // pose ke kamera. Produk tetap terlihat di hook dan penutup seperti aturan 13y-1.
+      if (isRawStyle(proj)) suffix = rawSceneDirection(proj, first ? "hook" : last ? "closing" : scenePose(count, idx, proj)?.id === "holding" ? "reveal" : "middle");
+      else if (last) {
         suffix = suffix
           .replace(/,?\s*(?:while\s+)?glancing\s+(?:slightly\s+)?off-camera/gi, "")
           .replace(/not looking at the camera/gi, CTA_EYE_LINE);
@@ -12264,6 +12538,23 @@ ${proj.script}`;
         suffix = `${suffix.replace(/from (?:the )?shoulders up/gi, "from the chest up")}, the product clearly visible in frame`;
       }
       return { suffix, hands };
+    }
+
+    // 13z-2: aksi candid bawaan gaya Raw Amateur per peran adegan.
+    function rawSceneDirection(proj, role) {
+      const kind = productKindOf(proj?.product);
+      if (role === "hook") return "candid shot caught mid-moment, already doing something and not posing for the camera";
+      if (role === "middle") return "candid shot going about the moment, walking or turning, glancing at the phone only briefly";
+      if (role === "reveal") return kind === "disebut"
+        ? "candid medium shot talking with small open-hand gestures"
+        : kind === "aplikasi"
+          ? "candid medium shot holding the phone naturally, the app screen turned toward the camera"
+          : "candid medium shot handling the product naturally, the front label turned toward the phone";
+      return kind === "disebut"
+        ? "candid medium shot, a quick natural glance at the phone with a small smile"
+        : kind === "aplikasi"
+          ? "holding the phone up toward the camera with the app screen readable, a quick natural glance at the lens"
+          : "holding the product up toward the phone with the front label facing the camera, a quick natural glance at the phone";
     }
 
     let activeSceneMobile = 0;
@@ -12363,7 +12654,7 @@ ${proj.script}`;
 
             <!-- P13l: di layar lebar adegan yang tidak dibuka tampil sebagai baris ringkas -->
             <div class="film-collapsed">
-              <p class="film-collapsed-dialog">&ldquo;${escapeHtml(duoBoard ? sceneLines(scene).map(line => line.text).join(" ") : scene.dialogue)}&rdquo;</p>
+              <p class="film-collapsed-dialog">${!duoBoard && isRawStyle(proj) && !spokenDialogueOf(proj, scene) ? "Tanpa dialog, suara ambient saja" : `&ldquo;${escapeHtml(duoBoard ? sceneLines(scene).map(line => line.text).join(" ") : scene.dialogue)}&rdquo;`}</p>
               <div class="film-collapsed-actions">
                 <button type="button" class="chip-btn btn-transition" onclick="showMobileScene(${index})" aria-label="Buka adegan ${sceneNo(index + 1)}">Buka adegan</button>
                 <button type="button" class="chip-btn btn-transition film-quick-copy" onclick="copyScenePrompt(${index}, this)" aria-label="${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}">${scene.copied ? "Salin lagi" : "Salin prompt"}</button>
@@ -12376,7 +12667,7 @@ ${proj.script}`;
                 <div class="film-layer film-details">
                   ${clipPickerHtml(scene, index)}
                   <div class="film-dialog">
-                    ${duoBoard ? duoDialogHtml(proj, scene, index) : `
+                    ${duoBoard ? duoDialogHtml(proj, scene, index) : isRawStyle(proj) ? rawSoloDialogHtml(proj, scene, index) : `
                     <div class="film-dialog-head">
                       <span class="film-label">Yang diucapkan</span>
                       ${(() => { const t = dialogueTiming(scene.dialogue, clipSecOf(scene)); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
@@ -12395,7 +12686,8 @@ ${proj.script}`;
                   <div class="film-side">
                     <div>
                       <span class="film-label">Teks di layar</span>
-                      <span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>
+                      ${isRawStyle(proj) && !String(scene.onScreenText || "").trim() ? `<span class="text-sm text-inkMuted block">Tanpa teks layar.</span>` : `<span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>`}
+                      ${rawOnScreenNoteHtml(proj)}
                     </div>
                     <div>
                       <span class="film-label">Catatan kamera dan suasana</span>
@@ -12419,6 +12711,7 @@ ${proj.script}`;
                     aria-label="Prompt visual scene ${index + 1}"
                     class="w-full p-3.5 rounded-xl bg-paper border border-borderWarm text-sm font-sans text-ink leading-relaxed">${escapeHtml(scene.visualPrompt)}</textarea>
                   <p class="text-xs text-inkMuted" data-engine-prompt-note="${index}" style="overflow-wrap:anywhere">${escapeHtml(enginePromptNote(proj))}</p>
+                  ${isRawStyle(proj) ? `<p class="text-xs text-inkMuted" data-raw-copy-note="${index}">Kotak ini memuat adegan dan aksinya saja. Salin prompt menambahkan arahan Raw Amateur adegan ini (kamera mentah, suara ambient, produk terbaca di adegan produk dan penutup), dialog, dan kunci realisme. Salinan di Storyboard dan Render sama persis.</p>` : ""}
                   ${productSheetWarnHtml(proj, index)}
                   ${formulaSceneHtml(proj, index)}
                   <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}</button>
@@ -12490,7 +12783,29 @@ ${proj.script}`;
                       <p>&ldquo;${escapeHtml(line.text)}&rdquo;</p>
                     </li>`).join("")}
                   </ol>` : `<p class="film-sound">Adegan ini tanpa dialog. Tambahkan baris di naskah Langkah 4, lalu klik Susun ulang scene.</p>`}
+                  ${rawAmbientOnly(proj) && lines.length ? `<p class="film-sound">Mode tanpa dialog di Langkah 4: baris ini tidak masuk prompt, klip memakai suara ambient saja.</p>` : ""}
                   ${duoTimingWarnings(t).map(text => `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(text)}</p>`).join("")}`;
+    }
+
+    // 13z-2: dialog satu orang di gaya Raw Amateur. Kosong berarti suara ambient saja, tidak ada
+    // peringatan "terlalu pendek"; mode tanpa dialog menandai kalimat yang tidak masuk prompt.
+    function rawSoloDialogHtml(proj, scene, index) {
+      const spoken = spokenDialogueOf(proj, scene);
+      const stored = String(scene?.dialogue || "").trim();
+      const t = dialogueTiming(spoken, clipSecOf(scene));
+      return `
+                    <div class="film-dialog-head">
+                      <span class="film-label">Yang diucapkan (opsional)</span>
+                      ${spoken ? `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${t.status === "long" ? timingChip(t) : ""}` : ""}
+                    </div>
+                    ${spoken ? `<p>&ldquo;${escapeHtml(spoken)}&rdquo;</p>` : `<p class="film-sound" data-raw-ambient="${index}">Tanpa dialog. Klip ini memakai suara ambient tempat itu saja, tanpa narator.</p>`}
+                    ${rawAmbientOnly(proj) && rawLine(stored) ? `<p class="film-sound">Mode tanpa dialog di Langkah 4: kalimat &ldquo;${escapeHtml(stored)}&rdquo; tidak masuk prompt.</p>` : ""}
+                    ${spoken && t.status === "long" ? `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">Terlalu panjang untuk gaya ini. Pendekkan jadi ucapan sambil lalu, sekitar 10 kata.</p>` : ""}`;
+    }
+
+    // 13z: teks layar tetap boleh dipakai, tapi menutupi rasa mentah gaya Raw Amateur.
+    function rawOnScreenNoteHtml(proj) {
+      return isRawStyle(proj) ? `<p class="text-xs text-inkMuted" data-raw-onscreen-note>Gaya Raw Amateur: teks di layar menutupi rasa mentahnya. Opsional, kamu yang memilih dipakai atau tidak.</p>` : "";
     }
 
     function setLineSpeaker(index, lineIndex, slot) {
@@ -12701,7 +13016,7 @@ ${proj.script}`;
                     <div class="clip-options" role="group" aria-labelledby="clip-label-${index}">
                       ${CLIP_SECONDS.map(sec => `<button type="button" class="chip-btn clip-chip btn-transition" data-clip-sec="${sec}" aria-pressed="${sec === current}" onclick="setSceneClipSec(${index}, ${sec})" aria-label="${sec} detik, patokan ${CLIP_WORD_RANGE[sec][0]} sampai ${CLIP_WORD_RANGE[sec][1]} kata">${sec} dtk</button>`).join("")}
                     </div>
-                    <span class="clip-words" data-clip-words="${index}">Patokan ${lo} sampai ${hi} kata. Atur durasi yang sama di Flow.</span>
+                    <span class="clip-words" data-clip-words="${index}">${isRawStyle(getActiveProject()) ? "Gaya Raw Amateur: dialog boleh kosong atau pendek." : `Patokan ${lo} sampai ${hi} kata.`} Atur durasi yang sama di Flow.</span>
                   </div>`;
     }
 
@@ -13149,7 +13464,7 @@ ${proj.script}`;
       const duoBoard = isDuoStoryboard(proj);
       const combined = scenes.map((s, i) => {
         const sound = pronunciationNote(proj, s.dialogue);
-        const dialog = duoBoard ? `DIALOG:\n${duoDialogLines(proj, s)}` : `DIALOG: ${s.dialogue}`;
+        const dialog = duoBoard ? `DIALOG:\n${duoDialogLines(proj, s)}` : `DIALOG: ${isRawStyle(proj) ? spokenDialogueOf(proj, s) || "(tanpa dialog, suara ambient saja)" : s.dialogue}`;
         return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${buildFlowPrompt(proj, s)}\n${dialog}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
       }).join("\n\n");
       const ingredients = productIngredientsLine(proj);
@@ -13252,7 +13567,7 @@ ${proj.script}`;
         lines.push(`[SCENE ${sceneNo(s.sceneNumber)} | ${s.duration} | ${clipSecOf(s)} DETIK]`);
         lines.push(`Prompt Visual (Inggris): ${realisticScenePrompt(proj, i)}`);
         if (duoBoard) lines.push("Dialog (Indonesia, urut):", duoDialogLines(proj, s));
-        else lines.push(`Dialog / Narasi (Indonesia): ${s.dialogue}`);
+        else lines.push(`Dialog / Narasi (Indonesia): ${isRawStyle(proj) ? spokenDialogueOf(proj, s) || "(tanpa dialog, suara ambient saja)" : s.dialogue}`);
         lines.push(`${duoBoard ? "Nada percakapan" : "Nada bicara"}: ${sceneToneOf({ toneId: s.toneId || defaultToneId(proj, proj.storyboard.length, i) }).label} (${voiceDirection(proj, s, i)})`);
         lines.push(`Panjang dialog: ${timing.words} kata${duoBoard ? `, ${timing.turns} giliran` : ""}, sekitar ${Math.round(timing.seconds)} detik (${dialogueTimingLabel(timing).toLowerCase()})`);
         if (sound) lines.push(`Cara baca: ${sound}`);
@@ -13427,6 +13742,8 @@ ${proj.script}`;
         visualStyle: VISUAL_STYLES.some(style => style.id === raw.visualStyle) ? raw.visualStyle : undefined,
         // Gaya konten (13o-4): backup lama tanpa field ini memakai gaya lama atau format.
         ...(CONTENT_STYLE_IDS.includes(raw.contentStyle) ? { contentStyle: raw.contentStyle } : {}),
+        // Pilihan dialog gaya Raw Amateur (13z-2): backup lama tanpa field ini memakai dialog pendek.
+        ...(RAW_DIALOG_MODES.includes(raw.rawDialog) ? { rawDialog: raw.rawDialog } : {}),
         storyboardStaleScenes: Array.isArray(raw.storyboardStaleScenes)
           ? raw.storyboardStaleScenes.filter(index => Number.isInteger(index) && index >= 0 && index < storyboard.length)
           : [],
@@ -14131,6 +14448,8 @@ ${proj.script}`;
     function engineEmphasis(proj, id = engineOf(proj).id) {
       const handheld = HANDHELD_FORMATS.includes(proj?.formatId);
       if (id === "kling") return "Stability: keep the same face, body, outfit, and product shape from the first to the last frame, steady camera with minimal movement, no sudden cuts, natural physics";
+      // 13z-1: Raw Amateur di Higgsfield tanpa tampilan sinematik.
+      if (id === "higgsfield" && proj?.contentStyle === RAW_STYLE_ID) return "Raw phone look: natural available light, no filmic color grade, keep the unstable handheld phone feel";
       if (id === "higgsfield") return handheld
         ? "Cinematic look: soft contrast lighting and a gentle filmic color grade, keep the handheld phone feel"
         : "Cinematic look: smooth motivated camera move, shallow depth of field, soft contrast lighting, gentle filmic color grade";
@@ -14145,6 +14464,10 @@ ${proj.script}`;
         const text = engineEmphasis({ formatId: handheld ? HANDHELD_FORMATS[0] : "" }, id);
         if (text) set.add(text);
       }));
+      ENGINE_IDS.forEach(id => {
+        const raw = engineEmphasis({ contentStyle: RAW_STYLE_ID }, id);
+        if (raw) set.add(raw);
+      });
       return [...set];
     }
 
@@ -14182,7 +14505,8 @@ ${proj.script}`;
     // Gerak kamera di blok 02 formula ikut engine: Kling ditenangkan, Higgsfield dibuat sinematik.
     function engineCameraMove(proj, move) {
       const id = engineOf(proj).id;
-      const handheld = HANDHELD_FORMATS.includes(proj?.formatId);
+      // 13z-1: gaya Raw Amateur selalu dianggap genggam, jadi tidak pernah diberi kamera sinematik.
+      const handheld = HANDHELD_FORMATS.includes(proj?.formatId) || isRawStyle(proj);
       if (id === "kling") return handheld ? "light handheld feel with steady framing, minimal camera movement" : "steady camera with minimal movement, at most a very slow push-in";
       if (id === "higgsfield" && !handheld) return `smooth cinematic camera, ${move}`;
       return move;
@@ -14328,7 +14652,7 @@ ${proj.script}`;
           ? realisticVisual(proj, index)
           : stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
       if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual, fx);
-      const dialogue = String(scene?.dialogue || "").trim().replace(/"/g, "'");
+      const dialogue = spokenDialogueOf(proj, scene).replace(/"/g, "'");
       const parts = [];
       // Engine lain (P13d) tidak mengenal nama @ dari menu Karakter Flow, jadi karakter dipanggil lewat foto acuan.
       parts.push(!isFlowEngine(proj) ? `${ENGINE_REFERENCE_SOLO} ${visual}` : flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
@@ -14340,7 +14664,11 @@ ${proj.script}`;
       const sheetLocked = Boolean(productLockClause(proj));
       if (hasProductPhoto(proj) && !photoLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
       if (productSheetOf(proj) && !sheetLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
-      if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
+      // 13z-2: Raw Amateur, dialog opsional. Ada dialog: satu ucapan pendek sambil lalu.
+      // Tanpa dialog: suara ambient saja, tanpa narator.
+      if (dialogue && isRawStyle(proj)) prompt += ` The person makes one short offhand remark in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, said once while going about the moment, not a pitch to the camera: "${dialogue}". After the remark only ambient sound continues.`;
+      else if (dialogue) prompt += ` The character speaks in natural Indonesian with ${voiceDirection(proj, scene, Math.max(index, 0))}, saying: "${dialogue}"`;
+      else if (isRawStyle(proj)) prompt += ` ${RAW_NO_DIALOGUE_EN}`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
       return finishFlowPrompt(prompt, fx, proj);
@@ -14351,6 +14679,9 @@ ${proj.script}`;
     function sceneImageFirst(proj, index) {
       return Boolean(formulaOf(proj).imageFirst) || (index >= 0 && Boolean(sceneImageFor(proj, index)));
     }
+
+    // 13z-2: klip Raw Amateur tanpa dialog (lapis End note formula Aksara).
+    const RAW_NO_DIALOGUE_EN = "Nobody speaks to the camera: no narrator, no voice-over, no dialogue, only raw ambient sound of the place, the world never feels silent.";
 
     // Gambar dulu (P13b): gambar scene jadi frame awal klip di Flow.
     const IMAGE_FIRST_EN = "Start from the uploaded scene image as the first frame and bring it to life: keep the same person, outfit, product, and location exactly as in the image.";
@@ -14387,8 +14718,11 @@ ${proj.script}`;
       const sheetLocked = Boolean(productLockClause(proj));
       if (hasProductPhoto(proj) && !photoLocked) prompt += " Show the product exactly as in the uploaded product reference photo, same packaging, colors, and label.";
       if (productSheetOf(proj) && !sheetLocked) prompt += ` Product details: ${productSheetOf(proj)}.`;
-      const lines = sceneLines(scene);
+      // 13z-2: mode tanpa dialog Raw Amateur tidak mengirim baris dialog.
+      const lines = rawAmbientOnly(proj) ? [] : sceneLines(scene);
+      if (!lines.length && isRawStyle(proj)) prompt += ` ${RAW_NO_DIALOGUE_EN}`;
       if (lines.length) {
+        if (isRawStyle(proj)) prompt += " A short offhand exchange caught by the phone, not performed to the camera.";
         const spoken = lines.map((line, li) => {
           const verb = li === 0 ? "says" : line.speaker !== lines[li - 1].speaker ? "replies" : "continues";
           return `${li + 1}) ${speakerTag(proj, line.speaker)} ${verb} in natural Indonesian with ${castVoiceEnglish(proj, line.speaker)}: "${String(line.text).trim().replace(/"/g, "'")}"`;
@@ -14961,13 +15295,16 @@ ${proj.script}`;
         const [a, b] = String(scene.duration || "").split("-").map(t => t.trim().split(":").reduce((m, x) => m * 60 + Number(x), 0));
         return !(Number.isFinite(a) && Number.isFinite(b)) || b - a !== clipSecOf(scene);
       });
-      const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(sceneLines(scene), clipSecOf(scene)) : dialogueTiming(scene.dialogue, clipSecOf(scene)) })).filter(x => x.t.status === "long").map(x => x.i + 1);
+      // 13z-2: Raw Amateur hanya memeriksa dialog yang benar-benar masuk prompt.
+      const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(rawAmbientOnly(proj) ? [] : sceneLines(scene), clipSecOf(scene)) : dialogueTiming(spokenDialogueOf(proj, scene), clipSecOf(scene)) })).filter(x => x.t.status === "long").map(x => x.i + 1);
       const promises = [...new Set((String(proj.script || "").match(RISKY_PROMISE) || []).map(word => word.toLowerCase()))];
       const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
       const framed = scenes.slice(0, MAX_SCENES).filter((_, i) => sceneImageFor(proj, i)).length;
       return [
         { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail", fixes: hook === false ? [PREFLIGHT_FIX.hook] : [],
-          note: hook === null ? "Hook tidak diisi di Langkah 4, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
+          note: hook === null ? (isRawStyle(proj) && hookLineOf(proj) ? "Gaya Raw Amateur tanpa dialog, jadi hook yang diucapkan tidak diperiksa." : "Hook tidak diisi di Langkah 4, jadi tidak diperiksa.") : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
+        // 13z-2: hanya di gaya Raw Amateur. Dialog opsional, jadi item ini selalu Dilewati, tidak pernah Kurang.
+        ...(isRawStyle(proj) ? [{ id: "dialog", label: "Dialog adegan (opsional)", state: "skip", note: rawDialogPreflightNote(proj, scenes) }] : []),
         { id: "assets", label: "Foto dan storyboard ada", state: missing.length ? "fail" : "pass", fixes: assetFixes,
           note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Karakter, produk, dan storyboard siap." },
         // 13s-1: gaya bawaan format dihitung sebagai pilihan, karena gaya itu yang masuk ke prompt.
@@ -14987,6 +15324,13 @@ ${proj.script}`;
         { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass", fixes: promises.length ? [PREFLIGHT_FIX.script] : [],
           note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 4.` : "Tidak ada kata janji berisiko di naskah." }
       ];
+    }
+
+    function rawDialogPreflightNote(proj, scenes) {
+      if (rawAmbientOnly(proj)) return "Gaya Raw Amateur, mode tanpa dialog: semua adegan memakai suara ambient saja.";
+      const spoken = scenes.filter(scene => isDuoStoryboard(proj) ? sceneLines(scene).length : spokenDialogueOf(proj, scene)).length;
+      if (!scenes.length) return "Gaya Raw Amateur: dialog boleh kosong. Storyboard belum ada.";
+      return `Gaya Raw Amateur: ${spoken} dari ${scenes.length} adegan berdialog pendek, adegan lain memakai suara ambient saja.`;
     }
 
     function renderPreflight(proj) {
@@ -15205,7 +15549,7 @@ ${proj.script}`;
               <button type="button" onclick="goToStep(6)" class="chip-btn btn-transition">Buka Langkah 5</button>
             </div>` : ""}
 
-            ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>` : ""}
+            ${scene.onScreenText ? `<p class="text-xs text-inkMuted border-t border-borderWarm pt-2.5"><strong class="text-ink">Teks di layar untuk CapCut:</strong> ${escapeHtml(scene.onScreenText)}</p>${rawOnScreenNoteHtml(proj)}` : ""}
           </article>`;
       }).join("");
     }

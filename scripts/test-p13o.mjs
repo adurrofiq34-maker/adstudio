@@ -150,7 +150,7 @@ try {
     // ===== 13o-4: satu Gaya konten =====
     await page.evaluate(() => goToStep(3));
     assert.equal(await page.locator('#content-style').isVisible(), true, `${tag}: pilihan Gaya konten di Langkah 3`);
-    assert.equal(await page.locator('#content-style option').count(), 10, `${tag}: 10 gaya konten`);
+    assert.equal(await page.locator('#content-style option').count(), 11, `${tag}: 11 gaya konten (13z: Raw Amateur ke-11)`);
     assert.equal(await page.locator('#visual-style-4, #visual-style-6, [data-visual-style]').count(), 0, `${tag}: Gaya visual lama tidak ada lagi di Langkah 4 dan 6`);
     await page.locator('#content-style').selectOption('ugc');
     const ugc = await page.evaluate(() => ({ prompt: realisticScenePrompt(getActiveProject(), 0), saved: getActiveProject().contentStyle }));
