@@ -113,12 +113,14 @@ try {
 
     // Tombol Gabung dan pratinjau di Langkah 1 dan 2.
     await page.evaluate(() => goToStep(1));
+    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; }); // P13x: Gabung ada di Cara lanjutan
     await page.locator('[data-sheet-merge="product"] button').click();
     await page.locator('[data-sheet-preview="product"] .sheet-preview img').waitFor();
     assert.ok(await page.locator('[data-sheet-preview="product"] [data-sheet-download]').isVisible(), `${tag}: tombol unduh Product Sheet`);
     assert.match(await page.locator('[data-sheet-preview="product"]').textContent(), /3 dari 6 panel berisi foto/, `${tag}: jumlah panel produk`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 1 tanpa scroll horizontal`);
     await page.evaluate(() => goToStep(2));
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13x: Gabung ada di Cara lanjutan
     await page.locator('[data-sheet-merge="character"] button').click();
     await page.locator('[data-sheet-preview="character"] .sheet-preview img').waitFor();
     assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /4 dari 9 panel berisi foto/, `${tag}: jumlah panel karakter`);

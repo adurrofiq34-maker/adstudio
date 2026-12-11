@@ -45,7 +45,7 @@ try {
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: lipatan 0 dari 8`);
     assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: tombol massal 9 foto`);
     assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('Delapan foto lain opsional'), `${tag}: teks delapan foto opsional`);
-    if (viewport.width < 1024) await page.locator('#identity-extra > summary').click();
+    await page.locator('#identity-extra > summary').click(); // P13x: Cara lanjutan tertutup di semua ukuran
     const row = page.locator('#identity-extra-grid [data-identity-row="set-half-front"]');
     assert.equal(await row.count(), 1, `${tag}: baris setengah badan di Foto tambahan`);
     for (const attr of ['data-identity-upload', 'data-identity-generate', 'data-identity-copy']) {
@@ -74,6 +74,7 @@ try {
     await page.evaluate(src => { getActiveProject().character.images = [{ id: 'medium', label: '02. Setengah Badan (Medium)', dataUrl: src }]; }, await page.evaluate(img('#cc3')));
     spec = await panelsOf();
     assert.equal(spec.panels[3].src, halfSrc, `${tag}: slot menang atas Pose 02`);
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13x: Gabung ada di Cara lanjutan
     await page.locator('[data-sheet-merge="character"] button').scrollIntoViewIfNeeded();
     await page.locator('[data-sheet-merge="character"] button').click();
     await page.waitForSelector('[data-sheet-preview="character"] [data-sheet-report]');

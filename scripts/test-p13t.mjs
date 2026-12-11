@@ -53,6 +53,7 @@ try {
     assert.deepEqual(spec.filled, [true, true, true, false, true, true, false, false, true], `${tag}: keenam foto lama masuk Sheet`);
 
     // ===== 13t-2: laporan di bawah Sheet =====
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13x: Gabung ada di Cara lanjutan
     await page.locator('[data-sheet-merge="character"] button').scrollIntoViewIfNeeded();
     await page.locator('[data-sheet-merge="character"] button').click();
     await page.waitForSelector('[data-sheet-preview="character"] [data-sheet-report]');

@@ -56,20 +56,20 @@ try {
     }
 
     // ===== 13k-2: baris ringkas, lipatan tertutup =====
-    // P13l: di layar lebar foto tambahan terbuka sebagai petak, di HP tetap terlipat.
+    // P13x: foto tiap sudut ada di Cara lanjutan, tertutup di semua ukuran untuk proyek tanpa foto sudut.
     const wide = viewport.width >= 1024;
-    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), wide, `${tag}: 13l lipatan Foto tambahan ${wide ? 'terbuka' : 'tertutup'}`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Foto tambahan (opsional)', `${tag}: 13k-2 judul lipatan`);
+    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan tertutup`);
+    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)', `${tag}: 13k-2 judul lipatan`);
     const visibleRows = await card.locator('[data-identity-row]').evaluateAll(els => els.filter(el => el.checkVisibility()).map(el => el.dataset.identityRow));
-    assert.deepEqual(visibleRows, wide ? ['set-front', ...OPTIONAL] : ['set-front'], `${tag}: 13l petak yang terlihat`);
+    assert.deepEqual(visibleRows, ['set-front'], `${tag}: hanya foto depan yang terlihat`);
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: 13k-2 hitungan di lipatan`);
     const cardHeight = await card.evaluate(el => el.getBoundingClientRect().height);
-    assert.ok(cardHeight < (wide ? 1300 : 900), /* P13t/P13u: 8 petak = 2 baris di desktop */ `${tag}: 13k-2 set kosong ringkas, 1.16.0 setinggi 1699-2067px (${Math.round(cardHeight)}px)`);
+    assert.ok(cardHeight < (wide ? 1300 : 1600), /* P13t/P13u: 8 petak = 2 baris di desktop. P13x: kartu memuat jalur 1 foto (salin prompt, unggah Sheet), 375px sekitar 1500px */ `${tag}: 13k-2 set kosong ringkas, 1.16.0 setinggi 1699-2067px (${Math.round(cardHeight)}px)`);
     const thumbH = await card.locator('[data-identity-row="set-front"] .identity-thumb').evaluate(el => el.getBoundingClientRect().height);
     assert.ok(thumbH <= 72, `${tag}: 13k-2 thumbnail kecil, bukan kotak gambar besar`);
 
     // ===== 13k-3: tombol menempel di barisnya =====
-    if (!wide) await page.locator('#identity-extra > summary').click();
+    await page.locator('#identity-extra > summary').click();
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), true, `${tag}: lipatan bisa dibuka`);
     const front = card.locator('[data-identity-row="set-front"]');
     assert.ok(await front.locator('[data-identity-upload="set-front"]').isVisible(), `${tag}: 13k-3 foto depan punya Unggah`);

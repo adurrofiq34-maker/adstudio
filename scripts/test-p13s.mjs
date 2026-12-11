@@ -121,6 +121,7 @@ try {
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 1 tanpa scroll horizontal`);
 
     // 13s-3: tombol Gabung tanpa foto memberi peringatan jelas.
+    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; }); // P13x: Gabung ada di Cara lanjutan
     await page.locator('[data-sheet-merge="product"] button').click();
     const warn = page.locator('[data-sheet-empty="product"]');
     assert.ok(await warn.isVisible(), `${tag}: peringatan tampil saat Gabung tanpa foto`);

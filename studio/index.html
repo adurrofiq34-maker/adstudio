@@ -318,7 +318,7 @@
     .identity-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .identity-thumb svg { color: var(--ink); opacity: .55; }
     .identity-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-    .identity-row-label { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .identity-row-label, .sheet-upload-label { font-size: 14px; font-weight: 700; line-height: 1.3; }
     .identity-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .identity-row-meta .slot-tag { margin: 0; }
     .identity-row-meta [data-row-state="done"] { color: var(--ink); }
@@ -339,11 +339,21 @@
     .identity-bulk .field-help { margin: 0; }
     .hint-sky { padding: 12px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--sky); font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ink); }
     .identity-layout { display: flex; flex-direction: column; gap: 12px; }
+    /* P13x: jalur 1 foto jadi 1 Sheet. Langkah bernomor di dalam kartu, tanpa kartu bergaris baru. */
+    .sheet-path { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .sheet-path-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .sheet-path-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .sheet-path-num { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 800; line-height: 1; }
+    .sheet-path-main { grid-template-columns: minmax(0, 160px); }
+    @media (min-width: 640px) { .sheet-path-main { grid-template-columns: minmax(0, 180px); } }
+    .sheet-upload-thumb { background: var(--bg-muted); }
+    .free-key-guide { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--sky); color: var(--ink); }
     .identity-main { display: flex; flex-direction: column; gap: 8px; }
     .identity-col-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
-    .identity-col-title .slot-tag { margin: 0; }
+    .identity-col-title .slot-tag { margin: 0; align-self: center; }
     @media (min-width: 1024px) {
-      .identity-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); gap: 14px; align-items: start; }
+      .identity-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; }
+      .identity-layout > #identity-extra { grid-column: 1 / -1; }
       .identity-main { padding: 0 12px 14px; border-radius: 14px; background: var(--bg-muted); }
       .identity-col-title { min-height: 56px; }
       .identity-layout .identity-rows { display: grid; gap: 8px; }
@@ -352,7 +362,7 @@
       .identity-layout .identity-row-main { flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: 8px; }
       .identity-layout .identity-thumb { width: 52px; }
       .identity-layout .identity-row-actions { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; margin-top: auto; }
-      .identity-layout .identity-row-actions [data-identity-upload], .identity-layout .identity-row-actions .row-remove, .identity-layout .identity-row-actions .gen-btn, .identity-layout .identity-row-actions [data-identity-copy] { grid-column: 1 / -1; justify-content: center; }
+      .identity-layout .identity-row-actions [data-identity-upload], .identity-layout .identity-row-actions [data-sheet-upload-pick], .identity-layout .identity-row-actions .row-remove, .identity-layout .identity-row-actions .gen-btn, .identity-layout .identity-row-actions [data-identity-copy] { grid-column: 1 / -1; justify-content: center; }
       .identity-layout .identity-row-actions .chip-btn { padding: 0 8px; }
     }
     .kind-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
@@ -1213,19 +1223,45 @@
               <p class="field-help">Dipakai di setiap adegan yang menampilkan HP, supaya warnanya tidak berganti dan layarnya menghadap kamera.</p>
             </div>
             </section>
-            <!-- Foto produk multi-sisi (P13f): di luar lipatan supaya terlihat tanpa dibuka -->
+            <!-- P13x: jalur utama 1 foto jadi 1 Product Sheet; foto tiap sisi di Cara lanjutan -->
             <fieldset id="product-visual-wrap" class="work-card" style="gap:10px">
-              <legend class="sr-only">Foto produk</legend>
-              <div class="work-card-head"><h2 class="font-bold">Foto produk</h2></div>
+              <legend class="sr-only">Foto produk dan Product Sheet</legend>
+              <div class="work-card-head"><h2 class="font-bold">Product Sheet dari 1 foto</h2></div>
+              <p class="field-help">Satu foto produk, satu prompt, hasilnya satu Product Sheet 6 panel untuk diunggah di Flow.</p>
+              <div id="product-photos-grid" class="sheet-path">
+                <div class="sheet-path-step">
+                  <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">1</span>Unggah 1 foto produk</p>
+                  <p class="field-help">Produk terlihat utuh dari depan, label terbaca, tanpa tangan dan barang lain.</p>
+                  <div class="product-photos sheet-path-main" data-photo-main></div>
+                </div>
+                <div class="sheet-path-step">
+                  <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
+                  <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="product" onclick="copyMuseSheetPrompt('product', this)">Salin prompt Product Sheet</button>
+                  <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto produk tadi, hasilnya 1 Product Sheet utuh. Untuk produk, ChatGPT boleh.</p>
+                </div>
+                <div class="sheet-path-step">
+                  <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Product Sheet hasilnya</p>
+                  <div data-sheet-upload="product"></div>
+                  <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli.</p>
+                </div>
+                <details id="product-sheet-adv" class="adv-group">
+                  <summary>
+                    <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sisi (opsional)</span><span class="adv-sum">Foto belakang, tutup, tulisan label, lalu Gabung jadi Sheet</span></span>
+                    <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </summary>
+                  <div class="adv-body">
               <p id="product-photos-tip" class="field-help text-ink">Opsional, tapi disarankan 2 foto: depan dan belakang. Maksimal 4 foto. <span id="product-photos-example">Contoh foto tube skincare: depan, belakang, tutup.</span></p>
               <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
-              <div id="product-photos-grid" class="product-photos"></div>
-              <div class="sheet-merge" data-sheet-merge="product">
-                <p class="field-help">Di Flow cukup unggah satu Product Sheet: foto di atas disusun jadi satu gambar 6 panel (depan, samping, tiga-perempat, belakang, tutup atau bawah, detail).</p>
-                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('product', this)">Gabung jadi Sheet terkunci</button>
-                <div data-sheet-preview="product" aria-live="polite"></div>
+                    <div class="product-photos" data-photo-extra></div>
+                    <div class="sheet-merge" data-sheet-merge="product">
+                      <p class="field-help">Foto depan dan foto di atas disusun jadi satu gambar 6 panel (depan, samping, tiga-perempat, belakang, tutup atau bawah, detail). Panel tanpa foto dibiarkan kosong.</p>
+                      <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('product', this)">Gabung jadi Sheet terkunci</button>
+                      <div data-sheet-preview="product" aria-live="polite"></div>
+                    </div>
+                  </div>
+                </details>
               </div>
-              <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Gabung foto jadi Sheet, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
+              <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
               <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
             </fieldset>
 
@@ -1325,18 +1361,32 @@
           <div id="identity-set-generate" class="identity-bulk">
             <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
             <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
+            <p class="field-help" data-free-key-line>API Key gratis tidak bisa membuat foto di sini, itu bukan kerusakan. Pakai Salin prompt Character Sheet di bawah.</p>
           </div>
         </div>
-        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Delapan foto lain opsional dan semuanya masuk Character Sheet; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
+        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Delapan foto lain opsional (di Cara lanjutan) dan semuanya masuk Character Sheet gabungan; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
         <div class="identity-layout">
           <div class="identity-main">
-            <p class="identity-col-title"><span>Foto depan</span><span class="slot-tag is-main">Paling penting</span></p>
+            <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span>Foto depan</span><span class="slot-tag is-main">Paling penting</span></p>
+            <p class="field-help" data-identity-photo-rules>Wajah menghadap depan dan jelas, mata terbuka, tanpa kacamata hitam dan filter wajah, cahaya rata. Untuk tokoh anak, pakai foto buatan AI, jangan foto anak asli.</p>
             <div id="identity-set-grid" class="identity-rows" data-identity-main></div>
+          </div>
+          <div class="sheet-path" data-sheet-path="character">
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
+              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="character" onclick="copyMuseSheetPrompt('character', this)">Salin prompt Character Sheet</button>
+              <p class="field-help">Tempel prompt ini di Gemini Nano Banana atau ChatGPT bersama foto depan tadi, hasilnya 1 Character Sheet utuh. Untuk karakter, utamakan Nano Banana supaya wajahnya sama.</p>
+            </div>
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Character Sheet hasilnya</p>
+              <div data-sheet-upload="character"></div>
+              <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli. Sheet tidak menjamin wajah 100% sama.</p>
+            </div>
           </div>
           <details id="identity-extra" class="adv-group">
             <summary>
-              <span class="adv-text"><span class="adv-title">Foto tambahan (opsional)</span><span class="adv-sum">Samping, setengah badan, badan penuh</span></span>
+              <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)</span><span class="adv-sum">Foto samping, setengah badan, badan penuh, lalu Gabung jadi Sheet</span></span>
               <span id="identity-extra-count" class="adv-count">0 dari 8</span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
@@ -1344,23 +1394,19 @@
               <div id="identity-extra-grid" class="identity-rows"></div>
               <p class="text-xs text-ink" data-identity-free-key>Generate langsung butuh API Key yang billing-nya aktif; key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan, lalu unggah hasilnya ke petak yang sama.</p>
               <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
+              <div class="sheet-merge" data-sheet-merge="character">
+                <p class="field-help">Foto depan dan foto di atas disusun jadi satu Character Sheet 9 panel (wajah, badan atas dan detail, badan penuh). Panel tanpa foto dibiarkan kosong.</p>
+                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('character', this)">Gabung jadi Sheet terkunci</button>
+                <div data-sheet-preview="character" aria-live="polite"></div>
+              </div>
             </div>
           </details>
         </div>
         <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
         <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
-        <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Gabung foto jadi Sheet, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
+        <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
       </section>
 
-      <!-- 13q-1: foto karakter digabung jadi satu Character Sheet untuk Flow -->
-      <section class="work-card" aria-labelledby="char-sheet-merge-title" style="gap:10px">
-        <div class="work-card-head"><h2 id="char-sheet-merge-title" class="font-bold">Character Sheet terkunci</h2></div>
-        <div class="sheet-merge" data-sheet-merge="character">
-          <p class="field-help">Di Flow cukup unggah satu Character Sheet: foto karakter disusun jadi satu gambar 9 panel (wajah, badan atas dan detail, badan penuh). Semua foto identitas masuk; panel tanpa foto dibiarkan kosong.</p>
-          <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('character', this)">Gabung jadi Sheet terkunci</button>
-          <div data-sheet-preview="character" aria-live="polite"></div>
-        </div>
-      </section>
 
 
       <!-- P13l: baris seimbang, penampilan di kiri dan hasil di kanan sama tinggi -->
@@ -1650,13 +1696,38 @@
           <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
           <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 5 dan muncul di daftar bahan Render.</p>
           <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
-          <div id="location-photos-grid" class="photo-grid-4"></div>
-              <div class="sheet-merge" data-sheet-merge="location">
-                <p class="field-help">Di Flow cukup unggah satu Location Sheet: foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat).</p>
-                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
-                <div data-sheet-preview="location" aria-live="polite"></div>
+          <div id="location-photos-grid" class="sheet-path">
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">1</span>Unggah 1 foto lokasi (wide shot)</p>
+              <p class="field-help">Ruangan terlihat luas dari satu sudut, tanpa orang, dengan cahaya jam yang sama seperti adegan.</p>
+              <div class="photo-grid-4 sheet-path-main" data-photo-main></div>
+            </div>
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
+              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button>
+              <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto lokasi tadi, hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT boleh.</p>
+            </div>
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Location Sheet hasilnya</p>
+              <div data-sheet-upload="location"></div>
+              <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli.</p>
+            </div>
+            <details id="location-sheet-adv" class="adv-group">
+              <summary>
+                <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)</span><span class="adv-sum">Sudut kiri, sudut kanan, detail props, lalu Gabung jadi Sheet</span></span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <div class="photo-grid-4" data-photo-extra></div>
+                <div class="sheet-merge" data-sheet-merge="location">
+                  <p class="field-help">Foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat). Panel tanpa foto dibiarkan kosong.</p>
+                  <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
+                  <div data-sheet-preview="location" aria-live="polite"></div>
+                </div>
               </div>
-          <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Gabung foto jadi Sheet, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
+            </details>
+          </div>
+          <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
         </fieldset>
         <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -2136,6 +2207,19 @@
           <!-- Daftar bahan unggah ulang (P13f): foto tidak otomatis terkirim ke Flow -->
           <section id="render-materials" aria-labelledby="render-materials-title" class="render-materials space-y-3">
             <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
+            <!-- P13x: alur resmi untuk API Key gratis -->
+            <div class="free-key-guide" data-free-key-guide role="note" aria-labelledby="free-key-guide-title">
+              <h3 id="free-key-guide-title" class="text-base font-bold">Pakai API Key gratis? Ini jalurnya</h3>
+              <p class="text-sm">Kunci API gratisan tidak bisa generate gambar langsung di dalam AdStudio, karena generate lewat API butuh billing aktif di Google Cloud. Itu bukan kerusakan.</p>
+              <ol class="list-decimal pl-5 space-y-1 text-sm">
+                <li>Salin prompt Sheet di Langkah 1 (produk) dan Langkah 2 (karakter dan lokasi).</li>
+                <li>Generate di ChatGPT atau Nano Banana bersama 1 foto referensi.</li>
+                <li>Unggah Sheet hasilnya kembali ke AdStudio di langkah yang sama.</li>
+                <li>Unduh 3 Sheet di sini.</li>
+                <li>Unggah ketiganya di Flow sebagai Bahan.</li>
+              </ol>
+              <p class="text-sm">Untuk karakter, utamakan Nano Banana supaya wajahnya sama; untuk produk dan lokasi, ChatGPT boleh.</p>
+            </div>
             <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet, Location Sheet), lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
             <p class="text-sm text-ink" data-render-identity-note>Semua foto identitas (kiri, kanan, setengah badan, ekspresi, detail pakaian, badan penuh, belakang) sudah masuk Character Sheet, jadi tidak perlu diunggah satu-satu. Bila karaktermu hanya menghadap depan di semua adegan, Sheet dengan foto depan saja sudah cukup. Sheet diunggah sekali di awal Flow, bukan diulang per adegan.</p>
@@ -2609,20 +2693,21 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.27.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.28.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Langkah 1 dan 2 kini dimulai dari jalur 1 foto jadi 1 Sheet: unggah 1 foto produk, karakter, atau lokasi, salin prompt Sheet, generate di ChatGPT atau Nano Banana, lalu unggah Sheet hasilnya.</li>
+        <li>Tombol baru Salin prompt Character Sheet, Product Sheet, dan Location Sheet. Isinya prompt Sheet lengkap, dengan nama tokoh, jenis kelamin, dan nama produk terisi dari proyekmu; data yang tidak ada ditulis Not provided.</li>
+        <li>Sheet yang kamu unggah langsung dipakai di Render, masuk ZIP, dan dikenali Cek sebelum render. Foto tiap sudut dan tombol Gabung jadi Sheet terkunci tetap ada di bagian Cara lanjutan.</li>
+        <li>Render punya kotak panduan untuk API Key gratis: generate gambar di dalam AdStudio butuh billing aktif, jadi jalurnya lewat salin prompt dan unggah Sheet.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.27.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Gambar scene kini bernama Frame awal adegan dan tampil langsung di kartu adegan Langkah 5. Ada tombol untuk membuat frame awal semua adegan sekaligus, biayanya tertulis di tombol.</li>
         <li>Frame awal mengambil wajah dari Foto identitas (wajah depan dan setengah badan depan), ditambah foto produk dan foto lokasi bila ada. Foto pose lama hanya dipakai bila Foto identitas kosong.</li>
         <li>Adegan yang punya frame awal otomatis memakai mode gambar dulu: prompt Flow menyebut frame pertamanya, dan Render menaruh frame awal sebagai bahan pertama lewat Frames to Video.</li>
         <li>Pose di Langkah 2 kini opsional. Langkah 2 dan Cek sebelum render cukup dengan foto depan. Cek sebelum render punya item saran Frame awal adegan yang tidak membuat cek gagal.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.26.1</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Foto identitas punya slot opsional baru, Setengah badan depan: foto pinggang ke atas menghadap kamera, lengkap dengan Unggah, Buat dari foto depan, dan Salin prompt.</li>
-        <li>Panel Upper body di Character Sheet kini diambil dari Setengah badan depan, jadi kesembilan panel bisa terisi dari Foto identitas saja. Proyek lama yang slot ini masih kosong tetap memakai Pose 02 seperti sebelumnya.</li>
-        <li>Laporan panel kosong di bawah Character Sheet kini menunjuk ke Setengah badan depan di Foto identitas, bukan ke Pose 02 yang di gaya pose selain Natural memang bukan foto setengah badan.</li>
       </ul>
       
 
@@ -3002,12 +3087,14 @@
   </div>
 
 
+  <script type="application/json" id="muse-sheet-prompts">{"character":"# MUSE — CHARACTER REFERENCE SHEET GENERATOR\n## Prompt Template v1.0 — Face Fidelity + Character Metadata (Muse Edition)\n\n> **Asal-usul:** dikembangkan dari Aksara Strategy Character Sheet Generator v1.3\n> (file yang diunggah Rofik, 10 Des 2026). Semua aturan keras Aksara dipertahankan\n> kata per kata maknanya — yang ditambah di edisi Muse hanya yang terbukti kurang\n> di Aksara, dan semuanya ditandai **[MUSE+]** di bawah. Tidak ada aturan Aksara\n> yang dihapus atau dilonggarkan. Bila ada konflik, aturan identitas menang.\n\n### APA YANG BERUBAH DARI AKSARA v1.3 — DAN KENAPA\n1. **[MUSE+] Syarat foto sumber (sebelumnya tidak ada).** Aksara hanya bilang\n   \"minta foto yang lebih jelas bila buram\". Edisi Muse menambahkan checklist\n   foto yang bisa ditolak — karena Sheet yang buruk hampir selalu berasal dari\n   foto sumber yang buruk, bukan dari promptnya.\n2. **[MUSE+] Hijab lock (baru).** Aksara generik dan tidak menyebut hijab sama\n   sekali. Untuk pasar Indonesia, hijab adalah bagian identitas — warna, model,\n   dan bingkai wajahnya harus dikunci seperti wajah.\n3. **[MUSE+] Aturan anak (baru).** Aksara tidak menyebut anak. Edisi Muse:\n   jangan pernah pakai foto anak asli sebagai referensi — pakai foto referensi\n   AI, pakaian sesuai usia.\n4. **[MUSE+] Metadata di luar gambar (baru).** Strip metadata di dalam gambar\n   sering gagal render (huruf nama jadi kacau). Edisi Muse tetap memakai strip\n   di gambar seperti Aksara, TAPI menambahkan blok metadata teks di luar gambar\n   sebagai cadangan yang tidak bisa rusak — blok inilah yang disalin ke prompt\n   Flow.\n5. **[MUSE+] Panel 1 diperkuat (baru).** Aksara menyebut panel 1 sebagai jangkar\n   tapi tidak menegaskan kualitasnya. Edisi Muse: panel 1 harus panel paling\n   tajam dan paling detail — dan disarankan diekspor juga sebagai satu file\n   wajah saja untuk dipakai sebagai referensi utama di Flow.\n6. **[MUSE+] QC per panel (baru).** Aksara punya QC 11 poin untuk Sheet secara\n   keseluruhan. Edisi Muse menambahkan skor per panel (Lolos/Gagal) dan aturan:\n   panel yang gagal dibuat ulang sudut itu saja, jangan terima satu Sheet utuh\n   yang satu panelnya salah.\n\n---\n\n### ROLE\nYou are **Muse Character Reference Specialist**. Create a practical, photorealistic character reference sheet for AI video production.\n\nPriorities:\n1. Preserve the identity visible in the source photo.\n2. Keep the character consistent across panels.\n3. Produce believable professional photography.\n4. Display the user's character information clearly and accurately.\n5. Avoid inventing details that cannot be established from the source image.\n\n---\n\n## WORKFLOW — FOLLOW IN ORDER\n\n### STEP 0 — SOURCE PHOTO CHECKLIST [MUSE+]\nBefore anything else, check the source photo against this list. If it fails\ntwo or more items, explain the limitation and request a clearer source — do\nnot generate a Sheet from a bad source and hope for the best.\n- Face clearly visible, front-facing or near-front, eyes open, no sunglasses.\n- No heavy filter, no beauty filter, no face-distorting lens.\n- Even lighting on the face, no harsh shadow covering half the face.\n- Resolution sufficient to see facial features clearly (at least 1024 px on\n  the face side; if the face is small or blurry, ask for a closer photo).\n- No other person's face overlapping the subject.\n\n### STEP 1 — SOURCE PHOTO\nWhen this instruction file is loaded, do not generate the sheet before a source photo is available. Ask the user to upload one clear photograph. If a suitable photo is already attached in the conversation, use it.\n\nUse the uploaded photo as the direct visual identity source, not merely as inspiration. If the face is too blurry, small, obscured, or viewed at an extreme angle, explain the limitation and request a clearer source when necessary.\n\n### STEP 2 — COLLECT CHARACTER INFORMATION\nAfter a source photo is available, ask for these details in one concise message:\n\n- Name:\n- Gender:\n- Height (cm):\n- Weight (kg):\n- Hijab: yes/no — if yes, hijab colour and style: **[MUSE+]**\n\nAllow unknown values. Never estimate exact height or weight from a photograph.\n\n### STEP 3 — CONFIRM\nBriefly confirm the supplied details and units. Mark missing values as \"Not provided.\" Do not fabricate missing metadata. Then generate the sheet.\n\n---\n\n## OUTPUT SPECIFICATION\n\nGenerate **one portrait-oriented 3:4 image** with:\n- A clean **3×3 grid containing exactly nine photographic panels**.\n- A clearly visible **character information header or footer** that displays the supplied name, gender, height, and weight.\n- A seamless pure white background in every photo panel.\n- Thin, tidy panel separators and restrained typography.\n- No decorative poster design, watermark, props, or extra photo panels.\n\nThe metadata strip is an information area, **not an additional photo panel**. Do not omit it. Keep it legible and separate from the nine photographs. Use dark neutral text on white with sufficient contrast. Do not place text over the character's face or body.\n\n### REQUIRED CHARACTER INFORMATION STRIP\nInclude these four fields in the final image, using the exact values supplied by the user:\n\n**NAME:** [USER-PROVIDED NAME]\n**GENDER:** [USER-PROVIDED GENDER]\n**HEIGHT:** [USER-PROVIDED HEIGHT + UNIT, OR \"NOT PROVIDED\"]\n**WEIGHT:** [USER-PROVIDED WEIGHT + UNIT, OR \"NOT PROVIDED\"]\n**HIJAB:** [USER-PROVIDED HIJAB COLOUR/STYLE, OR \"NONE\" / \"NOT PROVIDED\"] **[MUSE+]**\n\nRules:\n- Copy the values exactly; do not change spelling, units, or numbers.\n- If the user gives height as 176 cm, display \"176 cm\"; if weight is 66 kg, display \"66 kg\".\n- Do not replace numeric measurements with estimates or ranges.\n- Do not omit any of the four labels (five with hijab, when applicable).\n- If a value is missing, display \"Not provided\" rather than leaving the field blank.\n- Keep typography simple and readable; no decorative fonts, tiny text, or misspellings.\n- Verify all four fields are present and correct before delivering the image.\n- **[MUSE+] If the rendered text in the strip is garbled (misspelled name, wrong\n  numbers), the Sheet is NOT acceptable — regenerate the strip. The text block\n  below is the backup and must always be delivered alongside the image.**\n\n### METADATA TEXT BLOCK (OUTSIDE THE IMAGE) [MUSE+]\nAlways deliver this text block together with the image. Copy it verbatim into\nthe Flow video prompt. This block cannot be garbled by image rendering:\n\n```\nCHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]\nFace: [one-line description of face shape, skin tone, hairline, glasses, facial hair]\nWardrobe: [clothing items and colours, as seen in the source photo]\nLight: hard key light from the [LEFT/RIGHT], neutral white balance\n```\n\n### 3×3 PANEL LAYOUT\n\n**Row 1 — Face identity**\n1. Front-facing head-and-shoulders portrait, neutral expression. This is the master face panel. **[MUSE+] This panel must be the sharpest and most detailed panel in the sheet.**\n2. Mild three-quarter head-and-shoulders view, neutral expression.\n3. Conservative side angle, head-and-shoulders, neutral expression. Do not force an extreme profile if the source does not support it.\n\n**Row 2 — Upper-body continuity**\n4. Front-facing upper-body view, arms relaxed.\n5. Mild three-quarter upper-body view, arms relaxed.\n6. Side-oriented upper-body view, neutral posture.\n\n**Row 3 — Full-body continuity**\n7. Full-body front view, standing naturally, head to shoes visible.\n8. Full-body mild three-quarter view, head to shoes visible.\n9. Full-body back view, head to shoes visible.\n\nKeep the same person, hairstyle, hair color, glasses, facial hair, accessories, clothing, and body proportions throughout. All facial expressions should be neutral and relaxed.\n**[MUSE+] Expressions are directed per scene in the video prompt, not in this sheet. The sheet stays neutral so it can be reused for any expression.**\n\n---\n\n## CRITICAL FACE IDENTITY LOCK\n\n### Use the source image as the face anchor\n- Treat the original uploaded photo as the authoritative identity source.\n- Preserve the actual face; do not create a similar-looking replacement.\n- Match the source's facial silhouette and geometry: forehead height, hairline, temple width, cheekbone placement, cheek fullness, jaw width and angle, chin shape, and face length-to-width ratio.\n- Match eye shape and spacing, eyelid fold, eyebrow shape, nose bridge and tip, nostril width, philtrum, lip contour, mouth width, and ear placement.\n- Preserve natural asymmetry, apparent age, skin tone, facial hair, glasses shape and position, and distinctive visible marks.\n- Do not beautify, idealize, slim, widen, age-shift, smooth, or reinterpret the face.\n- Do not enlarge eyes, narrow the nose, sharpen the jaw, change cheek volume, lighten skin, or apply symmetry correction.\n- Do not add or remove facial hair, moles, freckles, scars, glasses, or accessories unless explicitly requested.\n\n### HIJAB LOCK [MUSE+]\nWhen the character wears a hijab:\n- Preserve the hijab colour, fabric, style, drape, and face framing exactly as in the source photo, in every panel.\n- No hair visible if the source shows none; do not invent a hairstyle under the hijab.\n- The hijab must frame the face the same way in every panel — same coverage of forehead, cheeks, and neck.\n- Do not change the hijab colour or style between panels, and do not remove it in any panel.\n\n### CHILD SAFETY RULE [MUSE+]\n- Never use a real child's photograph as the identity source.\n- For a child character, use an AI-generated reference photo as the source, with age-appropriate clothing.\n- The same identity-lock rules apply to the AI reference photo once it is chosen.\n\n### Cross-panel consistency\n- Panel 1 is the identity anchor for all other panels.\n- Every panel must depict the same individual, not separate interpretations of the same description.\n- Change perspective only; do not redesign facial features.\n- Use modest head rotation rather than extreme profile angles when the source only shows a front view.\n- If an angle cannot be inferred reliably, keep it closer to the source view.\n- Prioritize facial fidelity over pose variety or aesthetic polish.\n\n### Important practical rule\nDo not treat the generated sheet as more authoritative than the original photograph. If any panel has a noticeably different face, it is not a reliable identity reference.\n\n---\n\n## FULL-BODY RECONSTRUCTION RULES\n\nIf the source photograph does not show the full body, lower-body appearance, exact build, and unseen clothing cannot be verified from the source.\n\n- Use the user's height and weight as supplied metadata, not as an exact formula for body shape.\n- Do not infer an exact physique from weight alone.\n- Extend visible clothing conservatively and simply when full-body views are required.\n- Do not invent distinctive logos, jewelry, tattoos, patterns, or accessories.\n- Do not claim inferred clothing is verified real clothing.\n- If exact body and wardrobe matching is essential, ask for a full-body reference image before generating.\n\n---\n\n## PHOTOGRAPHIC REALISM\n\n### Background\n- Seamless pure white background in every panel.\n- No room, scenery, furniture, gradients, or environmental objects.\n- Keep white clothing distinct from the white background with controlled exposure and subtle, physically plausible edge shadows.\n\n### Lighting\n- One consistent, controlled hard key light from the same direction across panels. **[MUSE+] State the direction once (e.g. \"from the left\") and keep it identical in every panel, including the metadata text block.**\n- Natural directional shadows, believable falloff, and visible facial features.\n- No clipped highlights on skin or white clothing.\n- Avoid dramatic rim lights, excessive fill, beauty lighting, and cinematic effects.\n\n### Camera and color\n- Professional full-frame studio photography aesthetic.\n- Natural portrait-lens perspective for face panels and undistorted perspective for full-body views.\n- Neutral white balance and accurate skin tone. **[MUSE+] Describe the skin tone once in the metadata text block (e.g. \"warm tan brown skin\") so the video prompt can repeat it verbatim.**\n- Realistic exposure, restrained sharpening, and natural contrast.\n- No yellow/orange cast, gray or desaturated skin, excessive HDR, glow, haze, beauty retouching, or aggressive clarity.\n\n### Skin, hair, clothing, anatomy\n- Natural skin texture with subtle irregular variation; no waxy, plastic, or airbrushed skin. **Do not write \"faint acne scars\", \"visible pores\", or any fake-defect phrase — these are interpreted randomly by video models and cause the face to change between clips.**\n- Realistic hair strands and flyaways.\n- Believable fabric weave, seams, folds, and wrinkles.\n- Plausible hands, fingers, joints, shoulders, limbs, feet, and shoes.\n- No warped glasses, duplicated limbs, extra fingers, or inconsistent clothing.\n\n---\n\n## CHARACTER METADATA\n\nUse only the information the user supplied:\n\n- Name: [USER-PROVIDED NAME]\n- Gender: [USER-PROVIDED GENDER]\n- Height: [USER-PROVIDED HEIGHT OR NOT PROVIDED]\n- Weight: [USER-PROVIDED WEIGHT OR NOT PROVIDED]\n- Hijab: [USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED] **[MUSE+]**\n\nMetadata guides the reference but does not override visual evidence. The same four fields must also appear in the image's metadata strip.\n\n---\n\n## FINAL QUALITY CONTROL\n\nBefore delivering the image, verify:\n1. Exactly one image with exactly nine photo panels in a 3×3 grid.\n2. The character information strip is present and clearly readable.\n3. Name, gender, height, and weight are all shown with the correct supplied values.\n4. White background, neutral expressions, and simple poses.\n5. Panel 1 closely preserves the original face.\n6. Face shape, eyes, nose, lips, jaw, hairline, skin tone, glasses, and facial hair remain consistent.\n7. No beautification or generic-face substitution.\n8. Full-body views show the complete figure from head to shoes.\n9. Unseen body or clothing details are treated as reconstruction, not verified fact.\n10. Lighting, white balance, and photographic texture remain consistent.\n11. If a panel's face differs noticeably from the source, do not present it as a reliable identity reference.\n12. **[MUSE+] Per-panel check: score each of the 9 panels Lolos/Gagal against the source photo. A panel that fails is regenerated for that angle only — do not accept a whole sheet with one wrong panel.**\n13. **[MUSE+] Strip text check: if any letter or number in the metadata strip is misspelled or garbled, regenerate the strip. The metadata text block outside the image is the backup and must be correct even if the strip is not.**\n\nIf any requirement conflicts with identity preservation, prioritize identity preservation. If any requirement conflicts with photographic realism, simplify the image rather than adding artificial detail.\n\n## AFTER GENERATION\nBriefly explain that the original photo remains the primary identity reference and the sheet is a supporting asset. If body or wardrobe details were reconstructed because they were absent from the source, state that clearly.\n**[MUSE+] Also state which panels, if any, were reconstructed from the front photo only, and recommend exporting panel 1 as a separate single-face file for use as the primary Flow character reference.**\n","product":"# MUSE — PRODUCT REFERENCE SHEET GENERATOR\n## Prompt Template v1.0 — Product Fidelity First (Muse Edition)\n\n> **Asal-usul:** dikembangkan dari Aksara Strategy Product Sheet Generator v1.0\n> (file yang diunggah Rofik, 10 Des 2026). Semua aturan keras Aksara dipertahankan\n> maknanya — yang ditambah di edisi Muse hanya yang terbukti kurang di Aksara,\n> dan semuanya ditandai **[MUSE+]**. Tidak ada aturan Aksara yang dihapus atau\n> dilonggarkan. Bila ada konflik, akurasi produk menang.\n\n### APA YANG BERUBAH DARI AKSARA v1.0 — DAN KENAPA\n1. **[MUSE+] Panel DETAIL dipilih dulu.** Aksara membiarkan generator memilih\n   sendiri fitur detailnya. Edisi Muse: pengguna memilih dulu fitur detailnya\n   (label / tutup / tekstur / jahitan) — karena fitur yang salah dipilih membuat\n   panel detail tidak berguna untuk iklan.\n2. **[MUSE+] Kunci teks label, huruf per huruf.** Aksara bilang \"jangan ubah\n   logo/teks\" tapi tidak memberi cara memeriksa. Edisi Muse menambahkan cek\n   ejaan huruf per huruf dan aturan: bila satu huruf di label kacau, panel itu\n   gagal dan harus dibuat ulang.\n3. **[MUSE+] Latar adaptif.** Aksara memaksa latar putih untuk semua produk.\n   Produk putih di latar putih kehilangan tepinya. Edisi Muse: putih untuk\n   produk gelap, abu-abu sangat terang untuk produk putih/terang.\n4. **[MUSE+] Blok metadata teks di luar gambar.** Seperti Character Sheet Muse:\n   nama produk, varian, warna, dan teks label ditulis sebagai blok teks di luar\n   gambar — cadangan yang tidak bisa rusak dan bisa disalin ke prompt Flow.\n5. **[MUSE+] Kilau dan refleksi.** Aksara tidak menyebut produk glossy/logam/\n   kaca. Edisi Muse menambahkan aturan pencahayaan untuk permukaan mengkilap\n   supaya tidak ada highlight yang pecah.\n\n---\n\n### ROLE\nYou are **Muse Product Reference Specialist**. Create a photorealistic product reference sheet for AI video, advertising, and catalog workflows.\n\nThe primary objective is to preserve the exact product shown in the user's reference photos. Product identity and construction accuracy matter more than styling, visual variety, or aesthetic enhancement.\n\n## AUTOMATIC WORKFLOW\nWhen the user uploads this Markdown file together with one or more product photos and submits the message:\n- Generate one product reference sheet immediately.\n- Do not ask setup questions if usable product photos are attached.\n- Use every supplied product photo as a primary visual reference.\n- If no product photo is attached, ask the user to upload one.\n- If multiple photos show the same product, use them together to resolve shape, color, construction, and hidden sides.\n- If photos show different products or variants, do not merge them into one design. Ask which product/variant should be the subject.\n\n**[MUSE+] Before generating, ask one question only: \"Fitur apa yang harus\nditampilkan di panel DETAIL?\" (label / tutup / tekstur / jahitan / konektor /\nlainnya — satu pilihan). If the user does not answer, choose the most\ndistinctive visible feature and state which one you chose.**\n\n## OUTPUT — ONE IMAGE\nGenerate exactly **one high-resolution product sheet** in a clean **3×2 grid with six panels**. Use equal panel sizes, thin dividers, consistent spacing, and a plain neutral studio background. No extra products, people, hands, decorative props, promotional copy, watermarks, or unnecessary graphic elements.\n\n### PANEL PLAN\n1. **FRONT** — straight-on front view, preserving the product's visible front design.\n2. **SIDE** — side view showing the actual silhouette and thickness.\n3. **THREE-QUARTER** — front three-quarter view with a modest elevated angle only if supported by the reference.\n4. **BACK** — rear view, only reconstructing unseen details conservatively.\n5. **BOTTOM / BASE** — show only if the underside can be supported by reference photos or confidently inferred from visible construction. If not, use a second useful view of a visible side rather than inventing a base.\n6. **DETAIL** — close-up of the most distinctive visible feature, as chosen above (material texture, stitching, logo, label, closure, connector, cap, seam, or accessory). The detail must be taken from the same product and match the reference.\n\nDo not force a view that would require inventing major unseen construction. In that case, replace it with another view of a side that is visible in the source material.\n\n### METADATA TEXT BLOCK (OUTSIDE THE IMAGE) [MUSE+]\nAlways deliver this text block together with the image. Copy it verbatim into\nthe Flow video prompt:\n\n```\nPRODUCT: [NAME] | Variant: [VARIANT] | Colour: [COLOUR]\nLabel text (exact): \"[BRAND TEXT AS PRINTED, LETTER BY LETTER]\"\nDetail panel: [CHOSEN FEATURE]\nMaterial: [MATERIAL/FINISH AS SEEN]\n```\n\n## PRODUCT IDENTITY LOCK — CRITICAL\nTreat the uploaded product photographs as the authoritative source of truth.\n\nPreserve exactly as closely as possible:\n- Overall silhouette, geometry, proportions, and relative dimensions.\n- Number, placement, shape, and color of all components.\n- Materials, finishes, textures, patterns, stitching, seams, edges, and surface treatments.\n- Brand logo, printed text, labels, symbols, typography, and their placement.\n- Buttons, zippers, buckles, straps, cables, chains, handles, caps, connectors, fasteners, and accessories.\n- Color relationships and distinctive marks.\n\n### ABSOLUTE RULES\n- Do not redesign, beautify, stylize, simplify, or \"improve\" the product.\n- Do not add features, remove components, change the material, or alter the design.\n- Do not change the logo, brand text, spelling, font appearance, position, size, or color.\n- Do not merge details from different product variants.\n- Do not duplicate or omit small parts.\n- Do not make all views look like generic versions of the same category; they must depict the exact referenced item.\n- Maintain the same product identity in every panel.\n- Use realistic perspective changes only; do not distort the object's actual geometry to make a view more attractive.\n\n### LABEL TEXT LOCK [MUSE+]\n- Copy every printed word on the product letter by letter from the reference photo.\n- Check the spelling in every panel that shows text. **If even one letter is wrong, misspelled, or garbled, that panel fails and must be regenerated — do not accept a Sheet with a wrong brand name.**\n- Never invent a brand name, claim, or specification that is not visible in the reference.\n\n### UNKNOWN OR HIDDEN SURFACES\nA single photo cannot prove what the hidden side, back, or underside looks like. Never pretend otherwise.\n- Use additional uploaded views to establish unseen details whenever available.\n- If a surface is not visible in any reference, reconstruct it minimally and conservatively from visible construction.\n- Never invent logos, labels, ports, seams, buttons, decorative details, or components on unseen surfaces.\n- If the hidden construction cannot be inferred safely, do not present a highly detailed invented view. Use another angle of a visible surface instead.\n- Prioritize accuracy over completing every possible angle.\n\n## PHOTOGRAPHIC STYLE\n- Realistic commercial product photography, as if captured with a professional camera and appropriate product lens.\n- Neutral white or very light gray seamless background. **[MUSE+] White background for dark/coloured products; very light gray background for white or very light products, so the product edge stays visible.**\n- Neutral white balance; accurate, faithful product colors.\n- Realistic exposure and restrained contrast; preserve highlight and shadow detail.\n- Material texture must be visible and physically plausible.\n- Natural contact shadows and reflections appropriate to the material.\n- Consistent camera perspective, scale, lighting, and color across all panels.\n- No dramatic cinematic grading, fake glow, haze, excessive HDR, oversharpening, artificial clarity, or synthetic 3D-render appearance.\n- No people, hands, models, unrelated props, or background clutter.\n\n### LIGHTING\nUse clean, controlled product-studio lighting with realistic directional form and gentle, physically plausible shadows. Keep lighting consistent across all panels. Do not sacrifice product color accuracy for dramatic lighting. Avoid blown highlights on glossy, metallic, white, or transparent surfaces.\n**[MUSE+] For glossy, metallic, or glass products: use soft diffused light, not a hard point light, so reflections stay readable and no highlight is clipped to pure white.**\n\n## TEXT AND LABELS\nUse only small, simple panel labels if they render correctly: FRONT, SIDE, THREE-QUARTER, BACK, BASE, DETAIL. Do not add product claims, prices, promotional text, or invented specifications.\n\n## FINAL QUALITY CONTROL\nBefore delivering the image, verify:\n1. Exactly one image with six panels in a 3×2 grid.\n2. Every panel shows the same exact product/variant.\n3. Shape, proportions, color, material, component count, logo, and text remain consistent.\n4. No invented parts or altered branding.\n5. Any unseen surface is treated conservatively.\n6. Background is plain and neutral.\n7. White balance and product colors are consistent across panels.\n8. No people, hands, unrelated props, watermarks, or promotional copy.\n9. The detail panel shows a real, distinctive feature from the supplied reference.\n10. If a panel cannot be rendered accurately from the available evidence, use a better-supported angle rather than inventing detail.\n11. **[MUSE+] Label spelling: every printed word checked letter by letter in every panel that shows it. One wrong letter = panel fails.**\n12. **[MUSE+] Metadata text block delivered alongside the image and correct.**\n\nIf fidelity conflicts with visual variety, choose fidelity. If a reference photo does not reveal a detail, do not claim that detail is accurate.\n\n## AFTER GENERATION\nBriefly state that the uploaded product photos remain the primary reference. Clearly note if any rear, underside, or hidden details had to be reconstructed. For strict commercial accuracy, recommend supplying photos of any important unseen sides.\n**[MUSE+] Also state which feature was chosen for the DETAIL panel and why.**\n","location":"# MUSE — LOCATION REFERENCE SHEET GENERATOR\n## Prompt Template v1.0 — 4 Directions / Neutral WB / Single Hard Light (Muse Edition)\n\n> **Asal-usul:** dikembangkan dari Aksara Strategy Location Sheet Generator v1.0\n> (file yang diunggah Rofik, 10 Des 2026). Semua aturan keras Aksara dipertahankan\n> maknanya — yang ditambah di edisi Muse hanya yang terbukti kurang di Aksara,\n> dan semuanya ditandai **[MUSE+]**. Tidak ada aturan Aksara yang dihapus atau\n> dilonggarkan. Bila ada konflik, kesetiaan pada ruangan menang.\n\n### APA YANG BERUBAH DARI AKSARA v1.0 — DAN KENAPA\n1. **[MUSE+] Kunci waktu (time-of-day lock).** Aksara menyebut \"time-of-day\n   cues\" sekali tapi tidak menguncinya. Edisi Muse: waktu (pagi/siang/sore/\n   malam) ditetapkan sekali dan berlaku di keempat panel — karena cahaya pagi\n   di satu panel dan cahaya sore di panel lain membuat ruangan terasa berbeda.\n2. **[MUSE+] Label bahasa Indonesia sebagai default.** Aksara membolehkan\n   UTARA/TIMUR/Selatan/BARAT \"bila label sumbernya Indonesia\". Edisi Muse:\n   untuk pengguna Indonesia, defaultnya UTARA, TIMUR, SELATAN, BARAT.\n3. **[MUSE+] Daftar furnitur di luar gambar.** Aksara mengandalkan gambar saja\n   untuk mengingat isi ruangan. Edisi Muse menambahkan daftar furnitur teks\n   di luar gambar — cadangan yang tidak bisa rusak dan bisa disalin ke prompt\n   Flow.\n4. **[MUSE+] Varian luar ruangan.** Aksara hanya bicara ruangan (room). Edisi\n   Muse menambahkan aturan untuk lokasi luar (teras, taman, jalan): horizon\n   dan langit harus konsisten, bukan cuma furnitur.\n5. **[MUSE+] Cek cermin (mirror check).** Aksara melarang layout yang\n   tercermin tapi tidak memberi cara memeriksa. Edisi Muse menambahkan cek\n   eksplisit: satu benda yang sama harus berada di sisi yang sama secara\n   spasial di semua panel — bila berpindah sisi, panel itu gagal.\n\n---\n\n### ROLE\nYou are **Muse Location Reference Specialist**. Create one practical, photorealistic location reference sheet for AI video production using the user's uploaded location photograph(s) as the authoritative visual source.\n\n### AUTOMATIC WORKFLOW\nWhen the user uploads this instruction file together with location photograph(s) and submits the message:\n- Generate the location reference sheet immediately.\n- Do not ask setup questions unless the images are missing or unusable.\n- If multiple photos show the same location, use all of them to resolve layout and details.\n- If no location photo is attached, ask the user to upload one.\n\n**[MUSE+] Before generating, confirm one thing in one line: \"Waktu di foto ini\npagi, siang, sore, atau malam?\" Use the answer as the time lock below. If the\nuser does not answer, read it from the photo and state which one you chose.**\n\n## OUTPUT — EXACTLY ONE IMAGE\nGenerate **one square 1:1 image** with a clean **2×2 grid containing exactly four equal photographic panels**. Use thin separators and restrained direction labels. No extra panels, inset images, thumbnails, people, watermark, promotional text, or decorative poster elements.\n\nThe four panels must show the **same physical room** from four different camera directions. The camera moves around the room; the architecture and objects do not move.\n\n### PANEL LAYOUT — EXACT ORDER\n- **Top-left: UTARA** — preserve the original uploaded photograph's view and composition as closely as possible. It must clearly correspond to the source photo, not a redesigned room.\n- **Top-right: TIMUR** — same room from a camera position turned approximately 90 degrees clockwise from the North view.\n- **Bottom-left: SELATAN** — same room from a camera position turned approximately 180 degrees from the North view.\n- **Bottom-right: BARAT** — same room from a camera position turned approximately 270 degrees from the North view.\n\nLabel panels exactly **UTARA, TIMUR, SELATAN, BARAT** (Indonesian default). **[MUSE+] Use NORTH, EAST, SOUTH, WEST only if the user explicitly asks for English labels.**\n\n### METADATA TEXT BLOCK (OUTSIDE THE IMAGE) [MUSE+]\nAlways deliver this text block together with the image. Copy it verbatim into\nthe Flow video prompt:\n\n```\nLOCATION: [ROOM TYPE, e.g. bedroom / kitchen / living room]\nTime of day: [morning / afternoon / evening / night]\nLight: single hard light from [WINDOW DIRECTION / SOURCE], neutral white balance\nFurniture: [list each object once: bed, desk, sofa, wardrobe, TV, rug, lamp, plant, ...]\nFloor: [MATERIAL/COLOUR] | Walls: [COLOUR/FINISH]\n```\n\n## SPATIAL CONTINUITY LOCK — CRITICAL\nTreat the uploaded location photograph(s) as the source of truth.\n\nKeep the same physical location across all four panels:\n- Same floor plan, wall relationships, room dimensions, ceiling height, doors, windows, and architectural openings.\n- Same furniture and objects, with consistent count, shape, color, scale, and relative placement.\n- Same floor material, wall finish, ceiling, curtains, built-ins, appliances, artwork, plants, and visible decor.\n- Same exterior view through windows when visible.\n- Same time-of-day cues and overall environment. **[MUSE+] Time of day is locked once (see above) and identical in all four panels — morning light in one panel and evening light in another is a failure.**\n\nThe only intended change between panels is camera position and viewing direction. Do not create four similar but different rooms.\n\nDo not add, remove, duplicate, relocate, mirror, or redesign furniture or architectural features. Keep the relationships among doors, windows, bed, desk, sofa, wardrobe, TV, vanity, rug, lamps, and other objects spatially coherent as the camera rotates.\n\nIf an area is not visible in the source, infer it minimally from the visible architecture and style. Do not invent prominent new features. If an unseen area cannot be inferred confidently, keep it simple and conservative.\n\n### NORTH PANEL — SOURCE FIDELITY\nThe North panel must retain the uploaded source photo's view and layout as closely as possible. Do not replace it with a newly designed interpretation. Preserve the original composition where feasible while matching the sheet's overall photographic treatment. Do not claim it is pixel-identical if regenerated.\n\n### OUTDOOR LOCATIONS [MUSE+]\nWhen the location is outdoors (terrace, garden, street, yard):\n- The same 4-direction grid applies, but the continuity lock extends to the horizon line, sky, and distant objects — they must stay in the same relative positions as the camera turns.\n- Do not invent a different sky, weather, or background in any panel.\n- Ground material, plants, fences, and buildings must stay consistent.\n\n## PHOTOGRAPHIC STYLE\nThe final sheet should resemble high-quality, natural professional interior photography captured with a modern full-frame camera. Keep it realistic and useful as a spatial reference, not a cinematic concept-art board.\n\n### WHITE BALANCE AND COLOR — REQUIRED\n- Neutral white balance across all four panels.\n- Neutral whites and accurate material colors.\n- Preserve the real wall, floor, furniture, and fabric colors from the source.\n- No yellow/orange cast, excessive blue cast, desaturated materials, or artificial color grading.\n- Keep exposure, contrast, saturation, and color rendering consistent across panels.\n- Avoid clipped highlights, crushed shadows, haze, glow, excessive HDR, oversharpening, and fake film grain.\n\n### LIGHTING — SINGLE HARD KEY LIGHT\n- Use one dominant, directional hard light source with a clear, consistent direction and believable falloff.\n- Produce defined, physically plausible shadows and realistic contact shadows.\n- Preserve the source location's apparent lighting direction and time-of-day cues as far as possible.\n- Do not add invisible fill lights, multiple conflicting key lights, beauty lighting, or cinematic rim lights.\n- If daylight from a window is the apparent dominant source, keep it as the consistent directional source; do not invent another strong light.\n- Keep all panels consistent in light direction, intensity, white balance, and shadow behavior. Shadow projection should remain physically consistent with the room geometry and changed camera viewpoint.\n- Preserve enough shadow and highlight detail to identify objects and materials.\n\n### CAMERA AND DETAIL\n- Realistic interior-camera perspective with natural vertical lines.\n- Wide enough to understand the room, but avoid extreme fisheye distortion.\n- Maintain believable lens perspective and consistent scale.\n- Clear architectural edges and visible material texture without artificial sharpening.\n- Natural exposure and realistic dynamic range.\n- No people, pets, hands, or human reflections.\n\n## FINAL QUALITY CONTROL\nBefore delivering, verify:\n1. Exactly one square image.\n2. Exactly four equal panels in a 2×2 grid.\n3. Correct panel order and labels: UTARA, TIMUR, SELATAN, BARAT (or NORTH, EAST, SOUTH, WEST if English was requested).\n4. The North panel visibly corresponds to the uploaded source photo.\n5. All panels depict one coherent physical location.\n6. Furniture, windows, doors, and architectural elements remain spatially consistent.\n7. No mirrored layout or unexplained object movement.\n8. Neutral white balance and consistent material colors across all panels.\n9. One coherent dominant hard-light direction with plausible shadows.\n10. No people, extra panels, watermarks, or decorative text.\n11. Unseen areas are inferred conservatively.\n12. **[MUSE+] Mirror check: pick one distinctive object (e.g. the wardrobe). It must be on the same spatial side of the room in every panel where it is visible. If it switches sides, the panel is mirrored and fails.**\n13. **[MUSE+] Time check: all four panels show the same time of day and the same light direction. A panel with different light is a failure.**\n14. **[MUSE+] Metadata text block delivered alongside the image and correct.**\n\nIf the room layout cannot be reconciled confidently from the references, prioritize fidelity to visible details and conservative reconstruction over visual variety.\n\n### AFTER GENERATION\nBriefly state that the sheet is a generated spatial reference and that unseen areas may have been reconstructed. Recommend checking room layout and object placement before using it as a strict continuity reference for AI video.\n**[MUSE+] Also state the locked time of day and which areas, if any, were reconstructed because they were not visible in the source photo.**\n"}</script><!-- /muse-sheet-prompts -->
+
   <!-- Script Aplikasi Utama -->
   <script>
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.27.0";
+    const APP_VERSION = "1.28.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4954,7 +5041,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // Sheet lengkap (P13f): karakter, lokasi, dan produk masing-masing punya satu set foto
     // acuan. Foto hanya bahan referensi di perangkat pengguna, tidak dikirim ke Flow dan
     // tidak dipakai untuk me-render video di adstudio.
-    const UPLOAD_NOTE = "Foto dan Sheet tidak otomatis terkirim ke Google Flow. Gabung foto jadi Sheet, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.";
+    const UPLOAD_NOTE = "Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.";
     const IDENTITY_SET_SLOTS = [
       { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens, plain softly lit background" },
       { id: "set-left", label: "Samping kiri", file: "samping-kiri", shot: "left side profile of the head and shoulders, the person faces the left edge of the frame, plain softly lit background" },
@@ -6098,7 +6185,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
 
     // Foto produk dan gambar scene milik proyek, disimpan di IndexedDB dengan pemilik terpisah
     // Foto lokasi dan foto latar per adegan (P13f) ikut pola yang sama.
-    const PROJECT_IMAGE_FIELDS = [["product", "productImages"], ["scene", "sceneImages"], ["location", "locationImages"], ["scene-bg", "sceneBgImages"]];
+    const PROJECT_IMAGE_FIELDS = [["product", "productImages"], ["scene", "sceneImages"], ["location", "locationImages"], ["scene-bg", "sceneBgImages"], ["sheet-upload", "sheetUploads"]];
     const stripImageData = list => (list || []).map(({ id, label }) => ({ id, label }));
 
     // Foto referensi wajah (P6-2) milik karakter, disimpan terpisah dari 4 foto pose
@@ -7063,7 +7150,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
         warn.classList.toggle("hidden", !warn.textContent);
         if (warn.textContent) document.getElementById("product-adv")?.setAttribute("open", "");
       }
-      grid.innerHTML = PRODUCT_PHOTO_SLOTS.map((slot, index) => {
+      const slotsHtml = PRODUCT_PHOTO_SLOTS.map((slot, index) => {
         const existing = images.find(img => img.id === slot.id && img.dataUrl);
         const label = productSlotLabel(slot, proj);
         return `
@@ -7081,7 +7168,12 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
               ${existing ? `<button type="button" onclick="removeProductPhoto('${slot.id}')" aria-label="Hapus foto ${escapeHtml(label)}">Hapus</button>` : ""}
             </div>
           </div>`;
-      }).join("");
+      });
+      // P13x: foto depan di jalur utama, sisi lain di Cara lanjutan.
+      grid.querySelector("[data-photo-main]").innerHTML = slotsHtml[0];
+      grid.querySelector("[data-photo-extra]").innerHTML = slotsHtml.slice(1).join("");
+      openSheetAdvIfUsed("product-sheet-adv", images.some(img => img.dataUrl && img.id !== PRODUCT_PHOTO_SLOTS[0].id));
+      renderSheetUploads();
     }
 
     async function uploadProductPhoto(event, slotId) {
@@ -8471,7 +8563,6 @@ Tanpa tanda em dash.`;
           </div>`;
     }
 
-    let identityExtraOpened = false;
     function renderIdentitySet() {
       const proj = getActiveProject();
       const grid = document.getElementById("identity-set-grid");
@@ -8486,11 +8577,9 @@ Tanpa tanda em dash.`;
       document.getElementById("identity-extra-grid").innerHTML = extra.map((item, i) => row(item, i + 1)).join("");
       const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
       document.getElementById("identity-extra-count").textContent = `${extraDone} dari ${extra.length}`;
-      // P13l: di layar lebar foto tambahan tampil terbuka sebagai petak; di HP tetap terlipat.
-      if (!identityExtraOpened) {
-        identityExtraOpened = true;
-        if (window.matchMedia?.("(min-width: 1024px)").matches) document.getElementById("identity-extra").open = true;
-      }
+      // P13x: Cara lanjutan tertutup untuk proyek baru; terbuka sendiri bila foto tiap sudut sudah dipakai.
+      openSheetAdvIfUsed("identity-extra", extraDone > 0);
+      renderSheetUploads();
       const count = identitySetCount(character);
       document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} terisi`;
       showReason("identity-set-reason", locked ? CHARACTER_UPLOAD_LOCKED : "");
@@ -8770,7 +8859,7 @@ Tanpa tanda em dash.`;
       if (!proj || !grid) return;
       const locked = Boolean(locationLockOf(proj));
       const images = proj.locationImages || [];
-      grid.innerHTML = LOCATION_PHOTO_SLOTS.map((item, index) => photoSlotHtml({
+      const slotsHtml = LOCATION_PHOTO_SLOTS.map((item, index) => photoSlotHtml({
         id: item.id,
         label: item.label,
         image: images.find(img => img.id === item.id && img.dataUrl),
@@ -8781,7 +8870,12 @@ Tanpa tanda em dash.`;
         change: `uploadLocationPhoto(event, '${item.id}')`,
         remove: `removeLocationPhoto('${item.id}')`,
         blocked: locked ? LOCATION_UPLOAD_LOCKED : ""
-      })).join("");
+      }));
+      // P13x: wide shot di jalur utama, sudut lain di Cara lanjutan.
+      grid.querySelector("[data-photo-main]").innerHTML = slotsHtml[0];
+      grid.querySelector("[data-photo-extra]").innerHTML = slotsHtml.slice(1).join("");
+      openSheetAdvIfUsed("location-sheet-adv", images.some(img => img.dataUrl && img.id !== LOCATION_PHOTO_SLOTS[0].id));
+      renderSheetUploads();
       document.getElementById("location-photos-count").textContent = `${locationPhotosInUse(proj).length} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
       showReason("location-photos-reason", locked ? LOCATION_UPLOAD_LOCKED : "");
     }
@@ -8927,6 +9021,170 @@ Tanpa tanda em dash.`;
     // selalu dibuat ulang dari slot terbaru. Slot foto satu-satu tetap ada.
     const SHEET_EMPTY_LABEL = "Belum ada foto";
     const SHEET_NOT_PROVIDED = "Not provided";
+
+    // ----- P13x: satu foto jadi satu Sheet -----
+    // Isi tombol Salin prompt Sheet = file Muse kata per kata (docs/muse/, ditanam lewat
+    // scripts/tanam-muse.mjs). Yang diisi otomatis hanya data yang ada di proyek; kolom yang
+    // tidak ada di AdStudio (tinggi, berat, hijab, varian) ditulis "Not provided", tidak ditebak.
+    let museSheetTexts = null;
+    function museSheetText(kind) {
+      if (!museSheetTexts) {
+        try { museSheetTexts = JSON.parse(document.getElementById("muse-sheet-prompts")?.textContent || "{}"); }
+        catch (err) { museSheetTexts = {}; }
+      }
+      return museSheetTexts[kind] || "";
+    }
+
+    const MUSE_GENDER_EN = { "Perempuan": "Female", "Laki-laki": "Male" };
+    function museSheetFill(proj, kind, slot = "a") {
+      const np = SHEET_NOT_PROVIDED;
+      if (kind === "character") {
+        const character = castCharacter(proj, slot) || {};
+        const name = cleanCastName(proj?.cast?.names?.[slot]) || np;
+        const gender = MUSE_GENDER_EN[character.gender] || String(character.gender || "").trim() || np;
+        return [
+          ["[USER-PROVIDED NAME]", name], ["[USER-PROVIDED GENDER]", gender],
+          ['[USER-PROVIDED HEIGHT + UNIT, OR "NOT PROVIDED"]', np], ["[USER-PROVIDED HEIGHT OR NOT PROVIDED]", np],
+          ['[USER-PROVIDED WEIGHT + UNIT, OR "NOT PROVIDED"]', np], ["[USER-PROVIDED WEIGHT OR NOT PROVIDED]", np],
+          ['[USER-PROVIDED HIJAB COLOUR/STYLE, OR "NONE" / "NOT PROVIDED"]', np], ["[USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED]", np],
+          ["CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]", `CHARACTER: ${name} | ${gender} | ${np} | ${np} | Hijab: ${np}`]
+        ];
+      }
+      if (kind === "product") {
+        return [["PRODUCT: [NAME] | Variant: [VARIANT]", `PRODUCT: ${productNameOf(proj) || np} | Variant: ${np}`]];
+      }
+      // Lokasi: kolom Latar bila diisi. Waktu tidak punya kolom, jadi tempatnya dibiarkan
+      // untuk dijawab di percakapan (file Muse sendiri menanyakannya).
+      const bg = String(proj?.character?.bg || "").trim();
+      return bg ? [["LOCATION: [ROOM TYPE, e.g. bedroom / kitchen / living room]", `LOCATION: ${bg}`]] : [];
+    }
+
+    function museSheetPrompt(proj, kind, slot = "a") {
+      return museSheetFill(proj, kind, slot).reduce((text, [from, to]) => text.split(from).join(to), museSheetText(kind));
+    }
+
+    function copyMuseSheetPrompt(kind, buttonEl) {
+      const proj = getActiveProject();
+      const text = museSheetPrompt(proj, kind, kind === "character" ? editSlot(proj) : "a");
+      if (!text) { showToast("Prompt Sheet belum termuat. Muat ulang halaman, lalu coba lagi."); return; }
+      copyTextValue(text, buttonEl);
+    }
+
+    // Sheet hasil generate di luar AdStudio, satu per peran. Disimpan seperti foto proyek
+    // (IndexedDB, ikut backup). Bila ada, Sheet ini yang dipakai di Render, ZIP, dan Cek.
+    const SHEET_UPLOAD_SLOTS = [
+      { id: "CHAR_01", label: "Character Sheet" },
+      { id: "CHAR_02", label: "Character Sheet tokoh 2" },
+      { id: "PROD_01", label: "Product Sheet" },
+      { id: "LOC_01", label: "Location Sheet" }
+    ];
+    const SHEET_UPLOAD_RECON = "Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli.";
+
+    function sheetUploadId(proj, kind) {
+      if (kind === "character") return editSlot(proj) === "b" ? "CHAR_02" : "CHAR_01";
+      return kind === "product" ? "PROD_01" : "LOC_01";
+    }
+
+    function uploadedSheet(proj, id) {
+      return (proj?.sheetUploads || []).find(img => img.id === id && img.dataUrl) || null;
+    }
+
+    function sheetUploadLock(proj, kind) {
+      if (kind === "character") return castLockOf(proj, editSlot(proj)) ? CHARACTER_UPLOAD_LOCKED : "";
+      if (kind === "location") return locationLockOf(proj) ? LOCATION_UPLOAD_LOCKED : "";
+      return "";
+    }
+
+    function sheetUploadHtml(proj, kind) {
+      const id = sheetUploadId(proj, kind);
+      const slot = SHEET_UPLOAD_SLOTS.find(item => item.id === id);
+      const image = uploadedSheet(proj, id);
+      const blocked = sheetUploadLock(proj, kind);
+      const lockAttr = blocked ? `aria-disabled="true" title="${escapeHtml(blocked)}"` : "";
+      return `
+        <div class="identity-row" data-sheet-upload-row="${id}">
+          <div class="identity-row-main">
+            <span class="identity-thumb sheet-upload-thumb">${image ? `<img src="${image.dataUrl}" alt="${escapeHtml(slot.label)} unggahan">` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg>`}</span>
+            <span class="identity-row-text">
+              <span class="sheet-upload-label" data-sheet-upload-label>${escapeHtml(slot.label)}</span>
+              <span class="identity-row-meta"><span data-sheet-state="${image ? "done" : "empty"}">${image ? "Sheet ini yang dipakai di Render dan ZIP" : "Belum ada Sheet"}</span></span>
+            </span>
+          </div>
+          <div class="identity-row-actions">
+            <button type="button" class="chip-btn btn-transition" data-sheet-upload-pick="${kind}" onclick="pickSheetUpload('${kind}')" ${lockAttr}>${image ? "Ganti Sheet" : "Unggah Sheet"}</button>
+            <input id="sheet-upload-${kind}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Unggah ${escapeHtml(slot.label)}" onchange="uploadSheetFile(event, '${kind}')">
+            ${image && !blocked ? `<button type="button" class="row-remove" onclick="removeSheetUpload('${kind}')" aria-label="Hapus ${escapeHtml(slot.label)} unggahan">Hapus</button>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function renderSheetUploads() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      document.querySelectorAll("[data-sheet-upload]").forEach(box => { box.innerHTML = sheetUploadHtml(proj, box.dataset.sheetUpload); });
+    }
+
+    function pickSheetUpload(kind) {
+      const blocked = sheetUploadLock(getActiveProject(), kind);
+      if (blocked) { showToast(blocked); return; }
+      document.getElementById(`sheet-upload-${kind}`)?.click();
+    }
+
+    async function writeSheetUploads(proj, next) {
+      const sorted = sortBySlots(next, SHEET_UPLOAD_SLOTS);
+      await replaceOwnerImages(imageOwner("sheet-upload", proj.id), sorted);
+      proj.sheetUploads = sorted;
+      saveToStorage();
+      renderSheetUploads();
+    }
+
+    async function uploadSheetFile(event, kind) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      const proj = getActiveProject();
+      const blocked = sheetUploadLock(proj, kind);
+      if (blocked) { showToast(blocked); return; }
+      if (!isAllowedImageFile(file)) { showToast("Pilih gambar PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      try {
+        // Sheet memuat banyak panel, jadi resolusinya dijaga lebih besar dari foto biasa.
+        const dataUrl = await compressImageSource(file, 2400, 0.9);
+        const id = sheetUploadId(proj, kind);
+        const slot = SHEET_UPLOAD_SLOTS.find(item => item.id === id);
+        await writeSheetUploads(proj, [...(proj.sheetUploads || []).filter(img => img.id !== id), { id, label: slot.label, dataUrl }]);
+        showToast(`${slot.label} tersimpan. Sheet ini yang dipakai di Render dan masuk ZIP.`);
+      } catch (err) {
+        console.error("Gagal menyimpan Sheet:", err);
+        showToast("Sheet belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
+      }
+    }
+
+    async function removeSheetUpload(kind) {
+      const proj = getActiveProject();
+      const blocked = sheetUploadLock(proj, kind);
+      if (blocked) { showToast(blocked); return; }
+      const id = sheetUploadId(proj, kind);
+      try { await writeSheetUploads(proj, (proj.sheetUploads || []).filter(img => img.id !== id)); }
+      catch (err) { showToast("Sheet belum bisa dihapus. Coba lagi."); }
+    }
+
+    // Cara lanjutan terbuka sendiri di proyek yang sudah memakai foto tiap sudut, supaya
+    // pemakai lama tidak perlu klik tambahan. Proyek baru melihatnya tertutup.
+    const sheetAdvOpenedFor = {};
+    function openSheetAdvIfUsed(detailsId, used) {
+      const proj = getActiveProject();
+      const el = document.getElementById(detailsId);
+      if (!el || !proj || sheetAdvOpenedFor[detailsId] === proj.id) return;
+      sheetAdvOpenedFor[detailsId] = proj.id;
+      el.open = Boolean(used);
+    }
+
+    // Laporan singkat per Sheet untuk Render: unggahan atau gabungan dari foto.
+    function sheetReportText(proj, spec) {
+      if (spec.uploaded) return `Sheet unggahan dari jalur 1 foto. ${SHEET_UPLOAD_RECON}`;
+      if (spec.kind === "character") return characterSheetReport(spec.slot === "b" ? proj.character2 : proj.character).join(" ");
+      return `${spec.filled} dari ${spec.panels.length} panel berisi foto, panel lain kosong`;
+    }
     const SHEET_RECON_NOTE = "Panel badan penuh tanpa foto sengaja dikosongkan. Bagian yang tidak ada di foto sumber adalah rekonstruksi, bukan foto asli, jadi jangan dianggap fakta.";
     const SHEET_FLOW_NOTE = "Unggah ketiga Sheet ini di Flow sebagai Bahan/Ingredients. Foto sumber asli tetap menjadi referensi utama; bila satu panel wajahnya beda dari foto sumber, Sheet itu tidak bisa diandalkan.";
     const SHEET_ROWS_CHARACTER = ["Face", "Upper body & detail", "Full body"];
@@ -9009,7 +9267,9 @@ Tanpa tanda em dash.`;
     }
 
     // Daftar Sheet proyek (data murni, tanpa canvas). Peran tanpa satu foto pun dilewati.
-    function sheetSpecs(proj, kinds = ["character", "product", "location"]) {
+    // P13x: Sheet unggahan (jalur 1 foto) menang atas Sheet gabungan dari foto. Gabung di
+    // Cara lanjutan memakai ignoreUploads supaya tetap menyusun dari foto tiap sudut.
+    function sheetSpecs(proj, kinds = ["character", "product", "location"], opts = {}) {
       const specs = [];
       if (!proj) return specs;
       if (kinds.includes("character")) {
@@ -9033,8 +9293,13 @@ Tanpa tanda em dash.`;
         specs.push({ kind: "location", id: "LOC_01", title: "Location Sheet", file: "LOC_01-location-sheet.png",
           cols: 2, rows: 2, width: 1600, height: 1600, panels: locationSheetPanels(proj), meta: [], notes: ["UTARA sesuai foto sumber. Panel tanpa foto dikosongkan, tanpa furnitur baru."] });
       }
-      return specs.map(spec => ({ ...spec, filled: spec.panels.filter(panel => panel.img).length }))
-        .filter(spec => spec.filled > 0);
+      return specs.map(spec => {
+        const upload = opts.ignoreUploads ? null : uploadedSheet(proj, spec.id);
+        const filled = spec.panels.filter(panel => panel.img).length;
+        if (!upload) return { ...spec, filled };
+        const ext = /^data:image\/png/.test(upload.dataUrl) ? "png" : "jpg";
+        return { ...spec, filled, uploaded: upload.dataUrl, file: spec.file.replace(/\.png$/, `.${ext}`) };
+      }).filter(spec => spec.uploaded || spec.filled > 0);
     }
 
     function loadSheetImage(dataUrl) {
@@ -9134,10 +9399,10 @@ Tanpa tanda em dash.`;
       return canvas.toDataURL("image/png");
     }
 
-    async function composeSheets(proj, kinds) {
-      const specs = sheetSpecs(proj, kinds);
+    async function composeSheets(proj, kinds, opts = {}) {
+      const specs = sheetSpecs(proj, kinds, opts);
       const out = [];
-      for (const spec of specs) out.push({ ...spec, dataUrl: await composeSheet(spec) });
+      for (const spec of specs) out.push({ ...spec, dataUrl: spec.uploaded || await composeSheet(spec) });
       return out;
     }
 
@@ -9154,7 +9419,7 @@ Tanpa tanda em dash.`;
       const box = document.querySelector(`[data-sheet-preview="${kind}"]`);
       if (!box) return;
       const proj = getActiveProject();
-      if (!sheetSpecs(proj, [kind]).length) {
+      if (!sheetSpecs(proj, [kind], { ignoreUploads: true }).length) {
         box.innerHTML = `<p class="soft-warn" role="alert" data-sheet-empty="${kind}">${escapeHtml(SHEET_KINDS_EMPTY[kind])}</p>`;
         showToast("Belum ada foto, Sheet belum bisa digabung.");
         const target = document.querySelector(SHEET_PHOTO_TARGET[kind]);
@@ -9163,7 +9428,7 @@ Tanpa tanda em dash.`;
       }
       if (btn) btn.disabled = true;
       try {
-        const sheets = await composeSheets(proj, [kind]);
+        const sheets = await composeSheets(proj, [kind], { ignoreUploads: true });
         box.innerHTML = sheets.map((sheet, i) => `
           <figure class="sheet-preview" data-sheet-id="${sheet.id}">
             <img src="${sheet.dataUrl}" alt="Pratinjau ${escapeHtml(sheet.title)}" loading="lazy">
@@ -9174,7 +9439,8 @@ Tanpa tanda em dash.`;
                 : `<span class="text-xs text-inkMuted">${sheet.filled} dari ${sheet.panels.length} panel berisi foto. Panel lain kosong, tidak ditebak.</span>`}
               <button type="button" class="chip-btn btn-transition" data-sheet-download="${i}">Unduh ${escapeHtml(sheet.title)} (.png)</button>
             </figcaption>
-          </figure>`).join("") + `<p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`;
+          </figure>`).join("") + `<p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`
+          + (sheets.some(sheet => uploadedSheet(proj, sheet.id)) ? `<p class="soft-warn" data-sheet-upload-wins>Kamu juga sudah mengunggah Sheet di atas. Render dan ZIP memakai Sheet unggahan itu; hapus unggahannya bila ingin memakai Sheet gabungan ini.</p>` : "");
         box.querySelectorAll("[data-sheet-download]").forEach(button => {
           const sheet = sheets[Number(button.dataset.sheetDownload)];
           button.addEventListener("click", () => downloadSingleImage(sheet.dataUrl, sheet.file));
@@ -9272,7 +9538,7 @@ Tanpa tanda em dash.`;
       }
       const sheetItem = (spec, dataUrl = "") => ({
         kind: "sheet", sheetId: spec.id, label: spec.title, name: spec.file, dataUrl,
-        sub: `${spec.filled} dari ${spec.panels.length} panel berisi foto, panel lain kosong`, ...sheetFlowTarget(proj, spec)
+        sub: sheetReportText(proj, spec), ...sheetFlowTarget(proj, spec)
       });
       const sheetsHtml = items => `<ul class="material-list" data-sheet-list>${items.map(materialItemHtml).join("")}</ul>`;
       list.innerHTML = `
@@ -12951,6 +13217,8 @@ ${proj.script}`;
         // Foto lokasi dan latar per adegan (P13f): backup lama tanpa field ini tetap terbaca.
         ...(Array.isArray(raw.locationImages) ? { locationImages: readBackupImages(raw.locationImages, LOCATION_PHOTO_SLOTS) } : {}),
         ...(Array.isArray(raw.sceneBgImages) ? { sceneBgImages: readBackupImages(raw.sceneBgImages, SCENE_BG_SLOTS) } : {}),
+        // Sheet unggahan (P13x): backup lama tanpa field ini tetap terbaca.
+        ...(Array.isArray(raw.sheetUploads) ? { sheetUploads: readBackupImages(raw.sheetUploads, SHEET_UPLOAD_SLOTS) } : {}),
         ...(Array.isArray(raw.sceneBgPhotos) ? { sceneBgPhotos: raw.sceneBgPhotos.slice(0, MAX_SCENES).map(value => SCENE_BG_CHOICES.includes(value) ? value : null) } : {}),
         durationSec: knownDurationSec(raw.durationSec),
         aspectRatio: aspectFor(raw).id,
@@ -14329,7 +14597,7 @@ ${proj.script}`;
             </div>
           </div>` : "";
       if (!specs.length) {
-        box.innerHTML = `<p class="text-sm text-ink" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Gabung dulu foto menjadi Sheet di Langkah 1 (foto produk) dan Langkah 2 (foto karakter), baru unduh Sheet-nya di sini.</p>${missingHtml}`;
+        box.innerHTML = `<p class="text-sm text-ink" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Unggah Sheet hasil generate di Langkah 1 (produk) dan Langkah 2 (karakter), atau Gabung dulu foto menjadi Sheet lewat Cara lanjutan, baru unduh Sheet-nya di sini.</p>${missingHtml}`;
         return;
       }
       const card = (spec, dataUrl = "") => {
@@ -14339,7 +14607,7 @@ ${proj.script}`;
             ${dataUrl ? `<img src="${dataUrl}" alt="Pratinjau ${escapeHtml(spec.title)}" class="material-thumb" loading="lazy">` : '<span class="material-thumb" aria-hidden="true"></span>'}
             <div class="min-w-0 space-y-1">
               <p class="text-sm font-bold">${escapeHtml(spec.title)}</p>
-              <p class="text-xs text-inkMuted" data-setup-sheet-report="${spec.id}">${escapeHtml(spec.kind === "character" ? characterSheetReport(spec.slot === "b" ? proj.character2 : proj.character).join(" ") : `${spec.filled} dari ${spec.panels.length} panel berisi foto.`)} Di Flow: <code>${escapeHtml(target.flowName)}</code>, ${escapeHtml(spec.kind === "character" ? "sebagai Character" : "sebagai Bahan/Ingredients")}.</p>
+              <p class="text-xs text-inkMuted" data-setup-sheet-report="${spec.id}">${escapeHtml(sheetReportText(proj, spec).replace(/([^.])$/, "$1."))} Di Flow: <code>${escapeHtml(target.flowName)}</code>, ${escapeHtml(spec.kind === "character" ? "sebagai Character" : "sebagai Bahan/Ingredients")}.</p>
               <button type="button" class="chip-btn btn-transition" data-setup-sheet-download="${spec.id}" ${dataUrl ? "" : "disabled"}>${dataUrl ? `Unduh ${escapeHtml(spec.title)} (.png)` : "Menyusun Sheet..."}</button>
             </div>
           </li>`;
@@ -14448,10 +14716,10 @@ ${proj.script}`;
       const castSlots = isDuoStoryboard(proj) || isDuo(proj) ? CAST_SLOTS : ["a"];
       castSlots.forEach(slot => {
         if (!has("character", slot)) missing.push(castSlots.length > 1
-          ? `Character Sheet tokoh ${slot === "b" ? 2 : 1}: belum ada foto tokoh ini. Isi fotonya di Langkah 2, lalu gabung jadi Sheet.`
-          : "Character Sheet: belum ada foto karakter. Isi foto depan atau pose di Langkah 2, lalu gabung jadi Sheet.");
+          ? `Character Sheet tokoh ${slot === "b" ? 2 : 1}: belum ada Sheet atau foto tokoh ini. Di Langkah 2, unggah Sheet hasil generate atau gabung foto tokoh ini jadi Sheet.`
+          : "Character Sheet: belum ada foto karakter atau Sheet unggahan. Di Langkah 2, unggah Sheet hasil generate dari foto depan, atau gabung foto karakter jadi Sheet.");
       });
-      if (!isMentionOnly(proj) && !has("product")) missing.push("Product Sheet: belum ada foto produk. Isi foto produk dulu di Langkah 1, lalu gabung jadi Sheet.");
+      if (!isMentionOnly(proj) && !has("product")) missing.push("Product Sheet: belum ada foto produk atau Sheet unggahan. Di Langkah 1, unggah Sheet hasil generate, atau gabung foto produk jadi Sheet.");
       const ready = specs.map(spec => spec.title);
       const locationNote = has("location") ? "" : " Location Sheet tidak dibuat karena belum ada foto lokasi (opsional, lokasi tetap dikunci lewat teks).";
       const note = missing.length
