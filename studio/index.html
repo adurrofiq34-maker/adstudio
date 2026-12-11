@@ -1319,11 +1319,11 @@
             <p data-kind-hint>Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
           </div>
           <div id="identity-set-generate" class="identity-bulk">
-            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 8 foto identitas</span></button>
+            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
             <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
           </div>
         </div>
-        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Tujuh foto lain opsional dan semuanya masuk Character Sheet; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
+        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Delapan foto lain opsional dan semuanya masuk Character Sheet; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
         <div class="identity-layout">
           <div class="identity-main">
@@ -1332,8 +1332,8 @@
           </div>
           <details id="identity-extra" class="adv-group">
             <summary>
-              <span class="adv-text"><span class="adv-title">Foto tambahan (opsional)</span><span class="adv-sum">Samping, ekspresi, detail, badan penuh</span></span>
-              <span id="identity-extra-count" class="adv-count">0 dari 5</span>
+              <span class="adv-text"><span class="adv-title">Foto tambahan (opsional)</span><span class="adv-sum">Samping, setengah badan, badan penuh</span></span>
+              <span id="identity-extra-count" class="adv-count">0 dari 8</span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
             <div class="adv-body">
@@ -2121,7 +2121,7 @@
             <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
             <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet, Location Sheet), lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
-            <p class="text-sm text-ink" data-render-identity-note>Semua foto identitas (kiri, kanan, ekspresi, detail pakaian, badan penuh, belakang) dan Pose 02 sudah masuk Character Sheet, jadi tidak perlu diunggah satu-satu. Bila karaktermu hanya menghadap depan di semua adegan, Sheet dengan foto depan saja sudah cukup. Sheet diunggah sekali di awal Flow, bukan diulang per adegan.</p>
+            <p class="text-sm text-ink" data-render-identity-note>Semua foto identitas (kiri, kanan, setengah badan, ekspresi, detail pakaian, badan penuh, belakang) sudah masuk Character Sheet, jadi tidak perlu diunggah satu-satu. Bila karaktermu hanya menghadap depan di semua adegan, Sheet dengan foto depan saja sudah cukup. Sheet diunggah sekali di awal Flow, bukan diulang per adegan.</p>
             <p class="text-sm text-ink" data-render-pose-note>Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4. Pose tiap adegan tertulis di kartu adegan di bawah.</p>
             <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
               <li>Unduh ketiga Sheet satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt), 3 Sheet, dan folder foto-sumber.</li>
@@ -2592,22 +2592,20 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.26.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.26.1</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Foto identitas punya slot opsional baru, Setengah badan depan: foto pinggang ke atas menghadap kamera, lengkap dengan Unggah, Buat dari foto depan, dan Salin prompt.</li>
+        <li>Panel Upper body di Character Sheet kini diambil dari Setengah badan depan, jadi kesembilan panel bisa terisi dari Foto identitas saja. Proyek lama yang slot ini masih kosong tetap memakai Pose 02 seperti sebelumnya.</li>
+        <li>Laporan panel kosong di bawah Character Sheet kini menunjuk ke Setengah badan depan di Foto identitas, bukan ke Pose 02 yang di gaya pose selain Natural memang bukan foto setengah badan.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.26.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Character Sheet kini memuat semua foto identitas: wajah depan, samping kiri dan kanan, setengah badan, close-up ekspresi, detail pakaian, serta badan penuh depan, samping, dan belakang. Tidak ada foto yang terbuang diam-diam.</li>
         <li>Foto identitas punya dua slot opsional baru, Badan penuh depan dan Badan penuh samping, lengkap dengan Unggah, Buat dari foto depan, dan Salin prompt.</li>
         <li>Di bawah Character Sheet tertulis berapa panel berisi foto, dan panel mana yang masih kosong beserta tempat mengisinya.</li>
         <li>Tiap kartu adegan di Render punya daftar Bahan di Flow untuk adegan ini: Sheet yang dipakai, foto pose adegan bila ada, dan foto latar bila dipilih.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.25.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Gaya konten yang belum kamu pilih sendiri kini ditulis sebagai default, misalnya UGC natural (default), di Langkah 3 sampai 6, tanpa label yang saling bertentangan, dan Cek sebelum render menghitungnya lolos.</li>
-        <li>Persiapan di Langkah 6 Render kini satu alur Sheet: unduh 3 Sheet terkunci, lalu unggah di Flow, Character Sheet sebagai Character, Product Sheet dan Location Sheet sebagai Bahan/Ingredients. Foto satu-satu tetap ada di lipatan opsional.</li>
-        <li>Cek sebelum render punya item baru, Sheet siap diunggah. Item ini hanya lolos bila Sheet benar-benar bisa disusun dari foto. Tombol Gabung jadi Sheet terkunci tanpa foto kini memberi peringatan yang jelas.</li>
-        <li>Langkah 1 tidak lagi menulis Siap bila foto produk belum ada. Lencananya Tanpa foto, dengan alasan: Product Sheet tidak bisa dibuat tanpa foto.</li>
-        <li>Total durasi dan kredit di Langkah 3 sampai 6 mengikuti durasi tiap adegan. Patokan kata di Naskah mengikuti durasi adegan, 4 detik 8 sampai 13 kata sampai 10 detik 18 sampai 27 kata.</li>
       </ul>
       
 
@@ -2992,7 +2990,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.26.0";
+    const APP_VERSION = "1.26.1";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -4943,6 +4941,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens, plain softly lit background" },
       { id: "set-left", label: "Samping kiri", file: "samping-kiri", shot: "left side profile of the head and shoulders, the person faces the left edge of the frame, plain softly lit background" },
       { id: "set-right", label: "Samping kanan", file: "samping-kanan", shot: "right side profile of the head and shoulders, the person faces the right edge of the frame, plain softly lit background" },
+      // 13u-1 (1.26.1): slot setengah badan supaya panel UPPER BODY di Character Sheet terisi dari Foto identitas, bukan dari Pose 02.
+      { id: "set-half-front", label: "Setengah badan depan", file: "setengah-badan-depan", shot: "half-body shot from the waist up facing the camera, relaxed natural posture, the complete upper outfit visible, plain softly lit background" },
       { id: "set-back", label: "Belakang (full body)", file: "belakang-full-body", shot: "full-body shot from head to toe seen from behind at a slight three-quarter angle, showing the hairstyle from the back and the complete outfit" },
       { id: "set-expression", label: "Close-up ekspresi", file: "ekspresi", shot: "tight close-up of the face laughing genuinely, eyes slightly crinkled, natural expression lines" },
       { id: "set-detail", label: "Detail pakaian dan aksesoris", file: "detail-pakaian", shot: "close-up detail of the outfit and accessories at chest height (fabric texture, buttons, jewelry, hijab pin or watch), the face partly out of frame" },
@@ -8918,8 +8918,8 @@ Tanpa tanda em dash.`;
 
     // 13t-1 (1.26.0): tiap panel punya sumber foto. Dulu kisi sudut tetap (depan, tiga-perempat,
     // samping) membuang samping kanan, close-up ekspresi, dan detail pakaian tanpa pemberitahuan,
-    // dan 4 panel tiga-perempat/samping tidak punya slot. Sekarang 8 foto identitas + Pose 02
-    // mengisi 9 panel; name dan fill dipakai laporan panel kosong (13t-2).
+    // dan 4 panel tiga-perempat/samping tidak punya slot. Sekarang 9 foto identitas mengisi 9 panel
+    // (13u: Pose 02 hanya cadangan panel setengah badan); name dan fill dipakai laporan panel kosong (13t-2).
     function characterSheetPanels(character) {
       const set = character?.setImages || [];
       const poses = character?.images || [];
@@ -8928,7 +8928,8 @@ Tanpa tanda em dash.`;
         slotPanel("FACE · FRONT", "set-front", "Potret wajah depan"),
         slotPanel("FACE · LEFT", "set-left", "Samping kiri"),
         slotPanel("FACE · RIGHT", "set-right", "Samping kanan"),
-        { label: "UPPER BODY · FRONT", img: findImg(poses, "medium"), name: "Setengah badan", fill: "isi Pose 02 Setengah badan di kartu Hasil karakter, Langkah 2" },
+        // 13u-2: slot Setengah badan depan dulu; bila kosong jatuh ke Pose 02 supaya proyek lama tetap sama.
+        { label: "UPPER BODY · FRONT", img: findImg(set, "set-half-front") || findImg(poses, "medium"), name: "Setengah badan depan", fill: "isi Setengah badan depan di Foto identitas, Langkah 2" },
         slotPanel("CLOSE-UP · EXPRESSION", "set-expression", "Close-up ekspresi"),
         slotPanel("DETAIL · OUTFIT", "set-detail", "Detail pakaian dan aksesoris"),
         slotPanel("FULL BODY · FRONT", "set-full-front", "Badan penuh depan"),

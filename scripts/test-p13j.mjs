@@ -55,8 +55,8 @@ try {
     assert.equal(await grid.locator('[data-slot-tag="main"]').count(), 1, `${tag}: satu foto utama`);
     assert.equal((await grid.locator('[data-slot-tag="main"]').textContent()).trim(), 'Foto utama', `${tag}: wajah depan berlabel Foto utama`);
     assert.equal(await grid.locator('[data-identity-row="set-front"] [data-slot-tag="main"]').count(), 1, `${tag}: label utama di slot wajah depan`);
-    assert.equal(await grid.locator('[data-slot-tag="optional"]').count(), 7, `${tag}: tujuh foto lain berlabel Opsional (P13t)`);
-    assert.equal(await grid.locator('[data-identity-upload]').count(), 8, `${tag}: kedelapan kolom unggah ada (P13t)`);
+    assert.equal(await grid.locator('[data-slot-tag="optional"]').count(), 8, `${tag}: delapan foto lain berlabel Opsional (P13u)`);
+    assert.equal(await grid.locator('[data-identity-upload]').count(), 9, `${tag}: kesembilan kolom unggah ada (P13u)`);
     assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('tanpa itu AdStudio tetap jalan'), `${tag}: teks opsional`);
     const freeKey = page.locator('[data-identity-free-key]');
     assert.ok(await freeKey.isVisible(), `${tag}: catatan key gratis tampil`);
@@ -65,7 +65,7 @@ try {
     assert.ok(flowNote.includes('Bawa ke Flow bila karaktermu sering menoleh') && flowNote.includes('bukan per adegan'), `${tag}: penjelasan Flow di dekat set identitas`);
 
     const rows = page.locator('#identity-extra-grid [data-identity-row]');
-    assert.equal(await rows.count(), 7, `${tag}: tujuh baris sudut selain wajah depan (P13t)`);
+    assert.equal(await rows.count(), 8, `${tag}: delapan baris sudut selain wajah depan (P13u)`);
     assert.equal(await page.locator('[data-identity-row="set-front"] [data-identity-generate]').count(), 0, `${tag}: wajah depan tanpa tombol buat`);
     for (const id of ['set-left', 'set-right', 'set-back']) {
       assert.ok(await page.locator(`[data-identity-generate="${id}"]`).isVisible(), `${tag}: tombol Buat dari foto depan untuk ${id}`);

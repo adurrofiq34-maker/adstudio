@@ -1,5 +1,5 @@
 // Uji P13t (Character Sheet lengkap dan bahan per adegan, 1.26.0, 10 Des 2026):
-// - 13t-1: semua 8 foto identitas + Pose 02 punya panel di Character Sheet; dua slot baru
+// - 13t-1: semua foto identitas (sejak P13u 9 slot, Pose 02 cadangan) punya panel di Character Sheet; dua slot baru
 //   Badan penuh depan dan samping; canvas menggambar tepat sebanyak panel berfoto.
 // - 13t-2: laporan di bawah Sheet menyebut jumlah panel berfoto dan panel kosong beserta
 //   tempat mengisinya.
@@ -39,7 +39,7 @@ try {
       assert.equal(await page.locator(`#identity-extra-grid [data-identity-row="${id}"]`).count(), 1, `${tag}: baris ${id} tampil di Foto tambahan`);
       assert.equal(await page.locator(`[data-identity-copy="${id}"]`).count(), 1, `${tag}: ${id} punya Salin prompt`);
     }
-    assert.equal((await page.locator('#identity-set-count').textContent()).trim().endsWith('dari 8 terisi'), true, `${tag}: hitungan dari 8`);
+    assert.equal((await page.locator('#identity-set-count').textContent()).trim().endsWith('dari 9 terisi'), true, `${tag}: hitungan dari 9 (P13u)`);
 
     // Seperti laporan Rofik: 6 foto lama terisi, tanpa pose. Semua 6 harus masuk Sheet.
     await page.evaluate(async () => {
@@ -58,11 +58,11 @@ try {
     await page.waitForSelector('[data-sheet-preview="character"] [data-sheet-report]');
     const report = (await page.locator('[data-sheet-preview="character"] figcaption').textContent()).replace(/\s+/g, ' ');
     assert.ok(report.includes('6 dari 9 panel berisi foto. Semua 6 foto identitas yang terisi masuk Sheet.'), `${tag}: laporan jumlah panel`);
-    assert.ok(report.includes('Setengah badan (isi Pose 02 Setengah badan di kartu Hasil karakter, Langkah 2)'), `${tag}: laporan menyebut cara isi pose 02`);
+    assert.ok(report.includes('Setengah badan depan (isi Setengah badan depan di Foto identitas, Langkah 2)'), `${tag}: laporan menyebut slot setengah badan (P13u)`);
     assert.ok(report.includes('Badan penuh depan (isi Badan penuh depan di Foto identitas, Langkah 2)'), `${tag}: laporan menyebut slot baru`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
 
-    // Lengkapi: 8 foto + Pose 02 = 9 dari 9, canvas menggambar 9 panel.
+    // Lengkapi: 9 foto + Pose 02 = 9 dari 9, canvas menggambar 9 panel.
     await page.evaluate(async () => {
       const img = color => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 40, 60); return c.toDataURL('image/png'); };
       await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 40},60%,50%)`) })));
@@ -79,7 +79,7 @@ try {
       return calls;
     });
     assert.equal(drawn, 9, `${tag}: canvas menggambar 9 foto`);
-    assert.deepEqual(await page.evaluate(() => characterSheetReport(getActiveProject().character)), ['9 dari 9 panel berisi foto. Semua 8 foto identitas yang terisi masuk Sheet.'], `${tag}: laporan penuh`);
+    assert.deepEqual(await page.evaluate(() => characterSheetReport(getActiveProject().character)), ['9 dari 9 panel berisi foto. Semua 9 foto identitas yang terisi masuk Sheet.'], `${tag}: laporan penuh`);
 
     // ===== 13t-3: bahan Flow per adegan di Render =====
     await page.evaluate(() => goToStep(7));
@@ -100,7 +100,7 @@ try {
     assert.deepEqual(aiCalls, [], `${tag}: tanpa permintaan AI`);
     await context.close();
   }
-  console.log('test-p13t: lulus (8 foto identitas + Pose 02 mengisi 9 panel, slot badan penuh depan dan samping, laporan panel kosong, bahan Flow per adegan, 375px dan desktop)');
+  console.log('test-p13t: lulus (foto identitas mengisi 9 panel, slot badan penuh depan dan samping, laporan panel kosong, bahan Flow per adegan, 375px dan desktop)');
 } finally {
   await browser.close();
 }

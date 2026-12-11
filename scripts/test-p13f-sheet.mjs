@@ -112,30 +112,30 @@ try {
 
   // ===== 13f-1: set foto identitas 6 slot =====
   assert.deepEqual(await page.locator('#identity-set-wrap .identity-row-label').allTextContents(),
-    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], '8 slot set foto (P13k + P13t)');
-  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 8 terisi', 'hitungan jujur 0 dari 8');
+    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Setengah badan depan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], '9 slot set foto (P13k + P13t + P13u)');
+  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', 'hitungan jujur 0 dari 9');
   assert.ok(/bukan jaminan/i.test(await page.locator('#identity-set-wrap').textContent()), 'tidak menjanjikan wajah sama');
   assert.deepEqual(await visibleNotes('#identity-set-wrap'), [UPLOAD_NOTE], '13f-5: penjelasan di bawah unggah set foto');
   for (let i = 0; i < 4; i++) {
     await page.locator(`#identity-photo-${i}`).setInputFiles(file(`set${i}.png`));
     await page.waitForFunction(n => (getActiveProject().character.setImages || []).length === n, i + 1);
   }
-  assert.equal(await page.locator('#identity-set-count').textContent(), '4 dari 8 terisi', 'hitungan 4 dari 8');
+  assert.equal(await page.locator('#identity-set-count').textContent(), '4 dari 9 terisi', 'hitungan 4 dari 9');
   const sheetA = await page.locator('#character-sheet-text').inputValue();
   await page.locator('button', { hasText: 'Simpan ke perpustakaan' }).click();
   await page.waitForFunction(() => characterLibrary.length === 1);
   const libEntry = await page.evaluate(() => ({ set: characterLibrary[0].character.setImages.length, sheet: characterLibrary[0].character.sheet, poses: characterLibrary[0].character.images.length }));
   assert.deepEqual(libEntry, { set: 4, sheet: sheetA, poses: 1 }, 'perpustakaan menyimpan satu entri: sheet, pose, dan set');
   // Hapus set dan ubah sheet, lalu pakai ulang dari perpustakaan
-  await page.evaluate(async () => { for (const id of ['set-front', 'set-left', 'set-right', 'set-back']) await removeIdentityPhoto(id); });
-  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 8 terisi', 'set dikosongkan');
+  await page.evaluate(async () => { for (const id of IDENTITY_SET_SLOTS.slice(0, 4).map(s => s.id)) await removeIdentityPhoto(id); /* P13u: 4 slot pertama yang diunggah */ });
+  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', 'set dikosongkan');
   await page.locator('#char-outfit').fill('Kaos putih polos');
   await page.evaluate(() => toggleCharacterLibraryModal());
-  assert.ok((await page.locator('[data-lib-set-count]').first().textContent()).includes('4 dari 8 foto set'), 'perpustakaan menampilkan jumlah foto set');
+  assert.ok((await page.locator('[data-lib-set-count]').first().textContent()).includes('4 dari 9 foto set'), 'perpustakaan menampilkan jumlah foto set');
   await page.locator('#char-library-list').getByRole('button', { name: 'Pakai karakter' }).first().click();
   await page.waitForFunction(() => (getActiveProject().character.setImages || []).length === 4);
   assert.equal(await page.locator('#character-sheet-text').inputValue(), sheetA, 'sheet dipulihkan');
-  assert.equal(await page.locator('#identity-set-count').textContent(), '4 dari 8 terisi', 'semua foto set dipulihkan');
+  assert.equal(await page.locator('#identity-set-count').textContent(), '4 dari 9 terisi', 'semua foto set dipulihkan');
   // Simpan entri kedua: entri lama tetap ada
   await page.locator('button', { hasText: 'Simpan ke perpustakaan' }).click();
   await page.waitForFunction(() => characterLibrary.length === 2);
@@ -272,8 +272,8 @@ try {
     loadActiveProjectIntoUI();
   });
   for (const step of [1, 2, 6, 7]) await page.evaluate(n => goToStep(n), step);
-  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 8 terisi', 'proyek lama: set kosong sebagai Belum ada');
-  assert.equal(await page.locator('#identity-set-wrap [data-row-state="empty"]').count(), 8, 'slot kosong tertulis Belum ada');
+  assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', 'proyek lama: set kosong sebagai Belum ada');
+  assert.equal(await page.locator('#identity-set-wrap [data-row-state="empty"]').count(), 9, 'slot kosong tertulis Belum ada');
 
   // ===== 13f-4 desktop: tiga sheet sejajar =====
   await page.setViewportSize({ width: 1280, height: 900 });
