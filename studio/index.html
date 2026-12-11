@@ -396,7 +396,11 @@
     .aspect-card .aspect-shape[data-ratio="16:9"] { width: 44px; height: 25px; }
     .aspect-card .aspect-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: inherit; color: var(--ink); }
 
-    /* Langkah 6: gambar scene */
+    /* Langkah 6: frame awal adegan (13v-2) */
+    .frames-bar { gap: 14px; }
+    .frames-bar-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .frames-bar-actions .chip-btn { max-width: 100%; white-space: normal; text-align: left; }
+    .frames-bar-actions .chip-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
     .scene-frame-box { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-paper); }
     .scene-frame-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 9 / 16; overflow: hidden; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); font-size: 12px; font-weight: 700; text-align: center; padding: 4px; }
     .scene-frame-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -1246,7 +1250,7 @@
       <div class="step-head">
         <div>
           <h1 class="font-bold">Casting karakter yang konsisten</h1>
-          <p class="step-sub">Satu wajah yang sama untuk semua adegan. Atur penampilannya, lalu buat atau unggah 4 pose.</p>
+          <p class="step-sub">Satu wajah yang sama untuk semua adegan. Atur penampilannya dan isi foto depan; pose tambahan opsional.</p>
         </div>
         <button type="button" onclick="toggleCharacterLibraryModal()" class="quiet-btn self-start md:self-auto shrink-0">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><circle cx="12" cy="10" r="3"></circle><path d="M8 17a4 4 0 0 1 8 0"></path></svg>
@@ -1520,7 +1524,7 @@
 
         </div>
 
-        <!-- Kolom hasil: Character Sheet dan 4 pose -->
+        <!-- Kolom hasil: Character Sheet dan pose tambahan (opsional sejak 13v) -->
         <section class="lg:col-span-6 work-card min-w-0" aria-labelledby="result-char-title">
           <div class="work-card-head">
             <h2 id="result-char-title" class="font-bold">Hasil karakter</h2>
@@ -1572,8 +1576,8 @@
           <div class="space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2"><h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Empat variasi pose karakter</h3><span class="kind-tag" data-kind="hasil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Hasil</span></div>
-                <p class="text-xs text-ink" data-kind-hint>Gambar pose yang dibuat dari Character Sheet, dipakai per adegan.</p>
+                <div class="flex flex-wrap items-center gap-2"><h3 id="poses-title" class="text-base font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Pose tambahan (opsional)</h3><span class="kind-tag" data-kind="hasil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Hasil</span></div>
+                <p class="text-xs text-ink" data-kind-hint data-pose-optional>Tidak wajib. Frame awal di Langkah 5 mengambil wajah dari Foto identitas. Pose berguna sebagai acuan gerak, misalnya cara memegang produk.</p>
                 <p class="text-xs text-inkMuted" id="char-status-text">Klik "Buat 4 pose" untuk menghasilkan 4 foto konsisten via Gemini Image.</p>
               </div>
               <button type="button" id="btn-download-all-chars" onclick="downloadAllCharacterImages()" class="hidden chip-btn btn-transition">Unduh semua (4 gambar)</button>
@@ -2059,6 +2063,19 @@
             Salin semua prompt
           </button>
       </div>
+
+      <!-- 13v-2: frame awal per adegan, dibuat sekaligus atau per adegan di kartunya -->
+      <section id="scene-frames-bar" class="work-card frames-bar hidden" aria-labelledby="scene-frames-title">
+        <div class="work-card-head">
+          <div class="flex flex-wrap items-center gap-2"><h2 id="scene-frames-title" class="font-bold">Frame awal adegan</h2><span id="scene-frames-count" class="adv-count">0 dari 4 siap</span></div>
+          <p>Satu gambar per adegan berisi wajah dari Foto identitas, produk, dan lokasi. Di Flow pilih Frames to Video lalu unggah frame itu sebagai frame pertama. Opsional, tapi paling membantu supaya wajah dan produk tidak berubah antar adegan.</p>
+        </div>
+        <div class="frames-bar-actions">
+          <button type="button" id="btn-generate-frames" onclick="generateAllSceneFrames()" class="chip-btn btn-transition"><span id="btn-generate-frames-label">Buat frame awal</span></button>
+          <p class="field-help">US$0,067 per frame, ditagih ke akun Gemini kamu. Tanpa API Key: pakai Salin prompt frame di tiap adegan.</p>
+          <p id="scene-frames-status" class="text-xs text-ink" role="status"></p>
+        </div>
+      </section>
 
       <!-- Lembar Naskah Film (Signature Visual Element: Nomor scene besar + garis vertikal strip film) -->
       <div id="storyboard-summary" class="story-summary" aria-live="polite"></div>
@@ -2592,20 +2609,20 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.26.1</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.27.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Gambar scene kini bernama Frame awal adegan dan tampil langsung di kartu adegan Langkah 5. Ada tombol untuk membuat frame awal semua adegan sekaligus, biayanya tertulis di tombol.</li>
+        <li>Frame awal mengambil wajah dari Foto identitas (wajah depan dan setengah badan depan), ditambah foto produk dan foto lokasi bila ada. Foto pose lama hanya dipakai bila Foto identitas kosong.</li>
+        <li>Adegan yang punya frame awal otomatis memakai mode gambar dulu: prompt Flow menyebut frame pertamanya, dan Render menaruh frame awal sebagai bahan pertama lewat Frames to Video.</li>
+        <li>Pose di Langkah 2 kini opsional. Langkah 2 dan Cek sebelum render cukup dengan foto depan. Cek sebelum render punya item saran Frame awal adegan yang tidak membuat cek gagal.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.26.1</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Foto identitas punya slot opsional baru, Setengah badan depan: foto pinggang ke atas menghadap kamera, lengkap dengan Unggah, Buat dari foto depan, dan Salin prompt.</li>
         <li>Panel Upper body di Character Sheet kini diambil dari Setengah badan depan, jadi kesembilan panel bisa terisi dari Foto identitas saja. Proyek lama yang slot ini masih kosong tetap memakai Pose 02 seperti sebelumnya.</li>
         <li>Laporan panel kosong di bawah Character Sheet kini menunjuk ke Setengah badan depan di Foto identitas, bukan ke Pose 02 yang di gaya pose selain Natural memang bukan foto setengah badan.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.26.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Character Sheet kini memuat semua foto identitas: wajah depan, samping kiri dan kanan, setengah badan, close-up ekspresi, detail pakaian, serta badan penuh depan, samping, dan belakang. Tidak ada foto yang terbuang diam-diam.</li>
-        <li>Foto identitas punya dua slot opsional baru, Badan penuh depan dan Badan penuh samping, lengkap dengan Unggah, Buat dari foto depan, dan Salin prompt.</li>
-        <li>Di bawah Character Sheet tertulis berapa panel berisi foto, dan panel mana yang masih kosong beserta tempat mengisinya.</li>
-        <li>Tiap kartu adegan di Render punya daftar Bahan di Flow untuk adegan ini: Sheet yang dipakai, foto pose adegan bila ada, dan foto latar bila dipilih.</li>
       </ul>
       
 
@@ -2990,7 +3007,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.26.1";
+    const APP_VERSION = "1.27.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3771,7 +3788,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const character = proj?.character || {};
       const hasPose = (character.images || []).some(img => img.dataUrl);
       const hasFront = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
-      return hasPose && (hasFront || proj?.formatId === "pov-hand");
+      // 13v-5 (1.27.0): pose tidak wajib; foto depan cukup. POV tangan cukup salah satu foto.
+      return proj?.formatId === "pov-hand" ? hasPose || hasFront : hasFront;
     }
 
     function stepPhotosReady(proj, stepNum) {
@@ -4962,8 +4980,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     const LOCATION_UPLOAD_LOCKED = "Lokasi terkunci, klik Ubah kunci dulu di Location Sheet supaya foto bisa diganti.";
 
     const POSE_DEFINITIONS = [
-      { id: "closeup", use: "Acuan wajah untuk gambar scene dan Flow", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame", camera: "tight portrait framing from the shoulders up, camera at eye level, wide aperture with a softly blurred background, both eyes in sharp focus" },
-      { id: "medium", use: "Acuan badan dan pakaian untuk gambar scene", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side", camera: "waist-up framing, camera at chest height, natural perspective without wide-angle distortion, face in sharp focus" },
+      { id: "closeup", use: "Cadangan acuan wajah bila foto depan kosong", label: "01. Potret Wajah (Close-up)", promptSuffix: "close-up portrait shot from shoulders up, looking directly at camera with a warm natural expression, shallow depth of field", hands: "both hands relaxed below the frame", camera: "tight portrait framing from the shoulders up, camera at eye level, wide aperture with a softly blurred background, both eyes in sharp focus" },
+      { id: "medium", use: "Cadangan acuan badan bila setengah badan depan kosong", label: "02. Setengah Badan (Medium)", promptSuffix: "medium waist-up shot, relaxed natural posture, hands gesturing gently as if explaining something in conversation", hands: "right hand raised at chest height with an open palm while explaining, left hand relaxed at the side", camera: "waist-up framing, camera at chest height, natural perspective without wide-angle distortion, face in sharp focus" },
       // Isi pose 03 di sini hanya cadangan; resolvePose() menggantinya sesuai produk proyek.
       { id: "holding", use: "Cara memegang produk, bahan di Flow", label: "03. Memegang Produk", promptSuffix: "medium shot holding the product being promoted naturally near chest level, showing it to the viewer with the front label facing the camera", hands: "right hand holding the product at chest height, left hand relaxed at the side", camera: "medium framing, camera at chest height, focus covers both the face and the product so the label stays readable" },
       { id: "smiling", use: "Ekspresi ramah untuk adegan ajakan, bahan di Flow", label: "04. Tersenyum ke Kamera", promptSuffix: "friendly candid portrait smiling warmly at the camera, authentic Indonesian creator vibe, soft natural daylight", hands: "both hands relaxed at the sides, out of frame", camera: "candid framing as if a friend took the photo, camera at eye level, face in sharp focus" }
@@ -5274,7 +5292,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (slot !== "b") return POSE_DEFINITIONS.map(pose => resolvePose(pose, proj));
       return POSE_DEFINITIONS.filter(pose => DUO_POSE_IDS.includes(pose.id)).map(pose => ({
         ...pose,
-        use: pose.id === "closeup" ? "Acuan wajah Tokoh 2 untuk gambar scene dan Flow" : "Acuan badan dan pakaian Tokoh 2"
+        use: pose.id === "closeup" ? "Cadangan acuan wajah Tokoh 2 bila foto depan kosong" : "Acuan badan dan pakaian Tokoh 2"
       }));
     }
 
@@ -7431,20 +7449,21 @@ Describe only what is visible. Do not mention people, background, price, or bene
       ]);
     }
 
+    // 13v-5: Langkah 2 selesai bila foto depan ada (POV tangan: satu foto apa saja). Pose opsional.
     function renderCharacterHint() {
       const proj = getActiveProject();
       if (!proj) return;
       const slots = isDuo(proj) ? CAST_SLOTS : ["a"];
-      const need = slots.reduce((sum, slot) => sum + castPoses(proj, slot).length, 0);
-      const have = slots.reduce((sum, slot) => {
-        const images = castCharacter(proj, slot).images || [];
-        return sum + castPoses(proj, slot).filter(pose => images.some(img => img.id === pose.id && img.dataUrl)).length;
-      }, 0);
+      const pov = proj.formatId === "pov-hand";
+      const have = slots.filter(slot => {
+        const character = castCharacter(proj, slot);
+        return findImg(character.setImages, "set-front") || (pov && (character.images || []).some(img => img.dataUrl));
+      }).length;
       renderStepHint("hint-2", 2, {
-        text: isDuo(proj) ? "Atur kedua tokoh, lalu buat atau unggah pose masing-masing." : "Atur pemeran dan penampilan, lalu buat atau unggah 4 pose.",
-        doneText: "Semua pose siap. Lanjut ke Format.",
-        done: need > 0 && have >= need,
-        progress: `${have} dari ${need} pose`
+        text: isDuo(proj) ? "Isi foto depan kedua tokoh di Foto identitas. Foto lain dan pose tambahan opsional." : "Isi foto depan di Foto identitas. Foto lain dan pose tambahan opsional.",
+        doneText: "Foto depan siap. Lanjut ke Format.",
+        done: have >= slots.length,
+        progress: `${have} dari ${slots.length} foto depan`
       });
     }
 
@@ -7623,7 +7642,7 @@ Tanpa tanda em dash.`;
         updateCharacterSheetPreview();
         syncStoryboardCharacter(proj);
         saveToStorage();
-        photoFillStatus(`Kolom terisi dari foto dan foto disimpan sebagai acuan wajah. Periksa lagi hasilnya, lalu klik Buat 4 pose.`);
+        photoFillStatus(`Kolom terisi dari foto dan foto disimpan sebagai acuan wajah. Periksa lagi hasilnya; pose tambahan opsional.`);
         showToast("Ciri karakter terisi dari foto.");
       } catch (err) {
         console.error("Gagal membaca foto karakter:", err);
@@ -7872,7 +7891,7 @@ Tanpa tanda em dash.`;
           <p class="text-xs text-inkMuted">Blok bisa dimatikan per adegan lewat tombol blok di kartu adegan.</p>
         </fieldset>` : ""}
         ${toggle("formula-image-first", formula.imageFirst, "setFormulaImageFirst(this.checked)", "Mode gambar dulu (image-first)",
-          "Buat gambar scene dulu, lalu di Flow jadikan video dengan gambar itu sebagai frame awal. Prompt Flow ikut menyebut frame awalnya.")}`;
+          "Menyala otomatis untuk adegan yang punya frame awal. Nyalakan di sini supaya semua adegan memakai frame awal, termasuk yang belum punya gambar.")}`;
       panel.querySelector("[data-formula-count]").textContent = formula.on ? `${onCount} dari ${FORMULA_BLOCKS.length}` : "Mati";
       panel.querySelector("[data-formula-sum]").textContent = formula.on
         ? `Menyala, ${onCount} blok${formula.imageFirst ? ", gambar dulu" : ""}`
@@ -8850,7 +8869,7 @@ Tanpa tanda em dash.`;
           </div>
           ${uploadNoteHtml()}` : image ? `<img src="${image.dataUrl}" alt="Foto latar adegan ${index + 1}" class="scene-bg-thumb">` : ""}
           <span class="text-xs text-inkMuted block">${choice
-            ? "Dicatat di daftar bahan Render sebagai bahan (Ingredients) atau frame awal adegan ini. Teks prompt tidak berubah."
+            ? "Dipakai sebagai acuan latar saat membuat frame awal adegan ini, dan dicatat di daftar bahan Render. Teks prompt tidak berubah."
             : photos.length ? "Opsional. Pilih foto lokasi dari Langkah 2 atau unggah foto latar sendiri." : "Opsional. Tambah foto lokasi di Langkah 2, atau unggah foto latar sendiri."}</span>
         </div>`;
     }
@@ -9441,7 +9460,7 @@ Tanpa tanda em dash.`;
         "char-form-title": isB ? "Wajah dan penampilan Tokoh 2" : duo ? "Wajah dan penampilan Tokoh 1" : "Wajah dan penampilan",
         "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
         "identity-set-title": isB ? "Foto identitas Tokoh 2" : duo ? "Foto identitas Tokoh 1" : "Foto identitas",
-        "poses-title": isB ? "Dua foto pose Tokoh 2" : duo ? "Empat variasi pose Tokoh 1" : "Empat variasi pose karakter",
+        "poses-title": isB ? "Pose tambahan Tokoh 2 (opsional)" : duo ? "Pose tambahan Tokoh 1 (opsional)" : "Pose tambahan (opsional)",
         "btn-generate-char-label": poseButtonLabel(isB ? 2 : 4, isB),
         "manual-pose-title": isB ? "Buat 2 pose Tokoh 2 gratis di aplikasi Gemini" : "Buat 4 pose gratis di aplikasi Gemini",
         "manual-pose-step-2": isB
@@ -10435,7 +10454,7 @@ Tanpa tanda em dash.`;
       if (currentStep === 7) renderFlowWorkbench();
       const hasSceneImages = (proj.sceneImages || []).some(img => img.dataUrl);
       showToast(hasSceneImages
-        ? `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah. Buat ulang gambar scene supaya ukurannya ikut ${next.id}.`
+        ? `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah. Buat ulang frame awal supaya ukurannya ikut ${next.id}.`
         : `Rasio ${next.label} dipilih. Prompt adegan sudah ikut berubah.`);
     }
 
@@ -11785,6 +11804,11 @@ ${proj.script}`;
         items.push({ key: spec.id, text: `${spec.title} (${target.flowName}), ${spec.kind === "character" ? "Character" : "Bahan"}, diunggah sekali di awal` });
       });
       if (!items.length) items.push({ key: "none", text: "Belum ada Sheet. Prompt memakai deskripsi teks saja, jadi wajah dan produk lebih mudah berubah. Isi foto di Langkah 1 dan 2." });
+      // 13v-4: frame awal jadi bahan pertama; wajah, pose, produk, dan latar sudah ada di gambarnya.
+      if (sceneImageFor(proj, idx)) {
+        items.unshift({ key: "frame", text: `Frame awal adegan ${idx + 1}, lewat Frames to Video sebagai frame pertama (tombol Unduh di bawah)` });
+        return items;
+      }
       const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
       const no = scenePoseNumber(count, idx);
       const slots = isDuoStoryboard(proj) ? CAST_SLOTS : ["a"];
@@ -11803,7 +11827,9 @@ ${proj.script}`;
       return `<div class="scene-materials mt-2" data-scene-materials="${idx}">
           <p class="text-xs font-bold text-ink">Bahan di Flow untuk adegan ini</p>
           <ul class="list-disc pl-5 text-xs text-ink space-y-0.5">${items.map(item => `<li data-scene-material="${item.key}">${escapeHtml(item.text)}</li>`).join("")}</ul>
-          <p class="text-xs text-inkMuted">Bila Flow membatasi jumlah bahan per klip, dahulukan Character Sheet, lalu Product Sheet, lalu Location Sheet. Foto pose paling akhir.</p>
+          <p class="text-xs text-inkMuted">${sceneImageFor(proj, idx)
+            ? "Frames dan Ingredients adalah mode terpisah di Flow. Klip ini mulai dari frame awal; Sheet dipakai di adegan yang belum punya frame."
+            : "Bila Flow membatasi jumlah bahan per klip, dahulukan Character Sheet, lalu Product Sheet, lalu Location Sheet. Foto pose paling akhir."}</p>
         </div>`;
     }
 
@@ -11890,6 +11916,7 @@ ${proj.script}`;
 
       renderStoryboardStaleNote(proj);
       renderLockIndicators();
+      renderSceneFramesBar(proj);
 
       if (scenes.length === 0) {
         container.innerHTML = `<div class="film-empty">Belum ada scene. Klik "Susun ulang scene" di atas.</div>`;
@@ -11973,6 +12000,7 @@ ${proj.script}`;
                   ${productSheetWarnHtml(proj, index)}
                   ${formulaSceneHtml(proj, index)}
                   <button type="button" onclick="copyScenePrompt(${index}, this)" class="chip-btn film-copy btn-transition">${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}</button>
+                  ${renderSceneFrameBox(proj, index)}
                 </div>
               </div>
 
@@ -11991,14 +12019,13 @@ ${proj.script}`;
     function renderSceneAdv(proj, index) {
       const scenes = proj.storyboard || [];
       const items = [
-        { label: "posisi akhir", filled: Boolean((scenes[index]?.endFrame || "").trim()), show: scenes.length > 1 },
-        { label: "gambar scene", filled: Boolean(sceneImageFor(proj, index)) }
+        { label: "posisi akhir", filled: Boolean((scenes[index]?.endFrame || "").trim()), show: scenes.length > 1 }
       ].filter(item => item.show !== false);
       const filled = items.filter(item => item.filled);
       const sum = filled.length
         ? `Terisi: ${filled.map(item => item.label).join(", ")}`
-        : (scenes.length > 1 ? "Sambungan adegan, gambar scene, cuplikan, kunci realisme" : "Gambar scene, cuplikan, kunci realisme");
-      const open = sceneAdvOpen.has(index) || sceneImageBusy.has(index);
+        : (scenes.length > 1 ? "Sambungan adegan, cuplikan, kunci realisme" : "Cuplikan, kunci realisme");
+      const open = sceneAdvOpen.has(index);
       return `
               <details class="adv-group film-adv" data-scene-adv="${index}" ontoggle="toggleSceneAdv(${index}, this.open)"${open ? " open" : ""}>
                 <summary>
@@ -12009,7 +12036,6 @@ ${proj.script}`;
                 </summary>
                 <div class="adv-body">
                   ${scenes.length > 1 ? renderSceneLink(proj, index) : ""}
-                  ${renderSceneFrameBox(proj, index)}
                   <button type="button" onclick="openSnippetLibrary(${index})" class="chip-btn btn-transition self-start" aria-label="Sisipkan cuplikan prompt ke scene ${index + 1}">Sisipkan cuplikan</button>
                   <details class="film-realism">
                     <summary>Kunci realisme yang ikut tersalin</summary>
@@ -12093,13 +12119,16 @@ ${proj.script}`;
     // Daftar acuan satu adegan, dari data proyek: foto yang benar-benar ada, atau teks sheet.
     function sceneRefItems(proj, index) {
       const items = [];
+      if (sceneImageFor(proj, index)) items.push(`frame awal adegan ${sceneNo(index + 1)}`);
       const count = (proj?.storyboard || []).slice(0, MAX_SCENES).length || sceneCountFor(proj);
       const pose = scenePoseNumber(count, index);
       const charRef = slot => {
         const character = castCharacter(proj, slot);
         const front = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
+        const half = (character.setImages || []).some(img => img.id === "set-half-front" && img.dataUrl);
         const hasPose = (character.images || []).some(img => img.id === castPoses(proj, slot)[pose - 1]?.id && img.dataUrl);
-        const parts = [front ? "depan" : "", hasPose ? `pose 0${pose}` : ""].filter(Boolean);
+        // 13v: pose hanya disebut bila foto depan kosong (pose jadi cadangan).
+        const parts = [front ? "depan" : "", half ? "setengah badan" : "", hasPose && !front ? `pose 0${pose}` : ""].filter(Boolean);
         return `${charRefId(slot)} ${parts.length ? parts.join(" + ") : "(belum ada foto, teks Character Sheet)"}`;
       };
       items.push(charRef("a"));
@@ -12405,27 +12434,38 @@ ${proj.script}`;
       return (proj.sceneImages || []).find(img => img.id === `scene-${index + 1}` && img.dataUrl);
     }
 
-    function sceneReferenceImages(proj) {
-      const charImages = (proj.character.images || []).filter(img => img.dataUrl);
-      const pick = ["closeup", "medium"].map(id => charImages.find(img => img.id === id)).filter(Boolean);
+    // 13v-1 (1.27.0): acuan wajah frame awal diambil dari Foto identitas (wajah depan dan
+    // setengah badan depan). Foto pose lama hanya cadangan supaya proyek lama tetap jalan.
+    function frameCharacterRefs(character, max) {
+      const set = character?.setImages || [];
+      const poses = (character?.images || []).filter(img => img.dataUrl);
+      const picked = [["set-front", "closeup"], ["set-half-front", "medium"]].map(([setId, poseId]) => findImg(set, setId) || findImg(poses, poseId)).filter(Boolean);
+      return (picked.length ? picked : poses).slice(0, max);
+    }
+
+    // Foto tempat: foto latar yang dipilih untuk adegan ini, atau foto lokasi bila lokasi dikunci.
+    function frameLocationRef(proj, index) {
+      const own = sceneBgImage(proj, index);
+      if (own) return own;
+      if (!locationLockOf(proj)) return null;
+      const photos = locationPhotosInUse(proj);
+      return findImg(photos, "loc-wide") || photos[0] || null;
+    }
+
+    function sceneReferenceImages(proj, index = 0) {
+      const product = productPhotosInUse(proj).slice(0, 2);
+      const place = frameLocationRef(proj, index);
+      const location = place ? [place] : [];
       if (isDuoStoryboard(proj)) {
         // Dua orang (P7b): satu foto wajah per tokoh, supaya total bahan tetap ringan.
-        const imagesB = (proj.character2?.images || []).filter(img => img.dataUrl);
-        return {
-          character: (pick.length ? pick : charImages).slice(0, 1),
-          character2: (imagesB.find(img => img.id === "closeup") ? [imagesB.find(img => img.id === "closeup")] : imagesB).slice(0, 1),
-          product: productPhotosInUse(proj).slice(0, 2)
-        };
+        return { character: frameCharacterRefs(proj.character, 1), character2: frameCharacterRefs(proj.character2, 1), product, location };
       }
-      return {
-        character: (pick.length ? pick : charImages).slice(0, 2),
-        product: productPhotosInUse(proj).slice(0, 2)
-      };
+      return { character: frameCharacterRefs(proj.character, 2), product, location };
     }
 
     function buildSceneImagePrompt(proj, index) {
       const scene = (proj.storyboard || [])[index];
-      const refs = sceneReferenceImages(proj);
+      const refs = sceneReferenceImages(proj, index);
       // Foto diam: kalimat "klip dibuka/ditutup" diganti satu momen, yaitu posisi awal
       // yang menyambung dari akhir adegan sebelumnya.
       const visual = realisticVisual(proj, index, { continuity: false, still: true });
@@ -12454,45 +12494,102 @@ ${proj.script}`;
       else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
       else if (productNameOf(proj)) lines.push(`The product is "${productNameOf(proj)}".`);
       if (productSheetOf(proj) && !productLockClause(proj)) lines.push(`Product details: ${productSheetOf(proj)}.`);
+      if (refs.location.length) lines.push(stylized
+        ? "Base the background on the location reference photo: same place and layout, in the same animated style."
+        : "Use the location reference photo as the background: the same place, layout, and light, seen from the camera angle this scene needs.");
       lines.push(`Scene: ${visual.replace(/[.\s]+$/, "")}.`);
       if (openingPose) lines.push(`Show the opening moment of this scene, in the same pose the previous scene ended on: ${openingPose}.`);
       lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark." : `Natural candid lighting, ${PHOTO_LOOK}, no text, no subtitles, no watermark.`);
       return lines.join(" ");
     }
 
+    // 13v-2 (1.27.0): Gambar scene menjadi Frame awal adegan, tampil di kartu adegan (bukan di
+    // lipatan Atur adegan). Satu gambar berisi wajah, produk, dan lokasi, dipakai sebagai frame
+    // pertama klip lewat Frames to Video di Flow.
     function renderSceneFrameBox(proj, index) {
       const image = sceneImageFor(proj, index);
       const busy = sceneImageBusy.has(index);
       const isManual = proj.character.mode === "manual" || !apiSettings.gemini;
-      const refs = sceneReferenceImages(proj);
-      const characterNote = refs.character2 ? (refs.character.length || refs.character2.length ? "foto kedua tokoh" : "") : refs.character.length ? "foto karakter" : "";
-      const refNote = [characterNote, refs.product.length ? "foto produk" : ""].filter(Boolean).join(" dan ");
+      const refs = sceneReferenceImages(proj, index);
+      const characterNote = refs.character2 ? (refs.character.length || refs.character2.length ? "foto kedua tokoh" : "") : refs.character.length ? "Foto identitas" : "";
+      const refNote = [characterNote, refs.product.length ? "foto produk" : "", refs.location.length ? "foto lokasi" : ""].filter(Boolean);
+      const refText = refNote.length > 1 ? `${refNote.slice(0, -1).join(", ")} dan ${refNote[refNote.length - 1]}` : refNote[0] || "";
       return `
-        <div class="scene-frame-box${aspectFor(proj).id === "16:9" ? " is-wide" : ""}">
+        <div class="scene-frame-box${aspectFor(proj).id === "16:9" ? " is-wide" : ""}" data-scene-frame="${index}" data-frame-state="${image ? "ready" : "empty"}">
           <div class="scene-frame-thumb">
-            ${busy ? `<span>Membuat gambar...</span>`
-              : image ? `<img src="${image.dataUrl}" alt="Gambar scene ${index + 1}">`
-              : `<span>Belum ada gambar</span>`}
+            ${busy ? `<span>Membuat frame...</span>`
+              : image ? `<img src="${image.dataUrl}" alt="Frame awal adegan ${index + 1}">`
+              : `<span>Belum ada frame</span>`}
           </div>
           <div class="min-w-0">
-            <span class="film-label-strong block">Gambar scene (opsional)</span>
-            <p class="text-xs text-inkMuted mt-1">${refNote
-              ? `Gabungan ${refNote} di adegan ini. Dipakai sebagai bahan tambahan di Flow supaya komposisi klip lebih terarah.`
-              : "Unggah foto karakter di Langkah 2 dan foto produk di Langkah 1 supaya gambar scene lebih konsisten."}</p>
+            <span class="film-label-strong block">Frame awal adegan <span class="opt-tag">opsional</span></span>
+            <p class="text-xs text-inkMuted mt-1">${refText
+              ? `Gambar pertama klip ini, dari ${refText}. Di Flow pilih Frames to Video lalu unggah frame ini, supaya wajah, produk, dan latar dimulai dengan benar.`
+              : "Isi foto depan di Foto identitas (Langkah 2) dan foto produk (Langkah 1) supaya frame awal mengikuti wajah dan produk aslinya."}</p>
           </div>
           <div class="scene-frame-foot">
             <div class="scene-frame-actions">
               ${isManual
-                ? `<button type="button" class="chip-btn btn-transition" onclick="copySceneImagePrompt(${index}, this)">Salin prompt gambar</button>`
-                : `<button type="button" class="chip-btn btn-transition" onclick="generateSceneImage(${index})" ${busy ? "disabled" : ""}>${image ? "Buat ulang gambar" : "Buat gambar scene"}</button>`}
+                ? `<button type="button" class="chip-btn btn-transition" onclick="copySceneImagePrompt(${index}, this)">Salin prompt frame</button>`
+                : `<button type="button" class="chip-btn btn-transition" onclick="generateSceneImage(${index})" title="Dibuat dengan Gemini (${GEMINI_IMAGE_COST})" ${busy ? "disabled" : ""}>${image ? "Buat ulang frame" : "Buat frame awal"}</button>`}
               <label for="scene-upload-${index}" class="chip-btn btn-transition scene-upload-label cursor-pointer">${image ? "Ganti foto" : "Unggah foto"}</label>
               <input id="scene-upload-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="uploadSceneImage(event, ${index})">
               ${image ? `<button type="button" class="min-h-[44px] px-2 text-xs font-semibold underline" onclick="downloadSceneImage(${index})">Unduh</button>
                 <button type="button" class="min-h-[44px] px-2 text-xs text-inkMuted underline" onclick="removeSceneImage(${index})">Hapus</button>` : ""}
             </div>
-            ${isManual ? `<p class="text-xs text-inkMuted mt-2">Tanpa API gambar: salin prompt, buka aplikasi Gemini, lampirkan foto karakter dan foto produk, lalu unggah hasilnya di sini.</p>` : ""}
+            ${isManual ? `<p class="text-xs text-inkMuted mt-2">Tanpa API gambar: salin prompt, buka aplikasi Gemini, lampirkan foto depan, foto produk, dan foto lokasi, lalu unggah hasilnya di sini.</p>` : ""}
           </div>
         </div>`;
+    }
+
+    // 13v-2: bilah Frame awal di atas lembar naskah: hitungan dan tombol buat semua sekaligus.
+    let sceneFramesBulkBusy = false;
+    function renderSceneFramesBar(proj) {
+      const bar = document.getElementById("scene-frames-bar");
+      if (!bar || !proj) return;
+      const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
+      bar.classList.toggle("hidden", !count);
+      if (!count) return;
+      const ready = Array.from({ length: count }, (_, i) => Boolean(sceneImageFor(proj, i))).filter(Boolean).length;
+      const missing = count - ready;
+      document.getElementById("scene-frames-count").textContent = `${ready} dari ${count} siap`;
+      const label = document.getElementById("btn-generate-frames-label");
+      label.textContent = sceneFramesBulkBusy ? "Membuat frame awal..."
+        : missing ? `Buat ${missing} frame awal (total sekitar US$${(missing * 0.067).toFixed(2).replace(".", ",")})`
+        : "Semua frame awal sudah ada";
+      document.getElementById("btn-generate-frames").disabled = sceneFramesBulkBusy;
+    }
+
+    async function generateAllSceneFrames() {
+      const proj = getActiveProject();
+      const status = document.getElementById("scene-frames-status");
+      if (!proj || sceneFramesBulkBusy) return;
+      if (!apiSettings.gemini) { status.textContent = GEMINI_KEY_FIRST; showToast(GEMINI_KEY_FIRST); return; }
+      const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
+      const todo = Array.from({ length: count }, (_, i) => i).filter(i => !sceneImageFor(proj, i));
+      if (!todo.length) { showToast("Semua adegan sudah punya frame awal. Hapus satu frame dulu kalau mau dibuat ulang."); return; }
+      sceneFramesBulkBusy = true;
+      let made = 0;
+      try {
+        for (const index of todo) {
+          status.textContent = `Membuat frame awal ${made + 1} dari ${todo.length}: adegan ${index + 1}...`;
+          sceneImageBusy.add(index);
+          renderStoryboard();
+          try { await createSceneFrame(proj, index); } finally { sceneImageBusy.delete(index); }
+          made++;
+        }
+        status.textContent = `${made} frame awal berhasil dibuat.`;
+        showToast(status.textContent);
+      } catch (err) {
+        console.error("Gagal membuat frame awal:", err);
+        status.textContent = err?.name === "QuotaExceededError"
+          ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
+          : apiErrorMessage(err, "image");
+        showToast(status.textContent);
+      } finally {
+        sceneFramesBulkBusy = false;
+        renderStoryboard();
+      }
     }
 
     async function saveSceneImage(proj, index, dataUrl) {
@@ -12505,40 +12602,41 @@ ${proj.script}`;
       saveToStorage();
     }
 
-    async function generateSceneImage(index) {
-      const proj = getActiveProject();
-      if (!proj.storyboard?.[index] || sceneImageBusy.has(index)) return;
-      if (!apiSettings.gemini) { showToast(API_MESSAGES.key); return; }
-      const refs = sceneReferenceImages(proj);
+    // Satu permintaan gambar untuk frame awal adegan; dipakai tombol per adegan dan tombol massal.
+    async function createSceneFrame(proj, index) {
+      const refs = sceneReferenceImages(proj, index);
       const parts = [{ text: buildSceneImagePrompt(proj, index) }];
       const duoRefs = Boolean(refs.character2);
-      refs.character.forEach(img => {
+      const add = (img, label) => {
         const inline = dataUrlToInlineData(img.dataUrl);
-        if (inline) parts.push({ text: duoRefs ? "Left person reference photo:" : "Character reference photo:" }, { inlineData: inline });
+        if (inline) parts.push({ text: label }, { inlineData: inline });
+      };
+      refs.character.forEach(img => add(img, duoRefs ? "Left person reference photo:" : "Character reference photo:"));
+      (refs.character2 || []).forEach(img => add(img, "Right person reference photo:"));
+      refs.product.forEach(img => add(img, "Product reference photo:"));
+      refs.location.forEach(img => add(img, "Location reference photo:"));
+      const result = await requestGeminiImage({
+        contents: [{ role: "user", parts }],
+        generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspectFor(proj).id } }
       });
-      (refs.character2 || []).forEach(img => {
-        const inline = dataUrlToInlineData(img.dataUrl);
-        if (inline) parts.push({ text: "Right person reference photo:" }, { inlineData: inline });
-      });
-      refs.product.forEach(img => {
-        const inline = dataUrlToInlineData(img.dataUrl);
-        if (inline) parts.push({ text: "Product reference photo:" }, { inlineData: inline });
-      });
+      const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+      if (!imgPart) throw { empty: true, provider: "gemini" };
+      const raw = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+      // Proyek aktif bisa berganti selama menunggu, jadi simpan ke proyek asal
+      await saveSceneImage(proj, index, await compressImageSource(raw, 1280, 0.85));
+    }
+
+    async function generateSceneImage(index) {
+      const proj = getActiveProject();
+      if (!proj.storyboard?.[index] || sceneImageBusy.has(index) || sceneFramesBulkBusy) return;
+      if (!apiSettings.gemini) { showToast(API_MESSAGES.key); return; }
       sceneImageBusy.add(index);
       renderStoryboard();
       try {
-        const result = await requestGeminiImage({
-          contents: [{ role: "user", parts }],
-          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspectFor(proj).id } }
-        });
-        const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-        if (!imgPart) throw { empty: true, provider: "gemini" };
-        const raw = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-        // Proyek aktif bisa berganti selama menunggu, jadi simpan ke proyek asal
-        await saveSceneImage(proj, index, await compressImageSource(raw, 1280, 0.85));
-        showToast(`Gambar scene ${index + 1} selesai dibuat.`);
+        await createSceneFrame(proj, index);
+        showToast(`Frame awal adegan ${index + 1} selesai dibuat.`);
       } catch (err) {
-        console.error("Gagal membuat gambar scene:", err);
+        console.error("Gagal membuat frame awal:", err);
         showToast(err?.name === "QuotaExceededError"
           ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
           : apiErrorMessage(err, "image"));
@@ -12559,7 +12657,7 @@ ${proj.script}`;
       try {
         await saveSceneImage(getActiveProject(), index, await compressImageSource(file, 1280, 0.85));
         renderStoryboard();
-        showToast(`Foto scene ${index + 1} tersimpan.`);
+        showToast(`Frame awal adegan ${index + 1} tersimpan.`);
       } catch (err) {
         console.error("Gagal menyimpan foto scene:", err);
         showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
@@ -13781,7 +13879,7 @@ ${proj.script}`;
       // Engine lain (P13d) tidak mengenal nama @ dari menu Karakter Flow, jadi karakter dipanggil lewat foto acuan.
       parts.push(!isFlowEngine(proj) ? `${ENGINE_REFERENCE_SOLO} ${visual}` : flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
       let prompt = parts.join("") + ".";
-      if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
+      if (sceneImageFirst(proj, index)) prompt += ` ${IMAGE_FIRST_EN}`;
       // Barang fisik berfoto sudah membawa kalimat kunci produk di teks visualnya.
       // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
       const photoLocked = productPhotoSides(proj, "en").length > 0;
@@ -13792,6 +13890,12 @@ ${proj.script}`;
       const sound = pronunciationNote(proj, dialogue);
       if (sound) prompt += ` Pronunciation guide: ${sound}.`;
       return finishFlowPrompt(prompt, fx, proj);
+    }
+
+    // 13v-3 (1.27.0): adegan yang punya frame awal otomatis memakai gambar dulu; saklar lama
+    // di Template formula tetap menyalakannya untuk semua adegan.
+    function sceneImageFirst(proj, index) {
+      return Boolean(formulaOf(proj).imageFirst) || (index >= 0 && Boolean(sceneImageFor(proj, index)));
     }
 
     // Gambar dulu (P13b): gambar scene jadi frame awal klip di Flow.
@@ -13823,7 +13927,7 @@ ${proj.script}`;
         : flow.noCharMenu
           ? `${visual}.`
           : `@${flow.charName} on the left and @${flow.charNameB} on the right. ${visual}.`;
-      if (formulaOf(proj).imageFirst) prompt += ` ${IMAGE_FIRST_EN}`;
+      if (sceneImageFirst(proj, index)) prompt += ` ${IMAGE_FIRST_EN}`;
       // Kunci foto per sisi hanya untuk barang fisik; Product Sheet tanpa foto dikunci di teks visual (P13a).
       const photoLocked = productPhotoSides(proj, "en").length > 0;
       const sheetLocked = Boolean(productLockClause(proj));
@@ -14362,7 +14466,8 @@ ${proj.script}`;
       const missing = [];
       const character = proj.character || {};
       if (proj.formatId !== "pov-hand" && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("foto depan karakter (CHAR_01) di Langkah 2");
-      if (!(character.images || []).some(img => img.dataUrl)) missing.push("minimal 1 foto pose di Langkah 2");
+      // 13v-5: pose tidak wajib lagi; POV tangan tanpa foto depan tetap butuh satu foto.
+      if (proj.formatId === "pov-hand" && !(character.images || []).some(img => img.dataUrl) && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("satu foto tangan atau pose di Langkah 2");
       if (!productPhotosReady(proj)) missing.push("foto produk (PROD_01) di Langkah 1");
       if (!scenes.length) missing.push("storyboard di Langkah 5");
       const styleInfo = contentStyleInfo(proj);
@@ -14375,11 +14480,12 @@ ${proj.script}`;
       const longDialog = scenes.map((scene, i) => ({ i, t: isDuoStoryboard(proj) ? duoTiming(sceneLines(scene), clipSecOf(scene)) : dialogueTiming(scene.dialogue, clipSecOf(scene)) })).filter(x => x.t.status === "long").map(x => x.i + 1);
       const promises = [...new Set((String(proj.script || "").match(RISKY_PROMISE) || []).map(word => word.toLowerCase()))];
       const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
+      const framed = scenes.slice(0, MAX_SCENES).filter((_, i) => sceneImageFor(proj, i)).length;
       return [
         { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail",
           note: hook === null ? "Hook tidak diisi di Langkah 4, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
         { id: "assets", label: "Aset sudah dipetakan", state: missing.length ? "fail" : "pass",
-          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Foto karakter, pose, produk, dan storyboard siap. Tiap adegan menyebut foto yang dipakai." },
+          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Foto karakter, produk, dan storyboard siap. Tiap adegan menyebut foto yang dipakai." },
         // 13s-1: gaya bawaan format dihitung sebagai pilihan, karena gaya itu yang masuk ke prompt.
         { id: "style", label: "Gaya konten sudah ditentukan", state: "pass",
           note: styleInfo.source === "pilihan" ? `${styleInfo.style.label}, dipilih di Langkah 3.` : `${contentStyleLabel(proj)} masuk ke prompt semua adegan. ${contentStyleSourceText(proj)}` },
@@ -14387,6 +14493,9 @@ ${proj.script}`;
         { id: "sheets", label: "Sheet siap diunggah", state: sheets.missing.length ? "fail" : "pass", note: sheets.note },
         { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail",
           note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 5.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 5.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
+        // 13v-6: frame awal hanya saran, tidak pernah membuat Cek gagal.
+        { id: "frames", label: "Frame awal adegan", state: framed && framed === scenes.length ? "pass" : "skip",
+          note: !scenes.length ? "Storyboard belum ada." : framed === scenes.length ? `Semua ${scenes.length} adegan punya frame awal.` : `Opsional. ${framed} dari ${scenes.length} adegan punya frame awal. Buat di Langkah 5 supaya wajah, produk, dan lokasi lebih terjaga; adegan tanpa frame memakai Sheet.` },
         { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass",
           note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 4.` : "Tidak ada kata janji berisiko di naskah." }
       ];
@@ -14512,7 +14621,6 @@ ${proj.script}`;
       }
 
       const nextIdx = flowSceneNextIndex(proj);
-      const imageFirst = formulaOf(proj).imageFirst;
       const hasProduct = hasProductPhoto(proj);
       const duoFlow = isDuoStoryboard(proj);
       const engineName = engineOf(proj).name;
@@ -14570,15 +14678,15 @@ ${proj.script}`;
             ${qcBlockHtml(proj, i)}
 
             ${sceneImageFor(proj, i) ? `
-            <div class="flex items-center gap-3 bg-paper border border-borderWarm rounded-xl p-2.5">
-              <img src="${sceneImageFor(proj, i).dataUrl}" alt="Gambar scene ${i + 1}" class="w-12 aspect-[9/16] object-cover rounded-md border border-borderWarm shrink-0" loading="lazy">
-              <p class="text-xs text-inkMuted flex-1 min-w-0" data-image-first-note="${imageFirst ? "ready" : "off"}">${imageFirst
-                ? !isFlowEngine(proj) ? `Mode gambar dulu: unduh gambar ini, lalu di ${escapeHtml(engineName)} pilih mode gambar ke video dan unggah gambar ini sebagai frame awal sebelum menempel prompt.` : `Mode gambar dulu: unduh gambar ini, lalu di Flow pilih mode frame awal (Frames to Video) dan unggah gambar ini sebagai frame awal sebelum menempel prompt.`
-                : `Ada gambar scene. Unggah juga lewat <strong class="text-ink">+</strong> sebagai bahan supaya komposisi klip mengikuti gambar ini.`}</p>
+            <div class="flex items-center gap-3 bg-paper border border-borderWarm rounded-xl p-2.5" data-render-frame="${i}">
+              <img src="${sceneImageFor(proj, i).dataUrl}" alt="Frame awal adegan ${i + 1}" class="w-12 aspect-[9/16] object-cover rounded-md border border-borderWarm shrink-0" loading="lazy">
+              <p class="text-xs text-inkMuted flex-1 min-w-0" data-image-first-note="ready">${!isFlowEngine(proj)
+                ? `Frame awal: unduh gambar ini, lalu di ${escapeHtml(engineName)} pilih mode gambar ke video dan unggah gambar ini sebagai frame pertama sebelum menempel prompt.`
+                : `Frame awal: unduh gambar ini, lalu di Flow pilih Frames to Video dan unggah gambar ini sebagai frame pertama sebelum menempel prompt.`}</p>
               <button type="button" onclick="downloadSceneImage(${i})" class="min-h-[44px] px-3 rounded-full border border-ink text-xs font-semibold shrink-0 btn-transition">Unduh</button>
-            </div>` : imageFirst ? `
+            </div>` : sceneImageFirst(proj, i) ? `
             <div class="soft-warn space-y-2" role="status" data-image-first-note="missing">
-              <p>Mode gambar dulu: scene ${i + 1} belum punya gambar. Buat dulu di Langkah 5 (Atur adegan, gambar scene) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame awal.</p>
+              <p>Mode gambar dulu: scene ${i + 1} belum punya frame awal. Buat dulu di Langkah 5 (Frame awal adegan) atau siapkan gambarmu sendiri, lalu unggah di Flow sebagai frame pertama.</p>
               <button type="button" onclick="goToStep(6)" class="chip-btn btn-transition">Buka Langkah 5</button>
             </div>` : ""}
 
@@ -14588,7 +14696,7 @@ ${proj.script}`;
     }
 
     // 13n-1: foto bahan wajib ada sebelum langkah "Unduh foto" boleh tercentang.
-    const FLOW_PHOTOS_MISSING = "Sheet belum lengkap. Isi foto depan dan minimal 1 pose di Langkah 2, serta foto produk di Langkah 1, gabung jadi Sheet, lalu unduh Sheet-nya di sini.";
+    const FLOW_PHOTOS_MISSING = "Sheet belum lengkap. Isi foto depan di Langkah 2 dan foto produk di Langkah 1, gabung jadi Sheet, lalu unduh Sheet-nya di sini.";
     function flowPhotosReady(proj) {
       return characterPhotosReady(proj) && productPhotosReady(proj);
     }

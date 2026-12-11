@@ -76,12 +76,12 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().character.images.length), 4);
 
   // Bantuan, privasi, versi
-  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.26.1');
+  assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.27.0');
   await page.evaluate(() => { apiSettings.deepseek = 'sk-rahasia-uji-123'; apiSettings.gemini = 'AIza-rahasia-uji'; });
   const mailto = await page.evaluate(() => buildSupportMailto());
   const mailBody = decodeURIComponent(mailto);
   assert.ok(mailto.startsWith('mailto:contact@stackdevv.com?subject='), 'mailto ke contact@stackdevv.com');
-  assert.ok(mailBody.includes('Versi aplikasi: 1.26.1') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
+  assert.ok(mailBody.includes('Versi aplikasi: 1.27.0') && mailBody.includes('Browser/perangkat: Chrome'), 'info teknis di email');
   assert.ok(!mailBody.includes('rahasia'), 'API Key tidak ikut di email bantuan');
   await page.evaluate(() => { apiSettings.deepseek = ''; apiSettings.gemini = ''; });
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -89,9 +89,9 @@ try {
   assert.equal(await page.locator('#whats-new-dot').isVisible(), true, 'penanda versi baru tampil sebelum dibaca');
   await page.locator('#whats-new-link').click();
   assert.equal(await page.locator('#whats-new-modal').isVisible(), true, 'catatan pembaruan terbuka');
-  assert.equal(await page.locator('#whats-new-modal li').count(), 7, 'daftar pembaruan tampil: 3 poin 1.26.1 + 4 poin 1.26.0');
+  assert.equal(await page.locator('#whats-new-modal li').count(), 7, 'daftar pembaruan tampil: 4 poin 1.27.0 + 3 poin 1.26.1');
   assert.equal(await page.locator('#whats-new-dot').isHidden(), true, 'penanda hilang setelah dibaca');
-  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.26.1', 'versi yang dilihat tersimpan');
+  assert.equal(await page.evaluate(() => localStorage.getItem('svr_seen_version_v1')), '1.27.0', 'versi yang dilihat tersimpan');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#whats-new-modal').isHidden(), true, 'Escape menutup catatan pembaruan');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'whats-new-link', 'fokus kembali ke tautan pembaruan');
@@ -216,7 +216,7 @@ try {
   assert.equal(await page.locator('#storyboard-scene-tabs .scene-tab').count(), 6, 'tab adegan HP mengikuti jumlah adegan');
   assert.ok(await page.evaluate(() => getActiveProject().storyboard[0].visualPrompt.includes('first-person POV')), 'arahan format masuk prompt');
   await bukaAturAdegan(page, 0);
-  assert.equal(await page.locator('#storyboard-film-sheet .scene-frame-box').first().getByRole('button', { name: 'Salin prompt gambar' }).isVisible(), true, 'tanpa kunci Gemini tampil salin prompt gambar');
+  assert.equal(await page.locator('#storyboard-film-sheet .scene-frame-box').first().getByRole('button', { name: 'Salin prompt frame' }).isVisible(), true, 'tanpa kunci Gemini tampil salin prompt gambar');
 
   // Gambar scene lewat Gemini Image tiruan: harus mengirim foto karakter + produk dan rasio 9:16
   let imagePayload = null;
@@ -225,7 +225,7 @@ try {
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: png } }] } }] }) });
   });
   await page.evaluate(() => { apiSettings.gemini = 'kunci-uji-lokal'; setCharacterMode('gemini'); });
-  await page.locator('#storyboard-film-sheet .film-scene').first().getByRole('button', { name: 'Buat gambar scene' }).click();
+  await page.locator('#storyboard-film-sheet .film-scene').first().getByRole('button', { name: 'Buat frame awal' }).click();
   await page.waitForFunction(() => getActiveProject().sceneImages?.length === 1);
   assert.equal(imagePayload.generationConfig.imageConfig.aspectRatio, '9:16', 'gambar scene vertikal');
   assert.equal(imagePayload.contents[0].parts.filter(part => part.inlineData).length, 3, '2 foto karakter + 1 foto produk terkirim');

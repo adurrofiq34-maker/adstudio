@@ -137,8 +137,8 @@ try {
     const summary = () => text('#preflight-summary');
     // 13s-4b: judul mengikuti jumlah item Kurang; Dilewati disebut terpisah.
     let fails = await failsOf();
-    assert.ok((await summary()).startsWith(`${fails} dari 6 item belum lolos.`), `${tag}: judul preflight ${fails} dari 6`);
-    if (await state('hook') === 'skip') assert.ok((await summary()).includes('1 item dilewati'), `${tag}: Dilewati disebut`);
+    assert.ok((await summary()).startsWith(`${fails} dari 7 item belum lolos.`), `${tag}: judul preflight ${fails} dari 7 (P13v: item Frame awal)`);
+    assert.ok(/\d item dilewati/.test(await summary()), `${tag}: Dilewati disebut (P13v: Frame awal ikut dilewati)`);
 
     // Buat 1 Sheet (foto produk): item Sheet masih kurang karakter, tapi Product Sheet sudah ada.
     await page.evaluate(pixel => { const p = getActiveProject(); p.productImages = [{ id: 'prod-1', label: 'Depan', dataUrl: pixel }]; renderProductPhotos(); renderFlowWorkbench(); }, PIXEL);
@@ -150,7 +150,7 @@ try {
     assert.equal(await state('sheets'), 'pass', `${tag}: Sheet lolos setelah foto ada`);
     const after = await failsOf();
     assert.ok(after < fails, `${tag}: jumlah Kurang turun (${fails} ke ${after})`);
-    assert.ok((await summary()).startsWith(after ? `${after} dari 6 item belum lolos.` : 'Semua item'), `${tag}: judul ikut turun`);
+    assert.ok((await summary()).startsWith(after ? `${after} dari 7 item belum lolos.` : 'Semua item'), `${tag}: judul ikut turun`);
     assert.ok(await noHorizontalScroll(), `${tag}: Render tanpa scroll horizontal`);
     // Lencana Langkah 1 jadi Siap setelah foto produk ada.
     await page.evaluate(() => goToStep(1));

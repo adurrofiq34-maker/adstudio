@@ -204,7 +204,10 @@ try {
   await page.evaluate(() => setSceneBgPhoto(1, 'own'));
   await page.locator('#scene-bg-file-1').setInputFiles(file('latar2.png'));
   await page.waitForFunction(() => (getActiveProject().sceneBgImages || []).some(img => img.id === 'bg-2'));
-  assert.deepEqual(await allPrompts(), before, 'foto latar tidak mengubah teks prompt');
+  // P13v: prompt video tetap sama; hanya prompt frame awal yang memakai foto latar sebagai acuan tempat.
+  const videoOnly = list => list.map(text => text.split('\n').slice(0, 2).join('\n'));
+  assert.deepEqual(videoOnly(await allPrompts()), videoOnly(before), 'foto latar tidak mengubah teks prompt video');
+  assert.deepEqual(await page.evaluate(() => [0, 1, 2].map(i => buildSceneImagePrompt(getActiveProject(), i).includes('location reference photo'))), [true, true, false], 'P13v: frame awal memakai foto latar yang dipilih');
   assert.deepEqual(await page.evaluate(() => getActiveProject().sceneBgPhotos.slice(0, 2)), ['loc-wide', 'own'], 'pilihan foto latar tersimpan');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 375px tanpa scroll horizontal');
 
