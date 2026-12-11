@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const CAFE = 'sitting by the window of a bright cafe with an iced coffee on the table';
@@ -25,6 +26,8 @@ try {
 
   // 1. Langkah 3: pilihan ditulis sebagai jumlah adegan.
   await page.evaluate(() => goToStep(3));
+  // 13y-3: jumlah adegan ada di Cara lanjutan Langkah 3.
+  await page.locator('#format-adv > summary').click();
   const titles = await page.locator('#duration-options .duration-card strong').allTextContents();
   assert.deepEqual(titles, ['2 adegan', '4 adegan', '6 adegan', '8 adegan'], 'kartu durasi berjudul jumlah adegan');
   assert.ok(await page.getByRole('heading', { name: 'Jumlah adegan', exact: true }).isVisible(), 'judul bagian Jumlah adegan');
@@ -55,6 +58,7 @@ try {
 
   // 3. Kunci lokasi: semua adegan di lokasi utama, grup Pindah tempat dimatikan, pilihan kafe disimpan.
   await page.evaluate(() => goToStep(2));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#location-lock-row').getByRole('button', { name: 'Kunci lokasi' }).click();
   assert.ok(await page.locator('#location-lock-row').getByText('Semua adegan di lokasi ini', { exact: false }).isVisible(), 'petunjuk satu lokasi tampil');
   await page.evaluate(() => goToStep(6));

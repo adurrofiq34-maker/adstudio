@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
-import { bukaGrup } from './grup-v4.mjs';
+import { bukaGrup, bukaLanjutan } from './grup-v4.mjs';
 
 const SETTING = 'a bamboo hut in the middle of green rice fields';
 const PROPS = 'a woven pandan mat and a clay teapot';
@@ -30,6 +30,9 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(pathToFileURL(resolve('dist/studio/index.html')).href, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => imageDb && projects.length === 1);
+  // 13y-1 (K3): Scripta tidak lagi di trotoar; adegan 02 dipindah ke Jalan santai di sini supaya
+  // aktivitas pindah tempat yang ditahan kunci lokasi tetap teruji.
+  await page.evaluate(() => setSceneActivity(1, 'jalan-santai'));
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const allPrompts = () => page.evaluate(() => {
     const proj = getActiveProject();
@@ -67,6 +70,7 @@ try {
   assert.ok(await noHorizontalScroll(), 'Langkah 2 tanpa scroll horizontal di 375px');
 
   // ===== Kunci karakter dan lokasi =====
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#character-lock-row').getByRole('button', { name: 'Kunci karakter' }).click();
   await page.locator('#location-lock-row').getByRole('button', { name: 'Kunci lokasi' }).click();
   assert.equal(await page.locator('[data-lock-state="character"]').textContent(), 'Karakter terkunci', 'karakter terkunci');
@@ -162,6 +166,7 @@ try {
   assert.ok(await page.evaluate(() => localStorage.getItem('svr_location_library_v1').includes('clay teapot')), 'lokasi tersimpan di perangkat');
   await page.evaluate(() => createNewProject());
   await page.evaluate(() => goToStep(2));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   assert.equal(await page.locator('#loc-props').inputValue(), '', 'proyek baru belum memakai lokasi');
   assert.equal(await page.locator('[data-lock-state]').count(), 0, 'proyek baru belum terkunci');
   await page.locator('#location-card').getByRole('button', { name: 'Lokasi tersimpan (1)' }).click();

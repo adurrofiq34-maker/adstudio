@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const EMPHASIS = {
@@ -65,6 +66,7 @@ try {
   assert.equal(await page.locator('#flow-setup-progress').innerText(), '0 dari 4 selesai', 'persiapan Flow tetap 4 langkah');
   assert.equal(await page.locator('[data-setup="engine"]').isVisible(), false, 'langkah umum tersembunyi saat Flow');
   assert.ok((await page.locator('#step-7 h1').innerText()).includes('Google Flow'), 'judul Flow');
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#engine-notes details summary').click();
   const notes = await page.locator('#engine-notes').innerText();
   ['Paling realistis', 'Paling stabil', 'Paling sinematik', '6 dari 7 studi kasus Aksara', 'belum diuji sendiri oleh adstudio'].forEach(part =>

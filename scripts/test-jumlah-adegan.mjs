@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const browser = await chromium.launch({
@@ -29,7 +30,11 @@ try {
   }));
   const posesOf = () => page.evaluate(() => {
     const proj = getActiveProject();
-    return proj.storyboard.map(scene => POSE_DEFINITIONS.findIndex(def => scene.visualPrompt.includes(resolvePose(def, proj).promptSuffix)) + 1);
+    // 13y-1: adegan pertama dan terakhir menambah "produk terlihat" dan tatapan kamera ke arahan pose,
+    // jadi nomor pose dibaca dari pembagian pose, lalu tatapan kamera adegan terakhir dicek terpisah.
+    const n = proj.storyboard.length;
+    if (!proj.storyboard.at(-1).visualPrompt.includes('looking directly into the camera')) return [-1];
+    return proj.storyboard.map((_, i) => scenePoseNumber(n, i));
   });
   const flowState = () => page.evaluate(() => ({
     total: document.querySelector('[data-flow-credit-total]').textContent,
@@ -44,7 +49,8 @@ try {
     text: el.textContent.replace(/\s+/g, ' ')
   })));
   assert.deepEqual(cards.map(c => c.title), ['2 adegan', '4 adegan', '6 adegan', '8 adegan'], '4 pilihan jumlah adegan, tanpa 10 adegan');
-  const expected = [[2, 16, 48], [4, 32, 96], [6, 48, 144], [8, 64, 192]];
+  // 13y-1: kartu jumlah adegan memakai render uji 360p x1 (1 kredit per detik).
+  const expected = [[2, 16, 16], [4, 32, 32], [6, 48, 48], [8, 64, 64]];
   cards.forEach((c, i) => {
     const [scenes, video, credit] = expected[i];
     assert.ok(c.text.includes(`±${video} detik`), `${scenes} adegan: perkiraan video jadi ±${video} detik`);
@@ -61,6 +67,7 @@ try {
   // 2. Judul Langkah 5 sama dengan kartu Langkah 3.
   for (const [scenes, video] of expected) {
     await page.evaluate(() => goToStep(3));
+    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     await card(`${scenes} adegan`).click();
     await page.evaluate(() => goToStep(5));
     const titles = await page.locator('#step-5 [data-duration-label]').allTextContents();
@@ -86,7 +93,7 @@ try {
   assert.equal(tabs8.filter(t => t.top === tabs8[0].top).length, 4, '8 adegan = 4 + 4');
   assert.ok(tabs8.every(t => t.w >= 44 && t.h >= 44), 'tiap tombol adegan minimal 44px');
   const summary8 = await page.locator('#storyboard-summary').textContent();
-  assert.ok(summary8.includes('±64 detik') && summary8.includes('192 kredit Flow'), 'ringkasan storyboard: video jadi dan kredit');
+  assert.ok(summary8.includes('±64 detik') && summary8.includes('64 kredit Flow (360p x1)'), 'ringkasan storyboard: video jadi dan kredit');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 dengan 8 adegan tanpa scroll horizontal');
   await page.evaluate(() => goToStep(7));
   assert.deepEqual(await flowState(), { total: '192', count: '8', note: true }, 'Langkah 7: 8 scene, 192 kredit, pengingat daftarkan karakter');
@@ -114,7 +121,7 @@ try {
   await page.evaluate(async () => { goToStep(6); await generateStoryboardFromScript(true); });
   assert.equal((await tabRows()).length, 2, '2 tombol adegan');
   assert.deepEqual(await posesOf(), [2, 4], '2 adegan memakai pose 02 lalu 04');
-  assert.ok((await page.locator('#storyboard-summary').textContent()).includes('48 kredit Flow'), 'ringkasan 2 adegan 48 kredit');
+  assert.ok((await page.locator('#storyboard-summary').textContent()).includes('16 kredit Flow (360p x1)'), 'ringkasan 2 adegan 16 kredit (13y-1: 360p x1)');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 dengan 2 adegan tanpa scroll horizontal');
 
   // 7. Contoh dialog Scripta 2, 4, 6, 8 adegan, dua orang; tidak ada contoh 10 adegan.

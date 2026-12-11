@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const SHEET_ID = 'Botol kaca BIRU TUA, tutup HITAM, label MERAH bertuliskan UJI2.';
@@ -141,6 +142,7 @@ try {
       const p = getActiveProject();
       return { copy: p.storyboard.map((_, i) => realisticScenePrompt(p, i)), flow: p.storyboard.map(s => buildFlowPrompt(p, s)) };
     });
+    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     const pick = id => page.locator(`#step-6 [data-engine="${id}"]`).first().click();
     const flow1 = await prompts();
     assert.ok(flow1.copy[0].includes(BG_EN), `${tag}: latar terjemahan di adegan 1`);

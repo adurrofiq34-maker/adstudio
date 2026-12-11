@@ -38,7 +38,11 @@ try {
   // 1. Proyek contoh: blok karakter tanpa lokasi, aktivitas bervariasi, tanpa "sitting at a wooden desk".
   let s = await state();
   assert.ok(!s.sheet.includes(DESK) && !s.sheet.includes('set in'), 'sheet contoh tanpa lokasi tertanam');
-  assert.deepEqual(s.activities, ['duduk', 'jalan-santai', 'latar', 'latar'], 'contoh Scripta memakai aktivitas bervariasi');
+  // 13y-1 (K3): Scripta tetap di meja kerjanya, tanpa trotoar. Adegan 2 dipindah ke Jalan santai di
+  // sini supaya aktivitas jalan tetap teruji.
+  assert.deepEqual(s.activities, ['duduk', 'latar', 'latar', 'latar'], 'contoh Scripta di lokasi utama');
+  await page.evaluate(() => setSceneActivity(1, 'jalan-santai'));
+  s = await state();
   s.prompts.forEach((p, i) => assert.ok(!p.includes(DESK), `prompt contoh scene ${i + 1} tanpa "${DESK}"`));
   assert.ok(s.prompts[0].includes('sitting at a desk, set in'), 'scene 1 contoh duduk di meja');
   assert.ok(s.prompts[1].includes(WALK), 'scene 2 contoh jalan santai');
@@ -55,7 +59,7 @@ try {
   s = await state();
   assert.ok(s.prompts[0].includes(WALK), 'scene 1 memuat aktivitas jalan');
   assert.ok(!s.prompts[0].includes(DESK) && !s.prompts[0].includes('sitting at a desk'), 'scene 1 tanpa duduk di meja');
-  assert.ok(s.prompts[0].includes('staring at a blank laptop screen'), 'aksi scene 1 tetap utuh');
+  assert.ok(s.prompts[0].includes('beside a blank laptop screen'), 'aksi scene 1 tetap utuh');
   assert.equal(s.prompts[1], before.prompts[1], 'scene 2 tidak ikut berubah');
   assert.equal(await page.getByRole('textbox', { name: 'Prompt visual scene 1' }).inputValue(), s.prompts[0], 'kotak prompt di layar ikut berubah');
 

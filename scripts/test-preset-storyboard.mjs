@@ -51,7 +51,7 @@ try {
 
   // Aksi adegan dari storyboard contoh tetap utuh setelah karakter ditukar.
   const actions = await page.evaluate(() => getActiveProject().storyboard.map(s => s.visualPrompt));
-  assert.ok(actions[0].includes('staring at a blank laptop screen'), 'aksi scene 1 tetap ada');
+  assert.ok(actions[0].includes('beside a blank laptop screen'), 'aksi scene 1 tetap ada');
   assert.ok(actions[3].includes('pointing gently downward'), 'aksi scene 4 tetap ada');
 
   // Kolom manual: ganti warna hijab, prompt ikut berubah (juga prompt gabungan Langkah 7).

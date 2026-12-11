@@ -221,7 +221,8 @@ try {
     assert.equal(await state('style'), 'pass', `${tag}: gaya default lolos`);
     assert.match(await page.locator('[data-preflight="style"]').textContent(), /\(default\).*Ganti di Langkah 3/, `${tag}: gaya default menyebut asal dan cara ganti`);
     assert.equal(await state('assets'), 'fail', `${tag}: aset kurang`);
-    assert.match(await page.locator('[data-preflight="assets"]').textContent(), /foto depan karakter \(CHAR_01\).*foto produk \(PROD_01\)/, `${tag}: aset menyebut yang kurang`);
+    assert.match(await page.locator('[data-preflight="assets"]').textContent(), /foto depan atau Character Sheet karakter \(Langkah 2\).*foto produk atau Product Sheet \(Langkah 1\)/, `${tag}: aset menyebut yang kurang (13y-4: bahasa sehari-hari)`);
+    assert.equal(await page.locator('[data-preflight="assets"] [data-preflight-fix]').count(), 2, `${tag}: aset punya tombol ke slot karakter dan produk`);
     assert.equal(await state('promise'), 'fail', `${tag}: janji berisiko terdeteksi`);
     assert.match(await page.locator('[data-preflight="promise"]').textContent(), /"dijamin".*"100%"/, `${tag}: janji berisiko disebut`);
     assert.match(await page.locator('#preflight-summary').textContent(), /belum lolos/, `${tag}: ringkasan preflight`);

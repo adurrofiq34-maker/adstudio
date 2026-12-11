@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -125,6 +126,7 @@ try {
     }
     await page.evaluate(() => { getActiveProject().character.setImages = []; renderIdentitySet(); });
     assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: nama tombol massal`);
+    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     await page.locator('label:has(input[name="character-mode"][value="gemini"])').click();
     assert.equal(await page.locator('#btn-mode-generate').count(), 0, `${tag}: tidak ada tombol pose kedua`);
     const poseButtons = await page.locator('#step-2 button:visible').evaluateAll(list => list.filter(btn => /pose|Variasi/.test(btn.textContent) && /Buat/.test(btn.textContent) && !/gratis|Salin/.test(btn.textContent)).map(btn => btn.textContent.trim()));

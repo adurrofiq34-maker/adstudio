@@ -87,7 +87,7 @@ try {
   });
 
   // ===== Langkah 7: audio =====
-  await page.evaluate(() => { goToStep(7); document.querySelectorAll('#step-7 details.r7-fold').forEach(d => { d.open = true; }); });
+  await page.evaluate(() => { goToStep(7); document.getElementById('after-render-adv').open = true; document.querySelectorAll('#step-7 details.r7-fold').forEach(d => { d.open = true; }); });
   await page.locator('#audio-panel').scrollIntoViewIfNeeded();
   assert.equal(await page.locator('#audio-panel').isVisible(), true, 'bagian Audio dan suara tampil');
   // Handoff Flow, caption, dan panduan A/B tetap ada, Audio di antara scene dan caption.

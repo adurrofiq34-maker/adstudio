@@ -59,7 +59,7 @@ try {
     // P13x: foto tiap sudut ada di Cara lanjutan, tertutup di semua ukuran untuk proyek tanpa foto sudut.
     const wide = viewport.width >= 1024;
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan tertutup`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)', `${tag}: 13k-2 judul lipatan`);
+    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut dan generate dengan API Key', `${tag}: 13k-2 judul lipatan (13y-3: Buat 9 foto pindah ke sini)`);
     const visibleRows = await card.locator('[data-identity-row]').evaluateAll(els => els.filter(el => el.checkVisibility()).map(el => el.dataset.identityRow));
     assert.deepEqual(visibleRows, ['set-front'], `${tag}: hanya foto depan yang terlihat`);
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: 13k-2 hitungan di lipatan`);

@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
-import { bukaGrup } from './grup-v4.mjs';
+import { bukaGrup, bukaLanjutan } from './grup-v4.mjs';
 
 const LABELS = ['01 Global Style:', '02 Camera Movement:', '03 Setting:', '04 Anti-AI:', '05 Camera Instruction:', 'End Note:'];
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
@@ -59,6 +59,7 @@ try {
 
   // ===== Langkah 6: nyalakan lewat panel =====
   await page.evaluate(() => goToStep(6));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await bukaGrup(page, '#formula-panel-6');
   assert.equal(await page.locator('#formula-panel-6 [data-formula-count]').textContent(), 'Mati', 'panel menulis Mati');
   await page.locator('#formula-on').check();

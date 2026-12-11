@@ -40,6 +40,9 @@ try {
   });
 
   // 1. Contoh Scripta: setiap keluaran memuat kunci tangan, kulit, dan latar tepat sekali.
+  // 13y-1 (K3): Scripta tidak lagi di trotoar; adegan 2 dipindah ke Jalan santai di sini supaya
+  // kunci trotoar yang sama tetap teruji.
+  await page.evaluate(() => setSceneActivity(1, 'jalan-santai'));
   let o = await outputs();
   for (const [name, list] of Object.entries({ copy: o.copy, flow: o.flow, image: o.image })) {
     list.forEach((text, i) => {
@@ -58,7 +61,8 @@ try {
   // 2. HP: hanya scene yang menyebut HP, warna default hitam matte, layar menghadap kamera.
   assert.ok(o.copy[1].includes(`the smartphone is a matte black phone, ${SCREEN}`), 'scene 2 (HP) terkunci hitam matte');
   assert.ok(o.flow[1].includes(SCREEN), 'prompt Flow scene 2 memuat layar menghadap kamera');
-  assert.ok(!o.copy[0].includes(SCREEN) && !o.copy[0].includes('matte black'), 'scene 1 (laptop) tanpa klausul HP');
+  // 13y-1: hook (scene 1) kini memegang HP dengan layar aplikasi menghadap kamera.
+  assert.ok(o.copy[0].includes(`the smartphone is a matte black phone, ${SCREEN}`), 'scene 1 (hook, HP terlihat) terkunci hitam matte');
 
   // Salin dua kali tetap satu klausul.
   await page.evaluate(() => goToStep(6));

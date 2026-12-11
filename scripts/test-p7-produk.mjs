@@ -31,7 +31,8 @@ try {
   assert.ok(app.includes('smartphone') && app.includes('"Scripta" app'), 'pose 03 aplikasi: HP menampilkan aplikasinya');
 
   // Ganti ke kopi: barang fisik, tanpa HP di pose 03 dan di storyboard cadangan.
-  await page.locator('#btn-clear-product, button:has-text("Kosongkan formulir")').first().click();
+  await page.evaluate(() => toggleProjectsDrawer()); // 13y-2: Kosongkan pindah ke Proyek tersimpan
+  await page.locator('#btn-clear-product').click();
   // P13l: Kosongkan selalu lewat konfirmasi
   await page.getByRole('button', { name: 'Ya, kosongkan' }).click();
   assert.equal(await page.evaluate(() => getActiveProject().product.kind), 'fisik', 'formulir kosong kembali ke barang fisik');

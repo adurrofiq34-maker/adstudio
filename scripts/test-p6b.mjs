@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
@@ -64,6 +65,7 @@ try {
 
   // ===== P6-4: pilih maksimal 3 format =====
   await page.evaluate(() => goToStep(3));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#multi-format-toggle').check();
   assert.ok(await page.locator('#multi-format-panel').isVisible(), 'panel multi-format tampil');
   assert.ok(await page.locator('#btn-multi-format').isDisabled(), 'tombol nonaktif sebelum ada pilihan');
@@ -154,6 +156,7 @@ try {
 
   // Buka dari daftar hasil langsung ke storyboard proyek itu.
   await page.evaluate(() => goToStep(3));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await installFakeAi({ 'Format video: Testimoni': { status: 429 } });
   await page.evaluate(() => { setMultiFormatMode(true); multiFormatPick = ['premium-tvc', 'testimoni', 'podcast']; renderFormats(); });
   await page.evaluate(() => runMultiFormat());
@@ -200,6 +203,7 @@ try {
 
   // ===== P6-5: caption dan hashtag =====
   await page.evaluate(() => { activeProjectId = projects.find(p => p.product.name === 'Scripta' && !p.fromMultiFormat).id; loadActiveProjectIntoUI(); goToStep(7); });
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   assert.ok(await page.locator('#caption-panel').isVisible(), 'panel caption tampil di Langkah 7');
   assert.ok(await page.locator('#btn-copy-caption-all').isDisabled(), 'tombol salin nonaktif sebelum ada caption');
   assert.ok((await page.locator('#flow-scenes').textContent()).includes('Teks di layar untuk CapCut'), 'teks CapCut per scene tetap ada');

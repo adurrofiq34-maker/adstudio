@@ -28,6 +28,8 @@ try {
 
   // ===== P6-1: format ke-24, Vlog candid =====
   await page.evaluate(() => goToStep(3));
+  // 13y-3: 24 format ada di Cara lanjutan Langkah 3.
+  await page.locator('#format-adv > summary').click();
   assert.equal(await page.evaluate(() => FORMAT_MODES.length), 24, '24 format');
   assert.ok(await page.locator('#formats-container h2', { hasText: /^Vlog candid$/ }).isVisible(), 'kartu Vlog candid tampil');
   const desc = await page.evaluate(() => FORMAT_MODES.find(f => f.id === 'vlog-candid').desc);

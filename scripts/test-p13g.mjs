@@ -130,12 +130,13 @@ try {
 
   // ===== 13g-4: judul kredit menyebut resolusi =====
   const summary = await page.locator('#storyboard-summary').innerText();
-  assert.ok(summary.includes('± 96 kredit Flow (720p)'), 'ringkasan Storyboard menyebut 720p');
+  // 13y-1: ringkasan memakai render uji 360p x1 lebih dulu.
+  assert.ok(summary.includes('± 32 kredit Flow (360p x1)'), 'ringkasan Storyboard menyebut 360p x1');
   await page.evaluate(() => goToStep(7));
   const render = await page.locator('#step-7').innerText();
   // 13s-2: kotak Flow menghitung dari total durasi adegan proyek dan menyebut resolusinya.
-  assert.ok(render.includes('32 detik × 1 kredit/detik = ±32 kredit di 360p (uji coba)'), 'kotak Flow Render menyebut 360p');
-  assert.ok(render.includes('kredit (720p)'), 'biaya total 720p di persiapan Flow');
+  assert.ok(render.includes('±8 kredit per klip 8 detik'), 'kotak Flow Render menyebut render uji 360p');
+  assert.ok((await page.locator('#step-7').textContent()).includes('720p setelah adegan uji terlihat bagus'), '720p tetap ada sebagai lanjutan');
   assert.equal(/±\s?32 kredit\)/.test(render), false, 'tidak ada lagi 32 kredit tanpa resolusi');
 
   // ===== 13g-5: ZIP bahan selalu ada, berisi prompt .txt, lalu foto =====
@@ -144,7 +145,7 @@ try {
   const zipButton = page.locator('#btn-materials-zip');
   assert.equal((await zipButton.innerText()).trim(), 'Unduh semua bahan (.zip)', 'tombol ZIP tampil walau belum ada foto');
   assert.equal(await page.getByRole('button', { name: 'Unduh semua bahan (.txt)' }).count(), 0, 'tidak ada tombol .txt bernama semua bahan');
-  await page.evaluate(() => { document.getElementById('merge-panel').open = true; }); // P13l: Gabungkan kini terlipat
+  await page.evaluate(() => { document.getElementById('after-render-adv').open = true; document.getElementById('merge-panel').open = true; }); // P13l/13y-3: Gabungkan terlipat di Setelah render
   assert.equal(await page.getByRole('button', { name: 'Unduh prompt saja (.txt)' }).count(), 1, 'tombol .txt bernama Unduh prompt saja');
   let [download] = await Promise.all([page.waitForEvent('download'), zipButton.click()]);
   assert.ok(download.suggestedFilename().endsWith('.zip'), 'tombol mengunduh .zip');
@@ -163,7 +164,9 @@ try {
   names = zipNames(readFileSync(await download.path()));
   assert.equal(names[0], 'prompt-formula-sabun-test.txt', 'prompt .txt di urutan pertama');
   assert.ok(names.filter(name => /\.png$/.test(name)).length >= 3, 'ZIP berisi foto karakter dan dua foto produk');
-  assert.ok((await page.locator('[data-zip-note]').innerText()).includes('semua foto bahan'), 'keterangan isi ZIP menyebut foto');
+  // 13y-4: isi ZIP ditulis sebagai daftar sebelum tombol unduh.
+  assert.ok((await page.locator('[data-zip-contents]').innerText()).includes('.txt'), 'daftar isi ZIP menyebut file prompt');
+  assert.ok((await page.locator('[data-zip-note]').innerText()).includes('foto-sumber'), 'keterangan isi ZIP menyebut folder foto sumber');
   assert.ok(await noHorizontalScroll(), 'Langkah 7 375px tanpa scroll horizontal');
 
   // ===== 13g-6: Panduan PDF di studio =====
@@ -236,7 +239,7 @@ try {
   await page.evaluate(() => goToStep(7));
   assert.ok(await page.locator('#btn-materials-zip').isVisible(), 'tombol ZIP terlihat di desktop');
   await page.evaluate(() => goToStep(6));
-  assert.ok((await page.locator('#storyboard-summary').innerText()).includes('(720p)'), 'ringkasan desktop menyebut 720p');
+  assert.ok((await page.locator('#storyboard-summary').innerText()).includes('(360p x1)'), 'ringkasan desktop menyebut 360p x1 (13y-1)');
   assert.ok(await noHorizontalScroll(), 'desktop tanpa scroll horizontal');
   assert.deepEqual(errors, [], 'tanpa galat halaman di desktop');
   console.log('Uji P13g lulus.');

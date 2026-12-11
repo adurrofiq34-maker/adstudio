@@ -100,7 +100,7 @@ try {
     // ===== Langkah 2: karakter dan lokasi =====
     await page.evaluate(() => goToStep(2));
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan karakter tertutup`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)', `${tag}: judul Cara lanjutan karakter`);
+    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut dan generate dengan API Key', `${tag}: judul Cara lanjutan karakter (13y-3)`);
     assert.equal(await page.locator('#identity-set-grid [data-identity-row="set-front"]').isVisible(), true, `${tag}: foto depan terlihat`);
     assert.equal(await page.locator('[data-sheet-copy="character"]').isVisible(), true, `${tag}: Salin prompt Character Sheet terlihat`);
     assert.equal(await page.locator('[data-sheet-upload-pick="character"]').isVisible(), true, `${tag}: Unggah Character Sheet terlihat`);
@@ -159,7 +159,7 @@ try {
 
     // ===== 13x-3: Render =====
     await page.evaluate(() => goToStep(7));
-    const guide = page.locator('[data-free-key-guide]');
+    const guide = page.locator('#step-7 [data-free-key-guide]'); // 13y-4: Langkah 1 juga punya kotak ringkas
     assert.equal(await guide.isVisible(), true, `${tag}: kotak panduan key gratis terlihat`);
     const guideText = await guide.textContent();
     for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'Unggah ketiganya di Flow sebagai Bahan', 'utamakan Nano Banana']) {

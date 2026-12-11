@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -80,7 +81,7 @@ try {
   assert.equal(await page.locator('#location-shared-note').isVisible(), true, 'catatan lokasi bersama tampil');
   assert.equal(await page.locator('#char-pose-style-wrap').isVisible(), false, 'gaya pose hanya untuk Tokoh 1');
   assert.equal(await page.locator('#char-form-title').textContent(), 'Wajah dan penampilan Tokoh 2', 'judul formulir Tokoh 2');
-  assert.equal(await page.locator('#character-sheet-title').textContent(), 'Character Sheet Tokoh 2 (Bahasa Inggris)', 'judul Character Sheet Tokoh 2');
+  assert.equal(await page.locator('#character-sheet-title').textContent(), 'Deskripsi Tokoh 2 (teks, bahasa Inggris)', 'judul deskripsi teks Tokoh 2 (13y-1: nama dipisah dari gambar Sheet)');
   assert.equal(await page.locator('#character-poses-grid > *').count(), 2, 'Tokoh 2 cukup 2 pose');
   assert.equal(await page.locator('#btn-generate-char-label').textContent(), 'Buat 2 pose Tokoh 2 dengan Gemini (sekitar US$0,13)', 'tombol buat Tokoh 2');
   assert.ok((await page.locator('#char-voice-desc').textContent()).includes('Tokoh 2 mengikuti skenario wawancara atau tanya jawab'), 'suara Tokoh 2 mengikuti skenario');
@@ -101,6 +102,7 @@ try {
   const characterA = await page.evaluate(() => JSON.stringify(getActiveProject().character));
 
   // Kunci Tokoh 2 terpisah dari Tokoh 1.
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#character-lock-row').getByRole('button', { name: 'Kunci Tokoh 2' }).click();
   assert.equal(await page.locator('[data-lock-state="character"]').textContent(), 'Tokoh 2 terkunci', 'Tokoh 2 terkunci');
   assert.equal(await page.locator('#char-outfit').isDisabled(), true, 'kolom Tokoh 2 terkunci');
@@ -123,6 +125,7 @@ try {
     await page.locator(`#manual-pose-${index}`).setInputFiles({ name: `${id}.png`, mimeType: 'image/png', buffer: PNG });
     await page.waitForFunction(pose => (getActiveProject().character2.images || []).some(img => img.id === pose && img.dataUrl), id);
   }
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('#character-lock-row').getByRole('button', { name: 'Kunci Tokoh 2' }).click();
   assert.equal(await page.evaluate(() => getActiveProject().locks.character2), lockB, 'kunci Tokoh 2 kembali sama');
   assert.equal(await page.evaluate(() => JSON.stringify(getActiveProject().character)), characterA, 'Tokoh 1 tidak tersentuh oleh Tokoh 2');

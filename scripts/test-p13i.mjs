@@ -157,6 +157,9 @@ try {
     assert.equal(/harga\s*:/i.test(noPrice.query), false, `${tag}: prompt caption tanpa baris Harga kosong`);
     assert.equal(/harga\s*:/i.test(noPrice.script), false, `${tag}: prompt naskah tanpa baris Harga kosong`);
     assert.equal(/\[harga\]|Rp xxx|harga\s*:/i.test(noPrice.placeholder), false, `${tag}: placeholder harga tidak bocor ke caption`);
+    // 13y-4: Langkah 1 lebih panjang (nama proyek, panduan kunci gratis); gulir ke tengah supaya
+    // pilihan tidak tertutup bilah bawah yang menempel saat diklik.
+    await page.locator('input[name="prod-kind"][value="fisik"]').evaluate(el => el.scrollIntoView({ block: 'center' }));
     await page.locator('input[name="prod-kind"][value="fisik"]').check({ force: true });
     assert.ok((await hint.textContent()).includes('4 dari 5'), `${tag}: produk tampil, Harga tetap wajib`);
     assert.equal(await page.locator('#prod-price').evaluate(el => el.required), true, `${tag}: Harga required lagi`);

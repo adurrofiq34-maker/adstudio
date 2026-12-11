@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
-import { bukaTabSuara } from './grup-v4.mjs';
+import { bukaTabSuara, bukaLanjutan } from './grup-v4.mjs';
 
 const PHONE = /\b(smart)?phones?\b/i;
 assert.ok(/microphone=\(self\)/.test(readFileSync(resolve('dist/_headers'), 'utf8')), 'mikrofon diizinkan untuk situs sendiri');
@@ -51,7 +51,8 @@ try {
   assert.ok(await noHorizontalScroll(), 'Langkah 1 tanpa scroll horizontal di 375px');
 
   // Rekam: transkrip masuk ke kotak, timer tampil, berhenti saat Selesai merekam.
-  await page.getByRole('button', { name: 'Kosongkan formulir' }).click();
+  await page.evaluate(() => toggleProjectsDrawer()); // 13y-2: Kosongkan pindah ke Proyek tersimpan
+  await page.getByRole('button', { name: 'Kosongkan formulir produk' }).click();
   await page.getByRole('button', { name: 'Ya, kosongkan' }).click();
   assert.equal(await page.locator('#prod-story').inputValue(), '', 'cerita ikut dikosongkan');
   await page.locator('#btn-story-record').click();
@@ -127,6 +128,7 @@ try {
   assert.ok(!out.sb.userQuery.includes('toples kaca'), 'Product Sheet tidak dikirim');
 
   await page.evaluate(() => goToStep(2));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   assert.ok(await page.locator('#character-poses-grid').getByText('03. Menjelaskan').first().isVisible(), 'label pose 03 ikut berubah');
 
   // Backup menyimpan cerita dan jenis "disebut".

@@ -82,18 +82,11 @@ try {
     assert.equal(drawn, 9, `${tag}: canvas menggambar 9 foto`);
     assert.deepEqual(await page.evaluate(() => characterSheetReport(getActiveProject().character)), ['9 dari 9 panel berisi foto. Semua 9 foto identitas yang terisi masuk Sheet.'], `${tag}: laporan penuh`);
 
-    // ===== 13t-3: bahan Flow per adegan di Render =====
+    // ===== 13t-3 (diubah 13y-2): daftar Bahan per adegan dihapus, satu daftar bersama di atas =====
     await page.evaluate(() => goToStep(7));
-    const box = page.locator('[data-scene-materials="0"]');
-    assert.ok(await box.isVisible(), `${tag}: kotak bahan adegan 1 tampil`);
-    const boxText = (await box.textContent()).replace(/\s+/g, ' ');
-    assert.ok(boxText.includes('Bahan di Flow untuk adegan ini'), `${tag}: judul kotak bahan`);
-    assert.ok(boxText.includes('Character Sheet (@'), `${tag}: Character Sheet dengan nama @`);
-    assert.ok(boxText.includes('dahulukan Character Sheet'), `${tag}: urutan prioritas bahan`);
-    assert.equal(await page.locator('[data-scene-materials]').count(), await page.evaluate(() => getActiveProject().storyboard.length), `${tag}: satu kotak per adegan`);
-    // Pose 02 dipakai adegan 2 pada 4 adegan: kotak adegan 2 menyebut fotonya.
-    assert.ok((await page.locator('[data-scene-materials="1"] [data-scene-material="pose-a"]').textContent()).includes('Pose 2'), `${tag}: adegan 2 menyebut foto Pose 2`);
-    assert.equal(await page.locator('[data-scene-materials="0"] [data-scene-material="pose-a"]').count(), 0, `${tag}: adegan 1 tanpa foto pose bila pose 01 belum ada`);
+    assert.equal(await page.locator('[data-scene-materials]').count(), 0, `${tag}: tanpa daftar Bahan per adegan`);
+    assert.ok((await page.locator('[data-scene-reminder]').first().textContent()).includes('Sheet sudah jadi Bahan'), `${tag}: kartu adegan merujuk ke Bahan bersama`);
+    assert.ok((await page.locator('#flow-setup-sheets').textContent()).includes('Character Sheet'), `${tag}: Character Sheet di daftar bersama`);
     assert.ok((await page.locator('[data-setup-sheet-report="CHAR_01"]').textContent()).includes('9 dari 9 panel berisi foto'), `${tag}: Persiapan 1 memakai laporan yang sama`);
     assert.ok(await noHorizontalScroll(), `${tag}: Render tanpa scroll horizontal`);
 

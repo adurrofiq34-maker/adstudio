@@ -112,13 +112,16 @@ try {
   assert.ok(out.note.includes('product appearance locked'), 'catatan kunci realisme menyebut kunci produk');
 
   // ===== Langkah 7: foto produk jadi daftar bahan per sisi =====
-  assert.ok(out.copied.startsWith('=== BAHAN FLOW ===\nUnggah di setiap scene lewat tombol +: foto produk depan, belakang, tutup.'), 'prompt gabungan dibuka dengan daftar bahan');
+  // 13y-2: satu daftar Bahan berisi Sheet, diunggah sekali; tidak lagi daftar foto per adegan.
+  assert.ok(out.copied.startsWith('=== BAHAN FLOW ===\nUnggah sekali di awal sebagai Bahan (tombol +): '), 'prompt gabungan dibuka dengan daftar bahan');
+  assert.ok(out.copied.split('\n')[1].includes('Product Sheet'), 'daftar bahan menyebut Product Sheet');
   out.files.filter(name => name.startsWith('produk')).forEach(name => assert.match(name, /^produk-(depan|belakang|tutup)\.(png|jpg)$/, 'nama file produk memakai sisi'));
   assert.equal(out.files.filter(name => name.startsWith('produk')).length, 3, 'ZIP berisi tiga foto produk');
   await page.evaluate(() => goToStep(7));
   assert.ok((await page.locator('#flow-character-thumbs').textContent()).includes('Foto produk: depan, belakang, tutup'), 'Langkah 7 menyebut sisi foto produk');
   assert.equal(await page.locator('#flow-character-thumbs [data-product-warn]').count(), 0, 'tiga foto tanpa peringatan di Langkah 7');
-  assert.ok((await page.locator('#flow-scenes .flow-scene').first().textContent()).includes('foto produk (depan, belakang, tutup) diunggah lewat +'), 'pengingat bahan per scene menyebut sisi');
+  assert.ok((await page.locator('#flow-scenes .flow-scene').first().textContent()).includes('Sheet sudah jadi Bahan'), 'pengingat per scene merujuk ke Bahan bersama (13y-2)');
+  assert.equal(await page.locator('#flow-scenes [data-scene-materials]').count(), 0, 'daftar Bahan per adegan sudah dihapus (13y-2)');
   assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
   const formula = await page.evaluate(() => {
     let text = '';

@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -17,8 +18,9 @@ const UPLOAD_NOTE = 'Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siap
 const REUPLOAD = 'Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet, Location Sheet), lalu tempel promptnya.';
 const LANDING_LINE = 'AdStudio tidak me-render video. Render dilakukan di Google Flow / Kling / Higgsfield / Seedance dengan akun dan biaya Anda sendiri.';
 // 13s-2: kredit harian dihitung dari total durasi adegan proyek (proyek contoh 32 detik).
-const FLOW_CREDIT = '50 kredit gratis per hari. Proyek ini 32 detik × 1 kredit/detik = ±32 kredit di 360p (uji coba), muat dalam kuota harian. Tanpa biaya tambahan di luar akun Google Anda.';
-const FLOW_EXPIRE = 'Kredit harian tidak menumpuk, hangus bila tidak dipakai hari itu.';
+// 13y-1: kuota gratis Flow dihitung per bulan, render uji 360p x1 (dicek 11 Desember 2026).
+const FLOW_CREDIT = '50 kredit gratis per bulan. Proyek ini 32 detik × 1 kredit/detik = ±32 kredit di 360p x1 (render uji), muat dalam kuota gratis bulan ini bila kreditmu masih utuh. Tanpa biaya tambahan di luar akun Google Anda.';
+const FLOW_EXPIRE = 'Kuota gratis dihitung per bulan. Sisa kredit dan tanggal reset tampil di Flow (dicek 11 Desember 2026).';
 
 const browser = await chromium.launch({
   headless: true,
@@ -61,6 +63,7 @@ try {
 
   // ===== 13f-7: mode Gemini vs manual, tanpa API Key =====
   await page.evaluate(() => goToStep(2));
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   await page.locator('label:has(input[name="character-mode"][value="gemini"])').click();
   const panel = page.locator('#character-mode-panel');
   assert.equal(await panel.getAttribute('data-mode'), 'gemini', 'panel mode Gemini tampil');
@@ -72,6 +75,7 @@ try {
   assert.ok(await page.locator('#character-mode-msg').isVisible(), 'pesan tombol generate tanpa API Key terlihat');
   assert.ok((await page.locator('#character-mode-msg').textContent()).startsWith('Atur API Key Gemini dulu'), 'pesan Atur API Key Gemini dulu');
   assert.ok((await page.locator('#char-status-text').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat Karakter tanpa API Key memberi pesan');
+  await page.locator('#identity-extra > summary').click(); // 13y-3: Buat 9 foto di Cara lanjutan
   await page.locator('#btn-generate-set').click();
   assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat foto set tanpa API Key memberi pesan');
 
@@ -212,12 +216,14 @@ try {
   assert.ok(await noHorizontalScroll(), 'Langkah 6 375px tanpa scroll horizontal');
 
   // ===== 13f-6: lencana Flow di pemilih engine (Langkah 6 dan 7) =====
+  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   const badge6 = page.locator('#step-6 [data-flow-recommended]');
   assert.ok(await badge6.isVisible(), 'lencana Flow terlihat di Langkah 6');
   assert.ok((await badge6.textContent()).includes('Recommended: paling hemat untuk pemula'), 'teks lencana');
   assert.ok((await badge6.textContent()).includes(FLOW_CREDIT), 'teks kredit Flow kata per kata');
   assert.ok((await badge6.textContent()).includes(FLOW_EXPIRE), 'teks kredit hangus');
-  assert.equal(await badge6.evaluate(el => Boolean(el.closest('details'))), false, 'lencana tidak di dalam lipatan');
+  // 13y-3: pemilih engine (dan lencananya) pindah ke lipatan Cara lanjutan di Storyboard.
+  assert.equal(await badge6.evaluate(el => el.closest('details')?.id), 'sb-adv', 'lencana ikut di lipatan Cara lanjutan');
 
   // ===== 13f-5: Render, daftar bahan dan langkah unggah ulang =====
   await page.evaluate(() => goToStep(7));
@@ -235,7 +241,10 @@ try {
   assert.ok(zipNames.some(n => n.includes('-set-wajah-depan')) && zipNames.includes('lokasi-wide.jpg') && zipNames.some(n => n.startsWith('latar-adegan-02')), 'ZIP bahan memuat set, lokasi, dan latar sendiri');
   assert.equal(zipNames.filter(n => n === 'lokasi-wide.jpg').length, 1, 'foto lokasi yang dipakai latar tidak digandakan di ZIP');
   const badge7 = page.locator('#engine-panel [data-flow-recommended]');
-  assert.ok(await badge7.isVisible(), 'lencana Flow terlihat di Render');
+  // 13y-3: perbandingan engine di Render ada di lipatan Cara lanjutan.
+  assert.equal(await badge7.evaluate(el => el.closest('details')?.id), 'engine-adv', 'lencana Render di lipatan Cara lanjutan');
+  await bukaLanjutan(page);
+  assert.ok(await badge7.isVisible(), 'lencana Flow terlihat di Render setelah lipatan dibuka');
   const notes = await page.locator('#engine-notes').textContent();
   for (const part of ['Paling stabil', 'Paling sinematik', 'studi kasus Aksara']) assert.ok(notes.includes(part), `kartu lain tetap: ${part}`);
   for (const id of ['kling', 'higgsfield', 'seedance']) {

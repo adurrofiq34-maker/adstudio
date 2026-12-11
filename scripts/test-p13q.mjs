@@ -197,7 +197,7 @@ try {
       plan: document.querySelector('[data-plan-date]').textContent
     }));
     assert.deepEqual([credit.total, credit.low, credit.sec], ['90', '30', '30'], `${tag}: kredit Render dari 30 detik`);
-    assert.ok(credit.dates.every(d => d === '10 Desember 2026'), `${tag}: tanggal cek kredit bertahun: ${credit.dates.join(' | ')}`);
+    assert.ok(credit.dates.every(d => d === '11 Desember 2026') /* 13y-1: kredit dicek ulang 11 Des 2026 */, `${tag}: tanggal cek kredit bertahun: ${credit.dates.join(' | ')}`);
     assert.equal(credit.plan, '28 November 2026', `${tag}: tanggal harga paket tidak ikut berubah`);
     await page.evaluate(() => setSceneClipSec(1, 6));
     assert.equal(await page.locator('[data-flow-credit-total-low]').first().textContent().then(t => t), '30', `${tag}: angka Render diperbarui saat Langkah 7 dirender ulang`);

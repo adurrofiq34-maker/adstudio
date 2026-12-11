@@ -33,6 +33,8 @@ try {
 
   // 1. Langkah 3: bagian Rasio video, bawaan 9:16.
   await page.evaluate(() => goToStep(3));
+  // 13y-3: rasio ada di Cara lanjutan Langkah 3.
+  await page.locator('#format-adv > summary').click();
   assert.ok(await page.getByRole('heading', { name: 'Rasio video', exact: true }).isVisible(), 'judul Rasio video');
   const cards = page.locator('#aspect-options .aspect-card');
   assert.deepEqual(await cards.locator('strong').allTextContents(), ['Vertikal 9:16', 'Lanskap 16:9'], 'dua pilihan rasio');
@@ -69,7 +71,7 @@ try {
   assert.equal(await page.locator('[data-flow-aspect]').first().textContent(), '16:9');
   assert.equal(await page.locator('[data-flow-aspect-row] .is-on').textContent(), '16:9', 'skema Flow menyalakan 16:9');
   assert.ok((await page.locator('[data-flow-aspect-note]').textContent()).includes('sudah 16:9'), 'catatan bawaan Flow');
-  assert.ok((await page.locator('#step-7').textContent()).includes('Cek: Bahan · 16:9 · x1'), 'pengingat cek 16:9');
+  assert.ok((await page.locator('#step-7').textContent()).includes('Bahan · 16:9 · 360p · x1'), 'pengingat cek 16:9 (13y-1: 360p x1 dulu)');
   assert.ok(await noHorizontalScroll(), 'Langkah 7 tanpa scroll horizontal di 375px');
 
   // 5. Ekspor teks dan backup membawa rasio.

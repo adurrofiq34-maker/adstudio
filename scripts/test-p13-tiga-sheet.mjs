@@ -64,10 +64,14 @@ try {
   assert.equal(await page.evaluate(() => getActiveProject().location.mood), MOOD, 'suasana tersimpan di proyek');
   // Location Sheet tampil di luar grup lanjutan, jadi terlihat walau grupnya ditutup.
   await page.locator('#loc-adv > summary').click();
-  assert.equal(await page.locator('#location-text').isVisible(), true, 'Location Sheet tetap terlihat saat grup ditutup');
+  // 13y-3: deskripsi lokasi (teks) pindah ke Cara lanjutan bersama properti, cahaya, dan suasana.
+  assert.equal(await page.locator('#location-text').isVisible(), false, 'deskripsi lokasi teks ikut tertutup di Cara lanjutan');
+  assert.equal(await page.locator('[data-sheet-copy="location"]').isVisible(), true, 'jalur Location Sheet tetap terlihat saat grup ditutup');
   assert.ok(await noHorizontalScroll(), 'Langkah 2 tanpa scroll horizontal di 375px');
 
-  // Contoh Scripta: adegan 02 jalan santai (pindah tempat), adegan lain di lokasi utama.
+  // Contoh Scripta: adegan 02 dipindah ke Jalan santai (pindah tempat) di sini; sejak 13y-1 (K3)
+  // contoh bawaan seluruhnya di lokasi utama.
+  await page.evaluate(() => setSceneActivity(1, 'jalan-santai'));
   const activities = await page.evaluate(() => getActiveProject().storyboard.map((_, i) => sceneActivityId(getActiveProject(), i)));
   assert.equal(activities[1], 'jalan-santai', 'adegan 02 sengaja pindah tempat');
   const MAIN = activities.map((id, i) => [id, i]).filter(([id]) => id !== 'jalan-santai').map(([, i]) => i);

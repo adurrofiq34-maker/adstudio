@@ -30,6 +30,8 @@ try {
 
   // ===== P6-1: lima format baru =====
   await page.evaluate(() => goToStep(3));
+  // 13y-3: 24 format ada di Cara lanjutan Langkah 3.
+  await page.locator('#format-adv > summary').click();
   assert.equal(await page.evaluate(() => FORMAT_MODES.length), 24, '24 format');
   assert.equal(await page.locator('#formats-container .format-card').count(), 24, '24 kartu format tampil');
   for (const title of ['AI viral', 'Story viral', 'A day in life', 'Premium TVC', 'Animasi']) {

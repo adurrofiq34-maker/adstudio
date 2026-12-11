@@ -23,7 +23,10 @@ try {
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
   // ===== Contoh Scripta: tersambung tanpa API Key =====
+  // 13y-1 (K3): Scripta tidak lagi berjalan di trotoar. Adegan 02 dipindah ke Jalan santai di sini
+  // supaya sambungan pindah lokasi (match cut) tetap teruji.
   const scripta = await page.evaluate(() => {
+    setSceneActivity(1, 'jalan-santai');
     const proj = getActiveProject();
     return {
       ends: proj.storyboard.map(s => s.endFrame),

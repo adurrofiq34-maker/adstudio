@@ -152,7 +152,7 @@
     .app-project-pill #active-project-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .app-api-pill, .app-ghost, .app-new { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
-    .app-api-pill { border: 2px solid var(--ink); border-radius: 999px; background: var(--blush); font-size: 13px; }
+    .app-api-pill { border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 13px; }
     .app-api-pill[data-state="saved"] { background: var(--sky); }
     .app-api-pill[data-state="ok"] { background: var(--lime-soft); }
     .app-ghost { border: 2px solid transparent; border-radius: 12px; }
@@ -430,6 +430,8 @@
 
     /* Langkah 3: kartu format */
     #formats-container { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .recipe-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (min-width: 900px) { .recipe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (min-width: 768px) { #formats-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
     .format-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 128px; padding: 20px 22px; text-align: left; border: 2px solid var(--ink); border-radius: 20px; background: var(--bg-card); }
     .format-card:hover { transform: translate(-2px, -2px); box-shadow: var(--sh-md); }
@@ -1003,8 +1005,8 @@
       <div class="header-actions">
         <button type="button" id="api-pill" data-state="none" onclick="openApiSettings()" class="app-api-pill btn-transition" aria-haspopup="dialog" aria-controls="api-settings-modal" aria-label="Pengaturan API">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
-          <span class="app-api-text">API: <span id="api-status">Belum diatur</span></span>
-          <span class="app-api-short" id="api-status-short" aria-hidden="true">Atur API</span>
+          <span class="app-api-text">API Key: <span id="api-status">opsional</span></span>
+          <span class="app-api-short" id="api-status-short" aria-hidden="true">API opsional</span>
         </button>
         <button type="button" onclick="openApiGuide()" class="app-ghost app-desk-only btn-transition" aria-haspopup="dialog" aria-controls="api-guide-modal" aria-label="Panduan API Key">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
@@ -1113,6 +1115,15 @@
           </div>
 
           <div class="space-y-5">
+            <!-- 13y-4: nama proyek terlihat sejak proyek dibuat -->
+            <div>
+              <label for="project-name-field" class="field-label">Nama proyek<span class="opt-tag">opsional</span></label>
+              <input type="text" id="project-name-field" maxlength="60" autocomplete="off" onchange="setProjectNameFromField(this.value)" aria-describedby="project-name-field-help"
+                class="w-full min-h-[52px] px-4 py-3 rounded-xl text-ink text-base transition"
+                placeholder="Contoh: Serum promo Desember">
+              <p id="project-name-field-help" class="field-help">Hanya untuk daftar Proyek tersimpan, tidak masuk ke naskah atau prompt. Kosong berarti memakai nama produk.</p>
+            </div>
+
             <div>
               <label for="prod-name" class="field-label">Nama produk</label>
               <input type="text" id="prod-name" required
@@ -1155,7 +1166,7 @@
           <details id="product-adv" class="adv-group" data-adv="product">
             <summary>
               <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
-              <span class="adv-text"><span class="adv-title">Detail produk</span><span class="adv-sum" data-adv-sum></span></span>
+              <span class="adv-text"><span class="adv-title">Cara lanjutan: detail produk</span><span class="adv-sum" data-adv-sum></span></span>
               <span class="adv-count" data-adv-count></span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
@@ -1170,12 +1181,12 @@
 
               <div id="product-sheet-wrap" class="space-y-2">
                 <div class="flex flex-wrap items-end justify-between gap-2.5">
-                  <label for="prod-sheet" class="field-label mb-0">Product Sheet<span class="opt-tag">opsional</span></label>
+                  <label for="prod-sheet" class="field-label mb-0">Deskripsi produk (teks)<span class="opt-tag">opsional</span></label>
                   <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
                     Isi dari foto produk
                   </button>
                 </div>
-                <p class="field-help">Ciri fisik yang dikunci di semua adegan: kemasan, warna, ukuran, tulisan di label. Isi dari foto butuh foto produk dan Gemini API Key.</p>
+                <p class="field-help">Teks ciri fisik yang ikut di setiap prompt adegan: kemasan, warna, ukuran, tulisan di label. Bukan gambar Product Sheet; gambarnya diunggah di kartu Product Sheet. Isi dari foto butuh foto produk dan Gemini API Key.</p>
                 <p class="field-help" data-live-note="product">Prompt adegan diperbarui otomatis, tanpa perlu Susun ulang scene.</p>
                 <textarea id="prod-sheet" rows="3"
                   class="w-full px-4 py-3 rounded-xl text-ink text-sm font-mono leading-relaxed transition"
@@ -1185,11 +1196,7 @@
             </div>
           </details>
 
-          <!-- P13l: Kosongkan dipisah dari tombol contoh dan selalu minta konfirmasi -->
-          <div class="danger-row">
-            <p class="field-help">Mau mulai dari nol? Semua isian produk di proyek ini dikosongkan.</p>
-            <button type="button" id="btn-clear-product" onclick="askClearProduct()" class="quiet-btn is-muted" aria-controls="clear-product-confirm" aria-expanded="false">Kosongkan formulir</button>
-          </div>
+          <!-- 13y-2: tombol Kosongkan pindah ke Proyek tersimpan; konfirmasinya tetap di sini -->
           <div id="clear-product-confirm" class="confirm-panel" role="alertdialog" aria-labelledby="clear-product-title" aria-describedby="clear-product-desc" hidden>
             <p id="clear-product-title" class="confirm-title">Kosongkan formulir produk?</p>
             <p id="clear-product-desc" class="field-help">Nama, manfaat, harga, target, masalah, cerita suara, cara baca, dan Product Sheet di proyek ini dihapus. Foto produk tetap ada. Proyek lain tidak ikut berubah.</p>
@@ -1264,6 +1271,11 @@
               <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
               <p id="product-photo-warn" role="status" class="hidden soft-warn"></p>
             </fieldset>
+            <!-- 13y-4: jalur API Key gratis sudah terlihat sejak Langkah 1 -->
+            <div class="free-key-guide" data-free-key-guide="step-1" role="note" aria-labelledby="free-key-guide-title-1">
+              <h2 id="free-key-guide-title-1" class="text-base font-bold">Tanpa API Key atau pakai key gratis?</h2>
+              <p class="text-sm">Semua langkah tetap jalan. Kamu menyalin prompt, generate gambar di ChatGPT atau Gemini Nano Banana, lalu mengunggah hasilnya kembali ke sini. Generate langsung di AdStudio butuh key dengan billing aktif dan ada di Cara lanjutan.</p>
+            </div>
 
         </div>
       </form>
@@ -1353,22 +1365,15 @@
 
       <!-- Set foto identitas (P13f, ditata ulang P13k, P13l): selebar layar, foto depan dan foto tambahan sebagai petak -->
       <section id="identity-set-wrap" class="work-card" aria-labelledby="identity-set-title">
-        <div class="identity-head">
-          <div class="work-card-head min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><h2 id="identity-set-title" class="font-bold">Foto identitas</h2><span class="kind-tag" data-kind="referensi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"></path><line x1="15" y1="10" x2="18" y2="10"></line><line x1="15" y1="13" x2="18" y2="13"></line></svg>Referensi</span><span id="identity-set-count" class="set-count">0 dari 6 terisi</span></div>
-            <p data-kind-hint>Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
-          </div>
-          <div id="identity-set-generate" class="identity-bulk">
-            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
-            <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
-            <p class="field-help" data-free-key-line>API Key gratis tidak bisa membuat foto di sini, itu bukan kerusakan. Pakai Salin prompt Character Sheet di bawah.</p>
-          </div>
+        <div class="work-card-head min-w-0">
+          <div class="flex flex-wrap items-center gap-2"><h2 id="identity-set-title" class="font-bold">Character Sheet dari 1 foto</h2><span class="kind-tag" data-kind="referensi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"></path><line x1="15" y1="10" x2="18" y2="10"></line><line x1="15" y1="13" x2="18" y2="13"></line></svg>Referensi</span></div>
+          <p data-kind-hint>Satu foto depan, satu prompt, hasilnya satu Character Sheet untuk diunggah di Flow. Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
         </div>
-        <p class="hint-sky" data-identity-optional>Foto depan jadi acuan wajah di semua adegan. Delapan foto lain opsional (di Cara lanjutan) dan semuanya masuk Character Sheet gabungan; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Belum punya foto depan? Isi Wajah dan penampilan di bawah lalu klik Buat 4 pose di kartu Hasil karakter. Selama foto depan kosong, Pose 01 dipakai sebagai acuan wajah.</p>
+        <p class="hint-sky" data-identity-optional>Satu foto depan sudah cukup untuk jalur utama. Delapan foto lain opsional di Cara lanjutan; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Sheet tidak menjamin wajah 100% sama.</p>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
         <div class="identity-layout">
           <div class="identity-main">
-            <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span>Foto depan</span><span class="slot-tag is-main">Paling penting</span></p>
+            <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span>Unggah 1 foto depan</span></p>
             <p class="field-help" data-identity-photo-rules>Wajah menghadap depan dan jelas, mata terbuka, tanpa kacamata hitam dan filter wajah, cahaya rata. Untuk tokoh anak, pakai foto buatan AI, jangan foto anak asli.</p>
             <div id="identity-set-grid" class="identity-rows" data-identity-main></div>
           </div>
@@ -1386,11 +1391,17 @@
           </div>
           <details id="identity-extra" class="adv-group">
             <summary>
-              <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)</span><span class="adv-sum">Foto samping, setengah badan, badan penuh, lalu Gabung jadi Sheet</span></span>
+              <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut dan generate dengan API Key</span><span class="adv-sum">Foto samping, setengah badan, badan penuh, Buat 9 foto, lalu Gabung jadi Sheet</span></span>
               <span id="identity-extra-count" class="adv-count">0 dari 8</span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
             <div class="adv-body">
+              <p class="field-help">Semua foto identitas: <span id="identity-set-count" class="set-count">0 dari 9 terisi</span></p>
+              <div id="identity-set-generate" class="identity-bulk">
+                <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
+                <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
+                <p class="field-help" data-free-key-line>API Key gratis tidak bisa membuat foto di sini, itu bukan kerusakan. Pakai Salin prompt Character Sheet di langkah 2 di atas.</p>
+              </div>
               <div id="identity-extra-grid" class="identity-rows"></div>
               <p class="text-xs text-ink" data-identity-free-key>Generate langsung butuh API Key yang billing-nya aktif; key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan, lalu unggah hasilnya ke petak yang sama.</p>
               <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
@@ -1409,179 +1420,270 @@
 
 
 
-      <!-- P13l: baris seimbang, penampilan di kiri dan hasil di kanan sama tinggi -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <!-- Kolom atur: penampilan -->
-        <div class="lg:col-span-6 min-w-0 flex flex-col">
-          <section class="work-card flex-1" aria-labelledby="char-form-title">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="work-card-head"><h2 id="char-form-title" class="font-bold">Wajah dan penampilan</h2></div>
-              <fieldset class="w-full sm:w-[340px] shrink-0">
+      <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, Location Sheet, dan suasana di tab Tokoh 1.</p>
+      <!-- 13y-4: Lokasi jadi kartu setara dengan pola 3 langkah yang sama seperti Produk dan Karakter -->
+      <section id="location-card" aria-labelledby="location-title" class="work-card">
+        <div class="work-card-head">
+          <h2 id="location-title" class="font-bold">Location Sheet dari 1 foto</h2>
+          <p>Satu foto tempat, satu prompt, hasilnya satu Location Sheet 4 arah. Opsional: tanpa foto, lokasi tetap ditulis lewat kolom Latar.</p>
+        </div>
+        <div>
+          <label for="char-bg" class="field-label">Latar</label>
+          <input type="text" id="char-bg" oninput="updateCharacterSheetPreview()" value="Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami"
+            class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+            placeholder="Contoh: saung di pinggir sawah">
+        </div>
+        <fieldset id="location-photos-wrap" class="space-y-2.5">
+          <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span></legend>
+          <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 5 dan muncul di daftar bahan Render.</p>
+          <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
+          <div id="location-photos-grid" class="sheet-path">
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">1</span>Unggah 1 foto lokasi (wide shot)</p>
+              <p class="field-help">Ruangan terlihat luas dari satu sudut, tanpa orang, dengan cahaya jam yang sama seperti adegan.</p>
+              <div class="photo-grid-4 sheet-path-main" data-photo-main></div>
+            </div>
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
+              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button>
+              <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto lokasi tadi, hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT boleh.</p>
+            </div>
+            <div class="sheet-path-step">
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Location Sheet hasilnya</p>
+              <div data-sheet-upload="location"></div>
+              <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli.</p>
+            </div>
+            <details id="location-sheet-adv" class="adv-group">
+              <summary>
+                <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Sudut kiri, sudut kanan, detail props, lalu Gabung jadi Sheet</span></span>
+                <span id="location-photos-count" class="adv-count">0 dari 4 foto</span>
+                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <div class="adv-body">
+                <div class="photo-grid-4" data-photo-extra></div>
+                <div class="sheet-merge" data-sheet-merge="location">
+                  <p class="field-help">Foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat). Panel tanpa foto dibiarkan kosong.</p>
+                  <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
+                  <div data-sheet-preview="location" aria-live="polite"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
+        </fieldset>
+        <details id="loc-adv" class="adv-group">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Cara lanjutan: properti, cahaya, suasana, dan kunci lokasi</span><span class="adv-sum" data-adv-sum></span></span>
+            <span class="adv-count" data-adv-count></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="loc-props" class="field-label">Properti<span class="opt-tag">opsional</span></label>
+                <input type="text" id="loc-props" oninput="updateLocationFields()" value=""
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                  placeholder="Contoh: tikar pandan dan teko">
+              </div>
+              <div>
+                <label for="loc-lighting" class="field-label">Pencahayaan<span class="opt-tag">opsional</span></label>
+                <input type="text" id="loc-lighting" oninput="updateLocationFields()" value=""
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                  placeholder="Contoh: golden hour sore">
+              </div>
+              <div class="sm:col-span-2">
+                <label for="loc-mood" class="field-label">Suasana<span class="opt-tag">opsional</span></label>
+                <input type="text" id="loc-mood" oninput="updateLocationFields()" value=""
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                  placeholder="Contoh: tenang dan hangat seperti sore di kampung">
+              </div>
+            </div>
+        <div class="space-y-1.5">
+          <span class="field-label mb-0">Deskripsi lokasi (teks bahasa Inggris, masuk ke setiap adegan di lokasi utama)</span>
+          <p id="location-text" class="lock-text" aria-live="polite"></p>
+        </div>
+            <p class="field-help">Kunci latar ini supaya semua adegan terasa satu tempat, atau biarkan terbuka supaya tiap adegan bisa pindah tempat.</p>
+            <div id="location-lock-row" class="lock-row"></div>
+            <p id="location-lock-reason" class="lock-reason hidden" role="status"></p>
+        <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Lokasi tersimpan (<span id="loc-lib-count">0</span>)</span>
+        </button>
+          </div>
+        </details>
+      </section>
+
+      <section class="work-card" aria-labelledby="char-form-title">
+        <div class="work-card-head"><h2 id="char-form-title" class="font-bold">Wajah dan penampilan</h2><p>Dipakai untuk mengisi prompt Character Sheet dan deskripsi teks di setiap adegan.</p></div>
+
+        <div class="space-y-2">
+          <p class="field-label mb-0">Mulai dari preset<span class="opt-tag">opsional, hanya mengisi kolom di bawah</span></p>
+          <p class="field-help">9 preset jalan pintas. Tidak wajib dipilih: kolom di bawah boleh diisi sendiri.</p>
+          <div id="character-presets" class="preset-row"></div>
+          <p id="character-lock-reason" class="lock-reason hidden" role="status"></p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
+            <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span>Isi dari foto</span>
+            </button>
+            <button type="button" id="btn-no-preset" onclick="startCharacterWithoutPreset()" class="chip-btn btn-transition">Buat karakter sendiri tanpa preset</button>
+            <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="char-gender" class="field-label">Jenis kelamin</label>
+            <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              <option value="Perempuan">Perempuan</option>
+              <option value="Laki-laki">Laki-laki</option>
+            </select>
+          </div>
+          <div>
+            <label for="char-age" class="field-label">Usia</label>
+            <select id="char-age" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              <option value="Awal 20-an">Awal 20-an (20-24)</option>
+              <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
+              <option value="30-an">30-an (30-39)</option>
+              <option value="40-an">40-an (40-49)</option>
+              <option value="50+">50+ (lansia)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="char-skin" class="field-label">Warna kulit</label>
+            <select id="char-skin" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              <option value="Sawo matang hangat" selected>Sawo matang hangat</option>
+              <option value="Kuning langsat">Kuning langsat</option>
+              <option value="Cokelat manis">Cokelat manis</option>
+              <option value="Putih cerah natural">Putih cerah natural</option>
+            </select>
+          </div>
+          <div>
+            <label for="char-style" class="field-label">Gaya pembawaan</label>
+            <select id="char-style" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              <option value="Kasual" selected>Kasual</option>
+              <option value="Profesional">Profesional</option>
+              <option value="Gen Z">Gen Z</option>
+              <option value="Ibu rumah tangga">Ibu rumah tangga</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="char-hair" class="field-label">Rambut atau hijab</label>
+            <input type="text" id="char-hair" oninput="updateCharacterSheetPreview()" value="Rambut hitam sebahu tergerai rapi"
+              class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+              placeholder="Contoh: hijab pashmina krem">
+          </div>
+          <div>
+            <label for="char-outfit" class="field-label">Pakaian</label>
+            <input type="text" id="char-outfit" oninput="updateCharacterSheetPreview()" value="Sweater rajut tipis warna krem kasual"
+              class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+          </div>
+        </div>
+
+        <details id="char-adv" class="adv-group" ontoggle="renderCharacterAdvGroup()">
+          <summary>
+            <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
+            <span class="adv-text"><span class="adv-title">Detail wajah dan suara</span><span class="adv-sum" data-adv-sum></span></span>
+            <span class="adv-count" data-adv-count></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div id="char-pose-style-wrap">
+                <label for="char-pose-style" class="field-label">Gaya pose</label>
+                <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
+                <p id="char-pose-style-desc" class="field-help"></p>
+              </div>
+              <div>
+                <label for="char-voice" class="field-label">Karakter suara</label>
+                <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
+                <p id="char-voice-desc" class="field-help"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="char-ethnicity" class="field-label">Etnis atau penampilan lokal</label>
+              <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
+                class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="sm:col-span-2">
+                <label for="char-face" class="field-label">Ciri wajah<span class="opt-tag">opsional</span></label>
+                <input type="text" id="char-face" oninput="updateCharacterSheetPreview()" value="" aria-describedby="char-face-help"
+                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
+                  placeholder="Contoh: tahi lalat di pipi kiri">
+              </div>
+              <div>
+                <label for="char-build" class="field-label">Postur tubuh</label>
+                <select id="char-build" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                  <option value="">Bebas</option>
+                  <option value="Ramping">Ramping</option>
+                  <option value="Sedang">Sedang</option>
+                  <option value="Berisi">Berisi</option>
+                  <option value="Atletis">Atletis</option>
+                  <option value="Plus size">Plus size</option>
+                </select>
+              </div>
+            </div>
+            <p id="char-face-help" class="field-help -mt-3">Ciri yang khas (tahi lalat, lesung pipi, bentuk alis) membantu wajah tetap sama di setiap adegan.</p>
+
+            <!-- Unggah Foto Referensi (Opsional) -->
+            <div id="reference-upload-wrap">
+              <label for="char-ref-upload" class="field-label">Foto acuan wajah<span class="opt-tag">opsional</span></label>
+              <div class="flex flex-wrap items-center gap-3">
+                <label for="char-ref-upload" class="chip-btn btn-transition cursor-pointer">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Pilih foto</span>
+                </label>
+                <input type="file" id="char-ref-upload" accept="image/*" class="hidden" onchange="handleReferenceImageUpload(event)">
+                <span id="ref-file-name" class="text-xs text-inkMuted truncate max-w-[180px]">Belum ada foto dipilih</span>
+                <button type="button" id="clear-ref-btn" onclick="clearReferenceImage()" class="hidden min-h-[44px] px-2 text-xs text-red-700 underline">Hapus</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+      </section>
+
+      <!-- 13y-3: pose, deskripsi teks, dan generate berbayar di Cara lanjutan (terbuka sendiri bila sudah dipakai) -->
+      <details id="char-result-adv" class="adv-group">
+        <summary>
+          <span class="adv-text"><span class="adv-title">Cara lanjutan: deskripsi teks, pose tambahan, dan generate dengan API Key</span><span class="adv-sum">Pose 4 gambar lewat Gemini berbayar atau unggah manual, Simpan ke perpustakaan</span></span>
+          <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="adv-body space-y-4">
+              <fieldset class="w-full sm:max-w-[420px]">
                 <legend class="sr-only">Cara menyiapkan gambar karakter</legend>
                 <div class="mode-tabs">
                   <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="character-mode" value="gemini" onchange="setCharacterMode('gemini')" checked> Buat dengan Gemini</label>
                   <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="character-mode" value="manual" onchange="setCharacterMode('manual')"> Unggah manual</label>
                 </div>
               </fieldset>
-            </div>
-            <p id="character-mode-note" class="text-xs text-inkMuted -mt-2">Memakai Gemini API Key dengan penagihan (billing) aktif.</p>
+            <p id="character-mode-note" class="text-xs text-inkMuted">Memakai Gemini API Key dengan penagihan (billing) aktif.</p>
             <div id="character-mode-panel" class="mode-panel" aria-live="polite"></div>
-
-            <div class="space-y-2">
-              <p class="field-label mb-0">Mulai dari preset<span class="opt-tag">opsional, hanya mengisi kolom di bawah</span></p>
-              <p class="field-help">9 preset jalan pintas. Tidak wajib dipilih: kolom di bawah boleh diisi sendiri.</p>
-              <div id="character-presets" class="preset-row"></div>
-              <p id="character-lock-reason" class="lock-reason hidden" role="status"></p>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <input type="file" id="char-photo-fill" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="fillCharacterFromPhoto(event)">
-                <button type="button" id="btn-photo-fill" onclick="document.getElementById('char-photo-fill').click()" class="chip-btn btn-transition">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                  <span>Isi dari foto</span>
-                </button>
-                <button type="button" id="btn-no-preset" onclick="startCharacterWithoutPreset()" class="chip-btn btn-transition">Buat karakter sendiri tanpa preset</button>
-                <p id="photo-fill-status" class="text-xs text-inkMuted" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3.5">
-              <div>
-                <label for="char-gender" class="field-label">Jenis kelamin</label>
-                <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                  <option value="Perempuan">Perempuan</option>
-                  <option value="Laki-laki">Laki-laki</option>
-                </select>
-              </div>
-              <div>
-                <label for="char-age" class="field-label">Usia</label>
-                <select id="char-age" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                  <option value="Awal 20-an">Awal 20-an (20-24)</option>
-                  <option value="Akhir 20-an" selected>Akhir 20-an (25-29)</option>
-                  <option value="30-an">30-an (30-39)</option>
-                  <option value="40-an">40-an (40-49)</option>
-                  <option value="50+">50+ (lansia)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="char-skin" class="field-label">Warna kulit</label>
-                <select id="char-skin" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                  <option value="Sawo matang hangat" selected>Sawo matang hangat</option>
-                  <option value="Kuning langsat">Kuning langsat</option>
-                  <option value="Cokelat manis">Cokelat manis</option>
-                  <option value="Putih cerah natural">Putih cerah natural</option>
-                </select>
-              </div>
-              <div>
-                <label for="char-style" class="field-label">Gaya pembawaan</label>
-                <select id="char-style" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                  <option value="Kasual" selected>Kasual</option>
-                  <option value="Profesional">Profesional</option>
-                  <option value="Gen Z">Gen Z</option>
-                  <option value="Ibu rumah tangga">Ibu rumah tangga</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="char-hair" class="field-label">Rambut atau hijab</label>
-                <input type="text" id="char-hair" oninput="updateCharacterSheetPreview()" value="Rambut hitam sebahu tergerai rapi"
-                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-                  placeholder="Contoh: hijab pashmina krem">
-              </div>
-              <div>
-                <label for="char-outfit" class="field-label">Pakaian</label>
-                <input type="text" id="char-outfit" oninput="updateCharacterSheetPreview()" value="Sweater rajut tipis warna krem kasual"
-                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-              </div>
-            </div>
-
-            <details id="char-adv" class="adv-group" ontoggle="renderCharacterAdvGroup()">
-              <summary>
-                <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
-                <span class="adv-text"><span class="adv-title">Detail wajah dan suara</span><span class="adv-sum" data-adv-sum></span></span>
-                <span class="adv-count" data-adv-count></span>
-                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </summary>
-              <div class="adv-body">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div id="char-pose-style-wrap">
-                    <label for="char-pose-style" class="field-label">Gaya pose</label>
-                    <select id="char-pose-style" onchange="setPoseStyle(this.value)" aria-describedby="char-pose-style-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
-                    <p id="char-pose-style-desc" class="field-help"></p>
-                  </div>
-                  <div>
-                    <label for="char-voice" class="field-label">Karakter suara</label>
-                    <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
-                    <p id="char-voice-desc" class="field-help"></p>
-                  </div>
-                </div>
-
-                <div>
-                  <label for="char-ethnicity" class="field-label">Etnis atau penampilan lokal</label>
-                  <input type="text" id="char-ethnicity" oninput="updateCharacterSheetPreview()" value="Indonesian, natural Southeast Asian features"
-                    class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div class="sm:col-span-2">
-                    <label for="char-face" class="field-label">Ciri wajah<span class="opt-tag">opsional</span></label>
-                    <input type="text" id="char-face" oninput="updateCharacterSheetPreview()" value="" aria-describedby="char-face-help"
-                      class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-                      placeholder="Contoh: tahi lalat di pipi kiri">
-                  </div>
-                  <div>
-                    <label for="char-build" class="field-label">Postur tubuh</label>
-                    <select id="char-build" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
-                      <option value="">Bebas</option>
-                      <option value="Ramping">Ramping</option>
-                      <option value="Sedang">Sedang</option>
-                      <option value="Berisi">Berisi</option>
-                      <option value="Atletis">Atletis</option>
-                      <option value="Plus size">Plus size</option>
-                    </select>
-                  </div>
-                </div>
-                <p id="char-face-help" class="field-help -mt-3">Ciri yang khas (tahi lalat, lesung pipi, bentuk alis) membantu wajah tetap sama di setiap adegan.</p>
-
-                <!-- Unggah Foto Referensi (Opsional) -->
-                <div id="reference-upload-wrap">
-                  <label for="char-ref-upload" class="field-label">Foto acuan wajah<span class="opt-tag">opsional</span></label>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <label for="char-ref-upload" class="chip-btn btn-transition cursor-pointer">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                      </svg>
-                      <span>Pilih foto</span>
-                    </label>
-                    <input type="file" id="char-ref-upload" accept="image/*" class="hidden" onchange="handleReferenceImageUpload(event)">
-                    <span id="ref-file-name" class="text-xs text-inkMuted truncate max-w-[180px]">Belum ada foto dipilih</span>
-                    <button type="button" id="clear-ref-btn" onclick="clearReferenceImage()" class="hidden min-h-[44px] px-2 text-xs text-red-700 underline">Hapus</button>
-                  </div>
-                </div>
-              </div>
-            </details>
-
-          </section>
-
-        </div>
-
-        <!-- Kolom hasil: Character Sheet dan pose tambahan (opsional sejak 13v) -->
-        <section class="lg:col-span-6 work-card min-w-0" aria-labelledby="result-char-title">
+          <section class="space-y-5 min-w-0" aria-labelledby="result-char-title">
           <div class="work-card-head">
-            <h2 id="result-char-title" class="font-bold">Hasil karakter</h2>
-            <p>Teks ini otomatis masuk ke setiap prompt adegan.</p>
+            <h3 id="result-char-title" class="text-base font-bold">Hasil karakter</h3>
+            <p>Deskripsi teks otomatis masuk ke setiap prompt adegan. Pose tambahan opsional.</p>
           </div>
           <div class="inner-panel space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="character-sheet-title" class="text-sm font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Character Sheet (Bahasa Inggris)</h3>
-              <button type="button" onclick="copyTextValue(document.getElementById('character-sheet-text').value, this)" class="chip-btn btn-transition">Salin sheet</button>
+              <h3 id="character-sheet-title" class="text-sm font-bold" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0;">Deskripsi karakter (teks, bahasa Inggris)</h3>
+              <button type="button" onclick="copyTextValue(document.getElementById('character-sheet-text').value, this)" class="chip-btn btn-transition">Salin deskripsi</button>
             </div>
-            <textarea id="character-sheet-text" rows="4" oninput="syncCharacterSheetManual(this.value)" aria-label="Character Sheet"
+            <textarea id="character-sheet-text" rows="4" oninput="syncCharacterSheetManual(this.value)" aria-label="Deskripsi karakter (teks)"
               class="w-full p-3.5 rounded-xl text-sm font-mono text-ink leading-relaxed"></textarea>
             <p id="character-language-note" class="hidden text-xs text-inkMuted" aria-live="polite"></p>
           </div>
@@ -1636,106 +1738,9 @@
           </div>
 
           <button type="button" onclick="saveCurrentCharacterToLibrary()" class="quiet-btn self-start">Simpan ke perpustakaan</button>
-        </section>
-      </div>
-
-      <p id="location-shared-note" class="hidden text-sm text-inkMuted">Lokasi dipakai bersama kedua tokoh. Atur latar, properti, pencahayaan, dan suasana di tab Tokoh 1.</p>
-      <section id="location-card" aria-labelledby="location-title" class="work-card">
-        <div class="loc-layout">
-          <div class="loc-fields">
-        <div class="work-card-head">
-          <h2 id="location-title" class="font-bold">Lokasi adegan</h2>
-          <p>Kunci latar ini supaya semua adegan terasa satu tempat, atau biarkan terbuka supaya tiap adegan bisa pindah tempat.</p>
+          </section>
         </div>
-        <div>
-          <label for="char-bg" class="field-label">Latar</label>
-          <input type="text" id="char-bg" oninput="updateCharacterSheetPreview()" value="Meja kerja kayu hangat dekat jendela kamar dengan cahaya pagi alami"
-            class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-            placeholder="Contoh: saung di pinggir sawah">
-        </div>
-        <details id="loc-adv" class="adv-group">
-          <summary>
-            <svg class="adv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="#ECE8DC"></circle><circle cx="15" cy="12" r="2" fill="#ECE8DC"></circle><circle cx="8" cy="18" r="2" fill="#ECE8DC"></circle></svg>
-            <span class="adv-text"><span class="adv-title">Properti, cahaya, dan suasana</span><span class="adv-sum" data-adv-sum></span></span>
-            <span class="adv-count" data-adv-count></span>
-            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </summary>
-          <div class="adv-body">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="loc-props" class="field-label">Properti<span class="opt-tag">opsional</span></label>
-                <input type="text" id="loc-props" oninput="updateLocationFields()" value=""
-                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-                  placeholder="Contoh: tikar pandan dan teko">
-              </div>
-              <div>
-                <label for="loc-lighting" class="field-label">Pencahayaan<span class="opt-tag">opsional</span></label>
-                <input type="text" id="loc-lighting" oninput="updateLocationFields()" value=""
-                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-                  placeholder="Contoh: golden hour sore">
-              </div>
-              <div class="sm:col-span-2">
-                <label for="loc-mood" class="field-label">Suasana<span class="opt-tag">opsional</span></label>
-                <input type="text" id="loc-mood" oninput="updateLocationFields()" value=""
-                  class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
-                  placeholder="Contoh: tenang dan hangat seperti sore di kampung">
-              </div>
-            </div>
-          </div>
-        </details>
-        <div class="space-y-1.5">
-          <span class="field-label mb-0">Location Sheet (bahasa Inggris, masuk ke setiap adegan di lokasi utama)</span>
-          <p id="location-text" class="lock-text" aria-live="polite"></p>
-        </div>
-        <div id="location-lock-row" class="lock-row"></div>
-        <p id="location-lock-reason" class="lock-reason hidden" role="status"></p>
-          </div>
-          <div class="loc-photos">
-        <!-- Foto lokasi multi-sudut (P13f) -->
-        <fieldset id="location-photos-wrap" class="space-y-2.5">
-          <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span><span id="location-photos-count" class="set-count">0 dari 4 foto</span></legend>
-          <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 5 dan muncul di daftar bahan Render.</p>
-          <p id="location-photos-reason" class="lock-reason hidden" role="status"></p>
-          <div id="location-photos-grid" class="sheet-path">
-            <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">1</span>Unggah 1 foto lokasi (wide shot)</p>
-              <p class="field-help">Ruangan terlihat luas dari satu sudut, tanpa orang, dengan cahaya jam yang sama seperti adegan.</p>
-              <div class="photo-grid-4 sheet-path-main" data-photo-main></div>
-            </div>
-            <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
-              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button>
-              <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto lokasi tadi, hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT boleh.</p>
-            </div>
-            <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Location Sheet hasilnya</p>
-              <div data-sheet-upload="location"></div>
-              <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli.</p>
-            </div>
-            <details id="location-sheet-adv" class="adv-group">
-              <summary>
-                <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sudut (opsional)</span><span class="adv-sum">Sudut kiri, sudut kanan, detail props, lalu Gabung jadi Sheet</span></span>
-                <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </summary>
-              <div class="adv-body">
-                <div class="photo-grid-4" data-photo-extra></div>
-                <div class="sheet-merge" data-sheet-merge="location">
-                  <p class="field-help">Foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat). Panel tanpa foto dibiarkan kosong.</p>
-                  <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
-                  <div data-sheet-preview="location" aria-live="polite"></div>
-                </div>
-              </div>
-            </details>
-          </div>
-          <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
-        </fieldset>
-        <button type="button" onclick="toggleLocationLibraryModal()" class="quiet-btn self-start">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          <span>Lokasi tersimpan (<span id="loc-lib-count">0</span>)</span>
-        </button>
-          </div>
-        </div>
-      </section>
+      </details>
 
       <!-- Navigasi Bawah Langkah 2 (Desktop) -->
       <div class="step-actions hidden md:flex items-center justify-between">
@@ -1757,13 +1762,35 @@
     <section id="step-3" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="step-head">
         <div>
-          <h1 class="font-bold">Pilih jumlah adegan dan pendekatan cerita</h1>
+          <h1 class="font-bold">Pilih format video</h1>
           <p class="step-sub">Tiap adegan jadi satu klip di Google Flow, bawaan 8 detik dengan dialog 15 sampai 20 kata. Format mengatur cara karakter bicara dan sudut kamera.</p>
         </div>
       </div>
 
-      <!-- P13l: jumlah adegan dan rasio satu kartu, kredit dalam tabel, format dalam satu kartu -->
-      <section class="work-card" aria-label="Jumlah adegan dan rasio video">
+      <!-- 13y-3: tiga resep yang disarankan di depan; semua format, jumlah adegan, rasio, dan
+           multi-format di Cara lanjutan (terbuka sendiri bila proyek memakai pilihan di luar resep). -->
+      <section class="work-card" id="format-recipes-card" aria-labelledby="format-recipes-title">
+        <div class="work-card-head">
+          <h2 id="format-recipes-title" class="font-bold">Pilih resep video</h2>
+          <p>Satu klik mengatur format, rasio, dan jumlah adegan. Bawaannya UGC vertikal 9:16, 4 adegan × 8 detik.</p>
+        </div>
+        <div id="format-recipes" class="recipe-grid" role="group" aria-labelledby="format-recipes-title"></div>
+        <div class="credit-strip">
+          <h3 class="credit-strip-title">Perkiraan kredit Google Flow</h3>
+          <table id="format-credit-table" class="credit-table">
+            <thead><tr><th scope="col">Resolusi</th><th scope="col">Tarif</th><th scope="col" id="format-credit-total-head">Total 4 adegan</th></tr></thead>
+            <tbody id="format-credit-body"></tbody>
+          </table>
+          <p class="field-help">Kredit dihitung dari jumlah detik semua adegan. Kuota gratis akun Google 50 kredit per bulan; sisa kredit dan tanggal reset tertulis di Flow. Render uji dulu di 360p x1. Proyek ini <span data-flow-daily-fit></span> <span data-flow-rate-note></span> Dicek <span data-flow-date-l3></span>.</p>
+        </div>
+      </section>
+
+      <details id="format-adv" class="adv-group work-card">
+        <summary>
+          <span class="adv-text"><span class="adv-title">Cara lanjutan: semua format, jumlah adegan, rasio, dan beberapa format sekaligus</span><span class="adv-sum" id="format-adv-sum">24 format, 2 sampai 8 adegan, 9:16 atau 16:9</span></span>
+          <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="adv-body space-y-6">
         <div class="format-setup">
           <div class="space-y-3 min-w-0">
             <div class="format-setup-head"><h2 class="text-lg font-bold">Jumlah adegan</h2><span class="field-help">Bawaan 8 detik per adegan, bisa diubah 4 sampai 10 detik di Langkah 5</span></div>
@@ -1774,19 +1801,9 @@
             <div id="aspect-options" class="duration-options aspect-options" role="group" aria-label="Pilih rasio video"></div>
           </div>
         </div>
-        <div class="credit-strip">
-          <h3 class="credit-strip-title">Perkiraan kredit Google Flow</h3>
-          <table id="format-credit-table" class="credit-table">
-            <thead><tr><th scope="col">Resolusi</th><th scope="col">Tarif</th><th scope="col" id="format-credit-total-head">Total 4 adegan</th></tr></thead>
-            <tbody id="format-credit-body"></tbody>
-          </table>
-          <p class="field-help">Kredit dihitung dari jumlah detik semua adegan. Kuota gratis akun Google sekitar 50 kredit per hari. Proyek ini <span data-flow-daily-fit></span> <span data-flow-rate-note></span> Dicek <span data-flow-date-l3></span>.</p>
-        </div>
-      </section>
-
-      <section class="work-card" aria-labelledby="format-title">
+        <section class="space-y-4" aria-labelledby="format-title">
         <div class="work-card-head">
-          <h2 id="format-title" class="font-bold">Format konten</h2>
+          <h3 id="format-title" class="text-lg font-bold">Format konten</h3>
           <p>Format mengatur cara karakter bicara dan sudut kamera di semua adegan.</p>
         </div>
         <label class="multi-toggle">
@@ -1818,7 +1835,9 @@
             <!-- Diisi oleh JS -->
           </div>
         </div>
-      </section>
+        </section>
+        </div>
+      </details>
 
       <!-- Gaya konten dominan (13o-4): satu pilihan untuk semua adegan -->
       <section class="work-card space-y-3" id="content-style-card" aria-labelledby="content-style-title">
@@ -1958,13 +1977,18 @@
           </div>
         </div>
         <div class="story-dir-actions">
+          <!-- 13y-4: jalur gratis dulu. Prompt yang sama dengan Tulis naskah, ditempel di ChatGPT atau Gemini. -->
+          <div class="story-dir-action md:col-span-2" data-script-free-path>
+            <button type="button" id="btn-copy-script-prompt" onclick="copyScriptPrompt(this)" class="chip-btn btn-transition self-start">Salin prompt naskah (tanpa API Key)</button>
+            <p class="field-help">Tempel di ChatGPT atau Gemini, lalu tempel naskah hasilnya di kotak naskah di bawah. Tanpa biaya API.</p>
+          </div>
           <div class="story-dir-action">
             <button type="button" id="btn-write-script" onclick="generateScript(false)" class="w-full min-h-[52px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-base border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
               </svg>
-              <span>Tulis Naskah (AI)</span>
+              <span>Tulis naskah dengan API Key</span>
             </button>
             <p class="field-help">Naskah baru dari arah cerita di atas. Memakai API Key kamu.</p>
           </div>
@@ -2103,25 +2127,11 @@
             </summary>
             <div id="sheet-panel-body" class="adv-body sheet-panel-grid"></div>
           </details>
-          <details id="formula-panel-6" class="adv-group">
-            <summary>
-              <span class="adv-text"><span class="adv-title">Template formula viral</span><span class="adv-sum" data-formula-sum></span></span>
-              <span class="adv-count" data-formula-count></span>
-              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </summary>
-            <div id="formula-panel-body" class="adv-body"></div>
-          </details>
         <section class="sb-style" aria-labelledby="content-style-6-label">
           <p id="content-style-6-label" class="text-sm font-bold">Gaya konten: <span data-content-style-label></span></p>
           <p class="text-xs text-inkMuted"><span data-content-style-source></span> Arahan kamera, akting, komposisi, tempo, dan suara di semua adegan mengikuti gaya ini.</p>
         </section>
       </div>
-
-          <div id="engine-line-6" class="engine-line">
-            <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
-            <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
-            <div data-flow-recommended-slot></div>
-          </div>
 
       <div class="sb-tools">
           <button type="button" id="btn-regenerate-storyboard" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted btn-transition">
@@ -2135,6 +2145,27 @@
           </button>
       </div>
 
+      <!-- 13y-3: engine lain, frame awal, dan template formula di satu Cara lanjutan.
+           Terbuka sendiri bila proyek sudah memakai salah satunya. -->
+      <details id="sb-adv" class="adv-group">
+        <summary>
+          <span class="adv-text"><span class="adv-title">Cara lanjutan: engine lain, frame awal, dan template formula</span><span class="adv-sum">Kling, Higgsfield, Seedance; frame awal per adegan; formula viral</span></span>
+          <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="adv-body space-y-5">
+          <div id="engine-line-6" class="engine-line">
+            <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
+            <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
+            <div data-flow-recommended-slot></div>
+          </div>
+          <details id="formula-panel-6" class="adv-group">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Template formula viral</span><span class="adv-sum" data-formula-sum></span></span>
+              <span class="adv-count" data-formula-count></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div id="formula-panel-body" class="adv-body"></div>
+          </details>
       <!-- 13v-2: frame awal per adegan, dibuat sekaligus atau per adegan di kartunya -->
       <section id="scene-frames-bar" class="work-card frames-bar hidden" aria-labelledby="scene-frames-title">
         <div class="work-card-head">
@@ -2147,6 +2178,8 @@
           <p id="scene-frames-status" class="text-xs text-ink" role="status"></p>
         </div>
       </section>
+        </div>
+      </details>
 
       <!-- Lembar Naskah Film (Signature Visual Element: Nomor scene besar + garis vertikal strip film) -->
       <div id="storyboard-summary" class="story-summary" aria-live="polite"></div>
@@ -2181,24 +2214,30 @@
           Tips: buka adstudio dan <span data-engine-name>Google Flow</span> berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
         </p>
         <div id="lock-indicator-7" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
-        <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel mt-4 max-w-[68ch]">
+        <!-- 13y-3: pembanding engine di Cara lanjutan; jalur utama Google Flow -->
+        <details id="engine-adv" class="adv-group mt-4 max-w-[68ch]">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Cara lanjutan: render di tool lain</span><span class="adv-sum">Kling, Higgsfield, atau Seedance. Bawaan: Google Flow</span></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body">
+        <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel">
           <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
           <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 5 dan 6 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
           <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
           <div data-flow-recommended-slot></div>
           <div id="engine-notes" class="space-y-2"></div>
         </section>
+          </div>
+        </details>
       </div>
 
       <!-- P13l: sub-menu Langkah 7, menempel saat digulir -->
       <nav id="render-subnav" class="render-subnav" aria-label="Bagian Langkah 6">
         <a href="#r7-setup" onclick="return jumpRenderSection('r7-setup')">Persiapan <span data-subnav-count="setup">0/4</span></a>
+        <a href="#r7-preflight" onclick="return jumpRenderSection('r7-preflight')">Cek</a>
         <a href="#r7-scenes" onclick="return jumpRenderSection('r7-scenes')">Adegan <span data-subnav-count="scenes">0/4</span></a>
-        <a href="#merge-panel" onclick="return jumpRenderSection('merge-panel')">Gabung</a>
-        <a href="#audio-panel" onclick="return jumpRenderSection('audio-panel')">Audio</a>
-        <a href="#finishing-panel" onclick="return jumpRenderSection('finishing-panel')">QC</a>
-        <a href="#caption-panel" onclick="return jumpRenderSection('caption-panel')">Caption</a>
-        <a href="#ab-guide" onclick="return jumpRenderSection('ab-guide')">Uji A/B</a>
+        <a href="#after-render-adv" onclick="return jumpRenderSection('after-render-adv')">Lanjutan</a>
       </nav>
 
       <div class="flow-column">
@@ -2370,8 +2409,8 @@
                   <input type="checkbox" id="flow-setup-settings" class="flow-check" onchange="toggleFlowSetup('settings', this.checked)">
                   <div class="flex-1 min-w-0 space-y-3">
                     <label for="flow-setup-settings" class="block cursor-pointer">
-                      <span class="text-lg font-bold block">4. Ubah pengaturan video</span>
-                      <span class="text-sm text-inkMuted block mt-0.5">Klik chip kecil bertuliskan <strong class="text-ink">Video · 720p · 8 dtk · x2</strong> di kanan kolom prompt Flow. <span data-flow-aspect-note>Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.</span></span>
+                      <span class="text-lg font-bold block">4. Ubah pengaturan ke video 360p x1</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Klik chip kecil di kanan kolom prompt Flow. Di akun uji 11 Desember 2026 chip bawaannya bertuliskan <strong class="text-ink">Nano Banana 3 · x2</strong>, artinya mode gambar. Ganti ke Video. <span data-flow-aspect-note>Bawaan Flow adalah 16:9 dan x2, jadi wajib diubah.</span></span>
                     </label>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
@@ -2380,7 +2419,7 @@
                         <li><strong>Bahan</strong> (Ingredients), bukan Frame</li>
                         <li><strong data-flow-aspect>9:16</strong> <span data-flow-aspect-use>untuk TikTok, Reels, Shopee Video</span></li>
                         <li>Model <strong data-flow-model>Omni 1.2 Flash</strong></li>
-                        <li><strong>720p</strong> dan durasi sesuai adegan yang dikerjakan (<span data-flow-clip-summary>8 detik per adegan</span>)</li>
+                        <li><strong>360p</strong> untuk render uji, durasi sesuai adegan (<span data-flow-clip-summary>8 detik per adegan</span>). 720p nanti, untuk adegan yang sudah bagus.</li>
                         <li><strong>x1</strong> supaya kredit terpakai separuh dari bawaan x2</li>
                       </ul>
 
@@ -2390,21 +2429,22 @@
                         <div class="flow-schema-row"><span>Frame</span><span class="is-on">Bahan</span></div>
                         <div class="flow-schema-row" data-flow-aspect-row><span data-ratio="16:9">16:9</span><span data-ratio="9:16" class="is-on">9:16</span></div>
                         <div class="flow-schema-row flow-schema-single"><span class="is-on" data-flow-model>Omni 1.2 Flash</span></div>
-                        <div class="flow-schema-row"><span>360p</span><span class="is-on">720p</span></div>
+                        <div class="flow-schema-row"><span class="is-on">360p</span><span>720p</span></div>
                         <div class="flow-schema-row flow-schema-four"><span class="is-on">x1</span><span>x2</span><span>x3</span><span>x4</span></div>
                         <figcaption>Skema sederhana. Pilihan bertanda lime yang harus aktif.</figcaption>
                       </figure>
                     </div>
                     <div class="flow-credit">
-                      <p class="flow-credit-line">Perkiraan biaya: <strong><span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene>3</span> kredit/detik = ± <span data-flow-credit-total>96</span> kredit (720p)</strong> untuk <span data-flow-scene-count>4</span> scene (total durasi = jumlah durasi semua adegan). Kredit terbatas? Uji dulu di <strong>360p</strong> (<span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene-low>1</span> kredit/detik = ± <span data-flow-credit-total-low>32</span> kredit total), lalu ulangi scene terbaik di 720p.</p>
+                      <p class="flow-credit-line">Render uji: <strong>±8 kredit per klip 8 detik</strong> di 360p x1 (dicek <span data-flow-date>11 Desember 2026</span>: kuota 50 jadi 42 setelah satu klip). Semua <span data-flow-scene-count>4</span> adegan: <strong><span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene-low>1</span> kredit/detik = ± <span data-flow-credit-total-low>32</span> kredit</strong>. Kuota gratis 50 kredit per bulan.</p>
                       <p class="text-xs text-inkMuted" data-flow-rate-note></p>
                       <details class="group">
                         <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold list-none">
-                          <span>Detail kredit dan harga paket Google AI</span>
+                          <span>Lanjutan: 720p, detail kredit, dan harga paket Google AI</span>
                           <svg class="flow-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </summary>
                         <div class="pt-1 space-y-3 text-sm">
-                          <p class="text-inkMuted">Angka dari tampilan Flow per <span data-flow-date>28 November 2026</span>, bisa berubah sewaktu-waktu. Kuota akun Google gratis terbatas per hari, jadi <span data-flow-scene-count>4</span> scene kemungkinan perlu dikerjakan dalam beberapa hari. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu klik generate.</p>
+                          <p class="text-ink">720p setelah adegan uji terlihat bagus: <span data-flow-total-sec>32</span> detik × <span data-flow-credit-scene>3</span> kredit/detik = ± <span data-flow-credit-total>96</span> kredit untuk <span data-flow-scene-count>4</span> adegan, lebih dari kuota gratis sebulan.</p>
+                          <p class="text-inkMuted">Angka dari tampilan Flow per <span data-flow-date>11 Desember 2026</span>, bisa berubah sewaktu-waktu. Kuota gratis akun Google dihitung per bulan; sisa kredit dan tanggal reset tampil di Flow. Jumlah kredit pasti selalu tampil di panel pengaturan Flow sebelum kamu klik generate.</p>
                           <div class="divide-y divide-borderWarm">
                             <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Plus</span><span class="text-right">Rp 75.000 / bulan</span></div>
                             <div class="py-2 flex justify-between gap-4"><span class="font-semibold">Google AI Pro</span><span class="text-right">Rp 309.000 / bulan</span></div>
@@ -2445,6 +2485,13 @@
             <div id="flow-scenes" class="space-y-4"></div>
           </section>
 
+          <!-- 13y-3: semua langkah setelah render di satu Cara lanjutan -->
+          <details id="after-render-adv" class="adv-group">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Setelah render (lanjutan): gabung, audio, QC, caption, uji A/B</span><span class="adv-sum">Dikerjakan setelah semua klip jadi di Flow</span></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="adv-body space-y-6">
           <!-- ========== GABUNGKAN KLIP (dipindah ke setelah scene, P13c) ========== -->
           <details id="merge-panel" class="r7-fold" aria-labelledby="merge-title">
             <summary class="r7-fold-summary">
@@ -2612,6 +2659,8 @@
           <p id="ab-current" class="text-xs text-inkMuted" data-ab-current></p>
         </div>
           </details>
+            </div>
+          </details>
 
         </div>
 
@@ -2639,7 +2688,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal">Yang baru di versi 1.26.0 <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal"><span id="whats-new-label">Yang baru di versi 1.29.0</span> <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2693,21 +2742,25 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.28.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.29.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Jalur utama di tiap langkah tampil lebih dulu. Produk, Karakter, dan Lokasi memakai kartu 3 langkah yang sama: unggah 1 foto, salin prompt, unggah Sheet hasilnya. Lokasi kini kartu sendiri.</li>
+        <li>Fitur lanjutan pindah ke Cara lanjutan yang tertutup: 9 foto identitas, pose, generate dengan API Key, semua format, engine lain, frame awal, serta gabung, audio, QC, caption, dan uji A/B. Proyek lama yang sudah memakainya membuka lipatan itu sendiri.</li>
+        <li>Langkah 3 dimulai dari 3 resep: UGC vertikal (bawaan, 9:16, 4 adegan × 8 detik), Iklan lanskap 16:9, dan Testimoni vertikal.</li>
+        <li>Panduan kredit Flow ditulis ulang: kuota gratis per bulan, render uji dulu di 360p x1 (±8 kredit per klip 8 detik, dicek 11 Desember 2026), 720p sebagai pilihan lanjutan.</li>
+        <li>Salin prompt di Storyboard kini menyalin prompt Render yang lengkap. Status foto depan di Langkah 2 sama di judul, petak, dan hitungan, dan Character Sheet unggahan ikut dihitung.</li>
+        <li>Adegan bawaan mengikuti lokasi utama atau Location Sheet, produk terlihat di hook dan ajakan, dan karakter menatap kamera di adegan ajakan.</li>
+        <li>Cek sebelum render menulis yang kurang dengan bahasa sehari-hari dan punya tombol ke slot unggah yang tepat. Isi ZIP ditulis sebelum diunduh, nama filenya sama dengan tombol unduh.</li>
+        <li>Nama proyek bisa diisi di Langkah 1, Kosongkan formulir pindah ke Proyek tersimpan, dan API Key ditandai opsional.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.28.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Langkah 1 dan 2 kini dimulai dari jalur 1 foto jadi 1 Sheet: unggah 1 foto produk, karakter, atau lokasi, salin prompt Sheet, generate di ChatGPT atau Nano Banana, lalu unggah Sheet hasilnya.</li>
         <li>Tombol baru Salin prompt Character Sheet, Product Sheet, dan Location Sheet. Isinya prompt Sheet lengkap, dengan nama tokoh, jenis kelamin, dan nama produk terisi dari proyekmu; data yang tidak ada ditulis Not provided.</li>
         <li>Sheet yang kamu unggah langsung dipakai di Render, masuk ZIP, dan dikenali Cek sebelum render. Foto tiap sudut dan tombol Gabung jadi Sheet terkunci tetap ada di bagian Cara lanjutan.</li>
         <li>Render punya kotak panduan untuk API Key gratis: generate gambar di dalam AdStudio butuh billing aktif, jadi jalurnya lewat salin prompt dan unggah Sheet.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.27.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Gambar scene kini bernama Frame awal adegan dan tampil langsung di kartu adegan Langkah 5. Ada tombol untuk membuat frame awal semua adegan sekaligus, biayanya tertulis di tombol.</li>
-        <li>Frame awal mengambil wajah dari Foto identitas (wajah depan dan setengah badan depan), ditambah foto produk dan foto lokasi bila ada. Foto pose lama hanya dipakai bila Foto identitas kosong.</li>
-        <li>Adegan yang punya frame awal otomatis memakai mode gambar dulu: prompt Flow menyebut frame pertamanya, dan Render menaruh frame awal sebagai bahan pertama lewat Frames to Video.</li>
-        <li>Pose di Langkah 2 kini opsional. Langkah 2 dan Cek sebelum render cukup dengan foto depan. Cek sebelum render punya item saran Frame awal adegan yang tidak membuat cek gagal.</li>
       </ul>
       
 
@@ -3094,7 +3147,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.28.0";
+    const APP_VERSION = "1.29.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3738,7 +3791,10 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const activity = SCENE_ACTIVITIES.find(item => item.id === id);
       if (!activity) return "latar";
       // Lokasi terkunci: aktivitas yang pindah tempat ditahan dulu, pilihannya tetap tersimpan.
-      return locationLockOf(proj) && !activity.usesSetting ? "latar" : id;
+      // 13y-1: Location Sheet yang diunggah juga menahan aktivitas bawaan yang pindah tempat;
+      // aktivitas yang dipilih sendiri di Langkah 5 tetap dipakai.
+      const held = locationLockOf(proj) || (uploadedSheet(proj, "LOC_01") && !(proj?.sceneActivityPicked || [])[index]);
+      return held && !activity.usesSetting ? "latar" : id;
     }
 
     function sceneActivityClause(proj, index) {
@@ -3867,16 +3923,24 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // 13n-1: syarat minimal foto sebelum Produk/Karakter boleh berlabel selesai dan
     // item persiapan "Unduh foto" boleh tercentang. Produk "Cukup disebut" tidak perlu
     // foto; format POV tangan tidak menampilkan wajah, jadi cukup satu pose.
+    // 13y-1: Product Sheet yang diunggah (jalur 1 foto) juga dihitung sebagai foto produk siap.
     function productPhotosReady(proj) {
-      return isMentionOnly(proj) || hasProductPhoto(proj);
+      return isMentionOnly(proj) || hasProductPhoto(proj) || Boolean(uploadedSheet(proj, "PROD_01"));
+    }
+
+    // 13y-1: satu sumber kebenaran untuk "foto depan siap" per tokoh. Dipakai judul Langkah 2,
+    // stepper, dan Cek sebelum render. Character Sheet yang diunggah juga dihitung siap.
+    function characterFrontReady(proj, slot = "a") {
+      const character = (slot === "b" ? proj?.character2 : proj?.character) || {};
+      const hasPose = (character.images || []).some(img => img.dataUrl);
+      const hasFront = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
+      const hasSheet = Boolean(uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01"));
+      // 13v-5 (1.27.0): pose tidak wajib; foto depan cukup. POV tangan cukup salah satu foto.
+      return hasFront || hasSheet || (proj?.formatId === "pov-hand" && hasPose);
     }
 
     function characterPhotosReady(proj) {
-      const character = proj?.character || {};
-      const hasPose = (character.images || []).some(img => img.dataUrl);
-      const hasFront = (character.setImages || []).some(img => img.id === "set-front" && img.dataUrl);
-      // 13v-5 (1.27.0): pose tidak wajib; foto depan cukup. POV tangan cukup salah satu foto.
-      return proj?.formatId === "pov-hand" ? hasPose || hasFront : hasFront;
+      return characterFrontReady(proj, "a");
     }
 
     function stepPhotosReady(proj, stepNum) {
@@ -3923,12 +3987,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         : `product appearance locked to this product sheet: ${sheet}; keep it exactly the same in every clip`;
     }
 
-    // Daftar bahan Flow di awal prompt gabungan: foto produk per sisi yang diunggah lewat +.
+    // Daftar bahan Flow di awal prompt gabungan. 13y-1: jalur Aksara memakai 3 Sheet sebagai
+    // Bahan yang diunggah sekali, bukan foto produk satu per satu.
     function productIngredientsLine(proj) {
-      const sides = productPhotoSides(proj);
-      if (!sides.length) return "";
-      const warn = productPhotoWarning(proj);
-      return `=== BAHAN FLOW ===\nUnggah di setiap scene lewat tombol +: foto produk ${sides.join(", ")}.${warn ? `\nPeringatan: ${warn}` : ""}`;
+      const specs = sheetSpecs(proj);
+      if (!specs.length) return "";
+      const warn = productPhotoSides(proj).length ? productPhotoWarning(proj) : "";
+      return `=== BAHAN FLOW ===\nUnggah sekali di awal sebagai Bahan (tombol +): ${specs.map(spec => spec.title).join(", ")}.${warn ? `\nPeringatan: ${warn}` : ""}`;
     }
 
     // Cara menyebut produk yang dipegang karakter di prompt bahasa Inggris.
@@ -4826,6 +4891,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       });
       activities[index] = activityId;
       proj.sceneActivities = activities;
+      const picked = Array.from({ length: MAX_SCENES }, (_, i) => (proj.sceneActivityPicked || [])[i] === true);
+      picked[index] = true;
+      proj.sceneActivityPicked = picked;
       const lost = applySceneActivity(proj, index);
       saveToStorage();
       renderStoryboard();
@@ -5334,7 +5402,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         gender: preset.gender, age: preset.age, style: preset.style, skin: preset.skin,
         ethnicity: "Indonesian, natural Southeast Asian features", face: preset.face, build: preset.build,
         hair: preset.hair, outfit: preset.outfit, bg: "", translations: {}, voice: "format",
-        mode: proj?.character?.mode === "manual" ? "manual" : "gemini", images: [], refImages: []
+        mode: characterModeOf(proj?.character), images: [], refImages: []
       };
       character.sheet = buildCharacterSheet(character);
       return character;
@@ -5674,8 +5742,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // =========================================================================
     const SCRIPTA_LEGACY_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, sitting at a wooden desk near a window with soft morning daylight, photorealistic, 9:16 vertical video aesthetic";
     const SCRIPTA_DEFAULT_SHEET = "A cheerful Indonesian woman in her late 20s, shoulder-length black hair, warm brown skin, wearing a casual cream knit sweater, natural lighting, photorealistic, 9:16 vertical video aesthetic";
-    // Contoh Scripta sengaja memakai aktivitas berbeda supaya fitur variasi langsung terlihat.
-    const SCRIPTA_SCENE_ACTIVITIES = ["duduk", "jalan-santai", "latar", "latar"];
+    // Contoh Scripta: adegan 1 duduk di meja, sisanya di latar utama. 13y-1: tidak ada lagi
+    // adegan yang pindah ke trotoar, karena latarnya meja kerja di kamar.
+    const SCRIPTA_SCENE_ACTIVITIES = ["duduk", "latar", "latar", "latar"];
 
     function createDefaultScriptaProject() {
       const defaultSheet = SCRIPTA_DEFAULT_SHEET;
@@ -5719,12 +5788,12 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           {
             sceneNumber: 1,
             duration: "00:00 - 00:08",
-            visualPrompt: `${defaultSheet}, ${activity(0)}, close-up shot looking slightly frustrated while staring at a blank laptop screen, left hand propping up the chin, right hand resting on the desk beside the laptop, relatable creator moment, natural window lighting, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(0)}, close-up from the chest up looking slightly frustrated into the camera beside a blank laptop screen, right hand holding the phone at chest height with the app screen facing the camera, left hand propping up the chin, the phone clearly visible in frame, relatable creator moment, natural window lighting, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             activityText: activity(0),
             dialogue: "Jujur ya, dulu aku bisa bengong dua jam depan layar cuma mikirin besok mau posting apa.",
             onScreenText: "2 jam bengong mikirin ide konten?",
             cameraNotes: "Close-up ekspresif, pencahayaan pagi lembut dari samping, suasana relatable dan jujur.",
-            endFrame: "looking up from the laptop straight into the lens with a tired half-smile, right hand resting on the desk",
+            endFrame: "looking straight into the lens with a tired half-smile, right hand still holding the phone at chest height",
             toneId: "curhat"
           },
           {
@@ -5752,7 +5821,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           {
             sceneNumber: 4,
             duration: "00:24 - 00:32",
-            visualPrompt: `${defaultSheet}, ${activity(3)}, warm friendly close-up smiling brightly at the camera, right index finger pointing gently downward toward the bottom of the frame, left hand relaxed out of frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
+            visualPrompt: `${defaultSheet}, ${activity(3)}, warm friendly medium close-up smiling brightly and looking directly into the camera, right hand holding the phone at chest height with the app screen facing the camera, left index finger pointing gently downward toward the bottom of the frame, authentic Indonesian content creator, vertical 9:16, no on-screen text, no subtitles, no watermark`,
             activityText: activity(3),
             dialogue: "Kalau kamu sering buntu ide konten, komen SCRIPTA di bawah atau cek link di bio ya!",
             onScreenText: "Komen 'SCRIPTA' atau cek link di bio",
@@ -5786,6 +5855,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       loadActiveProjectIntoUI();
       updateCharacterLibCount();
       document.getElementById("app-version-label").textContent = `Versi ${APP_VERSION}`;
+      // 13y-2: tombol catatan pembaruan selalu mengikuti versi yang berjalan.
+      const whatsNewLabel = document.getElementById("whats-new-label");
+      if (whatsNewLabel) whatsNewLabel.textContent = `Yang baru di versi ${APP_VERSION}`;
       updateWhatsNewIndicator();
       requestPersistentStorage();
       updateBackupReminder();
@@ -6327,9 +6399,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderProductSheetLang();
       const anyKey = Boolean(apiSettings.deepseek || apiSettings.gemini);
       const tested = (apiSettings.deepseek && testedProviders.deepseek) || (apiSettings.gemini && testedProviders.gemini);
-      document.getElementById("api-status").textContent = tested ? "Terhubung" : anyKey ? "Kunci tersimpan" : "Belum diatur";
+      document.getElementById("api-status").textContent = tested ? "terhubung" : anyKey ? "tersimpan" : "opsional";
       const short = document.getElementById("api-status-short");
-      if (short) short.textContent = tested || anyKey ? "API siap" : "Atur API";
+      if (short) short.textContent = tested || anyKey ? "API siap" : "API opsional";
       const pill = document.getElementById("api-pill");
       if (pill) {
         pill.dataset.state = tested ? "ok" : anyKey ? "saved" : "none";
@@ -6338,7 +6410,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       // Status API Key di mode Buat dengan Gemini (P13f) ikut diperbarui.
       const proj = typeof getActiveProject === "function" ? getActiveProject() : null;
       if (proj && document.getElementById("character-mode-panel")) {
-        renderCharacterModePanel(castCharacter(proj, editSlot(proj)).mode || "gemini");
+        renderCharacterModePanel(characterModeOf(castCharacter(proj, editSlot(proj))));
         renderIdentitySet();
       }
     }
@@ -6685,6 +6757,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (activeLabel) {
         activeLabel.textContent = projectTitle(proj) || "Proyek baru";
       }
+      const nameField = document.getElementById("project-name-field");
+      if (nameField) nameField.value = proj.name || "";
     }
 
     // =========================================================================
@@ -6788,9 +6862,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const noPhoto = Boolean(proj) && !productPhotosReady(proj);
       renderStepHint("hint-1", 1, {
         text: fieldsDone && noPhoto
-          ? "Kolom wajib lengkap, tapi belum ada foto produk. Tanpa foto, Product Sheet tidak bisa dibuat dan kemasan hanya ditebak dari teks. Tambah foto di bawah, atau lanjut ke Karakter."
-          : `Isi ${required.length} kolom wajib. Detail produk boleh menyusul.`,
-        doneText: isMentionOnly(proj) ? "Kolom wajib sudah lengkap. Lanjut ke Karakter." : "Kolom wajib dan foto produk sudah ada. Lanjut ke Karakter.",
+          ? "Kolom wajib lengkap, tapi belum ada foto produk atau Product Sheet. Tanpa itu, kemasan hanya ditebak dari teks. Unggah 1 foto di kartu Product Sheet, atau lanjut ke Karakter."
+          : `Isi ${required.length} kolom wajib, lalu unggah 1 foto produk. Cara lanjutan boleh menyusul.`,
+        doneText: isMentionOnly(proj) ? "Kolom wajib sudah lengkap. Lanjut ke Karakter." : "Kolom wajib dan foto produk atau Product Sheet sudah ada. Lanjut ke Karakter.",
         done: fieldsDone && !noPhoto,
         progress: fieldsDone ? "Tanpa foto" : `${filled} dari ${required.length}`
       });
@@ -6798,7 +6872,9 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderAdvGroup("product-adv", [
         { label: "cara baca", filled: Boolean(document.getElementById("prod-pronunciation")?.value.trim()) },
         { label: "foto produk", filled: (proj?.productImages || []).some(img => img.dataUrl), show: kind !== "disebut" },
-        { label: "Product Sheet", filled: Boolean(document.getElementById("prod-sheet")?.value.trim()), show: kind !== "disebut" }
+        // 13y-1: gambar Product Sheet yang diunggah dihitung, terpisah dari deskripsi teks.
+        { label: "Product Sheet", filled: Boolean(uploadedSheet(proj, "PROD_01")), show: kind !== "disebut" },
+        { label: "deskripsi teks", filled: Boolean(document.getElementById("prod-sheet")?.value.trim()), show: kind !== "disebut" }
       ]);
     }
 
@@ -6825,7 +6901,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       dismissSampleNotice();
       createNewProject();
       goToStep(1);
-      setTimeout(() => document.getElementById("prod-name")?.focus(), 250);
+      setTimeout(() => document.getElementById("project-name-field")?.focus(), 250);
     }
 
     function setProductKind(kind) {
@@ -7115,12 +7191,19 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       document.getElementById("btn-clear-product")?.setAttribute("aria-expanded", "true");
       document.getElementById("btn-clear-product-yes")?.focus();
     }
+    // 13y-2: Kosongkan dibuka dari Proyek tersimpan, bukan dari samping aksi aman di Langkah 1.
+    function clearProductFromMenu() {
+      if (!document.getElementById("projects-drawer")?.classList.contains("hidden")) toggleProjectsDrawer();
+      goToStep(1);
+      askClearProduct();
+      document.getElementById("clear-product-confirm")?.scrollIntoView({ block: "center" });
+    }
     function cancelClearProduct() {
       const box = document.getElementById("clear-product-confirm");
       if (box) box.hidden = true;
       const trigger = document.getElementById("btn-clear-product");
       trigger?.setAttribute("aria-expanded", "false");
-      trigger?.focus();
+      (trigger && trigger.offsetParent ? trigger : document.getElementById("prod-name"))?.focus();
     }
     function clearProductForm() {
       const box = document.getElementById("clear-product-confirm");
@@ -7546,16 +7629,12 @@ Describe only what is visible. Do not mention people, background, price, or bene
       const proj = getActiveProject();
       if (!proj) return;
       const slots = isDuo(proj) ? CAST_SLOTS : ["a"];
-      const pov = proj.formatId === "pov-hand";
-      const have = slots.filter(slot => {
-        const character = castCharacter(proj, slot);
-        return findImg(character.setImages, "set-front") || (pov && (character.images || []).some(img => img.dataUrl));
-      }).length;
+      const have = slots.filter(slot => characterFrontReady(proj, slot)).length;
       renderStepHint("hint-2", 2, {
-        text: isDuo(proj) ? "Isi foto depan kedua tokoh di Foto identitas. Foto lain dan pose tambahan opsional." : "Isi foto depan di Foto identitas. Foto lain dan pose tambahan opsional.",
-        doneText: "Foto depan siap. Lanjut ke Format.",
+        text: isDuo(proj) ? "Unggah foto depan kedua tokoh, atau langsung Character Sheet hasil generate. Lokasi di kartu bawahnya." : "Unggah 1 foto depan, salin prompt, lalu unggah Character Sheet hasilnya. Lokasi di kartu bawahnya.",
+        doneText: isDuo(proj) ? "Kedua tokoh sudah punya foto depan atau Character Sheet. Lanjut ke Format." : "Foto depan atau Character Sheet sudah ada. Lanjut ke Format.",
         done: have >= slots.length,
-        progress: `${have} dari ${slots.length} foto depan`
+        progress: `${have} dari ${slots.length} tokoh siap`
       });
     }
 
@@ -7928,7 +8007,7 @@ Tanpa tanda em dash.`;
       // Kontrol yang mati selalu diberi alasan di dekatnya (P13f).
       showReason("character-lock-reason", charLocked ? "Preset, Isi dari foto, dan kolom karakter terkunci. Klik Ubah kunci di Character Sheet dulu untuk mengubahnya." : "");
       showReason("location-lock-reason", locLocked ? "Kolom Latar, Properti, Pencahayaan, dan Suasana terkunci. Klik Ubah kunci di Location Sheet dulu untuk mengubahnya." : "");
-      showReason("pose-lock-reason", charLocked && castCharacter(proj, slot).mode === "manual" ? CHARACTER_UPLOAD_LOCKED : "");
+      showReason("pose-lock-reason", charLocked && characterModeOf(castCharacter(proj, slot)) === "manual" ? CHARACTER_UPLOAD_LOCKED : "");
       if (document.getElementById("character-poses-grid")?.childElementCount) renderCharacterPoses();
       renderIdentitySet();
       renderLocationPhotos();
@@ -8473,7 +8552,7 @@ Tanpa tanda em dash.`;
               }
             </div>
             <p class="pose-use text-xs text-inkMuted">${escapeHtml(pose.use)}</p>
-            ${character.mode === "manual" ? `<div class="pose-manual">
+            ${characterModeOf(character) === "manual" ? `<div class="pose-manual">
               <button type="button" onclick="pickManualPose(${index})" ${castLockOf(proj, slot) ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : ""} class="min-h-[44px] px-3 py-2 rounded-full border border-ink text-xs font-semibold cursor-pointer flex items-center aria-disabled:opacity-60">${existing ? "Ganti foto" : "Unggah foto"}</button>
               <input id="manual-pose-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${escapeHtml(pose.label)}" onchange="uploadManualPose(event, '${pose.id}')">
               ${existing ? `<button type="button" onclick="removeManualPose('${pose.id}')" class="min-h-[44px] px-2 text-xs text-inkMuted underline">Hapus foto</button>` : ""}
@@ -8586,7 +8665,7 @@ Tanpa tanda em dash.`;
       const gen = document.getElementById("identity-set-generate");
       if (gen) {
         const missing = IDENTITY_SET_SLOTS.length - count;
-        const manual = character.mode === "manual";
+        const manual = characterModeOf(character) === "manual";
         gen.classList.toggle("hidden", manual);
         // Biaya disebut sekali, di tombolnya. Tanpa API Key klik memberi pesan Atur API Key dulu.
         document.getElementById("btn-generate-set-label").textContent = missing
@@ -8595,6 +8674,8 @@ Tanpa tanda em dash.`;
         const costNote = document.getElementById("identity-bulk-cost");
         if (costNote) costNote.textContent = missing ? "US$0,067 per foto, ditagih ke akun Gemini kamu." : "Ganti foto lewat tombol di tiap petak.";
       }
+      // 13y-1: judul langkah, petak, dan hitungan membaca foto depan yang sama.
+      renderCharacterHint();
     }
 
     function pickIdentityPhoto(index) {
@@ -9134,8 +9215,14 @@ Tanpa tanda em dash.`;
       const sorted = sortBySlots(next, SHEET_UPLOAD_SLOTS);
       await replaceOwnerImages(imageOwner("sheet-upload", proj.id), sorted);
       proj.sheetUploads = sorted;
+      // 13y-1: Location Sheet baru menahan aktivitas bawaan yang pindah tempat di prompt adegan.
+      syncSceneActivities(proj);
       saveToStorage();
       renderSheetUploads();
+      // 13y-1: Sheet gambar ikut dihitung di judul Langkah 1 dan 2 serta Detail produk.
+      renderProductHint();
+      renderCharacterHint();
+      renderStepper();
     }
 
     async function uploadSheetFile(event, kind) {
@@ -9638,10 +9725,20 @@ Tanpa tanda em dash.`;
           : "Klik Buat 4 pose untuk menghasilkan 4 foto via Gemini Image.";
     }
 
+    // 13y-3: mode yang dipilih tetap dipakai; tanpa pilihan, jalur gratis (unggah manual)
+    // jadi awal bila belum ada Gemini API Key.
+    function characterModeOf(character) {
+      if (character?.mode === "manual" || character?.mode === "gemini") return character.mode;
+      return apiSettings.gemini ? "gemini" : "manual";
+    }
+
     function setCharacterMode(mode) {
       const proj = getActiveProject();
       const slot = editSlot(proj);
       castCharacter(proj, slot).mode = mode;
+      // 13y-3: panel mode ada di Cara lanjutan; ganti mode selalu memperlihatkannya.
+      const resultAdv = document.getElementById("char-result-adv");
+      if (resultAdv) resultAdv.open = true;
       renderCharacterModeTexts(mode, slot);
       renderManualPrompts();
       saveToStorage();
@@ -9675,7 +9772,8 @@ Tanpa tanda em dash.`;
       renderPoseVoiceOptions();
       photoFillStatus();
       renderCharacterLanguageNote();
-      const mode = character.mode || "gemini";
+      // 13y-3: tanpa Gemini API Key, jalur gratis (unggah manual) jadi pilihan awal.
+      const mode = characterModeOf(character);
       document.querySelector(`input[name="character-mode"][value="${mode}"]`).checked = true;
       renderCharacterModeTexts(mode, slot);
       renderManualPrompts();
@@ -9685,6 +9783,9 @@ Tanpa tanda em dash.`;
       renderReferenceImage();
       renderCharacterAdvGroup();
       renderLocationAdvGroup();
+      // 13y-3: lipatan lanjutan tertutup di proyek baru, terbuka sendiri bila sudah dipakai.
+      openSheetAdvIfUsed("char-result-adv", (character.images || []).some(img => img.dataUrl) || Boolean(proj.locks?.[slot === "b" ? "character2" : "character"]));
+      openSheetAdvIfUsed("loc-adv", Boolean(locationLockOf(proj) || proj.location?.props || proj.location?.lighting || proj.location?.mood));
     }
 
     function renderCastPanel() {
@@ -9724,7 +9825,7 @@ Tanpa tanda em dash.`;
       document.getElementById("char-pose-style-wrap").classList.toggle("hidden", isB);
       const texts = {
         "char-form-title": isB ? "Wajah dan penampilan Tokoh 2" : duo ? "Wajah dan penampilan Tokoh 1" : "Wajah dan penampilan",
-        "character-sheet-title": duo ? `Character Sheet Tokoh ${isB ? 2 : 1} (Bahasa Inggris)` : "Character Sheet (Bahasa Inggris)",
+        "character-sheet-title": duo ? `Deskripsi Tokoh ${isB ? 2 : 1} (teks, bahasa Inggris)` : "Deskripsi karakter (teks, bahasa Inggris)",
         "identity-set-title": isB ? "Foto identitas Tokoh 2" : duo ? "Foto identitas Tokoh 1" : "Foto identitas",
         "poses-title": isB ? "Pose tambahan Tokoh 2 (opsional)" : duo ? "Pose tambahan Tokoh 1 (opsional)" : "Pose tambahan (opsional)",
         "btn-generate-char-label": poseButtonLabel(isB ? 2 : 4, isB),
@@ -10391,6 +10492,56 @@ Tanpa tanda em dash.`;
     let multiFormatPick = [];
     let multiFormatBusy = false;
 
+    // 13y-3: tiga resep di depan Langkah 3 (K2). Tidak menambah rasio 1:1.
+    const FORMAT_RECIPES = [
+      { id: "ugc-vertikal", formatId: "ugc-review", aspect: "9:16", sec: 30, title: "UGC vertikal", desc: "Ulasan gaya kreator untuk Reels, TikTok, Shorts. 4 adegan × 8 detik.", note: "Disarankan" },
+      { id: "iklan-lanskap", formatId: "commercial-ad", aspect: "16:9", sec: 30, title: "Iklan lanskap 16:9", desc: "Gaya iklan untuk YouTube dan layar lebar. 4 adegan × 8 detik." },
+      { id: "testimoni-vertikal", formatId: "testimoni", aspect: "9:16", sec: 30, title: "Testimoni vertikal", desc: "Karakter bercerita pengalamannya, 9:16. 4 adegan × 8 detik." }
+    ];
+    function recipeOf(proj) {
+      return FORMAT_RECIPES.find(r => r.formatId === proj?.formatId && r.aspect === aspectFor(proj).id && r.sec === durationFor(proj).sec) || null;
+    }
+    function renderFormatRecipes() {
+      const proj = getActiveProject();
+      const wrap = document.getElementById("format-recipes");
+      if (!wrap || !proj) return;
+      const current = recipeOf(proj);
+      const credit = flowCredits(4 * DEFAULT_CLIP_SEC, "360p");
+      wrap.innerHTML = FORMAT_RECIPES.map((recipe, idx) => {
+        const on = current?.id === recipe.id && !multiFormatMode;
+        return `
+          <button type="button" class="format-card btn-transition" data-recipe="${recipe.id}" data-selected="${on}" aria-pressed="${on}" onclick="selectRecipe('${recipe.id}')">
+            <span class="format-num">${String(idx + 1).padStart(2, "0")}</span>
+            <span class="format-text">
+              <h2 class="text-ink">${escapeHtml(recipe.title)}</h2>
+              <span class="format-desc block">${escapeHtml(recipe.desc)}</span>
+              <span class="format-note block">${recipe.note ? `${recipe.note} · ` : ""}± ${credit} kredit render uji 360p x1</span>
+            </span>
+            ${on ? '<span class="format-badge">Terpilih</span>' : '<span class="format-radio" aria-hidden="true"></span>'}
+          </button>`;
+      }).join("");
+      const adv = document.getElementById("format-adv");
+      const custom = !current || multiFormatMode;
+      const sum = document.getElementById("format-adv-sum");
+      if (sum) sum.textContent = custom && !multiFormatMode
+        ? `Dipakai: ${formatOf(proj).title}, ${aspectFor(proj).id}, ${durationFor(proj).title}`
+        : "24 format, 2 sampai 8 adegan, 9:16 atau 16:9";
+      if (adv && custom && proj.id !== formatAdvOpenedFor) { adv.open = true; }
+      formatAdvOpenedFor = proj.id;
+    }
+    let formatAdvOpenedFor = null;
+    function selectRecipe(id) {
+      const recipe = FORMAT_RECIPES.find(r => r.id === id);
+      const proj = getActiveProject();
+      if (!recipe || !proj) return;
+      if (multiFormatMode) setMultiFormatMode(false);
+      if (proj.formatId !== recipe.formatId) selectFormat(recipe.formatId);
+      if (aspectFor(proj).id !== recipe.aspect) selectAspect(recipe.aspect);
+      if (durationFor(proj).sec !== recipe.sec) selectDuration(recipe.sec);
+      renderFormatRecipes();
+      showToast(`Resep ${recipe.title} dipilih: ${recipe.aspect}, 4 adegan × 8 detik.${proj.script?.trim() ? " Bila format berubah, klik Tulis ulang di Langkah 4." : ""}`);
+    }
+
     function renderFormats() {
       const proj = getActiveProject();
       const container = document.getElementById("formats-container");
@@ -10429,6 +10580,7 @@ Tanpa tanda em dash.`;
       note.classList.toggle("hidden", !pickedHidden);
       renderFormatSuggest(proj);
       renderMultiFormatPanel();
+      renderFormatRecipes();
     }
 
     // P13l: format yang paling pas untuk jumlah adegan sekarang, dan peringatan bila format terpilih tidak pas.
@@ -10462,6 +10614,7 @@ Tanpa tanda em dash.`;
       const notes = [];
       if (Array.isArray(mode.sceneActivities)) {
         proj.sceneActivities = formatActivitiesFor(mode);
+        delete proj.sceneActivityPicked;
         (proj.storyboard || []).forEach((_, index) => applySceneActivity(proj, index, true));
         notes.push(mode.id === "day-in-life"
           ? "Aktivitas tiap adegan diisi pola satu hari. Kamu bisa menggantinya di Langkah 5."
@@ -10524,7 +10677,7 @@ Tanpa tanda em dash.`;
       document.getElementById("multi-format-summary").textContent = n === 0
         ? "Belum ada format dipilih. Klik kartu format di bawah."
         : `${n} dari ${MULTI_FORMAT_MAX} dipilih: ${titles.join(", ")}. ` + (hasKey
-          ? `Butuh ${n * 2} permintaan teks ke AI, dijalankan satu per satu. Render di Flow nanti sekitar ${flowCredits(scenes * DEFAULT_CLIP_SEC * n, "720p")} kredit (720p) untuk semua video.`
+          ? `Butuh ${n * 2} permintaan teks ke AI, dijalankan satu per satu. Render uji di Flow nanti sekitar ${flowCredits(scenes * DEFAULT_CLIP_SEC * n, "360p")} kredit (360p x1) untuk semua video.`
           : "Belum ada API Key, jadi naskah proyek ini dipakai di tiap format dan storyboard contoh disusun otomatis.");
       const btn = document.getElementById("btn-multi-format");
       btn.disabled = n === 0 || multiFormatBusy;
@@ -10653,9 +10806,10 @@ Tanpa tanda em dash.`;
         <button type="button" class="duration-card btn-transition" aria-pressed="${opt.sec === current.sec}" onclick="selectDuration(${opt.sec})">
           <strong>${opt.title || opt.label}</strong>
           <span>${opt.desc}</span>
-          <span class="duration-credit" data-duration-credit>${opt.scenes} klip Flow, ± ${flowCredits(opt.scenes * DEFAULT_CLIP_SEC, "720p")} kredit (720p)</span>
+          <span class="duration-credit" data-duration-credit>${opt.scenes} klip Flow, ± ${flowCredits(opt.scenes * DEFAULT_CLIP_SEC, "360p")} kredit (render uji 360p x1)</span>
         </button>`).join("");
       renderFormatCreditTable(current);
+      renderFormatRecipes();
     }
 
     // P13l: satu tabel kredit 360p dan 720p yang ikut jumlah adegan.
@@ -10671,10 +10825,10 @@ Tanpa tanda em dash.`;
       document.querySelectorAll("[data-flow-rate-note]").forEach(el => { el.textContent = FLOW_RATE_NOTE; });
       document.querySelectorAll("[data-flow-date-l3]").forEach(el => { el.textContent = FLOW_INFO_DATE; });
       const daily = flowCredits(sec, "360p");
-      document.querySelectorAll("[data-flow-daily-fit]").forEach(el => { el.textContent = `${sec} detik × ${FLOW_CREDIT_PER_SEC["360p"]} kredit/detik = ±${daily} kredit di 360p, ${daily <= FLOW_DAILY_FREE ? "muat dalam kuota harian" : "lebih dari kuota harian, jadi kerjakan dalam beberapa hari"}.`; });
+      document.querySelectorAll("[data-flow-daily-fit]").forEach(el => { el.textContent = flowDailyFitText(proj, sec); });
       body.innerHTML = [
-        ["360p", "uji coba"],
-        ["720p", "siap posting"]
+        ["360p", "render uji, x1"],
+        ["720p", "lanjutan, x1"]
       ].map(([res, use]) => `<tr><th scope="row">${res} <span>${use}</span></th><td>± ${FLOW_CREDIT_PER_SEC[res]} kredit/detik</td><td data-credit-calc="${res}">${sec} detik × ${FLOW_CREDIT_PER_SEC[res]} = ± ${flowCredits(sec, res)} kredit</td></tr>`).join("");
     }
 
@@ -10702,6 +10856,7 @@ Tanpa tanda em dash.`;
           <span class="aspect-shape" data-ratio="${opt.id}" aria-hidden="true"></span>
           <span class="aspect-text"><strong>${opt.title}</strong><span>${opt.desc}</span></span>
         </button>`).join("");
+      renderFormatRecipes();
     }
 
     // Prompt scene yang sudah ada ikut ditandai ulang, jadi naskah dan storyboard
@@ -11765,6 +11920,15 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       return text;
     }
 
+    // 13y-4: prompt naskah untuk ditempel di aplikasi chat (jalur API Key gratis atau tanpa key).
+    function copyScriptPrompt(btn) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const { systemPrompt, userQuery } = scriptPromptsFor(proj, false);
+      const text = `${systemPrompt}\n\n${userQuery}\n\nTulis hanya naskahnya, tanpa penjelasan tambahan.`;
+      copyTextValue(text, btn);
+    }
+
     async function generateScript(isRewrite = false) {
       const proj = getActiveProject();
       const btnWrite = document.getElementById("btn-write-script");
@@ -11927,7 +12091,7 @@ Aturan wajib:
 2. Field "dialogue" berisi potongan naskah Bahasa Indonesia yang diucapkan pada scene tersebut (seluruh ${count} scene harus mencakup keseluruhan naskah tanpa ada yang terpotong).
 3. Field "onScreenText" berisi teks singkat 3-6 kata Bahasa Indonesia untuk subtitle/headline di layar.
 4. Field "cameraNotes" berisi catatan teknis kamera dan suasana dalam Bahasa Indonesia (contoh: Close-up, pencahayaan pagi hangat, suasana akrab).
-5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the product at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame".
+5. Field "handPosition" berisi posisi tangan kiri dan tangan kanan secara eksplisit dalam Bahasa Inggris, sesuai aksi scene (contoh: "right hand holding the product at chest height, left hand resting on the desk"). Bila tangan tidak terlihat, tulis "both hands relaxed below the frame". Pengecualian: di scene 1 (hook) dan scene terakhir (ajakan), produk yang tampil di video harus terlihat jelas di tangan karakter, dan di scene terakhir karakter menatap langsung ke kamera (jangan melirik atau tertawa ke luar kamera).
 6. Bagi dialog serata mungkin. Idealnya setiap scene berisi 15 sampai 20 kata dialog (sekitar 6 sampai 8 detik ucapan), karena satu klip hanya 8 detik.
 7. Field "toneId" berisi nada bicara scene itu, pilih SATU id dari daftar: ${SCENE_TONES.filter(t => t.id !== "ikut").map(t => `${t.id} (${t.label.toLowerCase()})`).join(", ")}. Sesuaikan dengan emosi dialognya dan buat arc emosi: scene pembuka bertenaga atau bikin penasaran, tengah bervariasi, scene terakhir biasanya ajakan atau hangat. Jangan pakai nada yang sama di semua scene.${voiceProfileOf(proj)?.id === "lembut" ? " Untuk suara lembut berbisik, utamakan berbisik dan hangat." : ""}
 8. Variasi visual: setiap scene memakai framing yang berbeda dari scene sebelumnya (close-up, medium, wide, over-the-shoulder, sudut rendah, POV) dan gerak tubuh yang berbeda (berjalan mendekat, mencondongkan badan ke kamera, menoleh, memakai produk, menunjuk penonton, tertawa, reaksi kaget). Jangan membuat semua scene duduk diam menghadap depan. Cukup satu gerakan kamera yang jelas per klip, dan ekspresi wajah harus cocok dengan nada bicaranya.${poseStyleOf(proj).direction ? `\n   Gaya pose karakter: ${poseStyleOf(proj).direction}.` : ""}
@@ -11996,7 +12160,7 @@ ${proj.script}`;
       proj.storyboard = Array.from({ length: count }, (_, idx) => ({
         sceneNumber: idx + 1,
         duration: sceneTimeRange(idx, count),
-        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${scenePose(count, idx, proj).promptSuffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, ${aspectFor(proj).promptTag}, ${NO_TEXT_GUARD}`,
+        visualPrompt: `${proj.character.sheet}, ${sceneActivityClause(proj, idx)}, ${sceneDirectionFor(proj, count, idx).suffix}, ${defaultHandPosition(count, idx, proj)}${formatObj.direction ? `, ${formatObj.direction}` : ""}, ${aspectFor(proj).promptTag}, ${NO_TEXT_GUARD}`,
         activityText: sceneActivityClause(proj, idx),
         handPosition: defaultHandPosition(count, idx, proj),
         dialogue: dialogues[idx] || "",
@@ -12061,44 +12225,6 @@ ${proj.script}`;
     }
 
     // Label pose untuk kartu adegan di Render, dengan catatan bila pose dipakai ulang.
-    // 13t-3 (1.26.0): arahan sutradara per adegan. Daftar bahan Flow untuk adegan ini, ditarik
-    // dari data proyek (Sheet yang ada, foto pose adegan, foto latar adegan), tanpa tebakan.
-    function sceneFlowMaterials(proj, idx) {
-      const items = [];
-      sheetSpecs(proj).forEach(spec => {
-        const target = sheetFlowTarget(proj, spec);
-        items.push({ key: spec.id, text: `${spec.title} (${target.flowName}), ${spec.kind === "character" ? "Character" : "Bahan"}, diunggah sekali di awal` });
-      });
-      if (!items.length) items.push({ key: "none", text: "Belum ada Sheet. Prompt memakai deskripsi teks saja, jadi wajah dan produk lebih mudah berubah. Isi foto di Langkah 1 dan 2." });
-      // 13v-4: frame awal jadi bahan pertama; wajah, pose, produk, dan latar sudah ada di gambarnya.
-      if (sceneImageFor(proj, idx)) {
-        items.unshift({ key: "frame", text: `Frame awal adegan ${idx + 1}, lewat Frames to Video sebagai frame pertama (tombol Unduh di bawah)` });
-        return items;
-      }
-      const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
-      const no = scenePoseNumber(count, idx);
-      const slots = isDuoStoryboard(proj) ? CAST_SLOTS : ["a"];
-      slots.forEach(slot => {
-        const poseId = castPoses(proj, slot)[no - 1]?.id;
-        const images = (castCharacter(proj, slot).images || []).filter(img => img.dataUrl);
-        const at = images.findIndex(img => img.id === poseId);
-        if (at >= 0) items.push({ key: `pose-${slot}`, text: `Opsional: foto Pose ${no}${slots.length > 1 ? ` tokoh ${slot === "b" ? 2 : 1}` : ""} (${flowImageFileName(proj, images[at], at, slot)}) bila geraknya perlu dipertegas` });
-      });
-      if (sceneBgImage(proj, idx)) items.push({ key: "bg", text: `Foto latar adegan ${idx + 1}, lewat tombol + di adegan ini saja` });
-      return items;
-    }
-
-    function sceneFlowMaterialsHtml(proj, idx) {
-      const items = sceneFlowMaterials(proj, idx);
-      return `<div class="scene-materials mt-2" data-scene-materials="${idx}">
-          <p class="text-xs font-bold text-ink">Bahan di Flow untuk adegan ini</p>
-          <ul class="list-disc pl-5 text-xs text-ink space-y-0.5">${items.map(item => `<li data-scene-material="${item.key}">${escapeHtml(item.text)}</li>`).join("")}</ul>
-          <p class="text-xs text-inkMuted">${sceneImageFor(proj, idx)
-            ? "Frames dan Ingredients adalah mode terpisah di Flow. Klip ini mulai dari frame awal; Sheet dipakai di adegan yang belum punya frame."
-            : "Bila Flow membatasi jumlah bahan per klip, dahulukan Character Sheet, lalu Product Sheet, lalu Location Sheet. Foto pose paling akhir."}</p>
-        </div>`;
-    }
-
     function scenePoseLabel(proj, idx) {
       const count = (proj.storyboard || []).slice(0, MAX_SCENES).length;
       const no = scenePoseNumber(count, idx);
@@ -12114,7 +12240,30 @@ ${proj.script}`;
     }
 
     function defaultHandPosition(count, idx, proj = getActiveProject()) {
-      return scenePose(count, idx, proj).hands;
+      return sceneDirectionFor(proj, count, idx).hands;
+    }
+
+    // 13y-1: arahan bawaan adegan hook (pertama) dan ajakan (terakhir). Produk yang tampil
+    // di video harus terlihat di tangan pada kedua adegan itu, dan adegan ajakan selalu
+    // menatap kamera. Pose di Langkah 2 tidak diubah; hanya teks prompt adegannya.
+    const CTA_EYE_LINE = "looking directly into the camera";
+    function sceneDirectionFor(proj, count, idx) {
+      const pose = scenePose(count, idx, proj) || {};
+      let suffix = String(pose.promptSuffix || "");
+      let hands = String(pose.hands || "");
+      const first = idx === 0;
+      const last = idx === count - 1;
+      if (last) {
+        suffix = suffix
+          .replace(/,?\s*(?:while\s+)?glancing\s+(?:slightly\s+)?off-camera/gi, "")
+          .replace(/not looking at the camera/gi, CTA_EYE_LINE);
+        if (!/(?:at|into) the (?:camera|lens)/i.test(suffix)) suffix += `, ${CTA_EYE_LINE}`;
+      }
+      if ((first || last) && !isMentionOnly(proj) && !/product|phone|screen/i.test(hands)) {
+        hands = resolvePose(POSE_DEFINITIONS[2], proj).hands;
+        suffix = `${suffix.replace(/from (?:the )?shoulders up/gi, "from the chest up")}, the product clearly visible in frame`;
+      }
+      return { suffix, hands };
     }
 
     let activeSceneMobile = 0;
@@ -12133,7 +12282,7 @@ ${proj.script}`;
       const copied = scenes.filter(scene => scene.copied).length;
       const stats = [
         [`${scenes.length} adegan`, clipSummaryText(proj).replace(/^./, c => c.toUpperCase())],
-        [`±${storyboardTotalSec(proj)} detik`, isFlowEngine(proj) ? `Perkiraan video jadi, ± ${flowCredits(storyboardTotalSec(proj), "720p")} kredit Flow (720p)` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
+        [`±${storyboardTotalSec(proj)} detik`, isFlowEngine(proj) ? `Perkiraan render uji, ± ${flowCredits(storyboardTotalSec(proj), "360p")} kredit Flow (360p x1)` : `Perkiraan video jadi, biaya cek di ${engineOf(proj).short}`],
         [aspectFor(proj).id, aspectFor(proj).use],
         [`${copied} dari ${scenes.length}`, "Prompt sudah disalin"]
       ];
@@ -12161,8 +12310,15 @@ ${proj.script}`;
       renderStoryboardSummary();
     }
 
+    // 13y-3: Cara lanjutan Storyboard dan Render terbuka sendiri bila proyek sudah memakai
+    // engine lain, frame awal, atau formula. Proyek baru melihatnya tertutup.
+    function storyboardAdvUsed(proj) {
+      return !isFlowEngine(proj) || formulaOf(proj).on || (proj?.sceneImages || []).some(img => img.dataUrl);
+    }
+
     function renderStoryboard() {
       const proj = getActiveProject();
+      openSheetAdvIfUsed("sb-adv", storyboardAdvUsed(proj));
       const container = document.getElementById("storyboard-film-sheet");
       const scenes = proj.storyboard || [];
       const intro = document.getElementById("storyboard-intro");
@@ -12967,11 +13123,15 @@ ${proj.script}`;
     function copyScenePrompt(index, btnElement) {
       const proj = getActiveProject();
       const scene = proj.storyboard[index];
-      const text = realisticScenePrompt(proj, index);
+      // 13y-1: satu prompt saja. Salinan Storyboard sama persis dengan salinan Render
+      // (dialog, produk, dan @nama ikut), supaya kredit Flow tidak terbuang.
+      const text = buildFlowPrompt(proj, scene);
       if (!text) return;
       copyTextValue(text, btnElement);
-      if (!scene.copied) {
+      const flowScene = ensureFlowState(proj).scenes[index];
+      if (!scene.copied || (flowScene && !flowScene.copied)) {
         scene.copied = true;
+        if (flowScene) flowScene.copied = true;
         saveToStorage();
       }
       btnElement?.closest(".film-scene")?.classList.add("is-copied");
@@ -12990,7 +13150,7 @@ ${proj.script}`;
       const combined = scenes.map((s, i) => {
         const sound = pronunciationNote(proj, s.dialogue);
         const dialog = duoBoard ? `DIALOG:\n${duoDialogLines(proj, s)}` : `DIALOG: ${s.dialogue}`;
-        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${realisticScenePrompt(proj, i)}\n${dialog}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
+        return `=== SCENE ${s.sceneNumber} (${s.duration}) ===\nPROMPT: ${buildFlowPrompt(proj, s)}\n${dialog}\nSUARA: ${voiceDirection(proj, s, i)}${sound ? `\nCARA BACA: ${sound}` : ""}`;
       }).join("\n\n");
       const ingredients = productIngredientsLine(proj);
 
@@ -13255,6 +13415,10 @@ ${proj.script}`;
         } : undefined,
         sceneActivities: Array.isArray(raw.sceneActivities)
           ? raw.sceneActivities.slice(0, MAX_SCENES).map(id => SCENE_ACTIVITIES.some(activity => activity.id === id) ? id : "latar")
+          : undefined,
+        // 13y-1: tanda aktivitas yang dipilih sendiri (bukan bawaan format).
+        sceneActivityPicked: Array.isArray(raw.sceneActivityPicked)
+          ? raw.sceneActivityPicked.slice(0, MAX_SCENES).map(value => value === true)
           : undefined,
         sceneBackgrounds: Array.isArray(raw.sceneBackgrounds)
           ? raw.sceneBackgrounds.slice(0, MAX_SCENES).map(item => item && typeof item === "object" && cleanIdeaText(item.text, 200)
@@ -13521,6 +13685,11 @@ ${proj.script}`;
               <button type="button" onclick="duplicateProject('${p.id}')" class="min-h-[38px] px-3.5 py-1 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted">
                 Duplikat
               </button>
+              ${isCurrent ? `
+                <button type="button" id="btn-clear-product" onclick="clearProductFromMenu()" aria-controls="clear-product-confirm" aria-expanded="false" class="min-h-[38px] px-3.5 py-1 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted">
+                  Kosongkan formulir produk
+                </button>` : ''
+              }
               ${projects.length > 1 ? `
                 <button type="button" onclick="deleteProject('${p.id}')" class="min-h-[38px] px-3 py-1 rounded-full text-xs text-red-700 hover:bg-red-50">
                   Hapus
@@ -13530,6 +13699,19 @@ ${proj.script}`;
           </div>
         `;
       }).join("");
+    }
+
+    // 13y-4: nama proyek bisa diisi langsung di Langkah 1, sama dengan Ganti nama di Proyek tersimpan.
+    function setProjectNameFromField(raw) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const value = String(raw || "").replace(/\s+/g, " ").trim().slice(0, PROJECT_NAME_MAX);
+      if (value) proj.name = value; else delete proj.name;
+      proj.updatedAt = new Date().toISOString();
+      saveToStorage();
+      const activeLabel = document.getElementById("active-project-label");
+      if (activeLabel) activeLabel.textContent = projectTitle(proj) || "Proyek baru";
+      renderProjectsList();
     }
 
     function startProjectRename(id) {
@@ -13563,6 +13745,8 @@ ${proj.script}`;
       saveToStorage();
       const activeLabel = document.getElementById("active-project-label");
       if (activeLabel) activeLabel.textContent = projectTitle(getActiveProject()) || "Proyek baru";
+      const nameField = document.getElementById("project-name-field");
+      if (nameField) nameField.value = getActiveProject()?.name || "";
       renderProjectsList();
       focusRenameButton(id);
       showToast(value ? "Nama proyek disimpan." : "Nama proyek kembali memakai nama produk.");
@@ -13578,6 +13762,8 @@ ${proj.script}`;
       base.sceneImages = [];
       base.script = "";
       base.storyboard = [];
+      // 13y-1: proyek baru semua adegan di lokasi utama, tidak mewarisi pola Scripta.
+      base.sceneActivities = Array.from({ length: MAX_SCENES }, () => "latar");
       projects.unshift(base);
       activeProjectId = base.id;
       saveToStorage();
@@ -13894,7 +14080,7 @@ ${proj.script}`;
     const FLOW_CREDIT_PER_SEC = { "360p": 1, "720p": 3 };
     const FLOW_CREDIT_PER_SCENE = FLOW_CREDIT_PER_SEC["720p"] * 8;
     const FLOW_CREDIT_PER_SCENE_LOW = FLOW_CREDIT_PER_SEC["360p"] * 8; // 360p
-    const FLOW_INFO_DATE = "10 Desember 2026";
+    const FLOW_INFO_DATE = "11 Desember 2026";
     const FLOW_RATE_NOTE = "Tarif per detik diperkirakan dari klip 8 detik (8 kredit di 360p, 24 kredit di 720p). Klip 15 detik di 360p tercatat 20 kredit, jadi klip panjang bisa lebih mahal per detik. Angka pasti selalu tampil di Flow sebelum kamu klik generate.";
 
     function flowCredits(seconds, res = "720p") {
@@ -14030,28 +14216,28 @@ ${proj.script}`;
 
     function engineCostText(engine) {
       return engine.id === "flow"
-        ? `± ${FLOW_CREDIT_PER_SEC["720p"]} kredit per detik video (720p), ± ${FLOW_CREDIT_PER_SEC["360p"]} kredit per detik (360p), dicek dari tampilan Flow per ${FLOW_INFO_DATE}. ${flowRecommendedCredit(getActiveProject())}`
+        ? `± ${FLOW_CREDIT_PER_SEC["360p"]} kredit per detik video untuk render uji 360p x1, ± ${FLOW_CREDIT_PER_SEC["720p"]} kredit per detik di 720p, dicek dari tampilan Flow per ${FLOW_INFO_DATE}. ${flowRecommendedCredit(getActiveProject())}`
         : `Belum kami verifikasi, cek di situs resminya (dicek ${ENGINE_COST_CHECKED}). Angkanya berubah menurut model, resolusi, dan paket.`;
     }
 
     // Flow paling hemat untuk pemula dan uji coba (P13f), bukan terbaik untuk semua kebutuhan.
-    // Angka dari uji produksi 8 Des 2026: 50 kredit harian, 4 adegan 8 detik 360p sekitar 32 kredit.
+    // 13y-1: dicek di akun uji 11 Des 2026: kuota gratis 50 kredit per BULAN (bukan per hari),
+    // satu klip 8 detik 360p x1 memakai 8 kredit (50 jadi 42). Tanggal reset beda tiap akun.
     const ENGINE_COST_CHECKED = "8 Desember 2026";
-    const FLOW_DAILY_FREE = 50;
+    const FLOW_FREE_MONTHLY = 50;
     const FLOW_RECOMMENDED = {
       badge: "Recommended: paling hemat untuk pemula",
-      expire: "Kredit harian tidak menumpuk, hangus bila tidak dipakai hari itu."
+      expire: `Kuota gratis dihitung per bulan. Sisa kredit dan tanggal reset tampil di Flow (dicek ${FLOW_INFO_DATE}).`
     };
 
-    // 13s-2: kredit harian dihitung dari total durasi adegan proyek ini, bukan "4 adegan 8 detik".
-    function flowDailyFitText(proj) {
-      const sec = storyboardTotalSec(proj);
-      const credits = flowCredits(sec, "360p");
-      return `${sec} detik × ${FLOW_CREDIT_PER_SEC["360p"]} kredit/detik = ±${credits} kredit di 360p (uji coba), ${credits <= FLOW_DAILY_FREE ? "muat dalam kuota harian" : "lebih dari kuota harian, jadi kerjakan dalam beberapa hari"}.`;
+    // 13s-2: kredit dihitung dari total durasi adegan proyek ini, bukan "4 adegan 8 detik".
+    function flowDailyFitText(proj, seconds = storyboardTotalSec(proj)) {
+      const credits = flowCredits(seconds, "360p");
+      return `${seconds} detik × ${FLOW_CREDIT_PER_SEC["360p"]} kredit/detik = ±${credits} kredit di 360p x1 (render uji), ${credits <= FLOW_FREE_MONTHLY ? "muat dalam kuota gratis bulan ini bila kreditmu masih utuh" : "lebih dari kuota gratis sebulan, jadi render uji satu adegan dulu"}.`;
     }
 
     function flowRecommendedCredit(proj) {
-      return `${FLOW_DAILY_FREE} kredit gratis per hari. Proyek ini ${flowDailyFitText(proj)} Tanpa biaya tambahan di luar akun Google Anda.`;
+      return `${FLOW_FREE_MONTHLY} kredit gratis per bulan. Proyek ini ${flowDailyFitText(proj)} Tanpa biaya tambahan di luar akun Google Anda.`;
     }
 
     function flowRecommendedHtml() {
@@ -14253,6 +14439,9 @@ ${proj.script}`;
       const proj = getActiveProject();
       if (!proj) return;
       const flow = ensureFlowState(proj);
+      // 13y-3: lipatan lanjutan Render terbuka sendiri bila sudah dipakai di proyek ini.
+      openSheetAdvIfUsed("engine-adv", !isFlowEngine(proj));
+      openSheetAdvIfUsed("after-render-adv", Boolean(composeCaption(proj.caption)) || /true/.test(JSON.stringify(proj.finishing || {})));
 
       document.getElementById("flow-open-link").href = FLOW_URL;
       renderAudioPanel();
@@ -14608,7 +14797,7 @@ ${proj.script}`;
             <div class="min-w-0 space-y-1">
               <p class="text-sm font-bold">${escapeHtml(spec.title)}</p>
               <p class="text-xs text-inkMuted" data-setup-sheet-report="${spec.id}">${escapeHtml(sheetReportText(proj, spec).replace(/([^.])$/, "$1."))} Di Flow: <code>${escapeHtml(target.flowName)}</code>, ${escapeHtml(spec.kind === "character" ? "sebagai Character" : "sebagai Bahan/Ingredients")}.</p>
-              <button type="button" class="chip-btn btn-transition" data-setup-sheet-download="${spec.id}" ${dataUrl ? "" : "disabled"}>${dataUrl ? `Unduh ${escapeHtml(spec.title)} (.png)` : "Menyusun Sheet..."}</button>
+              <button type="button" class="chip-btn btn-transition" data-setup-sheet-download="${spec.id}" ${dataUrl ? "" : "disabled"}>${dataUrl ? `Unduh ${escapeHtml(spec.file)}` : "Menyusun Sheet..."}</button>
             </div>
           </li>`;
       };
@@ -14685,10 +14874,28 @@ ${proj.script}`;
           <p class="text-xs text-inkMuted">Tidak wajib diunggah, karena semua foto ini sudah ada di dalam Sheet. Pakai bila satu adegan butuh pose atau sisi tertentu.</p>
           ${characterHtml}${productHtml}
         </details>` : ""}
+        ${zipContentsHtml(proj)}
         <button type="button" id="btn-materials-zip" onclick="downloadFlowImagesZip(this)" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 py-2 rounded-full border border-ink text-sm font-semibold hover:bg-paperMuted btn-transition">
           Unduh semua bahan (.zip)
         </button>
-        <p class="text-xs text-inkMuted mt-1.5" data-zip-note>Isi ZIP: file prompt (.txt)${hasFiles ? " dan semua foto bahan karakter, lokasi, produk, dan latar adegan" : ". Foto bahan ikut masuk setelah kamu membuat atau mengunggahnya"}.</p>`;
+        <p class="text-xs text-inkMuted mt-1.5" data-zip-note>${hasFiles ? "Foto sumber masuk folder foto-sumber, tidak wajib diunggah ke Flow." : "Foto sumber ikut masuk setelah kamu mengunggahnya."}</p>`;
+    }
+
+    // 13y-4: isi ZIP ditulis jelas sebelum diunduh. Nama file Sheet diambil dari sheetSpecs,
+    // sumber yang sama dengan isi ZIP dan tombol unduh per Sheet (.jpg atau .png ikut file aslinya).
+    function zipContentsHtml(proj) {
+      const sheets = sheetSpecs(proj);
+      const sources = flowDownloadFiles(proj).length;
+      const rows = [
+        `<li><code>${escapeHtml(promptFormulaFileName(proj))}</code>, semua prompt adegan</li>`,
+        ...sheets.map(spec => `<li><code>${escapeHtml(spec.file)}</code>, ${escapeHtml(spec.title)}</li>`),
+        sources ? `<li><code>${ZIP_SOURCE_DIR}</code>, ${sources} foto sumber</li>` : ""
+      ].filter(Boolean);
+      return `<div class="mt-3 space-y-1" data-zip-contents>
+          <p class="text-sm font-bold">Isi ZIP (${rows.length} item)</p>
+          <ul class="list-disc pl-5 text-xs text-ink space-y-0.5">${rows.join("")}</ul>
+          ${sheets.length ? "" : `<p class="text-xs text-inkMuted">Belum ada Sheet. Unggah Sheet di Langkah 1 dan 2 supaya ikut masuk ZIP.</p>`}
+        </div>`;
     }
 
     function flowSceneNextIndex(proj) {
@@ -14732,12 +14939,21 @@ ${proj.script}`;
       const scenes = proj.storyboard || [];
       const hook = hookMatchesScript(proj);
       const missing = [];
-      const character = proj.character || {};
-      if (proj.formatId !== "pov-hand" && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("foto depan karakter (CHAR_01) di Langkah 2");
-      // 13v-5: pose tidak wajib lagi; POV tangan tanpa foto depan tetap butuh satu foto.
-      if (proj.formatId === "pov-hand" && !(character.images || []).some(img => img.dataUrl) && !(character.setImages || []).some(img => img.id === "set-front" && img.dataUrl)) missing.push("satu foto tangan atau pose di Langkah 2");
-      if (!productPhotosReady(proj)) missing.push("foto produk (PROD_01) di Langkah 1");
-      if (!scenes.length) missing.push("storyboard di Langkah 5");
+      // 13y-4: tiap kekurangan punya tombol ke slot unggah yang tepat.
+      const assetFixes = [];
+      // 13y-1: satu sumber kebenaran; Character Sheet unggahan juga dihitung. POV tangan cukup satu foto.
+      if (!characterFrontReady(proj, "a")) {
+        missing.push(proj.formatId === "pov-hand" ? "satu foto tangan, pose, atau Character Sheet (Langkah 2)" : "foto depan atau Character Sheet karakter (Langkah 2)");
+        assetFixes.push(PREFLIGHT_FIX.character);
+      }
+      if (!productPhotosReady(proj)) {
+        missing.push("foto produk atau Product Sheet (Langkah 1)");
+        assetFixes.push(PREFLIGHT_FIX.product);
+      }
+      if (!scenes.length) {
+        missing.push("storyboard (Langkah 5)");
+        assetFixes.push(PREFLIGHT_FIX.storyboard);
+      }
       const styleInfo = contentStyleInfo(proj);
       const sheets = preflightSheetStatus(proj);
       // 13q-2: tiap klip 4, 6, 8, atau 10 detik sesuai pilihan adegan (bawaan 8).
@@ -14750,21 +14966,25 @@ ${proj.script}`;
       const engineNote = isFlowEngine(proj) ? "" : ` Cek sendiri batas durasi klip di ${engineOf(proj).name}.`;
       const framed = scenes.slice(0, MAX_SCENES).filter((_, i) => sceneImageFor(proj, i)).length;
       return [
-        { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail",
+        { id: "hook", label: "Hook sama dengan kalimat pertama", state: hook === null ? "skip" : hook ? "pass" : "fail", fixes: hook === false ? [PREFLIGHT_FIX.hook] : [],
           note: hook === null ? "Hook tidak diisi di Langkah 4, jadi tidak diperiksa." : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
-        { id: "assets", label: "Aset sudah dipetakan", state: missing.length ? "fail" : "pass",
-          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Foto karakter, produk, dan storyboard siap. Tiap adegan menyebut foto yang dipakai." },
+        { id: "assets", label: "Foto dan storyboard ada", state: missing.length ? "fail" : "pass", fixes: assetFixes,
+          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Karakter, produk, dan storyboard siap." },
         // 13s-1: gaya bawaan format dihitung sebagai pilihan, karena gaya itu yang masuk ke prompt.
         { id: "style", label: "Gaya konten sudah ditentukan", state: "pass",
           note: styleInfo.source === "pilihan" ? `${styleInfo.style.label}, dipilih di Langkah 3.` : `${contentStyleLabel(proj)} masuk ke prompt semua adegan. ${contentStyleSourceText(proj)}` },
         // 13s-3: lolos hanya bila Sheet itu benar-benar bisa disusun dari foto (minimal 1 panel berisi foto).
-        { id: "sheets", label: "Sheet siap diunggah", state: sheets.missing.length ? "fail" : "pass", note: sheets.note },
-        { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail",
+        { id: "sheets", label: "Sheet siap diunggah", state: sheets.missing.length ? "fail" : "pass", note: sheets.note,
+          fixes: [
+            ...(sheets.missing.some(text => text.startsWith("Character")) ? [PREFLIGHT_FIX.character] : []),
+            ...(sheets.missing.some(text => text.startsWith("Product")) ? [PREFLIGHT_FIX.product] : [])
+          ] },
+        { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail", fixes: scenes.length && badClip < 0 && !longDialog.length ? [] : [PREFLIGHT_FIX.storyboard],
           note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 5.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 5.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
         // 13v-6: frame awal hanya saran, tidak pernah membuat Cek gagal.
         { id: "frames", label: "Frame awal adegan", state: framed && framed === scenes.length ? "pass" : "skip",
           note: !scenes.length ? "Storyboard belum ada." : framed === scenes.length ? `Semua ${scenes.length} adegan punya frame awal.` : `Opsional. ${framed} dari ${scenes.length} adegan punya frame awal. Buat di Langkah 5 supaya wajah, produk, dan lokasi lebih terjaga; adegan tanpa frame memakai Sheet.` },
-        { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass",
+        { id: "promise", label: "Tidak ada janji yang tidak bisa ditepati", state: promises.length ? "fail" : "pass", fixes: promises.length ? [PREFLIGHT_FIX.script] : [],
           note: promises.length ? `Naskah memuat: ${promises.map(word => `"${word}"`).join(", ")}. Ganti dengan kalimat yang bisa dibuktikan di Langkah 4.` : "Tidak ada kata janji berisiko di naskah." }
       ];
     }
@@ -14784,8 +15004,31 @@ ${proj.script}`;
       list.innerHTML = items.map(item => `
         <li class="preflight-item" data-preflight="${item.id}" data-state="${item.state}">
           <span class="preflight-mark">${mark[item.state]}</span>
-          <span class="min-w-0"><strong>${escapeHtml(item.label)}</strong><span class="block text-xs text-inkMuted">${escapeHtml(item.note)}</span></span>
+          <span class="min-w-0"><strong>${escapeHtml(item.label)}</strong><span class="block text-xs text-inkMuted">${escapeHtml(item.note)}</span>
+            ${item.state === "fail" && (item.fixes || []).length ? `<span class="flex flex-wrap gap-2 mt-2">${item.fixes.map(fix => `<button type="button" class="chip-btn btn-transition" data-preflight-fix="${fix.step}" onclick="jumpToSlot(${fix.step}, '${fix.target}')">${escapeHtml(fix.label)}</button>`).join("")}</span>` : ""}
+          </span>
         </li>`).join("");
+    }
+
+    // 13y-4: tombol di Cek sebelum render membuka langkah yang tepat, membuka lipatan yang
+    // menyembunyikan slotnya, lalu menggulir dan memberi fokus ke slot itu.
+    const PREFLIGHT_FIX = {
+      character: { label: "Buka slot Character Sheet", step: 2, target: "#identity-set-wrap [data-sheet-upload=character]" },
+      product: { label: "Buka slot Product Sheet", step: 1, target: "#product-visual-wrap [data-sheet-upload=product]" },
+      storyboard: { label: "Buka Storyboard", step: 6, target: "#storyboard-film-sheet" },
+      hook: { label: "Buka hook di Naskah", step: 5, target: "#hook-line" },
+      script: { label: "Buka naskah", step: 5, target: "#script-editor" }
+    };
+    function jumpToSlot(step, selector) {
+      goToStep(step);
+      requestAnimationFrame(() => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        for (let d = el.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+        el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        const focusable = el.matches("input, textarea, select, button") ? el : el.querySelector("button:not([disabled]), input, textarea");
+        focusable?.focus({ preventScroll: true });
+      });
     }
 
     const QC_STATUSES = [
@@ -14892,11 +15135,14 @@ ${proj.script}`;
       const hasProduct = hasProductPhoto(proj);
       const duoFlow = isDuoStoryboard(proj);
       const engineName = engineOf(proj).name;
+      // 13y-2: satu daftar Bahan bersama di atas; kartu adegan hanya mengingatkan pengaturan klip.
+      const sheetTitles = sheetSpecs(proj).map(spec => spec.title);
+      const sheetNote = sheetTitles.length ? `${sheetTitles.length} Sheet sudah jadi Bahan` : "belum ada Sheet";
       const reminder = !isFlowEngine(proj)
-        ? `Cek: ${aspectFor(proj).id} · ${duoFlow ? "foto Tokoh 1 dan Tokoh 2" : "foto karakter"} sudah diunggah sebagai acuan` + (hasProduct ? " · foto produk juga diunggah" : "")
-        : (flow.noCharMenu
-        ? (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto Tokoh 1 dan Tokoh 2 sudah diunggah lewat +` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · foto karakter sudah diunggah lewat +`)
-        : (duoFlow ? `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} dan @${flow.charNameB} ada di prompt` : `Cek: Bahan · ${aspectFor(proj).id} · x1 · @${flow.charName} ada di prompt`)) + (hasProduct ? ` · foto produk${productPhotoSides(proj).length ? ` (${productPhotoSides(proj).join(", ")})` : ""} diunggah lewat +` : "");
+        ? `Cek: ${aspectFor(proj).id} · ${sheetTitles.length ? `${sheetTitles.join(", ")} sudah diunggah sebagai acuan` : "foto acuan karakter sudah diunggah"}`
+        : flow.noCharMenu
+          ? `Cek di Flow: Video · Bahan · ${aspectFor(proj).id} · 360p · x1 · ${sheetNote}`
+          : `Cek di Flow: Video · Bahan · ${aspectFor(proj).id} · 360p · x1 · ${duoFlow ? `@${flow.charName} dan @${flow.charNameB}` : `@${flow.charName}`} ada di prompt · ${sheetNote}`;
       const castNote = castMismatch(proj)
         ? `<p class="soft-warn" role="status" data-cast-mismatch>${isDuo(proj)
           ? "Pemeran sudah diganti ke 2 orang, tapi storyboard masih untuk 1 orang. Buka Langkah 5 lalu klik Susun ulang scene sebelum menyalin prompt."
@@ -14920,8 +15166,8 @@ ${proj.script}`;
                 </div>
                 <p class="text-xs font-bold text-ink mt-1" data-scene-pose="${i}">${escapeHtml(scenePoseLabel(proj, i))}</p>
                 ${sceneMetaHtml(proj, i)}
-                ${sceneFlowMaterialsHtml(proj, i)}
-                <p class="text-xs text-inkMuted mt-1">${escapeHtml(reminder)}</p>
+                ${sceneImageFor(proj, i) ? `<p class="text-xs text-ink mt-1" data-scene-material="frame">Adegan ini mulai dari frame awal lewat Frames to Video (lihat di bawah). Frames dan Ingredients adalah mode terpisah di Flow.</p>` : ""}
+                <p class="text-xs text-inkMuted mt-1" data-scene-reminder>${escapeHtml(reminder)}</p>
               </div>
             </div>
 
@@ -14933,6 +15179,7 @@ ${proj.script}`;
               <p class="px-3 pb-3 text-xs leading-relaxed text-ink font-mono" style="overflow-wrap:anywhere">${escapeHtml(prompt)}</p>
             </details>
 
+            <p class="text-sm text-ink" data-scene-credit="${i}">Perkiraan render uji: ±${flowCredits(clipSecOf(scene), "360p")} kredit (360p, x1, ${clipSecOf(scene)} detik). Angka pasti tampil di Flow sebelum generate.</p>
             <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
               <button type="button" onclick="copyFlowScenePrompt(${i}, this)"
                 class="min-h-[48px] px-5 py-2.5 rounded-full border border-ink font-bold text-sm btn-transition ${isNext ? "bg-limeAccent hover:bg-limeHover" : "bg-paperCard hover:bg-paperMuted"}">
@@ -15035,6 +15282,7 @@ ${proj.script}`;
       const target = document.getElementById(id);
       if (!target) return false;
       if (target.tagName === "DETAILS") target.open = true;
+      for (let d = target.parentElement?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
       const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       const nav = document.getElementById("render-subnav");
       const offset = (nav?.getBoundingClientRect().height || 0) + 16;

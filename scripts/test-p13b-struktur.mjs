@@ -92,6 +92,8 @@ try {
 
   // ===== Langkah 7: panduan A/B menyebut struktur aktif =====
   await page.evaluate(() => goToStep(7));
+  // 13y-3: Uji A/B ada di Setelah render (lanjutan).
+  await page.locator('#after-render-adv > summary').click();
   assert.equal(await page.locator('#ab-guide').isVisible(), true, 'panduan A/B tampil');
   assert.equal(await page.locator('#ab-guide li').count(), 4, 'empat langkah A/B');
   const ab = await page.locator('#ab-current').textContent();

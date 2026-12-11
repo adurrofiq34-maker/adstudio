@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const browser = await chromium.launch({
@@ -38,6 +39,7 @@ try {
     const name = await page.evaluate(() => getActiveProject().product.name);
     assert.ok(name, `${tag}: proyek contoh punya nama produk`);
     assert.equal(await page.locator('#clear-product-confirm').isVisible(), false, `${tag}: panel konfirmasi tersembunyi`);
+    await page.evaluate(() => toggleProjectsDrawer()); // 13y-2: Kosongkan pindah ke Proyek tersimpan
     await page.locator('#btn-clear-product').click();
     assert.equal(await page.locator('#clear-product-confirm').isVisible(), true, `${tag}: Kosongkan minta konfirmasi`);
     assert.equal(await page.evaluate(() => getActiveProject().product.name), name, `${tag}: belum ada yang dikosongkan`);
@@ -58,6 +60,7 @@ try {
 
     // ===== 13l-3: kredit, saran format, peringatan =====
     await page.evaluate(() => goToStep(3));
+    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     assert.equal(await page.locator('#format-credit-body tr').count(), 2, `${tag}: tabel kredit 360p dan 720p`);
     const scenes = await page.evaluate(() => durationFor(getActiveProject()).scenes);
     assert.equal(await page.locator('#format-credit-total-head').textContent(), `Total ${scenes} adegan`, `${tag}: total mengikuti jumlah adegan`);
@@ -108,12 +111,13 @@ try {
 
     // ===== 13l-7: Render =====
     await page.evaluate(() => goToStep(7));
-    assert.equal(await page.locator('#render-subnav a').count(), 7, `${tag}: sub-menu tujuh bagian`);
+    // 13y-3: sub-menu diringkas jadi Persiapan, Cek, Adegan, Lanjutan; panel setelah render dilipat di Lanjutan.
+    assert.equal(await page.locator('#render-subnav a').count(), 4, `${tag}: sub-menu empat bagian`);
     for (const id of ['merge-panel', 'audio-panel', 'finishing-panel', 'ab-guide']) {
       assert.equal(await page.locator(`#${id}`).evaluate(el => el.tagName === 'DETAILS' && !el.open), true, `${tag}: ${id} terlipat bawaan`);
     }
-    await page.locator('#render-subnav a', { hasText: 'Audio' }).click();
-    assert.equal(await page.locator('#audio-panel').evaluate(el => el.open), true, `${tag}: sub-menu membuka lipatan`);
+    await page.locator('#render-subnav a', { hasText: 'Lanjutan' }).click();
+    assert.equal(await page.locator('#after-render-adv').evaluate(el => el.open), true, `${tag}: sub-menu membuka lipatan`);
     await page.evaluate(async () => { await generateCaption(); });
     assert.equal(await page.locator('#caption-stale-note').isVisible(), false, `${tag}: caption baru belum usang`);
     await page.evaluate(() => {

@@ -73,6 +73,8 @@ try {
   assert.ok(kinds.disebut.promptSuffix.includes('nothing held'), 'disebut: tangan kosong');
 
   await bukaGrup(page, '#char-adv');
+  // 13y-3: kartu pose ada di Cara lanjutan Langkah 2.
+  await bukaGrup(page, '#char-result-adv');
   await page.locator('#char-pose-style').selectOption('dinamis');
   assert.equal(await page.evaluate(() => getActiveProject().character.poseStyle), 'dinamis', 'gaya pose tersimpan');
   assert.ok(await page.locator('#character-poses-grid').getByText('02. Berjalan sudut rendah').first().isVisible(), 'label kartu pose ikut gaya');

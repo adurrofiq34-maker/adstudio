@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const SHOTS = process.env.SHOTS_DIR || '';
@@ -82,6 +83,7 @@ try {
     await page.evaluate(() => goToStep(6));
     const count = await page.evaluate(() => getActiveProject().storyboard.length);
     const cost = (count * 0.067).toFixed(2).replace('.', ',');
+    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     assert.ok(await page.locator('#scene-frames-bar').isVisible(), `${tag}: bilah Frame awal tampil`);
     assert.equal((await page.locator('#scene-frames-count').textContent()).trim(), `0 dari ${count} siap`, `${tag}: hitungan frame`);
     assert.equal((await page.locator('#btn-generate-frames-label').textContent()).trim(), `Buat ${count} frame awal (total sekitar US$${cost})`, `${tag}: tombol massal dengan biaya`);
@@ -117,12 +119,13 @@ try {
     assert.ok(prompts[0].includes(first), `${tag}: adegan berframe memakai gambar dulu`);
     assert.equal(prompts[1].includes(first), false, `${tag}: adegan tanpa frame tetap prompt biasa`);
     await page.evaluate(() => goToStep(7));
-    const mats = page.locator('[data-scene-materials="0"] [data-scene-material]');
-    assert.equal(await mats.first().getAttribute('data-scene-material'), 'frame', `${tag}: frame awal jadi bahan pertama`);
-    assert.equal(await page.locator('[data-scene-materials="0"] [data-scene-material="pose-a"]').count(), 0, `${tag}: adegan berframe tanpa foto pose`);
-    assert.ok((await page.locator('[data-scene-materials="0"]').textContent()).includes('Frames dan Ingredients adalah mode terpisah'), `${tag}: Render menjelaskan mode terpisah`);
+    // 13y-2: daftar Bahan per adegan dihapus; adegan berframe hanya diberi satu baris frame awal.
+    const scene0 = page.locator('#flow-scenes .flow-scene').first();
+    assert.equal(await scene0.locator('[data-scene-material="frame"]').count(), 1, `${tag}: adegan berframe menyebut frame awal`);
+    assert.equal(await page.locator('[data-scene-materials]').count(), 0, `${tag}: tanpa daftar Bahan per adegan`);
+    assert.ok((await scene0.textContent()).includes('Frames dan Ingredients adalah mode terpisah'), `${tag}: Render menjelaskan mode terpisah`);
     assert.ok((await page.locator('[data-render-frame="0"]').textContent()).includes('Frames to Video'), `${tag}: catatan Frames to Video`);
-    assert.equal(await page.locator('[data-scene-materials="1"] [data-scene-material="frame"]').count(), 0, `${tag}: adegan tanpa frame tetap alur Sheet`);
+    assert.equal(await page.locator('#flow-scenes .flow-scene').nth(1).locator('[data-scene-material="frame"]').count(), 0, `${tag}: adegan tanpa frame tetap alur Sheet`);
     assert.ok(await noHorizontalScroll(), `${tag}: Render tanpa scroll horizontal`);
 
     // ===== 13v-5/6: Cek sebelum render =====
