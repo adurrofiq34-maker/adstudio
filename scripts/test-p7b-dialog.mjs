@@ -80,12 +80,12 @@ try {
   assert.equal(await page.locator('#location-card').isVisible(), false, 'lokasi hanya diatur di tab Tokoh 1');
   assert.equal(await page.locator('#location-shared-note').isVisible(), true, 'catatan lokasi bersama tampil');
   assert.equal(await page.locator('#char-pose-style-wrap').isVisible(), false, 'gaya pose hanya untuk Tokoh 1');
-  assert.equal(await page.locator('#char-form-title').textContent(), 'Wajah dan penampilan Tokoh 2', 'judul formulir Tokoh 2');
+  assert.equal(await page.locator('#char-form-title').textContent(), 'Penampilan Tokoh 2 di prompt adegan', 'judul formulir Tokoh 2');
   assert.equal(await page.locator('#character-sheet-title').textContent(), 'Deskripsi Tokoh 2 (teks, bahasa Inggris)', 'judul deskripsi teks Tokoh 2 (13y-1: nama dipisah dari gambar Sheet)');
   assert.equal(await page.locator('#character-poses-grid > *').count(), 2, 'Tokoh 2 cukup 2 pose');
   assert.equal(await page.locator('#btn-generate-char-label').textContent(), 'Buat 2 pose Tokoh 2 dengan Gemini (sekitar US$0,13)', 'tombol buat Tokoh 2');
   assert.ok((await page.locator('#char-voice-desc').textContent()).includes('Tokoh 2 mengikuti skenario wawancara atau tanya jawab'), 'suara Tokoh 2 mengikuti skenario');
-  const manualB = await page.evaluate(() => ({ list: buildManualPosePrompts(), sheet: getActiveProject().character2.sheet }));
+  const manualB = await page.evaluate(() => ({ list: buildPosePrompts(), sheet: getActiveProject().character2.sheet }));
   assert.equal(manualB.list.length, 2, 'prompt pose manual Tokoh 2 ada 2');
   assert.ok(manualB.list.every(text => text.includes(manualB.sheet)), 'prompt pose Tokoh 2 memakai sheet Tokoh 2');
   assert.ok(manualB.list.every(text => !text.includes('attached product photo')), 'Tokoh 2 tidak memegang produk');
@@ -115,8 +115,7 @@ try {
 
   // Foto Tokoh 2 (unggah manual) disimpan terpisah dari foto Tokoh 1.
   await pick('cast-slot', 'b');
-  await pick('character-mode', 'manual');
-  assert.equal(await page.evaluate(() => getActiveProject().character.mode || 'gemini'), 'gemini', 'mode foto Tokoh 1 tidak ikut berubah');
+  // 13ab: tanpa pilihan mode; petak Acuan gerak selalu bisa diunggah.
   // P13f: Tokoh 2 masih terkunci, jadi unggah ditolak dengan alasan. Buka kunci, unggah, kunci lagi.
   await page.locator('#character-poses-grid').getByRole('button', { name: 'Unggah foto' }).first().click({ force: true });
   assert.ok((await page.locator('#pose-lock-reason').textContent()).startsWith('Tokoh terkunci, klik Ubah kunci dulu'), 'unggah saat terkunci memberi alasan');

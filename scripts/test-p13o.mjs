@@ -51,7 +51,7 @@ try {
       const flow = proj.storyboard.map(scene => buildFlowPrompt(proj, scene));
       const txt = promptFormulaText(proj);
       proj.formula.on = false;
-      const poses = buildManualPosePrompts().join(' ');
+      const poses = buildPosePrompts().join(' ');
       const animated = JSON.parse(JSON.stringify(proj));
       animated.formatId = 'animasi';
       return { plain, formula, flow, txt, poses, animated: realisticScenePrompt(animated, 0), lock: LIGHT_LOCK };

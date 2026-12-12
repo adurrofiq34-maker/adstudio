@@ -84,7 +84,7 @@ try {
     const proj = getActiveProject();
     return [
       proj.character.sheet,
-      ...buildManualPosePrompts(),
+      ...buildPosePrompts(),
       ...proj.storyboard.map((_, i) => realisticScenePrompt(proj, i)),
       ...proj.storyboard.map(s => buildFlowPrompt(proj, s)),
       ...proj.storyboard.map((_, i) => buildSceneImagePrompt(proj, i))

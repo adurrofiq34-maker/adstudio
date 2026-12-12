@@ -138,17 +138,22 @@ try {
     await page.waitForFunction(() => document.getElementById('identity-angle-status').textContent.includes('paket gratis'));
     assert.ok((await status.textContent()).includes('Salin prompt Character Sheet'), `${tag}: gagal key gratis diarahkan ke Salin prompt Character Sheet`);
 
-    // Mode Unggah manual: tombol massal disembunyikan, jalur tanpa key ditulis sekali.
-    await page.evaluate(() => setCharacterMode('manual'));
-    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi di mode manual`);
-    assert.ok(await freeKey.isVisible(), `${tag}: catatan jalur tanpa key tampil di mode manual`);
+    // 13ab-2: tanpa mode manual. Tanpa Gemini Key tombol massal disembunyikan, jalur tanpa key ditulis sekali.
+    await page.evaluate(() => { apiSettings.gemini = ''; renderIdentitySet(); });
+    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa Gemini Key`);
+    assert.ok(await freeKey.isVisible(), `${tag}: catatan jalur tanpa key tampil tanpa Gemini Key`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
 
-    // ===== 13j-2: penjelasan pose =====
-    const poseText = 'Standarnya 1 pose untuk 1 adegan (adegan 1 pakai pose 1, dst.). Boleh dipakai ulang bila dua adegan posenya sama, dan boleh tambah pose bila adegan lebih dari 4.';
-    assert.ok((await page.locator('[data-pose-usage]').textContent()).includes(poseText), `${tag}: teks pose di dekat variasi pose`);
-    await page.evaluate(() => { apiSettings.gemini = ''; goToStep(7); });
-    assert.ok((await page.locator('[data-render-pose-note]').textContent()).includes(poseText), `${tag}: teks pose di Render`);
+    // ===== 13j-2 / 13ab-2: penjelasan pose di Render, label hanya bila foto pose ada =====
+    await page.evaluate(() => { goToStep(7); });
+    assert.ok((await page.locator('[data-render-pose-note]').textContent()).includes('Foto acuan gerak di Langkah 2 opsional'), `${tag}: teks pose di Render`);
+    assert.equal(await page.locator('[data-scene-pose]').count(), 0, `${tag}: tanpa foto pose, kartu adegan tidak menyebut pose`);
+    await page.evaluate(() => {
+      const p = getActiveProject();
+      const px = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; c.getContext('2d').fillRect(0, 0, 4, 4); return c.toDataURL('image/png'); })();
+      p.character.images = castPoses(p, 'a').map(pose => ({ id: pose.id, label: pose.label, dataUrl: px }));
+      renderFlowWorkbench();
+    });
     const renderIdentity = await page.locator('[data-render-identity-note]').textContent();
     assert.ok(renderIdentity.includes('sudah masuk Character Sheet') && renderIdentity.includes('diunggah sekali di awal Flow'), `${tag}: penjelasan foto identitas di Render`);
     const sceneCount = await page.evaluate(() => getActiveProject().storyboard.length);

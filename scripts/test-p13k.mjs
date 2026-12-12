@@ -130,7 +130,7 @@ try {
 
     // Tokoh 2 di mode dialog: judul kartu ikut tokoh yang diatur.
     await page.evaluate(() => { setCastMode('duo'); setCastSlot('b'); });
-    assert.equal(await page.locator('#identity-set-title').textContent(), 'Foto identitas Tokoh 2', `${tag}: judul kartu Tokoh 2`);
+    assert.equal(await page.locator('#identity-set-title').textContent(), 'Character Sheet Tokoh 2 dari 1 foto', `${tag}: judul kartu Tokoh 2`);
     await page.evaluate(() => { setCastSlot('a'); setCastMode('solo'); });
 
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: Langkah 2 tanpa scroll horizontal`);

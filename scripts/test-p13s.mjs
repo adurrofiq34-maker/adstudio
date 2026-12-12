@@ -108,7 +108,7 @@ try {
     assert.ok(setup.includes('1. Unduh 3 Sheet terkunci'), `${tag}: persiapan 1 Unduh 3 Sheet`);
     assert.ok(setup.includes('pilih Character Sheet yang tadi kamu unduh'), `${tag}: daftar karakter memakai Character Sheet`);
     const notes = await page.locator('[data-upload-note]').evaluateAll(els => els.map(el => el.textContent));
-    assert.ok(notes.length >= 3 && notes.every(n => n.includes('unggah ulang Sheet itu di Flow')), `${tag}: catatan unggah menyebut Sheet`);
+    assert.ok(notes.length >= 2 && notes.every(n => n.includes('unggah ulang Sheet itu di Flow')), `${tag}: catatan unggah menyebut Sheet`);
 
     // ===== Proyek baru 0 foto =====
     await page.evaluate(() => { createNewProject(); goToStep(1); });

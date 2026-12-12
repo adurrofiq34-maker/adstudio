@@ -45,7 +45,7 @@ try {
 
     // ===== 13v-5: pose opsional di Langkah 2 =====
     await page.evaluate(() => goToStep(2));
-    assert.equal((await page.locator('#poses-title').textContent()).trim(), 'Pose tambahan (opsional)', `${tag}: judul pose opsional`);
+    assert.equal((await page.locator('#poses-title').textContent()).trim(), 'Acuan gerak (opsional)', `${tag}: judul pose opsional (13ab: Acuan gerak)`);
     assert.ok((await page.locator('[data-pose-optional]').textContent()).includes('Tidak wajib'), `${tag}: teks pose tidak wajib`);
     const front = await page.evaluate(img('#c33'));
     const half = await page.evaluate(img('#3c3'));

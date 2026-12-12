@@ -182,9 +182,10 @@ try {
 
   // ===== 13g-2: tanpa preset mereset semua kolom karakter =====
   await page.evaluate(() => goToStep(2));
-  const presetButton = page.locator('#character-presets button', { hasText: 'Mahasiswi berhijab' });
-  assert.equal(await presetButton.count(), 1, 'preset Mahasiswi berhijab ada');
-  await presetButton.click();
+  const presetOption = page.locator('#character-presets option', { hasText: 'Mahasiswi berhijab' });
+  assert.equal(await presetOption.count(), 1, 'contoh Mahasiswi berhijab ada di menu');
+  await page.locator('#character-presets').selectOption('mahasiswi-hijab');
+  await page.evaluate(() => { document.getElementById('char-adv').open = true; });
   await page.locator('#char-style').selectOption('Gen Z');
   await page.locator('#char-age').selectOption('Awal 20-an');
   await page.locator('#char-skin').selectOption({ index: 2 });

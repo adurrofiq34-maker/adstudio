@@ -47,7 +47,7 @@ try {
   assert.ok(s.prompts[0].includes('sitting at a desk, set in'), 'scene 1 contoh duduk di meja');
   assert.ok(s.prompts[1].includes(WALK), 'scene 2 contoh jalan santai');
   assert.ok(!(await page.evaluate(() => buildEnglishCharacterSheetFromInputs())).includes('set in'), 'pembangun sheet tanpa latar');
-  const posePrompts = await page.evaluate(() => buildManualPosePrompts());
+  const posePrompts = await page.evaluate(() => buildPosePrompts());
   assert.ok(posePrompts.every(p => p.includes('Setting: a warm wooden work desk')), 'foto pose tetap membawa latar favorit');
 
   // 2. Pilih Jalan santai untuk Scene 1 lewat menu di Langkah 6.

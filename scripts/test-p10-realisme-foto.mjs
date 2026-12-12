@@ -27,7 +27,7 @@ try {
   const pose = await page.evaluate(() => {
     const proj = getActiveProject();
     proj.character.poseStyle = 'dinamis';
-    return { prompts: buildManualPosePrompts(), look: PHOTO_LOOK, setting: favoriteSettingOf(proj.character), sheet: proj.character.sheet };
+    return { prompts: buildPosePrompts(), look: PHOTO_LOOK, setting: favoriteSettingOf(proj.character), sheet: proj.character.sheet };
   });
   pose.prompts.forEach((p, i) => {
     assert.ok(p.includes(pose.look), `pose ${i + 1}: ciri foto asli`);
@@ -52,7 +52,7 @@ try {
   });
   assert.equal(blank[0], blank[1], 'kolom kosong tidak mengubah sheet lama');
 
-  await page.locator('#character-presets button', { hasText: 'Bapak pemilik usaha' }).click();
+  await page.locator('#character-presets').selectOption('bapak-umkm');
   assert.equal(await page.locator('#char-build').inputValue(), 'Berisi', 'preset mengisi postur');
   assert.ok((await page.locator('#char-face').inputValue()).includes('kumis'), 'preset mengisi ciri wajah');
   const presetSheet = await page.locator('#character-sheet-text').inputValue();
@@ -74,7 +74,10 @@ try {
 
   // ===== Isi dari foto =====
   assert.ok((await page.locator('#photo-fill-status').textContent()).includes('Gemini API Key'), 'keterangan Isi dari foto tampil');
-  const upload = () => page.locator('#char-photo-fill').setInputFiles({ name: 'wajah.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+  // 13ab-3: Isi dari foto membaca foto depan (satu pintu wajah), bukan unggahan terpisah.
+  await page.locator('#identity-photo-0').setInputFiles({ name: 'wajah.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+  await page.waitForFunction(() => getActiveProject().character.setImages?.some(img => img.id === 'set-front' && img.dataUrl));
+  const upload = () => page.locator('#btn-photo-fill').click();
   await upload();
   assert.ok((await page.locator('#photo-fill-status').textContent()).includes('DeepSeek belum bisa membaca gambar'), 'tanpa Gemini: pesan ramah');
 
@@ -103,8 +106,7 @@ try {
   const filledSheet = await page.locator('#character-sheet-text').inputValue();
   assert.ok(filledSheet.includes('facial features: slim face, big eyes') && filledSheet.includes('shoulder-length wavy brown hair') && filledSheet.includes('a white T-shirt and a green cardigan'), `sheet memakai terjemahan Inggris: ${filledSheet}`);
   assert.ok(!(await page.evaluate(sheet => looksIndonesian(sheet), filledSheet)), 'sheet dari foto bahasa Inggris');
-  assert.ok(await page.evaluate(() => getActiveProject().character.refImages[0]?.dataUrl?.startsWith('data:image/')), 'foto disimpan sebagai acuan wajah');
-  assert.equal(await page.locator('#ref-file-name').textContent(), 'wajah.png', 'nama foto acuan tampil');
+  assert.equal(await page.evaluate(() => (getActiveProject().character.refImages || []).length), 0, 'tidak membuat foto acuan terpisah');
 
   // Gagal membaca foto: pesan ramah, kolom tidak berubah.
   await page.evaluate(() => { describeCharacterPhoto = async () => { throw { status: 429 }; }; });

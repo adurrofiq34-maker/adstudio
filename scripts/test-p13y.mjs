@@ -93,8 +93,9 @@ try {
 
     // Langkah 2 di 375px: jalur utama dulu, Lokasi kartu setara, lanjutan tertutup.
     await page.evaluate(() => goToStep(2));
-    const order = [await top('#identity-set-wrap'), await top('#location-card'), await top('#char-form-title'), await top('#char-result-adv')];
-    assert.deepEqual([...order].sort((a, b) => a - b), order, `${tag}: urutan Character Sheet, Location Sheet, penampilan, lanjutan`);
+    // 13ab-4: penampilan tepat di bawah Character Sheet, sebelum Lokasi.
+    const order = [await top('#identity-set-wrap'), await top('#char-form-title'), await top('#location-card'), await top('#char-result-adv')];
+    assert.deepEqual([...order].sort((a, b) => a - b), order, `${tag}: urutan Character Sheet, penampilan, Location Sheet, lanjutan`);
     assert.equal((await page.locator('#location-title').textContent()).trim(), 'Location Sheet dari 1 foto', `${tag}: Lokasi kartu 3 langkah`);
     for (const kind of ['character', 'location']) {
       assert.equal(await page.locator(`[data-sheet-copy="${kind}"]`).isVisible(), true, `${tag}: Salin prompt ${kind} terlihat`);
@@ -104,7 +105,7 @@ try {
     assert.equal(await page.locator('#btn-generate-set').isVisible(), false, `${tag}: Buat 9 foto di Cara lanjutan`);
     assert.equal(await page.locator('#btn-generate-set').count(), 1, `${tag}: Buat 9 foto tetap ada`);
     assert.equal(await page.locator('#btn-generate-char').count(), 1, `${tag}: Buat 4 pose tetap ada`);
-    assert.equal(await page.locator('input[name="character-mode"][value="manual"]').isChecked(), true, `${tag}: tanpa key, unggah manual jadi awal`);
+    assert.equal(await page.locator('input[name="character-mode"]').count(), 0, `${tag}: 13ab tanpa pilihan mode foto`);
     assert.equal(await page.locator('#location-lock-row').isVisible(), false, `${tag}: Kunci lokasi di Cara lanjutan`);
     if (SHOTS) await page.screenshot({ path: resolve(SHOTS, `p13y-langkah2-${viewport.width}.png`), fullPage: false });
 

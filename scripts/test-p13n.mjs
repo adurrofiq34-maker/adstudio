@@ -126,10 +126,12 @@ try {
     await page.evaluate(() => { getActiveProject().character.setImages = []; renderIdentitySet(); });
     assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: nama tombol massal`);
     await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
-    await page.locator('label:has(input[name="character-mode"][value="gemini"])').click();
+    // 13ab-2: tanpa pilihan mode; tombol pose muncul bila Gemini Key terpasang.
+    await page.evaluate(() => { apiSettings.gemini = 'AIza-uji-tampilan'; renderCharacterPoses(); });
     assert.equal(await page.locator('#btn-mode-generate').count(), 0, `${tag}: tidak ada tombol pose kedua`);
     const poseButtons = await page.locator('#step-2 button:visible').evaluateAll(list => list.filter(btn => /pose|Variasi/.test(btn.textContent) && /Buat/.test(btn.textContent) && !/gratis|Salin/.test(btn.textContent)).map(btn => btn.textContent.trim()));
     assert.deepEqual(poseButtons, ['Buat 4 pose dengan Gemini (sekitar US$0,27)'], `${tag}: satu tombol pose dengan biaya`);
+    await page.evaluate(() => { apiSettings.gemini = ''; renderCharacterPoses(); });
 
     // ===== 13n-4: caption, ejaan, tanggal =====
     await page.evaluate(() => {

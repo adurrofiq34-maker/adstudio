@@ -115,14 +115,20 @@ try {
 
     // ===== 13i-4a: tanpa preset membersihkan Latar dan Location Sheet =====
     await page.evaluate(() => goToStep(2));
+    // 13ab-4: contoh karakter tidak lagi mengisi Latar, jadi Latar diisi sendiri dulu.
+    const bgBefore = await page.locator('#char-bg').inputValue();
     const preset = await page.evaluate(() => {
       const item = CHARACTER_PRESETS.find(p => p.bg);
       applyCharacterPreset(item.id);
-      return { bg: item.bg, en: favoriteSettingOf(getActiveProject().character) };
+      const untouched = document.getElementById('char-bg').value;
+      document.getElementById('char-bg').value = item.bg;
+      updateCharacterSheetPreview();
+      return { bg: item.bg, untouched, en: favoriteSettingOf(getActiveProject().character) };
     });
+    assert.equal(preset.untouched, bgBefore, `${tag}: contoh karakter tidak mengganti Latar`);
     await page.evaluate(() => { document.getElementById('loc-adv').open = true; });
     await page.locator('#loc-props').fill('Rak buku kecil');
-    assert.equal(await page.locator('#char-bg').inputValue(), preset.bg, `${tag}: preset mengisi Latar`);
+    assert.equal(await page.locator('#char-bg').inputValue(), preset.bg, `${tag}: Latar terisi`);
     assert.ok(await page.evaluate(en => locationTextOf(getActiveProject()).includes(en), preset.en), `${tag}: Location Sheet berisi lokasi preset`);
     await page.locator('#btn-no-preset').click();
     const reset = await page.evaluate(() => {

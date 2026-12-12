@@ -110,13 +110,13 @@ try {
 
   // ===== P6-2: perpustakaan karakter =====
   await page.evaluate(() => goToStep(2));
-  // Preset hanya tampil sebagai chip di Langkah 2; perpustakaan berisi karakter simpanan saja.
+  // Preset hanya tampil di menu Mulai dari contoh di Langkah 2; perpustakaan berisi karakter simpanan saja.
   assert.equal(await page.locator('#char-lib-count').textContent(), '0', 'perpustakaan hanya menghitung karakter simpanan');
   await page.getByRole('button', { name: /Perpustakaan karakter/ }).click();
   assert.equal(await page.locator('#char-library-list [data-starter]').count(), 0, 'preset tidak digandakan di perpustakaan');
   assert.ok(await noHorizontalScroll(), 'modal perpustakaan tanpa scroll horizontal');
   await page.evaluate(() => closeCharacterLibraryModal());
-  await page.locator('#character-presets').getByRole('button', { name: 'Food vlogger' }).click();
+  await page.locator('#character-presets').selectOption('food-vlogger');
   const starter = await page.evaluate(() => ({ sheet: getActiveProject().character.sheet, prompts: getActiveProject().storyboard.map(s => s.visualPrompt) }));
   assert.ok(starter.sheet.includes('a brown canvas apron'), 'starter Food vlogger memuat pakaiannya');
   starter.prompts.forEach((p, i) => assert.ok(p.includes(starter.sheet), `starter: scene ${i + 1} ikut karakter starter`));
@@ -128,14 +128,14 @@ try {
     canvas.getContext('2d').fillRect(0, 0, 8, 8);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await page.evaluate(() => setCharacterMode('gemini'));
-  await page.locator('#char-ref-upload').setInputFiles({ name: 'wajah.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-  await page.waitForFunction(() => getActiveProject().character.refImages?.[0]?.dataUrl);
-  assert.equal(await page.evaluate(() => localStorage.getItem('svr_projects_v1').includes('data:image')), false, 'foto referensi tidak masuk localStorage');
+  // 13ab-3: wajah cukup diunggah sekali di foto depan; kolom Foto acuan wajah terpisah sudah dihapus.
+  assert.equal(await page.locator('#char-ref-upload').count(), 0, 'kolom foto acuan wajah terpisah sudah dihapus');
+  await page.locator('#identity-photo-0').setInputFiles({ name: 'wajah.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.waitForFunction(() => getActiveProject().character.setImages?.some(img => img.id === 'set-front' && img.dataUrl));
+  assert.equal(await page.evaluate(() => localStorage.getItem('svr_projects_v1').includes('data:image')), false, 'foto depan tidak masuk localStorage');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => imageDb && getActiveProject().character.refImages?.[0]?.dataUrl);
-  assert.equal(await page.locator('#ref-file-name').textContent(), 'wajah.png', 'nama foto referensi tampil setelah muat ulang');
-  assert.ok(await page.evaluate(() => Boolean(referenceImageBase64)), 'foto referensi siap dipakai Buat Karakter');
+  await page.waitForFunction(() => imageDb && getActiveProject().character.setImages?.some(img => img.id === 'set-front' && img.dataUrl));
+  assert.ok(await page.evaluate(() => Boolean(identityFrontImage(getActiveProject().character))), 'foto depan siap dipakai Buat pose dan Isi dari foto');
 
   // Simpan, beri nama, lalu pakai di proyek lain.
   await page.evaluate(() => saveCurrentCharacterToLibrary());
@@ -163,14 +163,14 @@ try {
     return {
       count: projects.length,
       sheet: after.character.sheet,
-      ref: Boolean(after.character.refImages?.[0]?.dataUrl),
+      ref: Boolean(after.character.setImages?.some(img => img.id === 'set-front' && img.dataUrl)),
       prompts: after.storyboard.map(s => s.visualPrompt),
       flow: after.storyboard.map(s => buildFlowPrompt(after, s))
     };
   });
   assert.equal(other.count, 2, 'proyek kedua dibuat');
   assert.equal(other.sheet, savedSheet, 'karakter simpanan dimuat di proyek lain');
-  assert.ok(other.ref, 'foto referensi ikut dimuat');
+  assert.ok(other.ref, 'foto depan ikut dimuat dari perpustakaan');
   other.prompts.forEach((p, i) => {
     assert.ok(p.includes(savedSheet), `proyek lain: scene ${i + 1} mengikuti karakter simpanan`);
     assert.ok(!p.includes('side-parted'), `proyek lain: scene ${i + 1} tanpa karakter lama`);
@@ -231,7 +231,7 @@ try {
   const backup = await Promise.all([page.waitForEvent('download'), page.evaluate(() => exportBackup())])
     .then(([d]) => d.path()).then(p => readFile(p, 'utf8')).then(JSON.parse);
   assert.equal(backup.characterLibrary[0].name, 'Mbak Rina dapur', 'nama karakter ikut backup');
-  assert.ok(backup.characterLibrary[0].character.refImages[0].dataUrl.startsWith('data:image/'), 'foto referensi ikut backup');
+  assert.ok(backup.characterLibrary[0].character.setImages.find(img => img.id === 'set-front').dataUrl.startsWith('data:image/'), 'foto depan ikut backup');
   assert.equal(backup.promptSnippets.length, 1, 'cuplikan pengguna ikut backup');
   await page.evaluate(async () => {
     await deleteCharacterFromLibrary(characterLibrary[0].id);
@@ -243,7 +243,7 @@ try {
   await page.locator('#backup-file-input').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
   await page.waitForFunction(() => characterLibrary.length === 1);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => imageDb && characterLibrary[0]?.character.refImages?.[0]?.dataUrl);
+  await page.waitForFunction(() => imageDb && characterLibrary[0]?.character.setImages?.some(img => img.id === 'set-front' && img.dataUrl));
   assert.equal(await page.evaluate(() => characterLibrary[0].name), 'Mbak Rina dapur', 'impor memulihkan nama karakter');
   assert.equal(await page.evaluate(() => promptSnippets[0]?.label), 'Tunjuk produk', 'impor memulihkan cuplikan');
 

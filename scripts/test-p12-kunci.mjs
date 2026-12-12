@@ -79,7 +79,7 @@ try {
     assert.equal(await page.locator(id).isDisabled(), true, `${id} terkunci`);
   }
   assert.equal(await page.locator('#character-sheet-text').getAttribute('readonly'), '', 'Character Sheet hanya bisa dibaca');
-  assert.equal(await page.locator('#character-presets button').first().isDisabled(), true, 'preset terkunci');
+  assert.equal(await page.locator('#character-presets').isDisabled(), true, 'menu contoh karakter terkunci');
   assert.equal(await page.locator('#char-ethnicity').isDisabled(), true, 'etnis terkunci');
   assert.equal(await page.locator('#char-voice').isDisabled(), false, 'karakter suara tetap bisa diubah');
 

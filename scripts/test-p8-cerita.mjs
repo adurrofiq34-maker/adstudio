@@ -62,7 +62,7 @@ try {
     fallbackStoryboardFor(proj);
     proj.flow = undefined;
     return {
-      pose: buildManualPosePrompts()[2],
+      pose: buildPosePrompts()[2],
       scenes: proj.storyboard.map((_, i) => realisticScenePrompt(proj, i)),
       sceneImage: buildSceneImagePrompt(proj, 2),
       flow: buildFlowPrompt(proj, proj.storyboard[0]),

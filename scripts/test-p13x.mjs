@@ -18,12 +18,12 @@ const MUSE = bacaMuse();
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const NP = 'Not provided';
 const fill = (text, pairs) => pairs.reduce((t, [a, b]) => t.split(a).join(b), text);
-const charPairs = (name, gender) => [
+const charPairs = (name, gender, hijab = NP) => [
   ['[USER-PROVIDED NAME]', name], ['[USER-PROVIDED GENDER]', gender],
   ['[USER-PROVIDED HEIGHT + UNIT, OR "NOT PROVIDED"]', NP], ['[USER-PROVIDED HEIGHT OR NOT PROVIDED]', NP],
   ['[USER-PROVIDED WEIGHT + UNIT, OR "NOT PROVIDED"]', NP], ['[USER-PROVIDED WEIGHT OR NOT PROVIDED]', NP],
-  ['[USER-PROVIDED HIJAB COLOUR/STYLE, OR "NONE" / "NOT PROVIDED"]', NP], ['[USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED]', NP],
-  ['CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]', `CHARACTER: ${name} | ${gender} | ${NP} | ${NP} | Hijab: ${NP}`]
+  ['[USER-PROVIDED HIJAB COLOUR/STYLE, OR "NONE" / "NOT PROVIDED"]', hijab], ['[USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED]', hijab],
+  ['CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]', `CHARACTER: ${name} | ${gender} | ${NP} | ${NP} | Hijab: ${hijab}`]
 ];
 
 const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
@@ -115,11 +115,17 @@ try {
 
     await page.locator('[data-sheet-copy="character"]').click();
     assert.equal((await page.locator('[data-sheet-copy="character"]').textContent()).trim(), 'Tersalin', `${tag}: konfirmasi Tersalin karakter`);
-    const gender = await page.evaluate(() => getActiveProject().character.gender);
-    const genderEn = { Perempuan: 'Female', 'Laki-laki': 'Male' }[gender];
-    assert.equal(await lastCopied(), fill(MUSE.character, charPairs(NP, genderEn)), `${tag}: prompt karakter = file Muse, nama kosong Not provided`);
+    // 13ab-6: usia ikut di baris gender; rambut tanpa hijab ditulis None, hijab ditulis dari kolomnya.
+    const { gender, age, hair } = await page.evaluate(() => { const c = getActiveProject().character; return { gender: c.gender, age: c.age, hair: c.hair }; });
+    const ageEn = { 'Awal 20-an': 'in their early 20s', 'Akhir 20-an': 'in their late 20s', '30-an': 'in their 30s', '40-an': 'in their 40s', '50+': 'in their late 50s to 60s, graceful mature face with natural smile lines' }[age];
+    const genderEn = `${{ Perempuan: 'Female', 'Laki-laki': 'Male' }[gender]}, ${ageEn}`;
+    assert.ok(hair && !/hijab/i.test(hair), `${tag}: rambut bawaan tanpa hijab`);
+    assert.equal(await lastCopied(), fill(MUSE.character, charPairs(NP, genderEn, 'None')), `${tag}: prompt karakter = file Muse, nama kosong Not provided, usia ikut, hijab None`);
     assert.equal(await page.evaluate(() => { const p = getActiveProject(); p.cast = { ...(p.cast || {}), names: { ...(p.cast?.names || {}), a: 'Nadia' } }; return museSheetPrompt(p, 'character'); }),
-      fill(MUSE.character, charPairs('Nadia', genderEn)), `${tag}: nama tokoh terisi otomatis`);
+      fill(MUSE.character, charPairs('Nadia', genderEn, 'None')), `${tag}: nama tokoh terisi otomatis`);
+    const hijabPrompt = await page.evaluate(() => { const p = getActiveProject(); const old = p.character.hair; p.character.hair = 'Hijab pashmina krem'; const out = museSheetPrompt(p, 'character'); p.character.hair = old; return out; });
+    assert.ok(hijabPrompt.includes('Hijab: Hijab pashmina krem') || /Hijab: [^\n|]*hijab/i.test(hijabPrompt), `${tag}: hijab dari kolom Rambut atau hijab masuk prompt Sheet`);
+    assert.ok(!hijabPrompt.includes(`Hijab: ${NP}`), `${tag}: hijab tidak lagi Not provided bila diisi`);
 
     await page.locator('[data-sheet-copy="location"]').click();
     const bg = await page.evaluate(() => String(getActiveProject().character.bg || '').trim());

@@ -61,53 +61,42 @@ try {
   assert.equal(await page.locator('#product-photo-warn').isVisible(), false, 'dua foto: peringatan hilang');
   assert.ok(await noHorizontalScroll(), 'Langkah 1 375px tanpa scroll horizontal');
 
-  // ===== 13f-7: mode Gemini vs manual, tanpa API Key =====
+  // ===== 13ab-2: tanpa mode Unggah manual / Buat dengan Gemini, tanpa API Key =====
   await page.evaluate(() => goToStep(2));
   await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
-  await page.locator('label:has(input[name="character-mode"][value="gemini"])').click();
-  const panel = page.locator('#character-mode-panel');
-  assert.equal(await panel.getAttribute('data-mode'), 'gemini', 'panel mode Gemini tampil');
-  assert.ok((await panel.textContent()).includes('belum diatur'), 'status API Key: belum diatur');
-  assert.ok((await panel.textContent()).includes('US$0,067 per gambar'), 'biaya per gambar tampil');
-  // 13n-3: tombol pose di panel mode dihapus, hanya satu tombol di Hasil karakter.
-  assert.equal(await page.locator('#btn-mode-generate').count(), 0, 'tidak ada tombol pose kedua di panel mode');
-  await page.locator('#btn-generate-char').click();
-  assert.ok(await page.locator('#character-mode-msg').isVisible(), 'pesan tombol generate tanpa API Key terlihat');
-  assert.ok((await page.locator('#character-mode-msg').textContent()).startsWith('Atur API Key Gemini dulu'), 'pesan Atur API Key Gemini dulu');
-  assert.ok((await page.locator('#char-status-text').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat Karakter tanpa API Key memberi pesan');
+  assert.equal(await page.locator('input[name="character-mode"]').count(), 0, 'pilihan mode manual/Gemini sudah dihapus');
+  assert.equal(await page.locator('#character-mode-panel').count(), 0, 'panel mode sudah dihapus');
+  // Tanpa Gemini Key tombol buat pose disembunyikan; bila dipanggil tetap memberi pesan.
+  assert.equal(await page.locator('#generate-character-wrap').isVisible(), false, 'tombol buat pose tersembunyi tanpa API Key');
+  assert.ok((await page.locator('#char-status-text').textContent()).includes('butuh Gemini API Key'), 'status menyebut syarat Gemini API Key');
+  await page.evaluate(() => generateCharacterSet());
+  assert.ok((await page.locator('#char-status-text').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat pose tanpa API Key memberi pesan');
   await page.locator('#identity-extra > summary').click(); // 13y-3: Buat 9 foto di Cara lanjutan
   // P13aa: tombol massal tersembunyi tanpa Gemini Key; bila dipanggil tetap memberi pesan.
   assert.ok(await page.locator('#btn-generate-set').isHidden(), 'Buat foto set tersembunyi tanpa API Key');
   await page.evaluate(() => generateIdentitySet());
   assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat foto set tanpa API Key memberi pesan');
 
-  await page.locator('label:has(input[name="character-mode"][value="manual"])').click();
-  assert.equal(await panel.getAttribute('data-mode'), 'manual', 'panel berganti ke Unggah manual');
-  assert.ok(await page.locator('#btn-manual-first').isVisible(), 'tombol Pilih foto untuk Pose 01 di dekat pilihan mode');
-  assert.equal(await page.locator('#generate-character-wrap').isVisible(), false, 'tombol Buat Karakter disembunyikan di mode manual');
-  assert.deepEqual(await visibleNotes('#character-mode-panel'), [UPLOAD_NOTE], '13f-5: penjelasan di bawah unggah manual');
-
-  // Terkunci: tombol unggah dan preset memberi alasan
+  // Terkunci: tombol unggah pose dan menu contoh memberi alasan
   await page.locator('#character-lock-row').getByRole('button', { name: /^Kunci/ }).click();
-  await page.locator('#btn-manual-first').click();
-  assert.ok((await page.locator('#character-mode-msg').textContent()).startsWith('Tokoh terkunci, klik Ubah kunci dulu'), 'unggah manual saat terkunci memberi alasan');
-  assert.ok(await page.locator('#character-lock-reason').isVisible(), 'alasan preset dan kolom terkunci terlihat');
-  assert.equal(await page.locator('#character-presets button').first().isDisabled(), true, 'preset mati saat terkunci');
+  assert.ok((await page.locator('#pose-lock-reason').textContent()).startsWith('Tokoh terkunci, klik Ubah kunci dulu'), 'petak pose saat terkunci memberi alasan');
+  assert.ok(await page.locator('#character-lock-reason').isVisible(), 'alasan contoh dan kolom terkunci terlihat');
+  assert.equal(await page.locator('#character-presets').isDisabled(), true, 'menu contoh mati saat terkunci');
   assert.ok(await page.locator('#identity-set-reason').isVisible(), 'alasan set foto terkunci terlihat');
-  await page.locator('#btn-no-preset').click();
+  await page.evaluate(() => startCharacterWithoutPreset());
   await toastHas('Tokoh terkunci, klik Ubah kunci dulu');
   const lockedHair = await page.locator('#char-hair').inputValue();
-  assert.ok(lockedHair.length > 0, 'tanpa preset saat terkunci tidak mengosongkan kolom');
+  assert.ok(lockedHair.length > 0, 'Kosongkan kolom saat terkunci tidak mengosongkan kolom');
   await page.locator('#character-lock-row').getByRole('button', { name: 'Ubah kunci' }).click();
   assert.equal(await page.locator('#character-lock-reason').isVisible(), false, 'alasan hilang setelah kunci dibuka');
 
-  // Unggah manual: Pose 01 terisi + toast
+  // Acuan gerak: Pose 01 bisa diunggah langsung + toast
   await page.locator('#manual-pose-0').setInputFiles(file('pose1.png'));
   await page.waitForFunction(() => (getActiveProject().character.images || []).some(img => img.id === 'closeup' && img.dataUrl));
   await toastHas('Foto karakter ditambahkan ke pose ini');
 
-  // Preset tidak wajib: 9 preset, tombol tanpa preset membuka kolom kosong
-  assert.equal(await page.locator('#character-presets button').count(), 9, '9 preset');
+  // Contoh tidak wajib: menu berisi 9 contoh, Kosongkan kolom membuka kolom kosong
+  assert.equal(await page.locator('#character-presets option:not([value=""])').count(), 9, '9 contoh di menu');
   assert.equal(await page.evaluate(() => /10 preset/i.test(document.body.innerText)), false, 'tidak ada tulisan 10 preset');
   await page.locator('#btn-no-preset').click();
   assert.equal(await page.locator('#char-hair').inputValue(), '', 'kolom rambut dikosongkan');

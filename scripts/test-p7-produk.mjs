@@ -27,7 +27,7 @@ try {
   // Contoh Scripta adalah aplikasi: pose 03 memegang HP, kolom warna HP tampil.
   assert.equal(await page.evaluate(() => productKindOf(getActiveProject().product)), 'aplikasi', 'Scripta tergolong aplikasi');
   assert.ok(await page.locator('#phone-color-wrap').isVisible(), 'warna HP tampil untuk aplikasi');
-  const app = await page.evaluate(() => buildManualPosePrompts()[2]);
+  const app = await page.evaluate(() => buildPosePrompts()[2]);
   assert.ok(app.includes('smartphone') && app.includes('"Scripta" app'), 'pose 03 aplikasi: HP menampilkan aplikasinya');
 
   // Ganti ke kopi: barang fisik, tanpa HP di pose 03 dan di storyboard cadangan.
@@ -47,7 +47,7 @@ try {
     proj.script = 'Pagi-pagi ngantuk banget. Seduh Nescafe dulu biar melek. Rasanya pas dan wangi. Cek keranjang kuning ya!';
     fallbackStoryboardFor(proj);
     return {
-      pose: buildManualPosePrompts()[2],
+      pose: buildPosePrompts()[2],
       scenes: proj.storyboard.map((_, i) => realisticScenePrompt(proj, i)),
       onScreen: proj.storyboard.map(s => s.onScreenText)
     };
@@ -74,18 +74,17 @@ try {
       return { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: pixel.split(',')[1] } }] } }] };
     };
     await generateCharacterSet();
-    const prompt = buildManualPosePrompts()[2];
+    const prompt = buildPosePrompts()[2];
     return {
       products: calls.map(parts => parts.filter(p => p.text?.startsWith('Product reference photo')).length),
       pose3: calls[2].find(p => p.text)?.text || '',
-      manual: prompt,
-      note: document.getElementById('manual-prompt-list').textContent
+      shared: prompt
     };
   });
   assert.deepEqual(sent.products, [0, 0, 1, 0], 'hanya pose 03 membawa foto produk');
   assert.ok(sent.pose3.includes('product reference photo') && !PHONE.test(sent.pose3), 'pose 03 Gemini memegang produk dari foto');
-  assert.ok(sent.manual.includes('attached product photo'), 'prompt manual pose 03 minta foto produk dilampirkan');
-  assert.ok(sent.note.includes('Lampirkan foto produk'), 'petunjuk lampirkan foto produk tampil');
+  // 13ab-2: prompt manual dibuang; buildPosePrompts sama dengan teks yang dikirim tombol Buat pose.
+  assert.equal(sent.shared, sent.pose3, 'prompt pose 03 bersama sama dengan yang dikirim ke Gemini');
 
   // Petunjuk storyboard AI menyebut jenis produk.
   const sb = await page.evaluate(() => storyboardPromptsFor(getActiveProject()));

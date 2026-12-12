@@ -190,7 +190,7 @@ try {
   await page.evaluate(() => { apiSettings.deepseek = ''; });
 
   // 10. Foto pose Langkah 2 memuat tangan dan kulit.
-  const poses = await page.evaluate(() => buildManualPosePrompts());
+  const poses = await page.evaluate(() => buildPosePrompts());
   poses.forEach((p, i) => assert.ok(p.includes(HANDS) && p.includes(SKIN), `prompt pose ${i + 1} memuat tangan dan kulit`));
 
   // 11. Backup dan muat ulang mempertahankan warna HP dan cara baca.

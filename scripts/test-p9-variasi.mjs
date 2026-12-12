@@ -32,7 +32,7 @@ try {
     const out = {};
     for (const style of POSE_STYLES) {
       getActiveProject().character.poseStyle = style.id;
-      out[style.id] = buildManualPosePrompts();
+      out[style.id] = buildPosePrompts();
     }
     return out;
   });
