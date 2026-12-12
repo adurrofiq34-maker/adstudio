@@ -50,6 +50,13 @@ distinctive visible feature and state which one you chose.**
 ## OUTPUT — ONE IMAGE
 Generate exactly **one high-resolution product sheet** in a clean **3×2 grid with six panels**. Use equal panel sizes, thin dividers, consistent spacing, and a plain neutral studio background. No extra products, people, hands, decorative props, promotional copy, watermarks, or unnecessary graphic elements.
 
+### OUTPUT RESOLUTION AND SHARPNESS [MUSE+ 1.34]
+- Aspect ratio: exactly **3:2 landscape**. Do not crop to another ratio.
+- Render at the **highest resolution this tool supports** (4K if available, otherwise 2K). Never deliver a small preview-size image.
+- Every one of the six panels must stay sharp when zoomed to 100%: crisp edges, readable fine detail, no smeared or mushy areas. Aim for at least 700 px on the short side of each panel.
+- It must look like a real photograph from a real camera, not an illustration, painting, CGI, or 3D render.
+- If the tool lets the user choose an aspect ratio or image size, tell the user in one line which setting to pick before generating.
+
 ### PANEL PLAN
 1. **FRONT** — straight-on front view, preserving the product's visible front design.
 2. **SIDE** — side view showing the actual silhouette and thickness.
@@ -115,6 +122,7 @@ A single photo cannot prove what the hidden side, back, or underside looks like.
 - Consistent camera perspective, scale, lighting, and color across all panels.
 - No dramatic cinematic grading, fake glow, haze, excessive HDR, oversharpening, artificial clarity, or synthetic 3D-render appearance.
 - No people, hands, models, unrelated props, or background clutter.
+- **[MUSE+ 1.34] Printed label text, fine print, and surface texture must be readable at 100% zoom; no plastic CGI look.**
 
 ### LIGHTING
 Use clean, controlled product-studio lighting with realistic directional form and gentle, physically plausible shadows. Keep lighting consistent across all panels. Do not sacrifice product color accuracy for dramatic lighting. Avoid blown highlights on glossy, metallic, white, or transparent surfaces.

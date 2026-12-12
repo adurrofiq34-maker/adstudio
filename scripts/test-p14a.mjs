@@ -58,7 +58,7 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.33.0', `${tag}: versi 1.33.0`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.34.0', `${tag}: versi 1.34.0`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
     assert.equal((await badge.textContent()).trim(), 'Baru', `${tag}: badge Baru di Product Sheet`);
@@ -74,7 +74,7 @@ try {
     const productSteps = page.locator('[data-gemini-steps="product"]');
     assert.equal(await productSteps.isVisible(), true, `${tag}: panel langkah tampil`);
     const stepsText = await productSteps.innerText();
-    for (const line of ['1. Tempel prompt di Gemini (Ctrl+V).', '2. Lampirkan foto yang baru terunduh.', '3. Unduh hasil Sheet-nya, unggah di sini.', 'Gemini gratis bisa dipakai; kuotanya terbatas dan menyegarkan berkala. Langganan Plus/Pro hanya menaikkan kuota.']) {
+    for (const line of ['1. Tempel prompt di Gemini (Ctrl+V).', '2. Lampirkan foto yang baru terunduh.', '3. Periksa rasionya mendatar 3:2.', '4. Unduh Sheet-nya lewat tombol unduh di gambar (ukuran penuh bila ada), bukan tangkapan layar, lalu unggah di sini.', 'Gemini gratis bisa dipakai; kuotanya terbatas dan menyegarkan berkala. Langganan Plus/Pro hanya menaikkan kuota.']) {
       assert.ok(stepsText.includes(line), `${tag}: panel memuat "${line}"`);
     }
     assert.equal(await page.locator('[data-gemini-steps="product"] [data-gemini-nophoto]').count(), 1, `${tag}: panel mengingatkan foto belum ada`);
@@ -165,7 +165,8 @@ try {
     const source = await page.locator('#step-3 [data-content-style-source]').first().textContent();
     assert.ok(!source.includes('Ganti di Langkah 3'), `${tag}: Langkah 3 tidak menyuruh ganti di Langkah 3`);
     assert.ok(!(await page.evaluate(() => CONTENT_STYLES.find(s => s.id === 'ugc').desc)).includes('Goyangan'), `${tag}: deskripsi UGC natural beda dari Raw Amateur`);
-    assert.equal((await page.locator('[data-style-pick="raw"] [data-new-badge="raw-amateur"]').textContent()).trim(), 'Baru', `${tag}: badge Baru di gaya Raw Amateur`);
+    // 1.34.0: Raw Amateur (1.30.0) sudah lewat 3 rilis minor, jadi badge Baru-nya hilang sendiri.
+    assert.equal(await page.locator('[data-style-pick="raw"] [data-new-badge="raw-amateur"]').count(), 0, `${tag}: badge Raw Amateur hilang setelah 3 rilis minor`);
 
     // ===== 14a-9: Raw Amateur, pilihan dialog terlihat di Langkah 4 =====
     await page.evaluate(() => setContentStyle('raw'));

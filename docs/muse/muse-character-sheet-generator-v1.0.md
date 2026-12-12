@@ -89,6 +89,13 @@ Generate **one portrait-oriented 3:4 image** with:
 - Thin, tidy panel separators and restrained typography.
 - No decorative poster design, watermark, props, or extra photo panels.
 
+### OUTPUT RESOLUTION AND SHARPNESS [MUSE+ 1.34]
+- Aspect ratio: exactly **3:4 portrait**. Do not crop to another ratio.
+- Render at the **highest resolution this tool supports** (4K if available, otherwise 2K). Never deliver a small preview-size image.
+- Every one of the nine panels must stay sharp when zoomed to 100%: crisp edges, readable fine detail, no smeared or mushy areas. Aim for at least 600 px on the short side of each panel.
+- It must look like a real photograph from a real camera, not an illustration, painting, CGI, or 3D render.
+- If the tool lets the user choose an aspect ratio or image size, tell the user in one line which setting to pick before generating.
+
 The metadata strip is an information area, **not an additional photo panel**. Do not omit it. Keep it legible and separate from the nine photographs. Use dark neutral text on white with sufficient contrast. Do not place text over the character's face or body.
 
 ### REQUIRED CHARACTER INFORMATION STRIP
@@ -102,6 +109,8 @@ Include these four fields in the final image, using the exact values supplied by
 
 Rules:
 - Copy the values exactly; do not change spelling, units, or numbers.
+- **[MUSE+ 1.34] Write the field labels exactly as: Name, Gender, Height, Weight, Hijab. Do not translate the labels into another language.** Values stay exactly as supplied.
+- **[MUSE+ 1.34] Put text only in the strip. No labels, captions, numbers, or titles on or under the nine photo panels.**
 - If the user gives height as 176 cm, display "176 cm"; if weight is 66 kg, display "66 kg".
 - Do not replace numeric measurements with estimates or ranges.
 - Do not omit any of the four labels (five with hijab, when applicable).
@@ -218,6 +227,7 @@ If the source photograph does not show the full body, lower-body appearance, exa
 ### Skin, hair, clothing, anatomy
 - Natural skin texture with subtle irregular variation; no waxy, plastic, or airbrushed skin. **Do not write "faint acne scars", "visible pores", or any fake-defect phrase — these are interpreted randomly by video models and cause the face to change between clips.**
 - Realistic hair strands and flyaways.
+- **[MUSE+ 1.34] No beauty filter and no skin smoothing: skin keeps its natural tone variation under the hard key light, never porcelain, waxy, or blurred. Individual hair strands and the fabric weave must be readable at 100% zoom.**
 - Believable fabric weave, seams, folds, and wrinkles.
 - Plausible hands, fingers, joints, shoulders, limbs, feet, and shoes.
 - No warped glasses, duplicated limbs, extra fingers, or inconsistent clothing.

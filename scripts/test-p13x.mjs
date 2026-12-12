@@ -157,7 +157,8 @@ try {
     await page.waitForFunction(() => uploadedSheet(getActiveProject(), 'LOC_01'));
     assert.deepEqual(await page.evaluate(() => preflightSheetStatus(getActiveProject()).missing), [], `${tag}: Cek lolos dengan 3 Sheet unggahan`);
     const zip = await page.evaluate(async () => (await flowZipEntries(getActiveProject())).map(e => ({ name: e.name, up: Boolean(e.dataUrl) && (getActiveProject().sheetUploads || []).some(s => s.dataUrl === e.dataUrl) })));
-    for (const name of ['CHAR_01-character-sheet.jpg', 'PROD_01-product-sheet.jpg', 'LOC_01-location-sheet.jpg']) {
+    // P14b (1.34.0): Sheet unggahan tidak lagi disandikan ulang ke JPG, jadi PNG tetap .png.
+    for (const name of ['CHAR_01-character-sheet.png', 'PROD_01-product-sheet.png', 'LOC_01-location-sheet.png']) {
       assert.ok(zip.some(e => e.name === name && e.up), `${tag}: ZIP memuat ${name} dari unggahan`);
     }
 

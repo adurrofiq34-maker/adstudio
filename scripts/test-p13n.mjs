@@ -124,7 +124,7 @@ try {
     // P13aa: tombol per baris dihapus; generate cukup tombol massal.
     assert.equal(await page.locator('#identity-set-wrap [data-identity-generate]').count(), 0, `${tag}: tanpa tombol generate per baris tanpa key`);
     await page.evaluate(() => { getActiveProject().character.setImages = []; renderIdentitySet(); });
-    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: nama tombol massal`);
+    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,91)', `${tag}: nama tombol massal`);
     await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     // 13ab-2: tanpa pilihan mode; tombol pose muncul bila Gemini Key terpasang.
     await page.evaluate(() => { apiSettings.gemini = 'AIza-uji-tampilan'; renderCharacterPoses(); });

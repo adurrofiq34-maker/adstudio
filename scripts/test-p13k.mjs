@@ -101,15 +101,15 @@ try {
     // ===== 13k-5: tombol massal (P13aa: hanya tampil bila Gemini Key terpasang) =====
     const bulk = page.locator('#btn-generate-set-label');
     assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa key`);
-    assert.equal(cardText.split('US$0,067').length - 1, 0, `${tag}: tanpa key tidak ada harga yang membingungkan`);
+    assert.equal(cardText.split('US$0,101').length - 1, 0, `${tag}: tanpa key tidak ada harga yang membingungkan`);
     await page.evaluate(() => { apiSettings.gemini = 'uji'; renderIdentitySet(); });
     assert.ok(await page.locator('#identity-set-generate').isVisible(), `${tag}: tombol massal tampil dengan key`);
-    assert.equal(await bulk.textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: 13k-5 nama tombol massal sesuai 9 slot kosong`);
-    assert.equal((await card.innerText()).split('US$0,067').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
+    assert.equal(await bulk.textContent(), 'Buat 9 foto identitas (total sekitar US$0,91)', `${tag}: 13k-5 nama tombol massal sesuai 9 slot kosong`);
+    assert.equal((await card.innerText()).split('US$0,101').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
     await page.evaluate(async px => {
       await writeIdentitySet(getActiveProject(), 'a', [{ id: 'set-front', label: 'Potret wajah depan', dataUrl: px }]);
     }, PIXEL);
-    assert.equal(await bulk.textContent(), 'Buat 8 foto identitas (total sekitar US$0,54)', `${tag}: 13k-5 angka ikut slot kosong`);
+    assert.equal(await bulk.textContent(), 'Buat 8 foto identitas (total sekitar US$0,81)', `${tag}: 13k-5 angka ikut slot kosong`);
     assert.equal((await card.locator('[data-identity-row="set-front"] [data-row-state]').textContent()).trim(), 'Sudah ada foto', `${tag}: baris depan menandai foto ada`);
     await page.evaluate(() => { apiSettings.gemini = ''; return generateIdentitySet(); });
     assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), `${tag}: tombol massal tanpa key memberi pesan`);

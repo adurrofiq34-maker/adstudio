@@ -46,6 +46,13 @@ user does not answer, read it from the photo and state which one you chose.**
 ## OUTPUT — EXACTLY ONE IMAGE
 Generate **one square 1:1 image** with a clean **2×2 grid containing exactly four equal photographic panels**. Use thin separators and restrained direction labels. No extra panels, inset images, thumbnails, people, watermark, promotional text, or decorative poster elements.
 
+### OUTPUT RESOLUTION AND SHARPNESS [MUSE+ 1.34]
+- Aspect ratio: exactly **1:1 square**. Do not crop to another ratio.
+- Render at the **highest resolution this tool supports** (4K if available, otherwise 2K). Never deliver a small preview-size image.
+- Every one of the four panels must stay sharp when zoomed to 100%: crisp edges, readable fine detail, no smeared or mushy areas. Aim for at least 900 px on the short side of each panel.
+- It must look like a real photograph from a real camera, not an illustration, painting, CGI, or 3D render.
+- If the tool lets the user choose an aspect ratio or image size, tell the user in one line which setting to pick before generating.
+
 The four panels must show the **same physical room** from four different camera directions. The camera moves around the room; the architecture and objects do not move.
 
 ### PANEL LAYOUT — EXACT ORDER
@@ -119,6 +126,7 @@ The final sheet should resemble high-quality, natural professional interior phot
 - Maintain believable lens perspective and consistent scale.
 - Clear architectural edges and visible material texture without artificial sharpening.
 - Natural exposure and realistic dynamic range.
+- **[MUSE+ 1.34] Wood grain, fabric, tile, and wall texture must be readable at 100% zoom; no CGI or architectural-render look.**
 - No people, pets, hands, or human reflections.
 
 ## FINAL QUALITY CONTROL

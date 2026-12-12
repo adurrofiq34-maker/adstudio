@@ -43,7 +43,7 @@ try {
     assert.equal(await page.evaluate(() => IDENTITY_SET_SLOTS.length), 9, `${tag}: 9 slot foto identitas`);
     assert.equal((await page.locator('#identity-set-count').textContent()).trim(), '0 dari 9 terisi', `${tag}: hitungan dari 9`);
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: lipatan 0 dari 8`);
-    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: tombol massal 9 foto`);
+    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,91)', `${tag}: tombol massal 9 foto`);
     assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('Delapan foto lain opsional'), `${tag}: teks delapan foto opsional`);
     await page.locator('#identity-extra > summary').click(); // P13x: Cara lanjutan tertutup di semua ukuran
     const row = page.locator('#identity-extra-grid [data-identity-row="set-half-front"]');
