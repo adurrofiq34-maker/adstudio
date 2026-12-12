@@ -335,6 +335,26 @@
     .sheet-path-num { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 800; line-height: 1; }
     .sheet-path-main { grid-template-columns: minmax(0, 160px); }
     @media (min-width: 640px) { .sheet-path-main { grid-template-columns: minmax(0, 180px); } }
+    /* P14a-1: Buat di Gemini. Satu klik menyalin prompt, mengunduh foto acuan, membuka Gemini.
+       Panel langkahnya tetap terlihat saat pengguna kembali dari tab Gemini. */
+    .gemini-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip-btn.is-ink { background: var(--ink); color: var(--bg-card); }
+    .chip-btn.is-ink svg { flex-shrink: 0; }
+    .new-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent-lime); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 800; line-height: 1; color: var(--ink); white-space: nowrap; }
+    .gemini-steps { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--bg-muted); font-size: 13px; line-height: 1.5; color: var(--ink); }
+    .gemini-steps[hidden] { display: none; }
+    .gemini-steps-done { font-weight: 700; }
+    .gemini-steps ol { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: 0; list-style: none; }
+    .gemini-steps-quota { color: var(--text-muted); font-size: 12px; }
+    .gemini-steps a { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+    .pose-pack-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    @media (min-width: 640px) { .pose-pack-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    /* P14a-6: naskah adegan bisa diedit langsung di kartu adegan */
+    .film-dialog-edit { width: 100%; min-height: 88px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-family: 'Fraunces', serif; font-size: 17px; line-height: 1.45; color: var(--ink); resize: vertical; }
+    .film-dialog p.film-dialog-sync { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
+    .film-dialog-edit:focus { outline: none; box-shadow: 3px 3px 0 var(--accent-lime), 3px 3px 0 2px var(--ink); }
+    .scene-revise { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 2px solid var(--border-warm); }
+    .scene-revise input { width: 100%; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-size: 14px; }
     .sheet-upload-thumb { background: var(--bg-muted); }
     .free-key-guide { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--sky); color: var(--ink); }
     .identity-main { display: flex; flex-direction: column; gap: 8px; }
@@ -768,8 +788,10 @@
     /* P13l: Langkah 6, strip kemajuan, kartu pengaturan sejajar, adegan ringkas di layar lebar */
     .sb-progress-text { font-size: 15px; line-height: 1.45; }
     @media (min-width: 768px) {
-      .sb-progress { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-      .sb-progress-text { flex: 1 1 320px; text-align: left; }
+      /* 14a-9: .work-card (dideklarasikan belakangan) memaksa kolom; dulu flex-basis 320px teks
+         progres jadi TINGGI 320px, sehingga kartu ini tampil sebagai panel putih kosong besar. */
+      .work-card.sb-progress { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+      .sb-progress-text { flex: 1 1 320px; min-width: 0; text-align: left; }
       .sb-progress .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
       .sb-progress .scene-tab { width: 56px; }
     }
@@ -1155,11 +1177,8 @@
               <div id="product-sheet-wrap" class="space-y-2">
                 <div class="flex flex-wrap items-end justify-between gap-2.5">
                   <label for="prod-sheet" class="field-label mb-0">Deskripsi produk (teks)<span class="opt-tag">opsional</span></label>
-                  <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn">
-                    Isi dari foto produk
-                  </button>
                 </div>
-                <p class="field-help">Teks ciri fisik yang ikut di setiap prompt adegan: kemasan, warna, ukuran, tulisan di label. Bukan gambar Product Sheet; gambarnya diunggah di kartu Product Sheet. Isi dari foto butuh foto produk dan Gemini API Key.</p>
+                <p class="field-help">Teks ciri fisik yang ikut di setiap prompt adegan: kemasan, warna, ukuran, tulisan di label. Bukan gambar Product Sheet; gambarnya diunggah di kartu Product Sheet. Bisa diisi otomatis lewat Isi dari foto produk di kartu Product Sheet (butuh foto produk dan Gemini API Key).</p>
                 <p class="field-help" data-live-note="product">Prompt adegan diperbarui otomatis, tanpa perlu Susun ulang scene.</p>
                 <textarea id="prod-sheet" rows="3"
                   class="w-full px-4 py-3 rounded-xl text-ink text-sm font-mono leading-relaxed transition"
@@ -1213,11 +1232,25 @@
                   <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">1</span>Unggah 1 foto produk</p>
                   <p class="field-help">Produk terlihat utuh dari depan, label terbaca, tanpa tangan dan barang lain.</p>
                   <div class="product-photos sheet-path-main" data-photo-main></div>
+                  <!-- 14a-8: Isi dari foto produk pindah ke sini, tepat di bawah foto produk (satu tombol, perilaku sama) -->
+                  <div id="describe-product-wrap" class="space-y-2" hidden>
+                    <button type="button" id="btn-describe-product" onclick="describeProductFromPhotos()" class="chip-btn btn-transition self-start">Isi dari foto produk</button>
+                    <p id="describe-product-help" class="field-help">AI membaca foto ini lalu menulis ciri fisik produk (kemasan, warna, tulisan label) di kolom Deskripsi produk. Butuh Gemini API Key.</p>
+                    <div id="describe-product-confirm" class="confirm-panel" role="alertdialog" aria-labelledby="describe-product-confirm-title" hidden>
+                      <p id="describe-product-confirm-title" class="confirm-title">Ganti deskripsi produk yang sudah kamu tulis?</p>
+                      <p class="field-help">Kolom Deskripsi produk sudah berisi teks. Hasil dari foto akan menggantikannya.</p>
+                      <div class="confirm-actions">
+                        <button type="button" onclick="cancelDescribeProduct()" class="chip-btn">Batal</button>
+                        <button type="button" id="btn-describe-product-yes" onclick="describeProductFromPhotos(true)" class="chip-btn is-danger">Ya, ganti</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div class="sheet-path-step">
-                  <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
-                  <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="product" onclick="copyMuseSheetPrompt('product', this)">Salin prompt Product Sheet</button>
-                  <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto produk tadi, hasilnya 1 Product Sheet utuh. Untuk produk, ChatGPT boleh.</p>
+                  <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
+                  <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="product" onclick="openGeminiHandoff('product', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="product" onclick="copyMuseSheetPrompt('product', this)">Salin prompt Product Sheet</button></div>
+                  <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto produkmu, lalu membuka Gemini di tab baru. Mau pakai ChatGPT atau Nano Banana di tempat lain? Pakai Salin prompt. Untuk produk, ChatGPT boleh.</p>
+                  <div class="gemini-steps" data-gemini-steps="product" role="status" aria-live="polite" hidden></div>
                 </div>
                 <div class="sheet-path-step">
                   <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Product Sheet hasilnya</p>
@@ -1357,9 +1390,10 @@
           </div>
           <div class="sheet-path" data-sheet-path="character">
             <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
-              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="character" onclick="copyMuseSheetPrompt('character', this)">Salin prompt Character Sheet</button>
-              <p class="field-help">Tempel prompt ini di Gemini Nano Banana atau ChatGPT bersama foto depan tadi, hasilnya 1 Character Sheet utuh. Untuk karakter, utamakan Nano Banana supaya wajahnya sama.</p>
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
+              <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="character" onclick="openGeminiHandoff('character', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="character" onclick="copyMuseSheetPrompt('character', this)">Salin prompt Character Sheet</button></div>
+              <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto depan, lalu membuka Gemini di tab baru. Untuk karakter, utamakan Gemini (Nano Banana) supaya wajahnya sama.</p>
+              <div class="gemini-steps" data-gemini-steps="character" role="status" aria-live="polite" hidden></div>
             </div>
             <div class="sheet-path-step">
               <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Character Sheet hasilnya</p>
@@ -1367,6 +1401,20 @@
               <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli. Sheet tidak menjamin wajah 100% sama.</p>
             </div>
           </div>
+          <!-- 14a-5: Paket 24 pose, opsi lanjutan di samping Character Sheet (bukan pengganti) -->
+          <details id="pose-pack" class="adv-group">
+            <summary>
+              <span class="adv-text"><span class="adv-title"><span class="adv-name">Paket 24 pose (opsional)</span> <span class="new-badge" data-new-badge="paket-pose"></span></span><span class="adv-sum">24 gambar pose terpisah dari foto depan, wajah dan pakaian dikunci</span></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="adv-body">
+              <p class="field-help">Satu prompt meminta 24 pose terpisah orang yang sama: close up, duduk santai, berjalan, memegang produk, dan seterusnya. Gemini biasanya membuatnya bertahap, beberapa gambar sekali jawab, jadi minta lanjut sampai cukup lalu pilih yang terbaik. Tidak menjamin wajah 100% sama di semua gambar.</p>
+              <ol id="pose-pack-list" class="pose-pack-list" aria-label="Daftar 24 pose"></ol>
+              <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-gemini-handoff="pose24" onclick="openGeminiHandoff('pose24', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-pose-pack-copy onclick="copyPosePackPrompt(this)">Salin prompt 24 pose</button></div>
+              <div class="gemini-steps" data-gemini-steps="pose24" role="status" aria-live="polite" hidden></div>
+              <p class="text-xs text-inkMuted">Unggah pose terpilih ke petak Cara lanjutan: foto tiap sudut, atau ke Acuan gerak di bawah. Prompt ini juga ikut ZIP bahan di Render.</p>
+            </div>
+          </details>
           <details id="identity-extra" class="adv-group">
             <summary>
               <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Samping, setengah badan, badan penuh. Sheet tersusun otomatis</span></span>
@@ -1540,9 +1588,10 @@
               <div class="photo-grid-4 sheet-path-main" data-photo-main></div>
             </div>
             <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Salin prompt, generate di luar</p>
-              <button type="button" class="chip-btn btn-transition self-start" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button>
-              <p class="field-help">Tempel prompt ini di ChatGPT atau Gemini Nano Banana bersama foto lokasi tadi, hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT boleh.</p>
+              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
+              <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-gemini-handoff="location" onclick="openGeminiHandoff('location', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button></div>
+              <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto lokasi, lalu membuka Gemini di tab baru. Hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT juga boleh lewat Salin prompt.</p>
+              <div class="gemini-steps" data-gemini-steps="location" role="status" aria-live="polite" hidden></div>
             </div>
             <div class="sheet-path-step">
               <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Location Sheet hasilnya</p>
@@ -2080,6 +2129,9 @@
           </button>
           <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition">
             Unduh Prompt Formula (.txt)
+          </button>
+          <button type="button" id="btn-storyboard-sheet" onclick="downloadStoryboardSheet(this)" class="chip-btn btn-transition">
+            Unduh lembaran storyboard (.png) <span class="new-badge" data-new-badge="lembaran"></span>
           </button>
           <button type="button" id="btn-regenerate-storyboard" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-2 text-xs font-semibold text-ink underline underline-offset-4 btn-transition">
             Susun ulang scene
@@ -2670,24 +2722,25 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.32.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.33.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Tombol Buat di Gemini di kartu Product Sheet, Character Sheet, dan Location Sheet. Satu klik menyalin prompt, mengunduh fotomu dengan nama jelas, dan membuka Gemini di tab baru. Tinggal tempel, lampirkan foto, generate, lalu unggah hasilnya. Gemini gratis bisa dipakai dengan kuota terbatas.</li>
+        <li>Paket 24 pose di Langkah 2 (opsional): satu prompt untuk 24 pose terpisah orang yang sama, bernomor 01 sampai 24. Prompt-nya juga ikut ZIP bahan.</li>
+        <li>Kalimat yang diucapkan kini bisa diedit langsung di kartu adegan Storyboard, dan naskah Langkah 4 ikut berubah (begitu juga sebaliknya). Adegan yang punya gambar mendapat Revisi di Gemini.</li>
+        <li>Unduh lembaran storyboard (.png) di Langkah 5: satu gambar berisi judul, durasi, rasio, dan semua adegan dengan gambar, waktu, visual, dan dialog. Disusun di perangkatmu tanpa API Key.</li>
+        <li>Isi dari foto produk pindah ke kartu Product Sheet dan bertanya dulu sebelum mengganti deskripsi yang sudah kamu tulis. Kartu kemajuan Storyboard di layar lebar tidak lagi tampil sebagai panel kosong besar.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.32.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Langkah 2 lebih lurus: foto depan dan Character Sheet di atas, lalu Penampilan, lalu Lokasi. Wajah cukup diunggah sekali di foto depan; kolom Foto acuan wajah yang terpisah dihapus.</li>
         <li>Isi dari foto kini membaca foto depan yang sudah kamu unggah, jadi teks penampilan cocok dengan wajah di foto. Butuh Gemini API Key.</li>
         <li>Sembilan tombol preset diganti satu menu Mulai dari contoh, dengan contoh yang cocok untuk produk di Langkah 1 di urutan atas. Memilih contoh tidak lagi mengganti Latar lokasi.</li>
         <li>Pilihan Unggah manual atau Buat dengan Gemini dan empat prompt pose dihapus. Pose kini bernama Acuan gerak (opsional) di Cara lanjutan: unggah foto sendiri di tiap petak, atau buat dengan Gemini bila API Key terpasang. Label pose di Render hanya muncul bila fotonya ada.</li>
         <li>Karakter suara pindah ke kartu Pemeran. Warna kulit, gaya, ciri wajah, postur, etnis, dan gaya gerak masuk lipatan Detail tambahan. Prompt Character Sheet kini ikut membawa usia dan hijab dari kolom Rambut atau hijab.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.31.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Sheet dari foto tiap sudut kini hanya berisi foto yang kamu unggah. Susunannya mengikuti jumlah foto (3 foto jadi satu baris, 4 foto jadi 2x2), jadi tidak ada lagi kotak "Belum ada foto".</li>
-        <li>Tombol Gabung jadi Sheet diganti pratinjau otomatis: buka Cara lanjutan, Sheet tersusun sendiri setiap foto berubah, lalu tinggal unduh.</li>
-        <li>Location Sheet kini memuat keempat foto lokasi, termasuk Detail props, dengan nama sudut apa adanya, tanpa arah mata angin karangan.</li>
-        <li>Foto identitas lebih lega: tiap petak cukup Unggah dan Hapus. Membuat foto dengan Gemini memakai satu tombol untuk semua petak dan hanya muncul bila Gemini API Key terpasang.</li>
-        <li>Lebih ringkas: isi lewat suara di Langkah 1 dihapus, pilihan engine cukup di Storyboard, dan "Custom Background" kini bernama Latar sendiri.</li>
-      </ul>
+
       
 
           </div>
@@ -3073,7 +3126,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.32.0";
+    const APP_VERSION = "1.33.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -5785,6 +5838,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       loadActiveProjectIntoUI();
       updateCharacterLibCount();
       document.getElementById("app-version-label").textContent = `Versi ${APP_VERSION}`;
+      renderNewBadges();
       // 13y-2: tombol catatan pembaruan selalu mengikuti versi yang berjalan.
       const whatsNewLabel = document.getElementById("whats-new-label");
       if (whatsNewLabel) whatsNewLabel.textContent = `Yang baru di versi ${APP_VERSION}`;
@@ -7156,11 +7210,19 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     // Gemini membaca foto produk lalu menulis Product Sheet bahasa Inggris
-    async function describeProductFromPhotos() {
+    async function describeProductFromPhotos(confirmed = false) {
       const proj = getActiveProject();
       const photos = (proj.productImages || []).filter(img => img.dataUrl);
       if (!photos.length) { showToast("Unggah minimal satu foto produk dulu, lalu klik lagi."); return; }
       if (!apiSettings.gemini) { showToast("Fitur ini butuh Gemini API Key. Tulis ciri produk sendiri, atau atur kunci di Pengaturan API."); return; }
+      // 14a-8: isian yang sudah ditulis pengguna tidak ditimpa tanpa konfirmasi.
+      const confirmBox = document.getElementById("describe-product-confirm");
+      if (!confirmed && String(proj.product.sheet || "").trim()) {
+        confirmBox?.removeAttribute("hidden");
+        document.getElementById("btn-describe-product-yes")?.focus();
+        return;
+      }
+      confirmBox?.setAttribute("hidden", "");
       const btn = document.getElementById("btn-describe-product");
       const label = btn.textContent;
       btn.disabled = true;
@@ -7194,8 +7256,9 @@ Describe only what is visible. Do not mention people, background, price, or bene
         if (!text) throw { detail: "invalid-json" };
         proj.product.sheet = text;
         document.getElementById("prod-sheet").value = text;
+        document.getElementById("product-adv")?.setAttribute("open", "");
         saveToStorage();
-        showToast("Product Sheet terisi. Periksa lagi dan rapikan bila ada yang kurang tepat.");
+        showToast("Deskripsi produk terisi di Cara lanjutan: detail produk. Periksa lagi dan rapikan bila ada yang kurang tepat.");
       } catch (err) {
         console.error("Gagal membaca foto produk:", err);
         showToast(apiErrorMessage(err));
@@ -8242,7 +8305,7 @@ Tanpa tanda em dash.`;
             <div class="product-slot-frame${o.portrait ? " is-portrait" : ""}">
               ${o.image
                 ? `<img src="${o.image.dataUrl}" alt="${escapeHtml(o.alt)}">`
-                : `<span class="slot-empty">Belum ada</span>`}
+                : `<span class="slot-empty">${escapeHtml(o.emptyText || "Belum ada")}</span>`}
             </div>
             <span class="product-slot-label">${escapeHtml(o.label)}</span>
             ${o.refId ? refTagHtml(o.refId) : ""}
@@ -8288,7 +8351,7 @@ Tanpa tanda em dash.`;
                 <span class="identity-row-meta">
                   <span class="slot-tag${isFront ? " is-main" : ""}" data-slot-tag="${isFront ? "main" : "optional"}">${isFront ? "Foto utama" : "Opsional"}</span>
                   ${item.id === "set-detail" ? refTagHtml("WARD_01") : refTagHtml(charRefId(editSlot(getActiveProject())))}
-                  <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : "Belum ada"}</span>
+                  <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : isFront && uploadedSheet(getActiveProject(), sheetUploadId(getActiveProject(), "character")) ? "Tidak wajib, Sheet sudah ada" : "Belum ada"}</span>
                 </span>
               </span>
             </div>
@@ -8314,7 +8377,7 @@ Tanpa tanda em dash.`;
       const extra = IDENTITY_SET_SLOTS.slice(1);
       document.getElementById("identity-extra-grid").innerHTML = extra.map((item, i) => row(item, i + 1)).join("");
       const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
-      document.getElementById("identity-extra-count").textContent = `${extraDone} dari ${extra.length}`;
+      renderSheetStatusCounts(proj);
       // P13x: Cara lanjutan tertutup untuk proyek baru; terbuka sendiri bila foto tiap sudut sudah dipakai.
       openSheetAdvIfUsed("identity-extra", extraDone > 0);
       scheduleSheetPreview("character");
@@ -8571,7 +8634,8 @@ Tanpa tanda em dash.`;
         pick: `pickLocationPhoto(${index})`,
         change: `uploadLocationPhoto(event, '${item.id}')`,
         remove: `removeLocationPhoto('${item.id}')`,
-        blocked: locked ? LOCATION_UPLOAD_LOCKED : ""
+        blocked: locked ? LOCATION_UPLOAD_LOCKED : "",
+        emptyText: index === 0 && uploadedSheet(proj, "LOC_01") ? "Tidak wajib, Sheet sudah ada" : ""
       }));
       // P13x: wide shot di jalur utama, sudut lain di Cara lanjutan.
       grid.querySelector("[data-photo-main]").innerHTML = slotsHtml[0];
@@ -8579,7 +8643,6 @@ Tanpa tanda em dash.`;
       openSheetAdvIfUsed("location-sheet-adv", images.some(img => img.dataUrl && img.id !== LOCATION_PHOTO_SLOTS[0].id));
       scheduleSheetPreview("location");
       renderSheetUploads();
-      document.getElementById("location-photos-count").textContent = `${locationPhotosInUse(proj).length} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
       showReason("location-photos-reason", locked ? LOCATION_UPLOAD_LOCKED : "");
     }
 
@@ -8779,6 +8842,505 @@ Tanpa tanda em dash.`;
       copyTextValue(text, buttonEl);
     }
 
+    // =========================================================================
+    // P14a (1.33.0): Buat di Gemini satu klik.
+    // Google tidak menyediakan parameter URL resmi untuk mengisi prompt di gemini.google.com,
+    // prompt Sheet terlalu panjang untuk URL, dan foto tidak bisa dilampirkan lewat URL. Jadi satu
+    // klik: (1) menyalin prompt yang SAMA PERSIS dengan tombol Salin prompt, (2) mengunduh foto
+    // acuan dengan nama jelas, (3) membuka Gemini di tab baru. Panel 3 langkah tetap terlihat saat
+    // pengguna kembali. Tanpa iframe, tanpa parameter karangan, tanpa API Key.
+    // =========================================================================
+    const GEMINI_APP_URL = "https://gemini.google.com/app";
+    const GEMINI_QUOTA_NOTE = "Gemini gratis bisa dipakai; kuotanya terbatas dan menyegarkan berkala. Langganan Plus/Pro hanya menaikkan kuota.";
+    const geminiHandoffState = {};
+
+    // 14a-4: badge "Baru" mengikuti pola changelog. Fitur tampil Baru sampai 3 rilis minor setelah
+    // rilisnya, lalu badge hilang sendiri. Raw Amateur (1.30.0) masih Baru di 1.33.0.
+    const FEATURE_BADGES = { "buat-di-gemini": "1.33.0", "paket-pose": "1.33.0", "lembaran": "1.33.0", "revisi": "1.33.0", "raw-amateur": "1.30.0" };
+    function minorOf(version) {
+      const [major, minor] = String(version || "0.0").split(".").map(Number);
+      return (major || 0) * 1000 + (minor || 0);
+    }
+    function isNewFeature(id) {
+      const since = FEATURE_BADGES[id];
+      return Boolean(since) && minorOf(APP_VERSION) - minorOf(since) <= 3 && minorOf(APP_VERSION) >= minorOf(since);
+    }
+    function newBadgeHtml(id) {
+      return isNewFeature(id) ? `<span class="new-badge" data-new-badge="${id}" title="Baru di versi ${FEATURE_BADGES[id]}">Baru</span>` : "";
+    }
+    function renderNewBadges() {
+      document.querySelectorAll("[data-new-badge]").forEach(el => {
+        const id = el.dataset.newBadge;
+        const on = isNewFeature(id);
+        el.hidden = !on;
+        el.textContent = on ? "Baru" : "";
+        if (on) el.title = `Baru di versi ${FEATURE_BADGES[id]}`;
+      });
+    }
+
+    function imageExt(dataUrl) {
+      return (/^data:image\/(png|jpeg|jpg|webp)/.exec(dataUrl || "")?.[1] || "jpg").replace("jpeg", "jpg");
+    }
+
+    // Satu sumber isi per tombol: prompt, foto acuan, nama file, dan kalimat langkah 3.
+    function geminiHandoffSpec(proj, kind) {
+      const sceneMatch = /^revise-(\d+)$/.exec(kind);
+      if (sceneMatch) {
+        const index = Number(sceneMatch[1]);
+        const image = sceneImageFor(proj, index);
+        return {
+          prompt: sceneRevisePrompt(proj, index),
+          photo: image || null,
+          base: `frame-adegan-${String(index + 1).padStart(2, "0")}`,
+          noun: "gambar adegan",
+          missing: "Adegan ini belum punya gambar. Unggah atau buat frame awal dulu.",
+          result: "3. Unduh hasil revisinya, lalu klik Ganti foto di kotak frame ini."
+        };
+      }
+      if (kind === "product") {
+        return {
+          prompt: museSheetPrompt(proj, "product"),
+          photo: productPhotosInUse(proj)[0] || null,
+          base: "foto-produk",
+          noun: "foto produk",
+          missing: "Foto produk belum ada, jadi tidak ada yang terunduh. Unggah 1 foto produk di poin 1 kartu ini, lalu klik Buat di Gemini lagi.",
+          result: "3. Unduh hasil Sheet-nya, unggah di sini."
+        };
+      }
+      if (kind === "location") {
+        const photos = locationPhotosInUse(proj);
+        return {
+          prompt: museSheetPrompt(proj, "location"),
+          photo: photos.find(img => img.id === "loc-wide") || photos[0] || null,
+          base: "foto-lokasi",
+          noun: "foto lokasi",
+          missing: "Foto lokasi belum ada, jadi tidak ada yang terunduh. Unggah 1 foto lokasi di poin 1 kartu ini, atau biarkan Gemini membuat tempat dari teks Latar.",
+          result: "3. Unduh hasil Sheet-nya, unggah di sini."
+        };
+      }
+      const slot = editSlot(proj);
+      const front = identityFrontImage(castCharacter(proj, slot));
+      return {
+        prompt: kind === "pose24" ? posePackPrompt(proj, slot) : museSheetPrompt(proj, "character", slot),
+        photo: front || null,
+        base: slot === "b" ? "foto-depan-tokoh-2" : "foto-depan-karakter",
+        noun: "foto depan",
+        missing: "Foto depan belum ada, jadi tidak ada yang terunduh. Unggah 1 foto depan di poin 1 kartu ini, lalu klik Buat di Gemini lagi.",
+        result: kind === "pose24"
+          ? "3. Simpan pose terbaik, unggah di petak foto tiap sudut atau Acuan gerak."
+          : "3. Unduh hasil Sheet-nya, unggah di sini."
+      };
+    }
+
+    function openGeminiHandoff(kind, buttonEl) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const spec = geminiHandoffSpec(proj, kind);
+      if (!spec.prompt) { showToast("Prompt belum termuat. Muat ulang halaman, lalu coba lagi."); return; }
+      // 1. Salin prompt (fungsi yang sama dengan tombol Salin prompt).
+      // Penampung tombol tiruan: copyTextValue tidak memunculkan toast kedua, toast ringkas di bawah.
+      copyTextValue(spec.prompt, { textContent: "" });
+      // 2. Unduh foto acuan bila ada. Clipboard hanya memegang teks; foto lewat unduhan.
+      const fileName = spec.photo ? `${spec.base}.${imageExt(spec.photo.dataUrl)}` : "";
+      if (spec.photo) downloadSingleImage(spec.photo.dataUrl, fileName);
+      // 3. Buka Gemini di tab baru. Diblokir browser: panel menampilkan tautan cadangan.
+      let opened = null;
+      try { opened = window.open(GEMINI_APP_URL, "_blank"); } catch (err) { opened = null; }
+      if (opened) { try { opened.opener = null; } catch (err) {} }
+      geminiHandoffState[`${proj.id}:${kind}`] = { fileName, blocked: !opened };
+      if (/^revise-/.test(kind)) renderSceneReviseSteps(proj, Number(kind.split("-")[1]));
+      else renderGeminiSteps(kind);
+      if (buttonEl) {
+        const label = buttonEl.innerHTML;
+        buttonEl.textContent = "Prompt tersalin";
+        setTimeout(() => { buttonEl.innerHTML = label; }, 1600);
+      }
+      showToast(fileName ? `Prompt tersalin dan ${fileName} terunduh. Tempel di Gemini, lampirkan fotonya.` : `Prompt tersalin. ${spec.noun[0].toUpperCase()}${spec.noun.slice(1)} belum ada.`);
+    }
+
+    function geminiStepsHtml(proj, kind) {
+      const state = geminiHandoffState[`${proj.id}:${kind}`];
+      if (!state) return "";
+      const spec = geminiHandoffSpec(proj, kind);
+      const done = state.fileName
+        ? `Prompt tersalin, ${escapeHtml(state.fileName)} terunduh${state.blocked ? "." : ", Gemini terbuka di tab baru."}`
+        : `Prompt tersalin${state.blocked ? "." : ", Gemini terbuka di tab baru."}`;
+      return `
+        <p class="gemini-steps-done" data-gemini-done>${done}</p>
+        ${state.blocked ? `<p class="soft-warn" data-gemini-blocked>Browser memblokir tab baru. Klik Buka Gemini di bawah.</p>` : ""}
+        ${state.fileName ? "" : `<p class="soft-warn" data-gemini-nophoto>${escapeHtml(spec.missing)}</p>`}
+        <ol data-gemini-list>
+          <li>1. Tempel prompt di Gemini (Ctrl+V). Di HP: tekan lama kolom ketik, lalu Tempel.</li>
+          <li>2. Lampirkan foto yang baru terunduh.</li>
+          <li>${escapeHtml(spec.result)}</li>
+        </ol>
+        <p class="gemini-steps-quota" data-gemini-quota>${escapeHtml(GEMINI_QUOTA_NOTE)}</p>
+        <a href="${GEMINI_APP_URL}" target="_blank" rel="noopener noreferrer">Buka Gemini${state.blocked ? "" : " lagi"}</a>`;
+    }
+
+    function renderGeminiSteps(kind) {
+      const proj = getActiveProject();
+      const box = document.querySelector(`[data-gemini-steps="${kind}"]`);
+      if (!proj || !box) return;
+      const html = geminiStepsHtml(proj, kind);
+      box.innerHTML = html;
+      box.hidden = !html;
+    }
+
+    function renderGeminiPanels() {
+      ["product", "character", "location", "pose24"].forEach(renderGeminiSteps);
+      renderPosePackList();
+      renderDescribeProductWrap();
+    }
+
+    // ----- 14a-5: Paket 24 pose (adopsi Character Builder Aksara, cacatnya tidak ditiru) -----
+    // Nomor selalu 01 sampai 24, latar dan cahaya mengikuti kolom Latar di Langkah 2.
+    const POSE_PACK = [
+      ["Close up", "Close up", "tight close up of the face and shoulders, relaxed natural expression, looking into the lens"],
+      ["Senyum setengah badan", "Medium smile", "medium shot from the waist up, soft genuine smile"],
+      ["Profil samping", "Side profile", "clean side profile facing left, calm expression"],
+      ["Lewat bahu", "Over the shoulder", "seen from behind over the shoulder, glancing back at the camera"],
+      ["Seluruh badan", "Full body", "full body standing naturally, whole outfit visible from head to shoes"],
+      ["Duduk santai", "Casual sit", "sitting casually on a chair, relaxed posture"],
+      ["Berjalan", "Walking", "walking toward the camera mid-step, natural arm swing"],
+      ["Sudut selfie", "Selfie angle", "selfie angle from slightly above at arm's length, friendly look"],
+      ["Tertawa", "Laughing", "laughing naturally, eyes crinkled"],
+      ["Serius", "Serious", "serious focused expression, direct gaze"],
+      ["Memegang produk", "Holding product", "PRODUCT"],
+      ["Menunjuk", "Pointing", "pointing to the side with one hand as if showing something off-frame"],
+      ["Berpikir", "Thinking", "thinking pose, eyes up and to the side, finger near the chin"],
+      ["Terkejut", "Surprised", "pleasantly surprised, eyebrows raised, mouth slightly open"],
+      ["Memegang HP", "Holding phone", "holding a smartphone and looking at its screen"],
+      ["Melambai", "Waving", "waving hello at the camera with one hand"],
+      ["Tangan bersedekap", "Arms crossed", "arms crossed, confident relaxed smile"],
+      ["Menunduk", "Looking down", "looking down with a soft calm expression"],
+      ["Merapikan rambut", "Hair touch", "HAIR"],
+      ["Bertopang dagu", "Chin rest", "resting the chin on one hand, elbow on a table"],
+      ["Cahaya malam", "Night light", "the same place in the evening, lit by a warm lamp"],
+      ["Foto flash", "Flash photo", "the same place photographed with a direct on-camera flash, candid snapshot look"],
+      ["Berjalan menjauh", "Walking away", "walking away from the camera, looking back over the shoulder"],
+      ["Senyum lebar", "Wide smile", "big wide smile showing teeth, cheerful"]
+    ];
+
+    function posePackProductLine(proj) {
+      const kind = productKindOf(proj?.product);
+      const name = productNameOf(proj);
+      if (kind === "aplikasi") return `holding a smartphone with the ${name ? `${name} ` : ""}app screen facing the camera`;
+      if (kind === "disebut" || !name) return "open palm gesture toward the camera as if recommending something, no product in hand";
+      const sheet = String(proj?.product?.sheet || "").trim();
+      return `holding ${name} at chest height with the front label facing the camera${sheet ? ` (${sheet})` : ""}`;
+    }
+
+    function posePackPrompt(proj, slot = editSlot(proj)) {
+      const character = castCharacter(proj, slot) || {};
+      const sheet = String(character.sheet || buildCharacterSheet(character) || "").trim();
+      const bgRaw = String(proj?.character?.bg || "").trim();
+      const bg = bgRaw ? characterTextEn(character, bgRaw) : "a simple real everyday room";
+      const hijab = HIJAB_WORDS.test(String(character.hair || ""));
+      const aspect = aspectFor(proj);
+      const lines = POSE_PACK.map(([, en, direction], i) => {
+        const text = direction === "PRODUCT" ? posePackProductLine(proj)
+          : direction === "HAIR" ? (hijab ? "gently adjusting the edge of the hijab, natural smile" : "touching the hair lightly with one hand, natural smile")
+          : direction;
+        return `${String(i + 1).padStart(2, "0")}. ${en}: ${text}.`;
+      });
+      return `POSE PACK: 24 separate photos of the same person
+
+Use the attached front photo as the identity reference. Every image must show this exact same person: the same face and facial features, the same skin tone, the same ${hijab ? "hijab" : "hairstyle"}, the same body build, and the same outfit in all 24 images.
+Person: ${sheet || "the person in the attached photo"}.
+Background and light: ${bg}. Keep the same background and the same lighting in every image unless a pose below says otherwise.
+Style: photorealistic smartphone photo, natural skin texture, ${aspect.promptTag || aspect.id}.
+
+Make 24 separate images, one pose per image, in this order. Do not combine them into a grid or collage. Do not draw numbers, labels, captions, text, or watermarks on the images. If you cannot make all 24 at once, make them in batches in this order and continue from where you stopped when I say "continue".
+
+${lines.join("\n")}`;
+    }
+
+    function copyPosePackPrompt(buttonEl) {
+      copyTextValue(posePackPrompt(getActiveProject()), buttonEl);
+    }
+
+    function renderPosePackList() {
+      const list = document.getElementById("pose-pack-list");
+      if (!list || list.childElementCount) return;
+      list.innerHTML = POSE_PACK.map(([id], i) => `<li>${String(i + 1).padStart(2, "0")}. ${escapeHtml(id)}</li>`).join("");
+    }
+
+    // ----- 14a-6: Revisi di Gemini per gambar adegan -----
+    function sceneRevisePrompt(proj, index) {
+      const scene = (proj?.storyboard || [])[index] || {};
+      const aspect = aspectFor(proj);
+      const instruction = String(scene.reviseNote || "").replace(/\s+/g, " ").trim();
+      const sheet = String(proj?.character?.sheet || "").trim();
+      const name = productNameOf(proj);
+      const productSheet = String(proj?.product?.sheet || "").trim();
+      const product = isMentionOnly(proj) || !name
+        ? "no product added to the frame"
+        : `the same product ${name} with its label readable${productSheet ? ` (${productSheet})` : ""}`;
+      return `Edit the attached image. It is the start frame for scene ${sceneNo(index + 1)} of a ${aspect.id} video ad.
+Change only this: ${instruction || "[write what to change]"}
+Keep everything else exactly the same: the same person${sheet ? ` (${sheet})` : ""}, ${product}, the same location, lighting, camera angle, framing, and the ${aspect.id} aspect ratio.
+Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
+    }
+
+    function setSceneReviseNote(index, value) {
+      const scene = (getActiveProject()?.storyboard || [])[index];
+      if (!scene) return;
+      scene.reviseNote = String(value || "").slice(0, 300);
+      saveToStorage();
+    }
+
+    function openSceneRevise(index, buttonEl) {
+      const proj = getActiveProject();
+      const scene = (proj?.storyboard || [])[index];
+      if (!scene) return;
+      if (!String(scene.reviseNote || "").trim()) {
+        const status = document.querySelector(`[data-revise-status="${index}"]`);
+        if (status) status.textContent = "Tulis dulu apa yang ingin diubah, misalnya: tangan kanan memegang botol lebih tinggi.";
+        document.getElementById(`scene-revise-${index}`)?.focus();
+        return;
+      }
+      openGeminiHandoff(`revise-${index}`, buttonEl);
+    }
+
+    function renderSceneReviseSteps(proj, index) {
+      const box = document.querySelector(`[data-gemini-steps="revise-${index}"]`);
+      if (!box) return;
+      const html = geminiStepsHtml(proj, `revise-${index}`);
+      box.innerHTML = html;
+      box.hidden = !html;
+      const status = document.querySelector(`[data-revise-status="${index}"]`);
+      if (status) status.textContent = "";
+    }
+
+    function sceneReviseHtml(proj, index) {
+      if (!sceneImageFor(proj, index)) return "";
+      const scene = proj.storyboard[index] || {};
+      const steps = geminiStepsHtml(proj, `revise-${index}`);
+      return `
+            <div class="scene-revise" data-scene-revise="${index}">
+              <label for="scene-revise-${index}" class="film-label-strong">Revisi di Gemini ${newBadgeHtml("revisi")}</label>
+              <input id="scene-revise-${index}" type="text" maxlength="300" value="${escapeHtml(scene.reviseNote || "")}" oninput="setSceneReviseNote(${index}, this.value)" placeholder="Contoh: senyumnya lebih natural, label botol menghadap kamera">
+              <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-revise-btn="${index}" onclick="openSceneRevise(${index}, this)">Revisi di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button></div>
+              <p class="text-xs text-ink" data-revise-status="${index}" role="status"></p>
+              <div class="gemini-steps" data-gemini-steps="revise-${index}" role="status" aria-live="polite"${steps ? "" : " hidden"}>${steps}</div>
+            </div>`;
+    }
+
+    // ----- 14a-8: Isi dari foto produk di kartu Product Sheet -----
+    function renderDescribeProductWrap() {
+      const wrap = document.getElementById("describe-product-wrap");
+      const proj = getActiveProject();
+      if (!wrap || !proj) return;
+      const show = hasProductPhoto(proj);
+      wrap.hidden = !show;
+      if (!show) document.getElementById("describe-product-confirm")?.setAttribute("hidden", "");
+    }
+
+    // =========================================================================
+    // 14a-7 (1.33.0): Lembaran storyboard siap presentasi. Satu PNG disusun di browser dari data
+    // proyek (tanpa AI, tanpa API Key). Jumlah panel = jumlah adegan storyboard apa adanya, teks
+    // dialog ditulis utuh (tinggi panel menyesuaikan), panel tanpa gambar diberi keterangan jujur.
+    // =========================================================================
+    const SB_SHEET = { width: 1600, pad: 56, gap: 28, cols: 2, ink: "#181815", muted: "#58564E", paper: "#F7F5EE", card: "#FDFCF8", dim: "#ECE8DC", lime: "#D3F94F" };
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const lines = [];
+      String(text || "").split(/\n+/).forEach(paragraph => {
+        let line = "";
+        paragraph.split(/\s+/).filter(Boolean).forEach(word => {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth || !line) line = test;
+          else { lines.push(line); line = word; }
+        });
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function loadCanvasImage(dataUrl) {
+      return new Promise(resolve => {
+        if (!dataUrl) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    function storyboardSheetPanels(proj) {
+      const scenes = proj?.storyboard || [];
+      const parts = storyboardPartsOf(proj);
+      return scenes.map((scene, index) => {
+        const activity = SCENE_ACTIVITIES.find(item => item.id === sceneActivityId(proj, index));
+        const name = [parts[index] ? partsLabel(parts[index]) : "", activity?.label || ""].filter(Boolean).join(" · ") || `Adegan ${sceneNo(index + 1)}`;
+        const spoken = isDuoStoryboard(proj)
+          ? sceneLines(scene).map(line => `${castName(proj, line.speaker)}: ${line.text}`).join("\n")
+          : spokenDialogueOf(proj, scene);
+        return {
+          no: sceneNo(index + 1),
+          time: sceneTimeRange(index, scenes.length, scenes),
+          name,
+          visual: [String(scene.cameraNotes || "").trim(), String(scene.onScreenText || "").trim() ? `Teks di layar: ${String(scene.onScreenText).trim()}` : ""].filter(Boolean).join("\n"),
+          dialog: spoken || (isRawStyle(proj) ? "Tanpa dialog, suara ambient saja." : "Belum ada dialog."),
+          image: sceneImageFor(proj, index)?.dataUrl || ""
+        };
+      });
+    }
+
+    async function buildStoryboardSheetCanvas(proj) {
+      const panels = storyboardSheetPanels(proj);
+      try { await document.fonts?.ready; } catch (err) {}
+      const images = await Promise.all(panels.map(panel => loadCanvasImage(panel.image)));
+      const { width, pad, gap, cols, ink, muted, paper, card, dim, lime } = SB_SHEET;
+      const aspect = aspectFor(proj);
+      const [aw, ah] = aspect.id.split(":").map(Number);
+      const colW = (width - pad * 2 - gap * (cols - 1)) / cols;
+      const thumbW = aw >= ah ? colW - 48 : 220;
+      const thumbH = Math.round(thumbW * (ah / aw));
+      const textW = aw >= ah ? colW - 48 : colW - 48 - thumbW - 24;
+      const measure = document.createElement("canvas").getContext("2d");
+      const bodyFont = "500 22px 'Plus Jakarta Sans', sans-serif";
+      const dialogFont = "400 24px 'Fraunces', serif";
+      // Tinggi tiap panel dihitung dari teks utuhnya, jadi tidak ada kalimat yang terpotong.
+      const layouts = panels.map(panel => {
+        measure.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+        const nameLines = wrapCanvasText(measure, panel.name, textW);
+        measure.font = bodyFont;
+        const visualLines = wrapCanvasText(measure, panel.visual, textW);
+        measure.font = dialogFont;
+        const dialogLines = wrapCanvasText(measure, panel.dialog, textW);
+        const textH = 70 + nameLines.length * 32 + 16 + 26 + visualLines.length * 30 + 20 + 26 + dialogLines.length * 34;
+        const inner = aw >= ah ? thumbH + 24 + textH : Math.max(thumbH, textH);
+        return { nameLines, visualLines, dialogLines, height: inner + 48 };
+      });
+      const rowHeights = [];
+      layouts.forEach((layout, i) => { const r = Math.floor(i / cols); rowHeights[r] = Math.max(rowHeights[r] || 0, layout.height); });
+      const headerH = 190;
+      const height = pad + headerH + rowHeights.reduce((sum, h) => sum + h + gap, 0) + pad;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = Math.ceil(height);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, width, canvas.height);
+      ctx.textBaseline = "top";
+      // Header: judul, durasi, rasio, jumlah adegan, gaya.
+      ctx.fillStyle = ink;
+      ctx.font = "700 60px 'Fraunces', serif";
+      ctx.fillText(projectTitle(proj) || "Storyboard", pad, pad, width - pad * 2);
+      const facts = [`±${storyboardTotalSec(proj)} detik`, aspect.id, `${panels.length} adegan`, `Gaya ${contentStyleOf(proj).label}`];
+      ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+      let x = pad;
+      facts.forEach((fact, i) => {
+        const w = ctx.measureText(fact).width + 32;
+        roundRect(ctx, x, pad + 92, w, 44, 22);
+        ctx.fillStyle = i === 0 ? lime : card;
+        ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+        ctx.fillStyle = ink;
+        ctx.fillText(fact, x + 16, pad + 103);
+        x += w + 12;
+      });
+      // Panel per adegan.
+      let y = pad + headerH;
+      rowHeights.forEach((rowH, r) => {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          if (i >= panels.length) break;
+          const panel = panels[i];
+          const layout = layouts[i];
+          const px = pad + c * (colW + gap);
+          roundRect(ctx, px + 5, y + 5, colW, rowH, 18); ctx.fillStyle = ink; ctx.fill();
+          roundRect(ctx, px, y, colW, rowH, 18); ctx.fillStyle = card; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+          const tx0 = px + 24, ty0 = y + 24;
+          // Gambar adegan atau keterangan jujur.
+          ctx.save();
+          roundRect(ctx, tx0, ty0, thumbW, thumbH, 12); ctx.clip();
+          if (images[i]) {
+            const img = images[i];
+            const scale = Math.max(thumbW / img.width, thumbH / img.height);
+            ctx.drawImage(img, tx0 + (thumbW - img.width * scale) / 2, ty0 + (thumbH - img.height * scale) / 2, img.width * scale, img.height * scale);
+          } else {
+            ctx.fillStyle = dim; ctx.fillRect(tx0, ty0, thumbW, thumbH);
+            ctx.fillStyle = muted; ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+            wrapCanvasText(ctx, "Belum ada gambar adegan. Unggah atau buat frame awal di Langkah 5.", thumbW - 32)
+              .forEach((line, li) => ctx.fillText(line, tx0 + 16, ty0 + thumbH / 2 - 30 + li * 24, thumbW - 32));
+          }
+          ctx.restore();
+          roundRect(ctx, tx0, ty0, thumbW, thumbH, 12); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+          let tx = aw >= ah ? tx0 : tx0 + thumbW + 24;
+          let ty = aw >= ah ? ty0 + thumbH + 24 : ty0;
+          ctx.fillStyle = ink; ctx.font = "700 52px 'Fraunces', serif";
+          ctx.fillText(panel.no, tx, ty - 6);
+          ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = muted;
+          ctx.fillText(panel.time, tx + 90, ty + 16);
+          ty += 70;
+          ctx.fillStyle = ink; ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+          layout.nameLines.forEach(line => { ctx.fillText(line, tx, ty); ty += 32; });
+          ty += 16;
+          ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = muted;
+          ctx.fillText("Visual", tx, ty); ty += 26;
+          ctx.font = bodyFont; ctx.fillStyle = ink;
+          layout.visualLines.forEach(line => { ctx.fillText(line, tx, ty); ty += 30; });
+          ty += 20;
+          ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = muted;
+          ctx.fillText("Dialog / voice over", tx, ty); ty += 26;
+          ctx.font = dialogFont; ctx.fillStyle = ink;
+          layout.dialogLines.forEach(line => { ctx.fillText(line, tx, ty); ty += 34; });
+        }
+        y += rowH + gap;
+      });
+      return { canvas, panels: panels.length };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function downloadStoryboardSheet(buttonEl) {
+      const proj = getActiveProject();
+      if (!(proj?.storyboard || []).length) { showToast("Belum ada adegan. Klik Susun ulang scene dulu."); return; }
+      if (buttonEl) buttonEl.disabled = true;
+      try {
+        const { canvas, panels } = await buildStoryboardSheetCanvas(proj);
+        downloadSingleImage(canvas.toDataURL("image/png"), `${ensureFlowState(proj).charName}-lembaran-storyboard.png`);
+        showToast(`Lembaran storyboard ${panels} adegan sedang diunduh.`);
+      } catch (err) {
+        console.error("Gagal menyusun lembaran storyboard:", err);
+        showToast("Lembaran storyboard belum bisa dibuat. Coba lagi, atau pakai Unduh Prompt Formula (.txt).");
+      } finally {
+        if (buttonEl) buttonEl.disabled = false;
+      }
+    }
+
+    // 14a-9: hitungan lipatan "foto tiap sudut" tidak lagi berbunyi "0 dari 8" / "0 dari 4 foto"
+    // saat Sheet dari jalur 1 foto sudah diunggah (foto tiap sudut memang opsional).
+    const SHEET_COVERS_TEXT = "Opsional, Sheet sudah ada";
+    function renderSheetStatusCounts(proj) {
+      if (!proj) return;
+      const slot = editSlot(proj);
+      const images = castCharacter(proj, slot)?.setImages || [];
+      const extra = IDENTITY_SET_SLOTS.slice(1);
+      const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
+      const locDone = locationPhotosInUse(proj).length;
+      const charEl = document.getElementById("identity-extra-count");
+      if (charEl) charEl.textContent = !extraDone && uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01") ? SHEET_COVERS_TEXT : `${extraDone} dari ${extra.length}`;
+      const locEl = document.getElementById("location-photos-count");
+      if (locEl) locEl.textContent = !locDone && uploadedSheet(proj, "LOC_01") ? SHEET_COVERS_TEXT : `${locDone} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
+    }
+    function cancelDescribeProduct() {
+      document.getElementById("describe-product-confirm")?.setAttribute("hidden", "");
+      document.getElementById("btn-describe-product")?.focus();
+    }
+
     // Sheet hasil generate di luar AdStudio, satu per peran. Disimpan seperti foto proyek
     // (IndexedDB, ikut backup). Bila ada, Sheet ini yang dipakai di Render, ZIP, dan Cek.
     const SHEET_UPLOAD_SLOTS = [
@@ -8831,6 +9393,8 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       if (!proj) return;
       document.querySelectorAll("[data-sheet-upload]").forEach(box => { box.innerHTML = sheetUploadHtml(proj, box.dataset.sheetUpload); });
+      renderGeminiPanels();
+      renderSheetStatusCounts(proj);
     }
 
     function pickSheetUpload(kind) {
@@ -8847,6 +9411,9 @@ Tanpa tanda em dash.`;
       syncSceneActivities(proj);
       saveToStorage();
       renderSheetUploads();
+      // 14a-9: status foto utama ikut bahasa jalur satu foto ("Tidak wajib, Sheet sudah ada").
+      renderLocationPhotos();
+      renderIdentitySet();
       // 13y-1: Sheet gambar ikut dihitung di judul Langkah 1 dan 2 serta Detail produk.
       renderProductHint();
       renderCharacterHint();
@@ -9152,7 +9719,7 @@ Tanpa tanda em dash.`;
             </figcaption>
           </figure>
           <p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`
-          + (uploadedSheet(proj, spec.id) ? `<p class="text-xs text-ink" data-sheet-upload-wins>Render dan ZIP memakai Sheet unggahanmu di langkah 3. Hapus unggahan itu untuk memakai Sheet dari foto tiap sudut ini.</p>` : "");
+          + (uploadedSheet(proj, spec.id) ? `<p class="text-xs text-ink" data-sheet-upload-wins>Render dan ZIP memakai Sheet yang kamu unggah di atas (poin 3 kartu ini). Hapus unggahan itu untuk memakai Sheet dari foto tiap sudut ini.</p>` : "");
         box.querySelector("[data-sheet-download]").addEventListener("click", () => downloadSingleImage(dataUrl, spec.file));
       } catch (err) {
         console.error("Gagal menyusun Sheet:", err);
@@ -10621,6 +11188,7 @@ Tanpa tanda em dash.`;
     function handleScriptEdit(val) {
       const proj = getActiveProject();
       proj.script = val;
+      syncScenesFromScript(proj);
       saveToStorage();
       updateWordCounter(val);
       scheduleVoiceSheetRender();
@@ -11016,7 +11584,7 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     // formatnya, sampai pengguna memilih sendiri.
     // =========================================================================
     const CONTENT_STYLES = [
-      { id: "ugc", label: "UGC natural", en: "UGC natural", desc: "Seperti direkam sendiri pakai HP. Goyangan tangan, napas, dan koreksi framing terasa.",
+      { id: "ugc", label: "UGC natural", en: "UGC natural", desc: "Ngobrol langsung ke kamera HP seperti ke teman: pegang HP sendiri, ada dialog dan ajakan. Personal, tapi pesannya tetap jelas.",
         camera: "handheld selfie camera held at arm's length by the person, irregular hand shake that is clearly visible, slight up-and-down bob from breathing, framing corrections that land a fraction of a second late, an occasional tiny refocus, not a gimbal, not a smooth dolly",
         acting: "talks casually to the lens like to a friend, natural pauses and small self-corrections",
         composition: "slightly off-center selfie framing, face in the upper third, real everyday background",
@@ -11188,9 +11756,11 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
 
     function contentStyleSourceText(proj) {
       const info = contentStyleInfo(proj);
-      return info.source === "pilihan" ? "Dipilih di Langkah 3." : info.source === "lama"
-        ? "Dari gaya visual lama proyek ini. Ganti di Langkah 3 bila ingin gaya lain."
-        : "Bawaan format konten ini. Ganti di Langkah 3 bila ingin gaya lain.";
+      // 14a-9: di Langkah 3 sendiri tidak menyuruh "ganti di Langkah 3".
+      const where = currentStep === 3 ? "Ganti lewat pilihan di bawah bila ingin gaya lain." : "Ganti di Langkah 3 bila ingin gaya lain.";
+      return info.source === "pilihan" ? (currentStep === 3 ? "Pilihanmu." : "Dipilih di Langkah 3.") : info.source === "lama"
+        ? `Dari gaya visual lama proyek ini. ${where}`
+        : `Bawaan format konten ini. ${where}`;
     }
 
     // Kalimat gaya di prompt. camera: false bila blok formula 02 Gerak kamera sudah memuatnya.
@@ -11279,7 +11849,7 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
         return `
           <button type="button" class="format-card style-pick btn-transition" data-style-pick="${item.id}" data-selected="${on}" aria-pressed="${on}" onclick="setContentStyle('${item.id}')">
             <span class="format-text">
-              <h3 class="text-ink">${escapeHtml(item.title)}</h3>
+              <h3 class="text-ink">${escapeHtml(item.title)} ${item.id === RAW_STYLE_ID ? newBadgeHtml("raw-amateur") : ""}</h3>
               <span class="format-desc">${escapeHtml(item.desc)}</span>
               <span class="format-note block">${escapeHtml(item.note)}</span>
             </span>
@@ -12182,7 +12752,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
 
             <!-- P13l: di layar lebar adegan yang tidak dibuka tampil sebagai baris ringkas -->
             <div class="film-collapsed">
-              <p class="film-collapsed-dialog">${!duoBoard && isRawStyle(proj) && !spokenDialogueOf(proj, scene) ? "Tanpa dialog, suara ambient saja" : `&ldquo;${escapeHtml(duoBoard ? sceneLines(scene).map(line => line.text).join(" ") : scene.dialogue)}&rdquo;`}</p>
+              <p class="film-collapsed-dialog" data-collapsed-dialog="${index}">${!duoBoard && isRawStyle(proj) && !spokenDialogueOf(proj, scene) ? "Tanpa dialog, suara ambient saja" : `&ldquo;${escapeHtml(duoBoard ? sceneLines(scene).map(line => line.text).join(" ") : scene.dialogue)}&rdquo;`}</p>
               <div class="film-collapsed-actions">
                 <button type="button" class="chip-btn btn-transition" onclick="showMobileScene(${index})" aria-label="Buka adegan ${sceneNo(index + 1)}">Buka adegan</button>
                 <button type="button" class="chip-btn btn-transition film-quick-copy" onclick="copyScenePrompt(${index}, this)" aria-label="${scene.copied ? `Salin lagi adegan ${sceneNo(index + 1)}` : `Salin prompt adegan ${sceneNo(index + 1)}`}">${scene.copied ? "Salin lagi" : "Salin prompt"}</button>
@@ -12195,13 +12765,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
                 <div class="film-layer film-details">
                   ${clipPickerHtml(scene, index)}
                   <div class="film-dialog">
-                    ${duoBoard ? duoDialogHtml(proj, scene, index) : isRawStyle(proj) ? rawSoloDialogHtml(proj, scene, index) : `
-                    <div class="film-dialog-head">
-                      <span class="film-label">Yang diucapkan</span>
-                      ${(() => { const t = dialogueTiming(scene.dialogue, clipSecOf(scene)); return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}`; })()}
-                    </div>
-                    <p>&ldquo;${escapeHtml(scene.dialogue)}&rdquo;</p>
-                    ${(() => { const t = dialogueTiming(scene.dialogue, clipSecOf(scene)); return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(dialogueWarning(t.status, t.clipSec))}</p>`; })()}`}
+                    ${duoBoard ? duoDialogHtml(proj, scene, index) : sceneDialogEditHtml(proj, scene, index)}
                     ${pronunciationNote(proj, scene.dialogue) ? `<p class="film-sound">Cara baca ikut di prompt: ${escapeHtml(pronunciationNote(proj, scene.dialogue))}</p>` : ""}
                   </div>
                   <label class="film-activity">
@@ -12318,17 +12882,90 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
     // 13z-2: dialog satu orang di gaya Raw Amateur. Kosong berarti suara ambient saja, tidak ada
     // peringatan "terlalu pendek"; mode tanpa dialog menandai kalimat yang tidak masuk prompt.
     function rawSoloDialogHtml(proj, scene, index) {
+      return sceneDialogEditHtml(proj, scene, index);
+    }
+
+    // 14a-6 (1.33.0): naskah adegan (voice over/dialog satu orang) bisa diedit langsung di kartu
+    // adegan dan tersinkron dua arah dengan naskah Langkah 4. Teks tidak pernah dipotong; bila
+    // melebihi patokan kata durasi adegan, peringatan ditulis jujur di bawah kolom.
+    function sceneDialogMetaHtml(proj, scene) {
+      const raw = isRawStyle(proj);
       const spoken = spokenDialogueOf(proj, scene);
-      const stored = String(scene?.dialogue || "").trim();
       const t = dialogueTiming(spoken, clipSecOf(scene));
+      if (raw && !spoken) return "";
+      return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${!raw || t.status === "long" ? timingChip(t) : ""}`;
+    }
+
+    function sceneDialogWarnHtml(proj, scene, index) {
+      const spoken = spokenDialogueOf(proj, scene);
+      const t = dialogueTiming(spoken, clipSecOf(scene));
+      if (!isRawStyle(proj)) {
+        return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(dialogueWarning(t.status, t.clipSec))}</p>`;
+      }
+      // 13z-2: gaya Raw Amateur. Kosong berarti suara ambient saja, tanpa peringatan "terlalu pendek".
+      const stored = String(scene?.dialogue || "").trim();
+      return [
+        spoken ? "" : `<p class="film-sound" data-raw-ambient="${index}">Tanpa dialog. Klip ini memakai suara ambient tempat itu saja, tanpa narator.</p>`,
+        rawAmbientOnly(proj) && rawLine(stored) ? `<p class="film-sound">Mode tanpa dialog di Langkah 4: kalimat &ldquo;${escapeHtml(stored)}&rdquo; tidak masuk prompt.</p>` : "",
+        spoken && t.status === "long" ? `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">Terlalu panjang untuk gaya ini. Pendekkan jadi ucapan sambil lalu, sekitar 10 kata.</p>` : ""
+      ].join("");
+    }
+
+    function sceneDialogEditHtml(proj, scene, index) {
+      const raw = isRawStyle(proj);
       return `
                     <div class="film-dialog-head">
-                      <span class="film-label">Yang diucapkan (opsional)</span>
-                      ${spoken ? `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${t.status === "long" ? timingChip(t) : ""}` : ""}
+                      <label class="film-label" for="scene-dialog-${index}">${raw ? "Yang diucapkan (opsional)" : "Yang diucapkan (voice over)"}</label>
+                      <span data-dialog-meta="${index}">${sceneDialogMetaHtml(proj, scene)}</span>
                     </div>
-                    ${spoken ? `<p>&ldquo;${escapeHtml(spoken)}&rdquo;</p>` : `<p class="film-sound" data-raw-ambient="${index}">Tanpa dialog. Klip ini memakai suara ambient tempat itu saja, tanpa narator.</p>`}
-                    ${rawAmbientOnly(proj) && rawLine(stored) ? `<p class="film-sound">Mode tanpa dialog di Langkah 4: kalimat &ldquo;${escapeHtml(stored)}&rdquo; tidak masuk prompt.</p>` : ""}
-                    ${spoken && t.status === "long" ? `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">Terlalu panjang untuk gaya ini. Pendekkan jadi ucapan sambil lalu, sekitar 10 kata.</p>` : ""}`;
+                    <textarea id="scene-dialog-${index}" class="film-dialog-edit" rows="3" data-dialog-edit="${index}" oninput="updateSceneDialogue(${index}, this.value)"
+                      placeholder="${raw ? "Kosongkan untuk suara ambient saja" : "Tulis kalimat yang diucapkan di adegan ini"}">${escapeHtml(scene?.dialogue || "")}</textarea>
+                    <div data-dialog-warn-slot="${index}">${sceneDialogWarnHtml(proj, scene, index)}</div>
+                    <p class="film-dialog-sync" data-dialog-sync-note="${index}">Ubah di sini, naskah Langkah 4 ikut berubah. Ubah di Langkah 4, kolom ini ikut berubah.</p>`;
+    }
+
+    function collapsedDialogText(proj, scene) {
+      return isRawStyle(proj) && !spokenDialogueOf(proj, scene) ? "Tanpa dialog, suara ambient saja" : `\u201c${String(scene?.dialogue || "")}\u201d`;
+    }
+
+    function updateSceneDialogue(index, value) {
+      const proj = getActiveProject();
+      const scene = (proj?.storyboard || [])[index];
+      if (!scene || isDuoStoryboard(proj)) return;
+      scene.dialogue = String(value || "");
+      syncScriptFromScene(proj, index);
+      saveToStorage();
+      const meta = document.querySelector(`[data-dialog-meta="${index}"]`);
+      if (meta) meta.innerHTML = sceneDialogMetaHtml(proj, scene);
+      const warn = document.querySelector(`[data-dialog-warn-slot="${index}"]`);
+      if (warn) warn.innerHTML = sceneDialogWarnHtml(proj, scene, index);
+      const collapsed = document.querySelector(`[data-collapsed-dialog="${index}"]`);
+      if (collapsed) collapsed.textContent = collapsedDialogText(proj, scene);
+    }
+
+    // Kartu adegan ke naskah: bila naskah punya satu paragraf per adegan, paragraf adegan itu saja
+    // yang diganti. Selain itu naskah disusun ulang satu paragraf per adegan (isi tidak hilang).
+    function syncScriptFromScene(proj, index) {
+      const scenes = proj?.storyboard || [];
+      const raw = isRawStyle(proj);
+      const toPara = text => String(text || "").replace(/\s*\n+\s*/g, " ").trim() || (raw ? "-" : "");
+      const paras = String(proj.script || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const next = paras.length === scenes.length
+        ? paras.map((p, i) => i === index ? toPara(scenes[i].dialogue) : p)
+        : scenes.map(item => toPara(item.dialogue));
+      proj.script = next.filter(Boolean).join("\n\n");
+      const editor = document.getElementById("script-editor");
+      if (editor && document.activeElement !== editor) editor.value = proj.script;
+    }
+
+    // Naskah ke kartu adegan: dibagi dengan aturan yang sama seperti Pecah ke Storyboard.
+    function syncScenesFromScript(proj) {
+      const scenes = proj?.storyboard || [];
+      if (!scenes.length || isDuoStoryboard(proj) || castMismatch(proj)) return;
+      const raw = isRawStyle(proj);
+      splitScriptToScenes(proj.script, scenes.length).forEach((line, i) => {
+        scenes[i].dialogue = raw ? rawLine(line) : line;
+      });
     }
 
     // 13z: teks layar tetap boleh dipakai, tapi menutupi rasa mentah gaya Raw Amateur.
@@ -12803,6 +13440,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
                 <button type="button" class="min-h-[44px] px-2 text-xs text-inkMuted underline" onclick="removeSceneImage(${index})">Hapus</button>` : ""}
             </div>
             ${isManual ? `<p class="text-xs text-inkMuted mt-2">Tanpa API gambar: salin prompt, buka aplikasi Gemini, lampirkan foto depan, foto produk, dan foto lokasi, lalu unggah hasilnya di sini.</p>` : ""}
+            ${sceneReviseHtml(proj, index)}
           </div>
         </div>`;
     }
@@ -14755,6 +15393,7 @@ ${proj.script}`;
       const sources = flowDownloadFiles(proj).length;
       const rows = [
         `<li><code>${escapeHtml(promptFormulaFileName(proj))}</code>, semua prompt adegan</li>`,
+        `<li><code>${POSE_PACK_FILE}</code>, prompt Paket 24 pose (opsional)</li>`,
         ...sheets.map(spec => `<li><code>${escapeHtml(spec.file)}</code>, ${escapeHtml(spec.title)}</li>`),
         sources ? `<li><code>${ZIP_SOURCE_DIR}</code>, ${sources} foto sumber</li>` : ""
       ].filter(Boolean);
@@ -15300,6 +15939,7 @@ ${proj.script}`;
 
     // 13q-1: Sheet di folder utama ZIP, foto sumber satu-satu di folder foto-sumber.
     const ZIP_SOURCE_DIR = "foto-sumber/";
+    const POSE_PACK_FILE = "prompt-paket-24-pose.txt";
     async function flowZipEntries(proj) {
       let sheets = [];
       try { sheets = await composeSheets(proj); } catch (err) { console.error("Gagal menyusun Sheet:", err); }
@@ -15313,8 +15953,10 @@ ${proj.script}`;
       const proj = getActiveProject();
       const files = await flowZipEntries(proj);
       const promptFile = { name: promptFormulaFileName(proj), bytes: new TextEncoder().encode(promptFormulaText(proj)) };
+      // 14a-5: prompt Paket 24 pose ikut ZIP.
+      const posePackFile = { name: POSE_PACK_FILE, bytes: new TextEncoder().encode(posePackPrompt(proj, "a")) };
       try {
-        const blob = buildStoredZip([promptFile, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
+        const blob = buildStoredZip([promptFile, posePackFile, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
         const url = URL.createObjectURL(blob);
         downloadSingleImage(url, `${ensureFlowState(proj).charName}-bahan-flow.zip`);
         setTimeout(() => URL.revokeObjectURL(url), 1500);

@@ -69,6 +69,8 @@ try {
   });
   await page.evaluate(() => { apiSettings.gemini = 'kunci-uji-lokal'; });
   await page.locator('#btn-describe-product').click();
+  // 14a-8 (1.33.0): proyek contoh sudah punya deskripsi, jadi tombol bertanya dulu sebelum mengganti.
+  if (await page.locator('#describe-product-confirm').isVisible()) await page.locator('#btn-describe-product-yes').click();
   await page.waitForFunction(sheet => getActiveProject().product.sheet === sheet, SHEET);
   await page.unroute('https://generativelanguage.googleapis.com/**');
   await page.evaluate(() => { apiSettings.gemini = ''; });
