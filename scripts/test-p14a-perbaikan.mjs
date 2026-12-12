@@ -60,6 +60,8 @@ try {
     assert.equal(await page.locator('#script-step-title').textContent(), 'Susun dialog pendek', `${tag}: judul Langkah 4 ikut Raw`);
     assert.ok((await page.locator('#script-format-badge').textContent()).endsWith('· gaya Raw Amateur'), `${tag}: label format menyebut gaya Raw`);
     assert.ok((await page.locator('#script-target-line').textContent()).startsWith('Gaya Raw Amateur'), `${tag}: baris target tanpa target kata`);
+    const rawBadge = await page.locator('#word-count-badge').textContent();
+    assert.ok(!rawBadge.includes('target') && !rawBadge.includes('75'), `${tag}: penghitung kata Raw tanpa target ±75 (${rawBadge})`);
     await page.evaluate(() => goToStep(6));
     const chipLabel = await page.locator('[data-clip-sec="8"]').first().getAttribute('aria-label');
     assert.ok(!chipLabel.includes('patokan'), `${tag}: tombol durasi Raw tanpa patokan kata (${chipLabel})`);
@@ -71,6 +73,7 @@ try {
     await page.evaluate(() => { setContentStyle('natural'); goToStep(5); });
     if (await page.evaluate(() => !isRawStyle(getActiveProject()))) {
       assert.equal(await page.locator('#script-step-title').textContent(), 'Susun naskah bicara', `${tag}: judul kembali setelah gaya lain`);
+      assert.ok((await page.locator('#word-count-badge').textContent()).includes('target'), `${tag}: penghitung kata kembali menyebut target`);
     }
 
     // ===== Temuan 4: proyek baru tanpa tokoh Scripta =====

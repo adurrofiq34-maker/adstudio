@@ -6709,7 +6709,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (stepNum === 2) renderCharacterPresets();
       if (stepNum === 3) renderVisualStyleControls();
       // Perbaikan 1.33.0: judul, label format, dan panduan Raw ikut gaya terbaru saat Naskah dibuka.
-      if (stepNum === 5) { renderIdeaPanel(); syncIdeaFold(); refreshDurationLabels(); renderScriptHeading(); renderRawScriptGuide(getActiveProject()); }
+      if (stepNum === 5) { renderIdeaPanel(); syncIdeaFold(); refreshDurationLabels(); refreshRawScriptParts(); }
       if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
       if (stepNum === 6 || stepNum === 7) ensureProductSheetTranslated();
       if (stepNum === 6) { renderStoryboard(); renderEngineUi(); renderVisualStyleControls(); }
@@ -11333,7 +11333,10 @@ Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP candid yang teras
       const words = countWords(duo ? stripSpeakerLabels(proj, text) : text);
       const estSeconds = Math.round(words / 2.5);
       const badge = document.getElementById("word-count-badge");
-      badge.textContent = `${words} kata dari target ±${duo ? duoWordsFor(proj).target : durationFor(proj).target}`;
+      // Perbaikan 1.33.0: gaya Raw Amateur tidak punya target kata, jadi badge tidak menyebut ±75.
+      badge.textContent = isRawStyle(proj)
+        ? `${words} kata, ${rawAmbientOnly(proj) ? "mode tanpa dialog" : "gaya Raw: sekitar 10 kata per adegan"}`
+        : `${words} kata dari target ±${duo ? duoWordsFor(proj).target : durationFor(proj).target}`;
       document.getElementById("estimated-duration").textContent = `Estimasi baca: ~${estSeconds} detik`;
       renderScriptSceneTiming(text);
       renderScriptNumberCheck(text);
