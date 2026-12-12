@@ -164,9 +164,9 @@ try {
   await page.evaluate(() => clearIdea());
   await page.locator('#storyboard-scene-tabs .scene-tab').nth(1).click();
   const select = page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 2' });
-  assert.equal(await select.locator('option[value="custom"]').textContent(), 'Custom Background', 'pilihan bernama Custom Background');
+  assert.equal(await select.locator('option[value="custom"]').textContent(), 'Latar sendiri', 'pilihan bernama Custom Background');
   await select.selectOption('custom');
-  const input = page.getByRole('textbox', { name: 'Custom Background scene 2' });
+  const input = page.getByRole('textbox', { name: 'Latar sendiri adegan 2' });
   await input.waitFor();
   await input.fill(ROOF);
   await input.dispatchEvent('change');

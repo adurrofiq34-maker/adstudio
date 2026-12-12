@@ -59,7 +59,7 @@ try {
     // P13x: foto tiap sudut ada di Cara lanjutan, tertutup di semua ukuran untuk proyek tanpa foto sudut.
     const wide = viewport.width >= 1024;
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan tertutup`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut dan generate dengan API Key', `${tag}: 13k-2 judul lipatan (13y-3: Buat 9 foto pindah ke sini)`);
+    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut (opsional)', `${tag}: 13k-2 judul lipatan, sama dengan produk dan lokasi (P13aa)`);
     const visibleRows = await card.locator('[data-identity-row]').evaluateAll(els => els.filter(el => el.checkVisibility()).map(el => el.dataset.identityRow));
     assert.deepEqual(visibleRows, ['set-front'], `${tag}: hanya foto depan yang terlihat`);
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: 13k-2 hitungan di lipatan`);
@@ -76,8 +76,7 @@ try {
     for (const id of OPTIONAL) {
       const row = card.locator(`[data-identity-row="${id}"]`);
       assert.ok(await row.locator(`[data-identity-upload="${id}"]`).isVisible(), `${tag}: 13k-3 Unggah di baris ${id}`);
-      assert.ok(await row.locator(`[data-identity-generate="${id}"]`).isVisible(), `${tag}: 13k-3 Buat dari foto depan di baris ${id}`);
-      assert.ok(await row.locator(`[data-identity-copy="${id}"]`).isVisible(), `${tag}: 13k-3 Salin prompt di baris ${id}`);
+      assert.equal(await row.locator('[data-identity-generate], [data-identity-copy]').count(), 0, `${tag}: P13aa baris ${id} cukup Unggah`);
     }
     assert.equal(await page.locator('#identity-angle-list, [data-identity-angle]').count(), 0, `${tag}: 13k-3 daftar sudut terpisah sudah dihapus`);
     assert.equal(await page.evaluate(() => document.getElementById('step-2').innerText.includes('Buat foto lain dari foto depan')), false, `${tag}: 13k-3 sub-bagian Buat foto lain dari foto depan hilang`);
@@ -99,27 +98,26 @@ try {
     assert.ok(labels.every(label => !label.includes('/')), `${tag}: 13k-4 tidak ada label bergaris miring`);
     assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', `${tag}: 13k-4 penghitung 9 slot (P13u)`);
 
-    // ===== 13k-5: tombol massal dan konfirmasi Tersalin =====
+    // ===== 13k-5: tombol massal (P13aa: hanya tampil bila Gemini Key terpasang) =====
     const bulk = page.locator('#btn-generate-set-label');
+    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa key`);
+    assert.equal(cardText.split('US$0,067').length - 1, 0, `${tag}: tanpa key tidak ada harga yang membingungkan`);
+    await page.evaluate(() => { apiSettings.gemini = 'uji'; renderIdentitySet(); });
+    assert.ok(await page.locator('#identity-set-generate').isVisible(), `${tag}: tombol massal tampil dengan key`);
     assert.equal(await bulk.textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: 13k-5 nama tombol massal sesuai 9 slot kosong`);
-    assert.equal(cardText.split('US$0,067').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
+    assert.equal((await card.innerText()).split('US$0,067').length - 1, 1, `${tag}: 13l harga per foto disebut sekali, di bawah tombol`);
     await page.evaluate(async px => {
       await writeIdentitySet(getActiveProject(), 'a', [{ id: 'set-front', label: 'Potret wajah depan', dataUrl: px }]);
     }, PIXEL);
     assert.equal(await bulk.textContent(), 'Buat 8 foto identitas (total sekitar US$0,54)', `${tag}: 13k-5 angka ikut slot kosong`);
     assert.equal((await card.locator('[data-identity-row="set-front"] [data-row-state]').textContent()).trim(), 'Sudah ada foto', `${tag}: baris depan menandai foto ada`);
-    await page.locator('#btn-generate-set').click();
+    await page.evaluate(() => { apiSettings.gemini = ''; return generateIdentitySet(); });
     assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), `${tag}: tombol massal tanpa key memberi pesan`);
-    const copyBtn = card.locator('[data-identity-copy="set-left"]');
-    await copyBtn.click();
-    assert.equal((await copyBtn.textContent()).trim(), 'Tersalin', `${tag}: 13k-5 tombol berubah jadi Tersalin`);
-    assert.ok((await page.locator('#toast-container').innerText()).includes('Prompt Samping kiri tersalin'), `${tag}: 13k-5 toast Tersalin tampil`);
-    await page.waitForTimeout(1800);
-    assert.ok((await page.locator('#identity-angle-status').textContent()).includes('Prompt Samping kiri tersalin'), `${tag}: 13k-5 konfirmasi menetap di baris status`);
+    await page.evaluate(() => { apiSettings.gemini = 'uji'; renderIdentitySet(); });
     await page.evaluate(async () => { await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.map(s => ({ id: s.id, label: s.label, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' }))); });
     assert.equal(await bulk.textContent(), 'Semua foto sudah terisi', `${tag}: 13k-5 tombol saat semua terisi`);
     assert.equal(await page.locator('#identity-extra-count').textContent(), '8 dari 8', `${tag}: hitungan lipatan penuh`);
-    await page.evaluate(async () => { await writeIdentitySet(getActiveProject(), 'a', []); });
+    await page.evaluate(async () => { await writeIdentitySet(getActiveProject(), 'a', []); apiSettings.gemini = ''; renderIdentitySet(); });
 
     // ===== 13k-6: pembeda referensi, hasil, lokasi =====
     const kinds = await page.evaluate(() => ['referensi', 'hasil', 'lokasi'].map(kind => {

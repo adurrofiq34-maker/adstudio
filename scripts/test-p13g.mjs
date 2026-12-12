@@ -109,11 +109,11 @@ try {
   // ===== 13g-1: Custom Background masuk ke prompt adegan 1 saat diketik =====
   await page.locator('#storyboard-scene-tabs .scene-tab').nth(0).click();
   await page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 1' }).selectOption('custom');
-  const bgInput = page.getByRole('textbox', { name: 'Custom Background scene 1' });
+  const bgInput = page.getByRole('textbox', { name: 'Latar sendiri adegan 1' });
   await bgInput.click();
   await bgInput.pressSequentially(ROOF);
   assert.ok((await scenePrompt(0)).includes(`set in ${ROOF}`), 'kotak prompt adegan 1 berubah saat mengetik, tanpa klik apa pun');
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Custom Background scene 1', 'kolom tidak kehilangan fokus');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Latar sendiri adegan 1', 'kolom tidak kehilangan fokus');
   assert.ok(await page.locator('[data-live-note="custom-bg"]').isVisible(), 'petunjuk prompt diperbarui otomatis di Custom Background');
   await page.locator('textarea[aria-label="Prompt visual scene 1"]').click();
   await page.waitForFunction(roof => (getActiveProject().sceneBackgrounds || [])[0]?.text === roof, ROOF);

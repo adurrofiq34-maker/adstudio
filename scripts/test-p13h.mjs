@@ -132,7 +132,7 @@ try {
     await page.evaluate(() => goToStep(6));
     if (!wide) await page.locator('#storyboard-scene-tabs .scene-tab').nth(0).click();
     await page.getByRole('combobox', { name: 'Aktivitas atau lokasi scene 1' }).selectOption('custom');
-    const bg = page.getByRole('textbox', { name: 'Custom Background scene 1' });
+    const bg = page.getByRole('textbox', { name: 'Latar sendiri adegan 1' });
     await bg.fill(BG_ID);
     await bg.blur();
     await page.waitForFunction(en => (getActiveProject().sceneBackgrounds || [])[0]?.en === en, BG_EN);

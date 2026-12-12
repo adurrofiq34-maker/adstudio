@@ -59,14 +59,19 @@ try {
   assert.ok(flowBefore.flow.every(text => text.startsWith('@')), 'Flow tetap memanggil karakter lewat @');
   assert.ok(txtFlow.includes('PROMPT FORMULA UNTUK GOOGLE FLOW') && !txtFlow.includes('Engine video:'), 'file .txt Flow tetap');
 
-  // ===== Langkah 7: pemilih dan catatan perbandingan =====
+  // ===== Render hanya menampilkan engine aktif (P13aa: pemilih cukup di Storyboard) =====
   await page.evaluate(() => goToStep(7));
-  assert.equal(await page.locator('#engine-picker [data-engine]').count(), 4, '4 pilihan engine');
-  assert.equal(await page.locator('#engine-picker [data-engine="flow"]').getAttribute('aria-pressed'), 'true', 'Flow aktif');
+  assert.equal(await page.locator('#step-7 [data-engine-picker]').count(), 0, 'Render tanpa pemilih engine kedua');
+  assert.ok((await page.locator('#engine-render-line').innerText()).includes('Google Flow'), 'Render menyebut engine aktif');
   assert.equal(await page.locator('#flow-setup-progress').innerText(), '0 dari 4 selesai', 'persiapan Flow tetap 4 langkah');
   assert.equal(await page.locator('[data-setup="engine"]').isVisible(), false, 'langkah umum tersembunyi saat Flow');
   assert.ok((await page.locator('#step-7 h1').innerText()).includes('Google Flow'), 'judul Flow');
-  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
+  await page.locator('#engine-render-line button').click();
+  assert.equal(await page.evaluate(() => currentStep), 6, 'tombol Ganti di Storyboard membuka Storyboard');
+  assert.equal(await page.locator('#sb-adv').evaluate(el => el.open), true, 'Cara lanjutan Storyboard terbuka');
+  const picker = '#engine-line-6 [data-engine-picker]';
+  assert.equal(await page.locator(`${picker} [data-engine]`).count(), 4, '4 pilihan engine');
+  assert.equal(await page.locator(`${picker} [data-engine="flow"]`).getAttribute('aria-pressed'), 'true', 'Flow aktif');
   await page.locator('#engine-notes details summary').click();
   const notes = await page.locator('#engine-notes').innerText();
   ['Paling realistis', 'Paling stabil', 'Paling sinematik', '6 dari 7 studi kasus Aksara', 'belum diuji sendiri oleh adstudio'].forEach(part =>
@@ -84,8 +89,12 @@ try {
 
   // ===== Ganti ke tiap engine: prompt menyesuaikan =====
   for (const id of ['kling', 'higgsfield', 'seedance']) {
-    await page.locator(`#engine-picker [data-engine="${id}"]`).click();
-    assert.equal(await page.locator(`#engine-picker [data-engine="${id}"]`).getAttribute('aria-pressed'), 'true', `${id} aktif`);
+    await page.evaluate(() => goToStep(6));
+    await page.locator(`${picker} [data-engine="${id}"]`).click();
+    assert.equal(await page.locator(`${picker} [data-engine="${id}"]`).getAttribute('aria-pressed'), 'true', `${id} aktif`);
+    const engineNow = await page.evaluate(() => engineOf(getActiveProject()).name);
+    assert.ok((await page.locator('#engine-notes [data-engine-current]').innerText()).startsWith(engineNow), `${id}: catatan engine aktif`);
+    await page.evaluate(() => goToStep(7));
     const now = await prompts();
     now.copy.forEach((text, i) => {
       assert.ok(text.includes(EMPHASIS[id]), `${id}: prompt salin adegan ${i + 1} diberi penekanan`);
@@ -108,7 +117,7 @@ try {
     assert.equal(await page.locator('#engine-open-link').getAttribute('href'), await page.evaluate(() => engineOf(getActiveProject()).url), `${id}: tautan situs resmi`);
     const sceneText = await page.locator('#flow-scenes').innerText();
     assert.ok(!sceneText.includes('x1 ·'), `${id}: pengingat scene tanpa setelan khusus Flow`);
-    assert.ok((await page.locator('#engine-notes [data-engine-current]').innerText()).startsWith(engineName), `${id}: catatan engine aktif`);
+    assert.ok((await page.locator('#engine-render-line').innerText()).includes(engineName), `${id}: Render menyebut engine aktif`);
     assert.equal(await noHorizontalScroll(), true, `${id}: 375px tanpa scroll horizontal`);
   }
 

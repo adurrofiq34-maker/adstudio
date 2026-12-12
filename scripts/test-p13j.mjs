@@ -1,7 +1,8 @@
 // Uji P13j (foto identitas dan pose, 9 Des 2026):
-// 13j-1 foto identitas selain wajah depan berlabel Opsional; tiap foto punya tombol
-//       "Buat dari foto depan" (menolak tanpa API Key dengan pesan jelas, memakai foto depan
-//       sebagai acuan) dan "Salin prompt" untuk key gratis; penjelasan Flow opsional.
+// 13j-1 foto identitas selain wajah depan berlabel Opsional; foto bisa dibuat dari foto depan
+//       (menolak tanpa API Key dengan pesan jelas, memakai foto depan sebagai acuan).
+//       P13aa: tombol per baris dihapus; generate lewat tombol massal yang muncul bila ada
+//       Gemini Key, plus Buat ulang kecil di baris yang sudah berisi.
 // 13j-2 teks penjelas 4 variasi pose dan label pose per adegan di Render.
 // 13j-3 PDF panduan yang disajikan memuat cap versi package.json (bukan salinan lama).
 // 13j-4 gagal terjemahan Product Sheet menyebut sebabnya, atau "alasan tidak diketahui".
@@ -59,23 +60,21 @@ try {
     assert.equal(await grid.locator('[data-identity-upload]').count(), 9, `${tag}: kesembilan kolom unggah ada (P13u)`);
     assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('tanpa itu AdStudio tetap jalan'), `${tag}: teks opsional`);
     const freeKey = page.locator('[data-identity-free-key]');
-    assert.ok(await freeKey.isVisible(), `${tag}: catatan key gratis tampil`);
-    assert.ok((await freeKey.textContent()).includes('key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT'), `${tag}: catatan key gratis jujur`);
+    assert.ok(await freeKey.isVisible(), `${tag}: catatan tanpa key tampil`);
+    assert.ok((await freeKey.textContent()).includes('pakai Salin prompt Character Sheet di langkah 2'), `${tag}: catatan tanpa key menunjuk jalur utama`);
     const flowNote = await page.locator('[data-identity-flow-note]').textContent();
     assert.ok(flowNote.includes('Bawa ke Flow bila karaktermu sering menoleh') && flowNote.includes('bukan per adegan'), `${tag}: penjelasan Flow di dekat set identitas`);
 
+    // P13aa: baris cukup Unggah; tanpa Gemini Key tidak ada tombol generate dan tidak ada Salin prompt per baris.
     const rows = page.locator('#identity-extra-grid [data-identity-row]');
     assert.equal(await rows.count(), 8, `${tag}: delapan baris sudut selain wajah depan (P13u)`);
-    assert.equal(await page.locator('[data-identity-row="set-front"] [data-identity-generate]').count(), 0, `${tag}: wajah depan tanpa tombol buat`);
-    for (const id of ['set-left', 'set-right', 'set-back']) {
-      assert.ok(await page.locator(`[data-identity-generate="${id}"]`).isVisible(), `${tag}: tombol Buat dari foto depan untuk ${id}`);
-      assert.match(await page.locator(`[data-identity-generate="${id}"]`).getAttribute('aria-label'), /^Buat .+ dari foto depan$/, `${tag}: label tombol ${id}`);
-      assert.ok(await page.locator(`[data-identity-copy="${id}"]`).isVisible(), `${tag}: tombol Salin prompt untuk ${id}`);
-    }
-    const tap = await page.locator('#identity-set-wrap .identity-row-actions button').evaluateAll(els => els.every(el => el.offsetHeight >= 44));
-    assert.ok(tap, `${tag}: tombol sudut setinggi minimal 44px`);
+    assert.equal(await page.locator('#identity-set-wrap [data-identity-generate], #identity-set-wrap [data-identity-copy]').count(), 0, `${tag}: tanpa tombol generate dan Salin prompt per baris`);
+    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa Gemini Key`);
+    assert.equal(await page.evaluate(() => typeof identityCopyPrompt), 'undefined', `${tag}: prompt salin per sudut dihapus`);
+    const tap = await page.locator('#identity-set-wrap .identity-row-actions .chip-btn').evaluateAll(els => els.every(el => el.offsetHeight >= 44));
+    assert.ok(tap, `${tag}: tombol unggah setinggi minimal 44px`);
 
-    // Tanpa API Key: pesan jelas, tidak ada permintaan.
+    // Tanpa API Key (dipanggil langsung): pesan jelas, tidak ada permintaan.
     await page.evaluate(() => {
       window.__img = { calls: 0, payloads: [], fail: null };
       requestGeminiImage = async payload => {
@@ -86,13 +85,13 @@ try {
       };
     });
     await page.evaluate(d => { window.__px = d; }, PIXEL_DATA);
-    await page.locator('[data-identity-generate="set-left"]').click();
+    await page.evaluate(() => generateIdentityAngle('set-left'));
     const status = page.locator('#identity-angle-status');
     assert.ok((await status.textContent()).startsWith('Atur API Key Gemini dulu.'), `${tag}: tanpa key ada pesan Atur API Key Gemini dulu`);
-    assert.ok((await status.textContent()).includes('Salin prompt'), `${tag}: tanpa key diarahkan ke Salin prompt`);
+    assert.ok((await status.textContent()).includes('Salin prompt Character Sheet'), `${tag}: tanpa key diarahkan ke Salin prompt Character Sheet`);
     assert.equal(await page.evaluate(() => __img.calls), 0, `${tag}: tanpa key tidak ada permintaan gambar`);
 
-    // Dengan key tetapi tanpa foto depan: diminta foto depan dulu.
+    // Dengan key tetapi tanpa foto depan: tombol massal muncul, diminta foto depan dulu.
     await page.evaluate(() => {
       apiSettings.gemini = 'uji';
       const c = castCharacter(getActiveProject(), 'a');
@@ -100,7 +99,9 @@ try {
       c.images = (c.images || []).map(img => ({ ...img, dataUrl: '' }));
       renderIdentitySet();
     });
-    await page.locator('[data-identity-generate="set-left"]').click();
+    assert.ok(await page.locator('#identity-set-generate').isVisible(), `${tag}: tombol massal tampil dengan Gemini Key`);
+    assert.ok(await freeKey.isHidden(), `${tag}: catatan tanpa key disembunyikan saat key ada`);
+    await page.evaluate(() => generateIdentityAngle('set-left'));
     assert.ok((await status.textContent()).includes('foto wajah depan dulu'), `${tag}: tanpa foto depan diminta foto depan`);
     assert.equal(await page.evaluate(() => __img.calls), 0, `${tag}: tanpa foto depan tidak ada permintaan`);
 
@@ -110,7 +111,7 @@ try {
       await writeIdentitySet(p, 'a', [{ id: 'set-front', label: 'Potret wajah depan', dataUrl: px }]);
     }, PIXEL);
     for (const id of ['set-left', 'set-right', 'set-back']) {
-      await page.locator(`[data-identity-generate="${id}"]`).click();
+      await page.evaluate(slot => generateIdentityAngle(slot), id);
       await page.waitForFunction(slot => (castCharacter(getActiveProject(), 'a').setImages || []).some(img => img.id === slot && img.dataUrl), id);
     }
     const made = await page.evaluate(() => ({
@@ -126,27 +127,21 @@ try {
     assert.ok(made.parts[2][0].text.includes('full-body shot'), `${tag}: prompt belakang / badan penuh`);
     assert.ok(made.status.includes('berhasil dibuat dari foto depan'), `${tag}: status berhasil`);
     assert.ok((await page.locator('[data-identity-row="set-left"] [data-row-state]').textContent()).includes('Sudah ada foto'), `${tag}: baris sudut menandai foto sudah ada`);
+    // Buat ulang kecil hanya di baris yang sudah berisi, dan hanya dengan Gemini Key.
+    assert.equal((await page.locator('[data-identity-generate="set-left"]').textContent()).trim(), 'Buat ulang', `${tag}: baris berisi punya Buat ulang`);
+    assert.equal(await page.locator('[data-identity-generate="set-expression"]').count(), 0, `${tag}: baris kosong tanpa Buat ulang`);
+    assert.equal(await page.locator('[data-identity-row="set-front"] [data-identity-generate]').count(), 0, `${tag}: wajah depan tanpa tombol buat`);
 
-    // Gagal karena key gratis: pesan billing dan arahan Salin prompt.
+    // Gagal karena key gratis: pesan billing dan arahan ke Salin prompt Character Sheet.
     await page.evaluate(() => { __img.fail = { status: 429, freeTierBlocked: true, provider: 'gemini' }; });
-    await page.locator('[data-identity-generate="set-expression"]').click();
+    await page.evaluate(() => generateIdentityAngle('set-expression'));
     await page.waitForFunction(() => document.getElementById('identity-angle-status').textContent.includes('paket gratis'));
-    assert.ok((await status.textContent()).includes('Salin prompt lalu generate di aplikasi Gemini / ChatGPT'), `${tag}: gagal key gratis diarahkan ke Salin prompt`);
-    assert.equal(await page.locator('[data-identity-generate="set-expression"]').isDisabled(), false, `${tag}: tombol aktif lagi setelah gagal`);
+    assert.ok((await status.textContent()).includes('Salin prompt Character Sheet'), `${tag}: gagal key gratis diarahkan ke Salin prompt Character Sheet`);
 
-    // Salin prompt: prompt foto-ke-foto untuk aplikasi Gemini / ChatGPT.
-    const copyPrompt = await page.evaluate(() => identityCopyPrompt('set-left'));
-    assert.ok(copyPrompt.startsWith('Use the attached photo as the reference.'), `${tag}: prompt menyebut foto depan terlampir`);
-    assert.ok(copyPrompt.includes('exactly the same person') && copyPrompt.includes('left side profile'), `${tag}: prompt orang yang sama, sudut kiri`);
-    assert.equal(/\u2014/.test(copyPrompt), false, `${tag}: prompt tanpa em dash`);
-    await page.evaluate(() => { window.__copied = ''; copyTextValue = text => { __copied = text; }; });
-    await page.locator('[data-identity-copy="set-right"]').click();
-    assert.equal(await page.evaluate(() => __copied), await page.evaluate(() => identityCopyPrompt('set-right')), `${tag}: tombol Salin prompt menyalin prompt sudut itu`);
-
-    // Mode Unggah manual: tombol tetap ada (pemakai key gratis).
+    // Mode Unggah manual: tombol massal disembunyikan, jalur tanpa key ditulis sekali.
     await page.evaluate(() => setCharacterMode('manual'));
-    assert.ok(await page.locator('[data-identity-copy="set-back"]').isVisible(), `${tag}: Salin prompt tampil di mode manual`);
-    assert.ok(await page.locator('[data-identity-generate="set-back"]').isVisible(), `${tag}: Buat dari foto depan tampil di mode manual`);
+    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi di mode manual`);
+    assert.ok(await freeKey.isVisible(), `${tag}: catatan jalur tanpa key tampil di mode manual`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
 
     // ===== 13j-2: penjelasan pose =====

@@ -1,16 +1,16 @@
-// Uji P8 (3 Des 2026): cerita lewat suara mengisi formulir Langkah 1, dan jenis produk
-// "Cukup disebut" (produk tidak tampil). Pengenal suara dan AI dipalsukan, tanpa API sungguhan.
-// Butuh: npm run build.
+// Uji P8 (3 Des 2026): jenis produk "Cukup disebut" (produk tidak tampil).
+// P13aa (1.31.0): isi lewat suara di Langkah 1 dihapus; uji ini memastikan panelnya hilang
+// dan izin mikrofon ditutup. Tanpa API sungguhan. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
-import { bukaTabSuara, bukaLanjutan } from './grup-v4.mjs';
+import { bukaLanjutan } from './grup-v4.mjs';
 
 const PHONE = /\b(smart)?phones?\b/i;
-assert.ok(/microphone=\(self\)/.test(readFileSync(resolve('dist/_headers'), 'utf8')), 'mikrofon diizinkan untuk situs sendiri');
+assert.ok(/microphone=\(\)/.test(readFileSync(resolve('dist/_headers'), 'utf8')), 'mikrofon ditutup, fitur suara sudah dihapus');
 
 const browser = await chromium.launch({
   headless: true,
@@ -19,21 +19,6 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 } });
   await pasangLisensiUji(context);
-  // Pengenal suara palsu: mengucapkan dua potong kalimat lalu berhenti saat diminta.
-  await context.addInitScript(() => {
-    class FakeRecognition {
-      start() {
-        this.started = (this.started || 0) + 1;
-        window.__fakeRec = this;
-        if (this.started > 1) return;
-        setTimeout(() => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: 'Produkku namanya nes kafe klasik kopi instan' }], { isFinal: true })] }), 50);
-        setTimeout(() => this.onresult?.({ resultIndex: 1, results: [null, Object.assign([{ transcript: 'harganya dua puluh lima ribu' }], { isFinal: true })] }), 100);
-      }
-      stop() { setTimeout(() => this.onend?.(), 10); }
-    }
-    window.SpeechRecognition = FakeRecognition;
-    window.webkitSpeechRecognition = FakeRecognition;
-  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -41,57 +26,23 @@ try {
   await page.waitForFunction(() => imageDb && projects.length === 1);
   const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-  // Panel cerita menggantikan kartu Scripta; contoh Scripta tetap ada sebagai tautan kecil.
-  // v4: panel cerita ada di tab "Lewat suara", jadi tab itu dipilih dulu.
-  await bukaTabSuara(page);
-  assert.ok(await page.getByRole('heading', { name: 'Ceritakan lewat suara' }).isVisible(), 'panel cerita tampil');
-  assert.equal(await page.getByText('Coba dulu dengan Scripta').count(), 0, 'kartu Scripta lama hilang');
+  // Isi lewat suara sudah tidak ada: tanpa tab, panel, atau fungsi perekam.
+  assert.equal(await page.getByRole('heading', { name: 'Ceritakan lewat suara' }).count(), 0, 'panel cerita suara hilang');
+  assert.equal(await page.locator('input[name="prod-entry"], #prod-story, #btn-story-record').count(), 0, 'tab dan tombol rekam hilang');
+  assert.equal(await page.evaluate(() => typeof fillProductFromStory), 'undefined', 'fungsi isi dari cerita hilang');
   assert.ok(await page.getByRole('button', { name: 'Lihat contoh Scripta' }).isVisible(), 'contoh Scripta tetap bisa dimuat');
-  assert.ok((await page.locator('#prod-story').inputValue()).includes('Scripta'), 'cerita contoh Scripta terisi');
   assert.ok(await noHorizontalScroll(), 'Langkah 1 tanpa scroll horizontal di 375px');
 
-  // Rekam: transkrip masuk ke kotak, timer tampil, berhenti saat Selesai merekam.
+  // Formulir diketik langsung, seperti jalur utama.
   await page.evaluate(() => toggleProjectsDrawer()); // 13y-2: Kosongkan pindah ke Proyek tersimpan
   await page.getByRole('button', { name: 'Kosongkan formulir produk' }).click();
   await page.getByRole('button', { name: 'Ya, kosongkan' }).click();
-  assert.equal(await page.locator('#prod-story').inputValue(), '', 'cerita ikut dikosongkan');
-  await page.locator('#btn-story-record').click();
-  assert.equal(await page.locator('#btn-story-record').getAttribute('aria-pressed'), 'true', 'tombol rekam aktif');
-  assert.ok(await page.locator('#story-record-time').isVisible(), 'timer rekam tampil');
-  await page.waitForFunction(() => document.getElementById('prod-story').value.includes('dua puluh lima ribu'));
-  // Chrome berhenti sendiri saat hening: rekaman dilanjutkan selama pengguna belum menekan Selesai.
-  await page.evaluate(() => window.__fakeRec.onend());
-  assert.equal(await page.evaluate(() => window.__fakeRec.started), 2, 'rekaman dilanjutkan setelah jeda hening');
-  await page.getByRole('button', { name: 'Selesai merekam' }).click();
-  await page.waitForFunction(() => document.getElementById('btn-story-record').getAttribute('aria-pressed') === 'false' && document.getElementById('story-status').textContent.startsWith('Rekaman selesai'));
-  assert.equal(await page.locator('#prod-story').inputValue(), 'Produkku namanya nes kafe klasik kopi instan harganya dua puluh lima ribu', 'transkrip utuh');
-  { const st = await page.locator('#story-status').textContent(); assert.ok(st.includes('Isi formulir dari cerita'), 'petunjuk langkah berikutnya: ' + st); }
-
-  // Tanpa API Key: cerita tetap tersimpan, pesan ramah.
-  await page.getByRole('button', { name: 'Isi formulir dari cerita' }).click();
-  assert.ok((await page.locator('#story-status').textContent()).includes('butuh API Key'), 'tanpa kunci: pesan ramah');
-  assert.equal(await page.evaluate(() => getActiveProject().product.story), 'Produkku namanya nes kafe klasik kopi instan harganya dua puluh lima ribu', 'cerita tersimpan di proyek');
-
-  // Dengan AI (dipalsukan): kolom terisi, kolom yang tidak disebut dibiarkan.
-  const sent = await page.evaluate(async () => {
-    apiSettings.deepseek = 'uji';
-    let seen = null;
-    requestText = async (system, user, json) => {
-      seen = { system, user, json };
-      return JSON.stringify({ name: 'Nescafe Classic', pronunciation: 'NES-ka-fe', benefit: 'Bikin melek — pagi lebih semangat', price: 'Rp 25.000', audience: '', problem: '', kind: 'fisik', sheet: 'toples kaca tutup merah' });
-    };
-    await fillProductFromStory();
-    return seen;
-  });
-  assert.ok(sent.json && sent.system.includes('json') && sent.user.includes('nes kafe'), 'cerita dikirim ke AI dalam mode JSON');
-  assert.equal(await page.locator('#prod-name').inputValue(), 'Nescafe Classic', 'nama terisi');
-  assert.equal(await page.locator('#prod-pronunciation').inputValue(), 'NES-ka-fe', 'cara baca terisi');
-  assert.equal(await page.locator('#prod-price').inputValue(), 'Rp 25.000', 'harga terisi');
-  assert.ok(!(await page.locator('#prod-benefit').inputValue()).includes('—'), 'tanpa em dash');
-  assert.equal(await page.locator('#prod-sheet').inputValue(), 'toples kaca tutup merah', 'Product Sheet terisi untuk barang fisik');
-  const status = await page.locator('#story-status').textContent();
-  assert.ok(status.includes('5 kolom terisi') && status.includes('target pembeli') && status.includes('masalah'), `status menyebut kolom yang belum ada: ${status}`);
+  await page.locator('#prod-name').fill('Nescafe Classic');
+  await page.locator('#prod-benefit').fill('Bikin pagi lebih semangat');
+  await page.locator('#prod-price').fill('Rp 25.000');
+  await page.evaluate(() => { document.getElementById('prod-sheet').value = 'toples kaca tutup merah'; syncProductFromInputs(); });
   assert.equal(await page.evaluate(() => getActiveProject().product.name), 'Nescafe Classic', 'tersimpan ke proyek');
+  assert.equal(await page.evaluate(() => 'story' in getActiveProject().product), false, 'field cerita tidak lagi disimpan');
 
   // Jenis "Cukup disebut": foto dan Product Sheet disembunyikan, tidak ada produk di prompt.
   await page.evaluate(() => {
@@ -131,13 +82,18 @@ try {
   await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
   assert.ok(await page.locator('#character-poses-grid').getByText('03. Menjelaskan').first().isVisible(), 'label pose 03 ikut berubah');
 
-  // Backup menyimpan cerita dan jenis "disebut".
+  // Backup menyimpan jenis "disebut"; backup lama yang masih membawa cerita tetap terbaca.
   const back = await page.evaluate(() => readBackupProject(JSON.parse(JSON.stringify(getActiveProject())), 'p9').product);
   assert.equal(back.kind, 'disebut', 'jenis disebut lolos backup');
-  assert.ok(back.story.includes('nes kafe'), 'cerita lolos backup');
+  const old = await page.evaluate(() => {
+    const raw = JSON.parse(JSON.stringify(getActiveProject()));
+    raw.product.story = 'cerita dari versi lama';
+    return readBackupProject(raw, 'p9-lama').product.name;
+  });
+  assert.equal(old, 'Nescafe Classic', 'backup lama dengan field cerita tetap terbaca');
 
   assert.deepEqual(errors, [], 'tanpa pageerror');
-  console.log('Uji P8 lolos: cerita lewat suara (rekam, lanjut saat hening, tanpa kunci, isi formulir, tanpa em dash), jenis Cukup disebut (formulir, pose, storyboard, gambar scene, Flow, backup), izin mikrofon.');
+  console.log('Uji P8 lolos: isi lewat suara hilang dan mikrofon ditutup, jenis Cukup disebut (formulir, pose, storyboard, gambar scene, Flow, backup, backup lama).');
 } finally {
   await browser.close();
 }

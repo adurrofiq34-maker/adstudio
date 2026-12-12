@@ -76,7 +76,9 @@ try {
   assert.ok((await page.locator('#character-mode-msg').textContent()).startsWith('Atur API Key Gemini dulu'), 'pesan Atur API Key Gemini dulu');
   assert.ok((await page.locator('#char-status-text').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat Karakter tanpa API Key memberi pesan');
   await page.locator('#identity-extra > summary').click(); // 13y-3: Buat 9 foto di Cara lanjutan
-  await page.locator('#btn-generate-set').click();
+  // P13aa: tombol massal tersembunyi tanpa Gemini Key; bila dipanggil tetap memberi pesan.
+  assert.ok(await page.locator('#btn-generate-set').isHidden(), 'Buat foto set tersembunyi tanpa API Key');
+  await page.evaluate(() => generateIdentitySet());
   assert.ok((await page.locator('#identity-set-status').textContent()).startsWith('Atur API Key Gemini dulu'), 'Buat foto set tanpa API Key memberi pesan');
 
   await page.locator('label:has(input[name="character-mode"][value="manual"])').click();
@@ -149,7 +151,7 @@ try {
   // ===== 13f-2: foto lokasi multi-sudut =====
   assert.deepEqual(await page.locator('#location-photos-grid .product-slot-label').allTextContents(),
     ['Wide shot lokasi', 'Sudut kiri', 'Sudut kanan', 'Detail props / meja'], '4 sudut lokasi');
-  assert.deepEqual(await visibleNotes('#location-photos-wrap'), [UPLOAD_NOTE], '13f-5: penjelasan di bawah unggah foto lokasi');
+  assert.deepEqual(await visibleNotes('#location-photos-wrap'), [], 'P13aa: catatan unggah tidak diulang di kartu Lokasi (sudah ada di Character Sheet)');
   // Lokasi tersimpan lama (tanpa foto) tidak berubah
   const legacyLoc = { id: 'loc_lama', name: 'Lokasi lama', createdAt: '1/12/2026', setting: 'Dapur rumah', props: '', lighting: '', mood: '', translations: {} };
   await page.evaluate(entry => { locationLibrary.push(entry); persistLocationLibrary(); updateLocationLibCount(); }, legacyLoc);
@@ -240,11 +242,9 @@ try {
   const zipNames = await page.evaluate(() => flowDownloadFiles(getActiveProject()).map(f => f.name));
   assert.ok(zipNames.some(n => n.includes('-set-wajah-depan')) && zipNames.includes('lokasi-wide.jpg') && zipNames.some(n => n.startsWith('latar-adegan-02')), 'ZIP bahan memuat set, lokasi, dan latar sendiri');
   assert.equal(zipNames.filter(n => n === 'lokasi-wide.jpg').length, 1, 'foto lokasi yang dipakai latar tidak digandakan di ZIP');
-  const badge7 = page.locator('#engine-panel [data-flow-recommended]');
-  // 13y-3: perbandingan engine di Render ada di lipatan Cara lanjutan.
-  assert.equal(await badge7.evaluate(el => el.closest('details')?.id), 'engine-adv', 'lencana Render di lipatan Cara lanjutan');
-  await bukaLanjutan(page);
-  assert.ok(await badge7.isVisible(), 'lencana Flow terlihat di Render setelah lipatan dibuka');
+  // P13aa: pemilih, lencana, dan perbandingan engine hanya di Storyboard; Render menyebut engine aktif.
+  assert.equal(await page.locator('#step-7 [data-flow-recommended-slot]').count(), 0, 'Render tanpa pemilih engine kedua');
+  assert.ok(await page.locator('#engine-render-line').isVisible(), 'Render menyebut engine aktif');
   const notes = await page.locator('#engine-notes').textContent();
   for (const part of ['Paling stabil', 'Paling sinematik', 'studi kasus Aksara']) assert.ok(notes.includes(part), `kartu lain tetap: ${part}`);
   for (const id of ['kling', 'higgsfield', 'seedance']) {

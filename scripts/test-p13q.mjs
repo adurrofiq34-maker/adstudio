@@ -55,50 +55,54 @@ try {
       saveToStorage();
     });
 
-    // ===== 13q-1: susunan Sheet =====
+    // ===== 13q-1 + P13aa: susunan Sheet, hanya panel yang berfoto, kisi mengikuti jumlah foto =====
     const specs = await page.evaluate(() => sheetSpecs(getActiveProject()).map(s => ({
-      kind: s.kind, id: s.id, file: s.file, cols: s.cols, rows: s.rows, width: s.width, height: s.height,
-      labels: s.panels.map(p => p.label), filled: s.panels.map(p => Boolean(p.img)), meta: s.meta, notes: s.notes
+      kind: s.kind, id: s.id, file: s.file, cols: s.cols, rows: s.rows, width: s.width,
+      labels: s.panels.map(p => p.label), all: s.allPanels.map(p => p.label), meta: s.meta, notes: s.notes
     })));
     assert.deepEqual(specs.map(s => s.kind), ['character', 'product', 'location'], `${tag}: 3 Sheet`);
     const [ch, pr, lo] = specs;
-    assert.equal(ch.cols * ch.rows, 9, `${tag}: Character Sheet 3x3`);
-    assert.equal(ch.width / ch.height, 0.75, `${tag}: Character Sheet potret 3:4`);
-    assert.deepEqual(ch.labels, /* 13t-1: kisi dari slot foto */ ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · EXPRESSION', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: label Character Sheet`);
-    assert.deepEqual(ch.filled, [true, true, false, true, false, false, false, false, true], `${tag}: panel karakter hanya dari foto yang ada`);
+    assert.deepEqual(ch.all, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · EXPRESSION', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: 9 slot karakter`);
+    assert.deepEqual(ch.labels, ['FACE · FRONT', 'FACE · LEFT', 'UPPER BODY · FRONT', 'FULL BODY · BACK'], `${tag}: Character Sheet hanya panel berfoto`);
+    assert.deepEqual([ch.cols, ch.rows], [2, 2], `${tag}: 4 foto karakter jadi 2x2`);
     assert.deepEqual(ch.meta.map(m => m[0]), ['NAME', 'GENDER', 'HEIGHT', 'WEIGHT'], `${tag}: strip metadata`);
     assert.equal(ch.meta[2][1], 'Not provided', `${tag}: tinggi tidak ditebak`);
     assert.equal(ch.meta[3][1], 'Not provided', `${tag}: berat tidak ditebak`);
-    assert.ok(ch.notes.some(n => n.includes('rekonstruksi, bukan foto asli')), `${tag}: catatan rekonstruksi badan penuh`);
-    assert.equal(pr.cols * pr.rows, 6, `${tag}: Product Sheet 3x2`);
-    assert.deepEqual(pr.labels, ['FRONT', 'SIDE', 'THREE-QUARTER', 'BACK', 'TOP / CAP', 'DETAIL'], `${tag}: label Product Sheet (bawah diganti tutup yang terlihat)`);
-    assert.deepEqual(pr.filled, [true, false, false, true, true, false], `${tag}: sisi produk tak terlihat dibiarkan kosong`);
-    assert.equal(lo.cols * lo.rows, 4, `${tag}: Location Sheet 2x2`);
-    assert.equal(lo.width, lo.height, `${tag}: Location Sheet persegi 1:1`);
-    assert.deepEqual(lo.labels, ['UTARA (NORTH)', 'TIMUR (EAST)', 'SELATAN (SOUTH)', 'BARAT (WEST)'], `${tag}: label Location Sheet`);
-    assert.deepEqual(lo.filled, [true, false, false, true], `${tag}: UTARA dari foto wide, panel lain tanpa foto kosong`);
+    assert.deepEqual(ch.notes, ['Disusun dari 4 foto yang kamu unggah. Tidak ada gambar tambahan yang dibuat.'], `${tag}: catatan jujur, tanpa klaim rekonstruksi`);
+    assert.deepEqual(pr.all, ['FRONT', 'BACK', 'CAP', 'LABEL CLOSE-UP'], `${tag}: Product Sheet hanya slot yang bisa diunggah`);
+    assert.deepEqual(pr.labels, ['FRONT', 'BACK', 'CAP'], `${tag}: 3 foto produk`);
+    assert.deepEqual([pr.cols, pr.rows], [3, 1], `${tag}: 3 foto produk jadi satu baris`);
+    assert.deepEqual(lo.all, ['WIDE SHOT', 'LEFT ANGLE', 'RIGHT ANGLE', 'PROPS DETAIL'], `${tag}: keempat slot lokasi, tanpa arah mata angin`);
+    assert.deepEqual(lo.labels, ['WIDE SHOT', 'LEFT ANGLE'], `${tag}: 2 foto lokasi`);
+    assert.deepEqual([lo.cols, lo.rows], [2, 1], `${tag}: 2 foto lokasi sebaris`);
+    assert.deepEqual(await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => { const g = sheetGrid(n); return `${g.cols}x${g.rows}`; })),
+      ['1x1', '2x1', '3x1', '2x2', '3x2', '3x2', '3x3', '3x3', '3x3'], `${tag}: kisi per jumlah foto`);
 
-    // Gambar Sheet: PNG dengan ukuran benar, drawImage hanya untuk panel berfoto.
+    // Gambar Sheet: PNG, drawImage persis sejumlah foto, tanpa label "Belum ada foto".
     const drawn = await page.evaluate(async () => {
       const original = CanvasRenderingContext2D.prototype.drawImage;
-      let calls = 0;
+      const originalText = CanvasRenderingContext2D.prototype.fillText;
+      let calls = 0; const texts = [];
       CanvasRenderingContext2D.prototype.drawImage = function (...args) { calls += 1; return original.apply(this, args); };
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { texts.push(String(text)); return originalText.call(this, text, ...rest); };
       try {
         const out = [];
         for (const spec of sheetSpecs(getActiveProject())) {
-          calls = 0;
+          calls = 0; texts.length = 0;
           const url = await composeSheet(spec);
           const img = await loadSheetImage(url);
-          out.push({ id: spec.id, png: url.startsWith('data:image/png'), w: img.width, h: img.height, calls, filled: spec.filled });
+          out.push({ id: spec.id, png: url.startsWith('data:image/png'), w: img.width, h: img.height, calls, filled: spec.filled, empty: texts.some(t => t.includes('Belum ada foto')) });
         }
         return out;
-      } finally { CanvasRenderingContext2D.prototype.drawImage = original; }
+      } finally { CanvasRenderingContext2D.prototype.drawImage = original; CanvasRenderingContext2D.prototype.fillText = originalText; }
     });
     drawn.forEach(d => {
       assert.ok(d.png, `${tag}: ${d.id} berupa PNG`);
-      assert.equal(d.calls, d.filled, `${tag}: ${d.id} hanya menggambar panel yang berfoto (${d.calls} dari ${d.filled})`);
+      assert.equal(d.calls, d.filled, `${tag}: ${d.id} menggambar semua foto (${d.calls} dari ${d.filled})`);
+      assert.equal(d.empty, false, `${tag}: ${d.id} tanpa kotak Belum ada foto`);
     });
-    assert.deepEqual(drawn.map(d => [d.w, d.h]), [[1500, 2000], [1800, 1400], [1600, 1600]], `${tag}: ukuran Sheet`);
+    assert.deepEqual(drawn.map(d => d.w), [1500, 1800, 1600], `${tag}: lebar Sheet`);
+    assert.ok(drawn[1].h < drawn[1].w, `${tag}: Product Sheet satu baris tidak menyisakan ruang kosong di bawah`);
 
     // Produk hanya disebut: tanpa Product Sheet. Tanpa foto: tanpa Sheet.
     const edge = await page.evaluate(() => {
@@ -111,22 +115,25 @@ try {
     assert.deepEqual(edge.mention, ['character', 'location'], `${tag}: produk disebut tanpa Product Sheet`);
     assert.equal(edge.none, 0, `${tag}: tanpa foto tanpa Sheet`);
 
-    // Tombol Gabung dan pratinjau di Langkah 1 dan 2.
+    // P13aa: pratinjau tersusun sendiri saat Cara lanjutan dibuka, tanpa tombol Gabung.
     await page.evaluate(() => goToStep(1));
-    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; }); // P13x: Gabung ada di Cara lanjutan
-    await page.locator('[data-sheet-merge="product"] button').click();
+    assert.equal(await page.locator('[data-sheet-merge] button:not([data-sheet-download])').count(), 0, `${tag}: tombol Gabung sudah tidak ada`);
+    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; });
     await page.locator('[data-sheet-preview="product"] .sheet-preview img').waitFor();
     assert.ok(await page.locator('[data-sheet-preview="product"] [data-sheet-download]').isVisible(), `${tag}: tombol unduh Product Sheet`);
-    assert.match(await page.locator('[data-sheet-preview="product"]').textContent(), /3 dari 6 panel berisi foto/, `${tag}: jumlah panel produk`);
+    assert.match(await page.locator('[data-sheet-preview="product"]').textContent(), /Disusun dari 3 foto/, `${tag}: jumlah foto produk`);
+    assert.match(await page.locator('[data-sheet-preview="product"]').textContent(), /belum diisi: Tulisan label/, `${tag}: saran slot kosong ditulis di layar, bukan di gambar`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 1 tanpa scroll horizontal`);
     await page.evaluate(() => goToStep(2));
-    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13x: Gabung ada di Cara lanjutan
-    await page.locator('[data-sheet-merge="character"] button').click();
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; });
     await page.locator('[data-sheet-preview="character"] .sheet-preview img').waitFor();
-    assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /4 dari 9 panel berisi foto/, `${tag}: jumlah panel karakter`);
+    assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /Disusun dari 4 foto/, `${tag}: jumlah foto karakter`);
     assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /tidak menjamin wajah atau produk 100% sama/, `${tag}: tanpa klaim 100% sama`);
-    await page.evaluate(() => mergeSheet('location'));
+    await page.evaluate(() => { document.getElementById('location-sheet-adv').open = true; });
     await page.locator('[data-sheet-preview="location"] .sheet-preview img').waitFor({ state: 'attached' });
+    // Foto berubah: pratinjau ikut berubah tanpa klik.
+    await page.evaluate(() => { getActiveProject().locationImages.push({ id: 'loc-props', dataUrl: getActiveProject().locationImages[0].dataUrl }); renderLocationPhotos(); });
+    await page.waitForFunction(() => document.querySelector('[data-sheet-preview="location"]').textContent.includes('Disusun dari 3 foto'));
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-sheet-preview="character"] [data-sheet-download]').click()]);
     assert.equal(download.suggestedFilename(), 'CHAR_01-character-sheet.png', `${tag}: nama file Character Sheet`);

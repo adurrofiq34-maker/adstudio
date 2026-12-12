@@ -121,9 +121,8 @@ try {
 
     // ===== 13n-3: tombol Langkah 2 =====
     await page.evaluate(() => goToStep(2));
-    for (const id of ['set-left', 'set-right', 'set-back', 'set-expression', 'set-detail']) {
-      assert.equal((await page.locator(`[data-identity-generate="${id}"]`).textContent()).trim(), 'Buat dari foto depan', `${tag}: tombol ${id} berlabel teks`);
-    }
+    // P13aa: tombol per baris dihapus; generate cukup tombol massal.
+    assert.equal(await page.locator('#identity-set-wrap [data-identity-generate]').count(), 0, `${tag}: tanpa tombol generate per baris tanpa key`);
     await page.evaluate(() => { getActiveProject().character.setImages = []; renderIdentitySet(); });
     assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,60)', `${tag}: nama tombol massal`);
     await bukaLanjutan(page); // 13y-3: buka Cara lanjutan

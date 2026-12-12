@@ -5,7 +5,7 @@
 // - 13s-2: Persiapan Render memakai 3 Sheet, tanpa "pilih 4 foto" atau "Unduh foto karakter
 //   dan produk"; kredit dan durasi mengikuti total durasi adegan; catatan unggah menyebut
 //   Sheet; patokan kata di Naskah mengikuti durasi adegan.
-// - 13s-3: preflight Sheet tidak lolos palsu; tombol Gabung tanpa foto memberi peringatan.
+// - 13s-3: preflight Sheet tidak lolos palsu; pratinjau Sheet tanpa foto menjelaskan alasannya.
 // - 13s-4: lencana Langkah 1 tidak "Siap" saat 0 foto produk; judul preflight ikut berubah.
 // - 13s-5: semua total durasi (Langkah 3 sampai 6) ikut durasi adegan 30 lalu 32 detik.
 // Tanpa API Key dan tanpa permintaan AI. Profil browser kosong. Butuh: npm run build.
@@ -120,20 +120,17 @@ try {
     assert.equal((await text('#hint-1')).includes('Kolom wajib sudah lengkap. Lanjut ke Karakter.'), false, `${tag}: tidak ada kalimat siap lama`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 1 tanpa scroll horizontal`);
 
-    // 13s-3: tombol Gabung tanpa foto memberi peringatan jelas.
-    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; }); // P13x: Gabung ada di Cara lanjutan
-    await page.locator('[data-sheet-merge="product"] button').click();
+    // 13s-3 + P13aa: tanpa foto, pratinjau Sheet menjelaskan bahwa foto dibutuhkan (tanpa tombol Gabung).
+    await page.evaluate(() => { document.getElementById('product-sheet-adv').open = true; });
     const warn = page.locator('[data-sheet-empty="product"]');
-    assert.ok(await warn.isVisible(), `${tag}: peringatan tampil saat Gabung tanpa foto`);
-    assert.equal(await warn.getAttribute('role'), 'alert', `${tag}: peringatan diumumkan`);
-    assert.ok((await warn.textContent()).includes('Sheet belum bisa digabung'), `${tag}: peringatan menyebut alasannya`);
-    assert.ok((await text('#toast-container')).includes('Sheet belum bisa digabung'), `${tag}: toast tampil`);
+    await warn.waitFor();
+    assert.ok((await warn.textContent()).includes('setelah ada foto'), `${tag}: pratinjau kosong menyebut alasannya`);
 
     // 13s-3: preflight Sheet "Kurang" pada proyek 0 foto.
     await page.evaluate(() => goToStep(7));
     assert.equal(await state('sheets'), 'fail', `${tag}: Sheet 0 foto kurang`);
     assert.ok((await text('[data-preflight="sheets"]')).includes('Product Sheet: belum ada foto produk'), `${tag}: Sheet kurang menyebut produk`);
-    assert.ok((await text('#flow-setup-sheets')).includes('Gabung dulu foto menjadi Sheet'), `${tag}: persiapan 1 tanpa Sheet menjelaskan caranya`);
+    assert.ok((await text('#flow-setup-sheets')).includes('Sheet tersusun otomatis'), `${tag}: persiapan 1 tanpa Sheet menjelaskan caranya`);
     const failsOf = () => page.locator('[data-preflight][data-state="fail"]').count();
     const summary = () => text('#preflight-summary');
     // 13s-4b: judul mengikuti jumlah item Kurang; Dilewati disebut terpisah.
@@ -161,7 +158,7 @@ try {
     assert.deepEqual(aiCalls, [], `${tag}: tanpa permintaan AI`);
     await context.close();
   }
-  console.log('test-p13s: lulus (gaya default di semua layar, Render memakai 3 Sheet, kredit dan durasi dari total adegan, preflight Sheet jujur, tombol Gabung tanpa foto memberi peringatan, lencana Tanpa foto, judul durasi 30/32 detik, 375px dan desktop)');
+  console.log('test-p13s: lulus (gaya default di semua layar, Render memakai 3 Sheet, kredit dan durasi dari total adegan, preflight Sheet jujur, pratinjau Sheet tanpa foto menjelaskan alasannya, lencana Tanpa foto, judul durasi 30/32 detik, 375px dan desktop)');
 } finally {
   await browser.close();
 }

@@ -22,15 +22,9 @@ export async function bukaAturAdegan(page, index) {
   await bukaGrup(page, `[data-scene-adv="${index}"]`);
 }
 
-// Pilih tab "Lewat suara" di Langkah 1 supaya panel cerita tampil.
-export async function bukaTabSuara(page) {
-  const radio = page.locator('input[name="prod-entry"][value="suara"]');
-  if (!(await radio.isChecked())) await page.locator('label:has(input[name="prod-entry"][value="suara"])').click();
-}
-
 // 13y-3: fitur lanjutan pindah ke lipatan Cara lanjutan yang tertutup di proyek baru.
 // Tes fitur lama membukanya dulu, seperti pengguna yang mengklik Cara lanjutan.
-export const LIPATAN_13Y = ['char-result-adv', 'loc-adv', 'format-adv', 'sb-adv', 'engine-adv', 'after-render-adv'];
+export const LIPATAN_13Y = ['char-result-adv', 'loc-adv', 'format-adv', 'sb-adv', 'after-render-adv'];
 export async function bukaLanjutan(page) {
   await page.evaluate(ids => ids.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }), LIPATAN_13Y);
 }

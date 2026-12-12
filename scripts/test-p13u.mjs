@@ -48,9 +48,11 @@ try {
     await page.locator('#identity-extra > summary').click(); // P13x: Cara lanjutan tertutup di semua ukuran
     const row = page.locator('#identity-extra-grid [data-identity-row="set-half-front"]');
     assert.equal(await row.count(), 1, `${tag}: baris setengah badan di Foto tambahan`);
-    for (const attr of ['data-identity-upload', 'data-identity-generate', 'data-identity-copy']) {
-      assert.ok(await row.locator(`[${attr}="set-half-front"]`).isVisible(), `${tag}: ${attr} tampil`);
-    }
+    // P13aa: baris cukup Unggah (dan Hapus bila berisi); tanpa Gemini Key tidak ada tombol generate atau Salin prompt.
+    assert.ok(await row.locator('[data-identity-upload="set-half-front"]').isVisible(), `${tag}: Unggah tampil`);
+    assert.equal(await row.locator('[data-identity-generate], [data-identity-copy]').count(), 0, `${tag}: tanpa generate dan Salin prompt per baris`);
+    assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa Gemini Key`);
+    assert.ok(await page.locator('[data-identity-free-key]').isVisible(), `${tag}: satu kalimat jalur tanpa key`);
     assert.equal((await row.locator('[data-slot-tag]').textContent()).trim(), 'Opsional', `${tag}: slot berlabel Opsional`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
     if (SHOTS) await page.locator('#identity-set-wrap').screenshot({ path: resolve(SHOTS, `p13u-langkah2-${viewport.width}.png`) });
@@ -69,16 +71,13 @@ try {
     const halfSrc = await page.evaluate(() => getActiveProject().character.setImages.find(i => i.id === 'set-half-front').dataUrl);
     assert.equal(spec.panels[3].label, 'UPPER BODY · FRONT', `${tag}: panel ke-4 setengah badan`);
     assert.equal(spec.panels[3].src, halfSrc, `${tag}: panel setengah badan memakai Foto identitas`);
-    assert.deepEqual(await page.evaluate(() => characterSheetReport(getActiveProject().character)), ['9 dari 9 panel berisi foto. Semua 9 foto identitas yang terisi masuk Sheet.'], `${tag}: laporan penuh`);
+    assert.deepEqual(await page.evaluate(() => characterSheetReport(getActiveProject().character)), ['Disusun dari 9 foto yang kamu unggah. Tidak ada gambar tambahan yang dibuat.'], `${tag}: laporan penuh`);
     // Pose 02 ada tapi slot terisi: slot tetap menang.
     await page.evaluate(src => { getActiveProject().character.images = [{ id: 'medium', label: '02. Setengah Badan (Medium)', dataUrl: src }]; }, await page.evaluate(img('#cc3')));
     spec = await panelsOf();
     assert.equal(spec.panels[3].src, halfSrc, `${tag}: slot menang atas Pose 02`);
-    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13x: Gabung ada di Cara lanjutan
-    await page.locator('[data-sheet-merge="character"] button').scrollIntoViewIfNeeded();
-    await page.locator('[data-sheet-merge="character"] button').click();
-    await page.waitForSelector('[data-sheet-preview="character"] [data-sheet-report]');
-    assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /9 dari 9 panel berisi foto/, `${tag}: pratinjau 9 dari 9`);
+    await page.evaluate(() => { document.getElementById('identity-extra').open = true; renderIdentitySet(); }); // P13aa: pratinjau otomatis
+    await page.waitForFunction(() => /Disusun dari 9 foto/.test(document.querySelector('[data-sheet-preview="character"]')?.textContent || ''));
     assert.ok(await noHorizontalScroll(), `${tag}: Sheet tanpa scroll horizontal`);
     if (SHOTS) await page.locator('[data-sheet-preview="character"]').screenshot({ path: resolve(SHOTS, `p13u-sheet-${viewport.width}.png`) });
 
@@ -95,8 +94,8 @@ try {
     // ===== Laporan panel kosong menyebut slot baru =====
     await page.evaluate(() => { getActiveProject().character.images = []; });
     const report = (await page.evaluate(() => characterSheetReport(getActiveProject().character))).join(' ');
-    assert.ok(report.startsWith('8 dari 9 panel berisi foto. Semua 8 foto identitas yang terisi masuk Sheet.'), `${tag}: laporan 8 dari 9 (${report})`);
-    assert.ok(report.includes('Setengah badan depan (isi Setengah badan depan di Foto identitas, Langkah 2)'), `${tag}: laporan menunjuk slot setengah badan`);
+    assert.ok(report.startsWith('Disusun dari 8 foto yang kamu unggah.'), `${tag}: laporan 8 foto (${report})`);
+    assert.ok(report.includes('Opsional, belum diisi: Setengah badan depan.'), `${tag}: laporan menunjuk slot setengah badan`);
     assert.equal(report.includes('Pose 02'), false, `${tag}: laporan tidak lagi menyebut Pose 02`);
 
     // Render tetap tanpa scroll horizontal.

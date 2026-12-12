@@ -2,7 +2,7 @@
 // - 13x-1: tombol Salin prompt Character/Product/Location Sheet menyalin file Muse (docs/muse/)
 //   kata per kata; hanya data proyek yang terisi, data kosong ditulis "Not provided".
 // - 13x-2: jalur utama 1 foto, salin prompt, unggah 1 Sheet tampil pertama; foto tiap sudut dan
-//   Gabung jadi Sheet ada di Cara lanjutan yang tertutup; Sheet unggahan masuk ZIP, Render, Cek.
+//   Pratinjau Sheet dari foto ada di Cara lanjutan yang tertutup; Sheet unggahan masuk ZIP, Render, Cek.
 // - 13x-3: kotak panduan API Key gratis di Render, tanpa janji yang tidak benar.
 // Tanpa API Key, tanpa permintaan keluar. Profil browser kosong. Butuh: npm run build.
 // Tangkapan layar: SHOTS_DIR=<folder>.
@@ -64,7 +64,7 @@ try {
     assert.equal(await page.locator('#product-sheet-adv').evaluate(el => el.open), false, `${tag}: Cara lanjutan produk tertutup`);
     assert.equal(await page.locator('[data-photo-main] .product-slot').first().isVisible(), true, `${tag}: slot 1 foto produk terlihat`);
     assert.equal(await page.locator('#product-photos-grid .product-slot').count(), 4, `${tag}: keempat slot produk tetap ada`);
-    assert.equal(await page.locator('[data-sheet-merge="product"] button').isVisible(), false, `${tag}: Gabung produk di Cara lanjutan`);
+    assert.equal(await page.locator('[data-sheet-merge="product"]').isVisible(), false, `${tag}: pratinjau Sheet produk di Cara lanjutan`);
     const order = await page.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
       return [top('#product-visual-wrap [data-photo-main]'), top('[data-sheet-copy="product"]'), top('[data-sheet-upload="product"]'), top('#product-sheet-adv')];
@@ -82,9 +82,9 @@ try {
     assert.equal(await page.evaluate(() => museSheetPrompt(getActiveProject(), 'product')),
       fill(MUSE.product, [['PRODUCT: [NAME] | Variant: [VARIANT]', `PRODUCT: Serum Cahaya | Variant: ${NP}`]]), `${tag}: nama produk terisi otomatis`);
 
-    // Buka Cara lanjutan: semua slot dan Gabung tetap bisa dipakai.
+    // Buka Cara lanjutan: semua slot dan pratinjau Sheet terlihat (P13aa: tanpa tombol Gabung).
     await page.locator('#product-sheet-adv > summary').click();
-    assert.equal(await page.locator('[data-sheet-merge="product"] button').isVisible(), true, `${tag}: Gabung produk terlihat setelah dibuka`);
+    assert.equal(await page.locator('[data-sheet-merge="product"]').isVisible(), true, `${tag}: pratinjau produk terlihat setelah dibuka`);
     assert.deepEqual(await page.locator('#product-photos-grid .product-slot-label').allTextContents(), ['Depan', 'Belakang', 'Tutup', 'Tulisan label'], `${tag}: label 4 slot produk`);
 
     // ===== 13x-2: unggah 1 Product Sheet =====
@@ -93,18 +93,18 @@ try {
     await page.waitForFunction(() => uploadedSheet(getActiveProject(), 'PROD_01'));
     assert.equal((await page.locator('[data-sheet-upload-pick="product"]').textContent()).trim(), 'Ganti Sheet', `${tag}: tombol berubah jadi Ganti Sheet`);
     assert.equal(await page.evaluate(() => preflightSheetStatus(getActiveProject()).missing.some(t => t.startsWith('Product Sheet'))), false, `${tag}: Cek mengenali Product Sheet unggahan`);
-    // Gabung di Cara lanjutan tetap menyusun dari foto, bukan dari unggahan.
-    await page.locator('[data-sheet-merge="product"] button').click();
-    assert.ok(await page.locator('[data-sheet-empty="product"]').count() === 1, `${tag}: Gabung tanpa foto tetap minta foto`);
+    // Pratinjau di Cara lanjutan tetap menyusun dari foto, bukan dari unggahan.
+    await page.evaluate(() => renderSheetPreview('product'));
+    assert.ok(await page.locator('[data-sheet-empty="product"]').count() === 1, `${tag}: pratinjau tanpa foto tetap minta foto`);
 
     // ===== Langkah 2: karakter dan lokasi =====
     await page.evaluate(() => goToStep(2));
     assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan karakter tertutup`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut dan generate dengan API Key', `${tag}: judul Cara lanjutan karakter (13y-3)`);
+    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut (opsional)', `${tag}: judul Cara lanjutan karakter sama dengan produk dan lokasi (P13aa)`);
     assert.equal(await page.locator('#identity-set-grid [data-identity-row="set-front"]').isVisible(), true, `${tag}: foto depan terlihat`);
     assert.equal(await page.locator('[data-sheet-copy="character"]').isVisible(), true, `${tag}: Salin prompt Character Sheet terlihat`);
     assert.equal(await page.locator('[data-sheet-upload-pick="character"]').isVisible(), true, `${tag}: Unggah Character Sheet terlihat`);
-    assert.equal(await page.locator('[data-sheet-merge="character"] button').isVisible(), false, `${tag}: Gabung karakter di Cara lanjutan`);
+    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), false, `${tag}: pratinjau karakter di Cara lanjutan`);
     assert.equal(await page.locator('#identity-extra-grid [data-identity-row]').count(), 8, `${tag}: delapan slot tambahan tetap ada`);
     assert.equal(await page.locator('#location-sheet-adv').evaluate(el => el.open), false, `${tag}: Cara lanjutan lokasi tertutup`);
     assert.equal(await page.locator('#location-photos-grid .product-slot').count(), 4, `${tag}: keempat slot lokasi tetap ada`);
@@ -126,9 +126,9 @@ try {
     assert.equal(await lastCopied(), fill(MUSE.location, bg ? [['LOCATION: [ROOM TYPE, e.g. bedroom / kitchen / living room]', `LOCATION: ${bg}`]] : []), `${tag}: prompt lokasi = file Muse + Latar`);
     assert.ok((await lastCopied()).includes('Time of day: [morning / afternoon / evening / night]'), `${tag}: waktu tidak ditebak`);
 
-    // Cara lanjutan karakter bisa dibuka dan Gabung tetap ada.
+    // Cara lanjutan karakter bisa dibuka dan pratinjau Sheet ada.
     await page.locator('#identity-extra > summary').click();
-    assert.equal(await page.locator('[data-sheet-merge="character"] button').isVisible(), true, `${tag}: Gabung karakter terlihat setelah dibuka`);
+    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), true, `${tag}: pratinjau karakter terlihat setelah dibuka`);
     // Proyek yang sudah memakai foto tiap sudut membuka Cara lanjutan sendiri.
     await page.evaluate(async png => {
       const proj = getActiveProject();
@@ -170,7 +170,7 @@ try {
     assert.ok((await page.locator('[data-setup-sheet-report="PROD_01"]').textContent()).includes('Sheet unggahan dari jalur 1 foto'), `${tag}: Render menyebut Sheet unggahan`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Render tanpa scroll horizontal`);
     if (SHOTS) await guide.screenshot({ path: resolve(SHOTS, `p13x-render-${viewport.width}.png`) });
-    assert.equal(await page.locator('[data-free-key-line]').count(), 1, `${tag}: satu baris key gratis dekat tombol Buat`);
+    assert.equal(await page.locator('[data-identity-free-key]').count(), 1, `${tag}: satu baris jalur tanpa key di Cara lanjutan karakter`);
 
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     assert.deepEqual(outside, [], `${tag}: tanpa permintaan ke API AI`);

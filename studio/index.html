@@ -223,19 +223,6 @@
     .mode-tabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mode-tabs-3 label { font-size: 13px; padding: 6px 4px; }
 
-    /* Langkah 1: cerita lewat suara */
-    .story-panel { border-width: 2px; box-shadow: var(--sh-lg); }
-    .story-record { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-card); box-shadow: var(--sh-md); font-size: 15px; font-weight: 700; color: var(--ink); }
-    .story-record:hover { transform: translate(-1px, -1px); }
-    .story-record:active { transform: translate(3px, 3px); box-shadow: none; }
-    .story-record.is-recording { background: var(--blush); }
-    .story-record-dot { display: none; width: 10px; height: 10px; border-radius: 999px; background: var(--ink); }
-    .story-record.is-recording .story-record-dot { display: block; animation: storyPulse 1s var(--ease) infinite alternate; }
-    .story-record.is-recording .story-record-mic { display: none; }
-    .story-record-time { min-width: 3.2em; font-variant-numeric: tabular-nums; font-weight: 600; }
-    #btn-story-fill:disabled { opacity: 0.6; cursor: progress; }
-    @keyframes storyPulse { from { opacity: 1; } to { opacity: 0.25; } }
-    @media (prefers-reduced-motion: reduce) { .story-record.is-recording .story-record-dot { animation: none; } }
     #character-poses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (min-width: 1280px) { #character-poses-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } #character-poses-grid .pose-meta { padding: 8px 10px; } }
     /* P13l: lokasi adegan dua kolom di layar lebar */
@@ -337,6 +324,7 @@
     .identity-bulk { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     @media (min-width: 768px) { .identity-bulk { align-items: flex-end; text-align: right; } }
     .identity-bulk .field-help { margin: 0; }
+    .identity-bulk.hidden { display: none; }
     .hint-sky { padding: 12px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--sky); font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ink); }
     .identity-layout { display: flex; flex-direction: column; gap: 12px; }
     /* P13x: jalur 1 foto jadi 1 Sheet. Langkah bernomor di dalam kartu, tanpa kartu bergaris baru. */
@@ -873,8 +861,6 @@
     .sample-notice-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
     .sample-notice-close:hover { background: var(--bg-muted); }
     .sample-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-    .story-entry { display: flex; flex-direction: column; gap: 14px; }
-    .story-entry[hidden] { display: none; }
 
     /* Langkah 3: chip filter dan kartu format ringkas */
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1097,39 +1083,6 @@
         <!-- Kolom kiri: data produk -->
         <div class="lg:col-span-7 work-card min-w-0">
           <div class="work-card-head"><h2 class="font-bold">Data produk</h2></div>
-          <fieldset>
-            <legend class="sr-only">Cara mengisi data produk</legend>
-            <div class="mode-tabs">
-              <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-entry" value="ketik" onchange="setProductEntry('ketik')" checked> Ketik sendiri</label>
-              <label class="flex items-center gap-2 min-h-[48px] px-3 cursor-pointer"><input type="radio" name="prod-entry" value="suara" onchange="setProductEntry('suara')"> Lewat suara</label>
-            </div>
-          </fieldset>
-
-          <!-- Cerita lewat suara: rekam, sunting transkrip, lalu isi formulir otomatis -->
-          <div id="story-panel" class="story-entry inner-panel" hidden>
-            <div>
-              <h2 class="text-xl font-bold text-ink">Ceritakan lewat suara</h2>
-              <p class="field-help">Ngobrol 30 sampai 60 detik seperti menjelaskan ke teman: nama produk dan cara bacanya, manfaat, harga, pembeli, dan masalah yang diselesaikan. Formulir di bawah lalu terisi otomatis.</p>
-            </div>
-            <button type="button" id="btn-story-record" onclick="toggleStoryRecording()" aria-pressed="false" class="story-record btn-transition">
-              <span class="story-record-dot" aria-hidden="true"></span>
-              <svg class="story-record-mic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="17" x2="12" y2="22"></line></svg>
-              <span id="story-record-label">Mulai rekam</span>
-              <span id="story-record-time" class="story-record-time hidden" aria-hidden="true">0:00</span>
-            </button>
-            <div>
-              <label for="prod-story" class="field-label">Ceritamu</label>
-              <textarea id="prod-story" rows="5" maxlength="4000"
-                class="w-full px-4 py-3 rounded-xl text-ink text-base leading-relaxed transition"
-                placeholder="Hasil rekaman muncul di sini dan bisa kamu sunting. Boleh juga langsung diketik."></textarea>
-            </div>
-            <button type="button" id="btn-story-fill" onclick="fillProductFromStory()" class="w-full min-h-[48px] px-5 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition flex items-center justify-center gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-              <span>Isi formulir dari cerita</span>
-            </button>
-            <p id="story-status" class="text-xs text-inkMuted" aria-live="polite">Mengisi otomatis memakai API Key DeepSeek atau Gemini milikmu. Suara diubah jadi teks oleh layanan pengenal suara browser, rekamannya tidak disimpan.</p>
-          </div>
-
           <div class="space-y-5">
             <!-- 13y-4: nama proyek terlihat sejak proyek dibuat -->
             <div>
@@ -1269,7 +1222,7 @@
                 </div>
                 <details id="product-sheet-adv" class="adv-group">
                   <summary>
-                    <span class="adv-text"><span class="adv-title">Cara lanjutan: susun Sheet dari foto tiap sisi (opsional)</span><span class="adv-sum">Foto belakang, tutup, tulisan label, lalu Gabung jadi Sheet</span></span>
+                    <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Belakang, tutup, tulisan label. Sheet tersusun otomatis</span></span>
                     <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                   </summary>
                   <div class="adv-body">
@@ -1277,8 +1230,7 @@
               <p id="product-photos-help" class="field-help">Acuan agar kemasan, warna, dan label tetap sama di semua adegan. Affiliator bisa memakai foto dari halaman toko seller.</p>
                     <div class="product-photos" data-photo-extra></div>
                     <div class="sheet-merge" data-sheet-merge="product">
-                      <p class="field-help">Foto depan dan foto di atas disusun jadi satu gambar 6 panel (depan, samping, tiga-perempat, belakang, tutup atau bawah, detail). Panel tanpa foto dibiarkan kosong.</p>
-                      <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('product', this)">Gabung jadi Sheet terkunci</button>
+                      <p class="field-help">Foto di atas otomatis disusun jadi satu Sheet. Hanya foto yang ada yang masuk, susunannya mengikuti jumlah foto.</p>
                       <div data-sheet-preview="product" aria-live="polite"></div>
                     </div>
                   </div>
@@ -1407,7 +1359,7 @@
           </div>
           <details id="identity-extra" class="adv-group">
             <summary>
-              <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut dan generate dengan API Key</span><span class="adv-sum">Foto samping, setengah badan, badan penuh, Buat 9 foto, lalu Gabung jadi Sheet</span></span>
+              <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Samping, setengah badan, badan penuh. Sheet tersusun otomatis</span></span>
               <span id="identity-extra-count" class="adv-count">0 dari 8</span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
@@ -1416,14 +1368,12 @@
               <div id="identity-set-generate" class="identity-bulk">
                 <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
                 <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
-                <p class="field-help" data-free-key-line>API Key gratis tidak bisa membuat foto di sini, itu bukan kerusakan. Pakai Salin prompt Character Sheet di langkah 2 di atas.</p>
               </div>
               <div id="identity-extra-grid" class="identity-rows"></div>
-              <p class="text-xs text-ink" data-identity-free-key>Generate langsung butuh API Key yang billing-nya aktif; key gratis pakai Salin prompt lalu generate di aplikasi Gemini / ChatGPT. Lampirkan foto depan, lalu unggah hasilnya ke petak yang sama.</p>
+              <p class="text-xs text-ink" data-identity-free-key>Membuat foto tiap sudut langsung di sini butuh Gemini API Key dengan billing aktif. Tanpa itu, pakai Salin prompt Character Sheet di langkah 2, atau unggah foto sendiri ke tiap petak.</p>
               <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
               <div class="sheet-merge" data-sheet-merge="character">
-                <p class="field-help">Foto depan dan foto di atas disusun jadi satu Character Sheet 9 panel (wajah, badan atas dan detail, badan penuh). Panel tanpa foto dibiarkan kosong.</p>
-                <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('character', this)">Gabung jadi Sheet terkunci</button>
+                <p class="field-help">Foto di atas otomatis disusun jadi satu Sheet. Hanya foto yang ada yang masuk, susunannya mengikuti jumlah foto.</p>
                 <div data-sheet-preview="character" aria-live="polite"></div>
               </div>
             </div>
@@ -1471,21 +1421,19 @@
             </div>
             <details id="location-sheet-adv" class="adv-group">
               <summary>
-                <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Sudut kiri, sudut kanan, detail props, lalu Gabung jadi Sheet</span></span>
+                <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Sudut kiri, sudut kanan, detail props. Sheet tersusun otomatis</span></span>
                 <span id="location-photos-count" class="adv-count">0 dari 4 foto</span>
                 <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </summary>
               <div class="adv-body">
                 <div class="photo-grid-4" data-photo-extra></div>
                 <div class="sheet-merge" data-sheet-merge="location">
-                  <p class="field-help">Foto lokasi disusun jadi satu gambar 4 arah (utara, timur, selatan, barat). Panel tanpa foto dibiarkan kosong.</p>
-                  <button type="button" class="chip-btn btn-transition" onclick="mergeSheet('location', this)">Gabung jadi Sheet terkunci</button>
+                  <p class="field-help">Foto di atas otomatis disusun jadi satu Sheet. Hanya foto yang ada yang masuk, susunannya mengikuti jumlah foto.</p>
                   <div data-sheet-preview="location" aria-live="polite"></div>
                 </div>
               </div>
             </details>
           </div>
-          <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
         </fieldset>
         <details id="loc-adv" class="adv-group">
           <summary>
@@ -2144,7 +2092,7 @@
           <p id="storyboard-intro" class="step-sub">
             Empat adegan membentuk naskah ±32 detik dalam rasio vertikal 9:16. Deskripsi karakter sudah dikunci di setiap prompt bahasa Inggris.
           </p>
-          <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah, atau pilih Custom Background untuk menulis latarmu sendiri. Prompt tiap scene juga bisa kamu edit langsung.</p>
+          <p class="text-sm text-inkMuted max-w-[65ch] mt-2">Pilih aktivitas atau lokasi tiap adegan di bawah, atau pilih Latar sendiri untuk menulis tempatnya. Prompt tiap scene juga bisa kamu edit langsung.</p>
         </div>
       </div>
           <div id="lock-indicator-6" class="lock-strip hidden" role="status"></div>
@@ -2176,14 +2124,15 @@
       </div>
 
       <div class="sb-tools">
-          <button type="button" id="btn-regenerate-storyboard" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-borderWarm text-xs font-semibold hover:bg-paperMuted btn-transition">
-            Susun ulang scene
+          <!-- P13aa: Salin semua jadi aksi utama; Susun ulang cukup tautan (catatan basi di atas sudah menawarkannya saat perlu) -->
+          <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
+            Salin semua prompt
           </button>
-          <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
+          <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition">
             Unduh Prompt Formula (.txt)
           </button>
-          <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition">
-            Salin semua prompt
+          <button type="button" id="btn-regenerate-storyboard" onclick="generateStoryboardFromScript(true)" class="min-h-[44px] px-2 text-xs font-semibold text-ink underline underline-offset-4 btn-transition">
+            Susun ulang scene
           </button>
       </div>
 
@@ -2199,6 +2148,7 @@
             <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
             <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
             <div data-flow-recommended-slot></div>
+            <div id="engine-notes" class="space-y-2"></div>
           </div>
           <details id="formula-panel-6" class="adv-group">
             <summary>
@@ -2256,22 +2206,8 @@
           Tips: buka adstudio dan <span data-engine-name>Google Flow</span> berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
         </p>
         <div id="lock-indicator-7" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
-        <!-- 13y-3: pembanding engine di Cara lanjutan; jalur utama Google Flow -->
-        <details id="engine-adv" class="adv-group mt-4 max-w-[68ch]">
-          <summary>
-            <span class="adv-text"><span class="adv-title">Cara lanjutan: render di tool lain</span><span class="adv-sum">Kling, Higgsfield, atau Seedance. Bawaan: Google Flow</span></span>
-            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </summary>
-          <div class="adv-body">
-        <section id="engine-panel" aria-labelledby="engine-title" class="engine-panel">
-          <h2 id="engine-title" class="text-lg sm:text-xl font-bold">Render di tool mana?</h2>
-          <p class="text-sm text-inkMuted">Pilih tool video yang kamu pakai. Prompt adegan di Langkah 5 dan 6 menyesuaikan. Render tetap kamu kerjakan sendiri di tool itu dengan akunmu.</p>
-          <div id="engine-picker" class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video"></div>
-          <div data-flow-recommended-slot></div>
-          <div id="engine-notes" class="space-y-2"></div>
-        </section>
-          </div>
-        </details>
+        <!-- P13aa: engine dipilih di satu tempat (Storyboard, Cara lanjutan); Render hanya menampilkannya -->
+        <p id="engine-render-line" class="text-sm text-inkMuted mt-3 max-w-[68ch]">Prompt disiapkan untuk <strong class="text-ink" data-engine-name>Google Flow</strong>. Mau render di tool lain? <button type="button" onclick="openEngineChoice()" class="inline-flex items-center min-h-[44px] font-semibold text-ink underline underline-offset-4">Ganti di Storyboard</button></p>
       </div>
 
       <!-- P13l: sub-menu Langkah 7, menempel saat digulir -->
@@ -2730,7 +2666,7 @@
         <button type="button" onclick="copySupportEmail(this)" class="footer-link">Salin alamat email</button>
         <button type="button" onclick="openLegalModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4" aria-haspopup="dialog" aria-controls="legal-modal">Privasi &amp; ketentuan</button>
         <button type="button" id="feedback-link" onclick="openFeedbackModal()" class="footer-link" aria-haspopup="dialog" aria-controls="feedback-modal">Usul fitur atau laporkan kendala</button>
-        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal"><span id="whats-new-label">Yang baru di versi 1.30.0</span> <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
+        <button type="button" id="whats-new-link" onclick="openWhatsNewModal()" class="min-h-[44px] px-3 py-2 text-sm text-inkMuted underline underline-offset-4 inline-flex items-center gap-2" aria-haspopup="dialog" aria-controls="whats-new-modal"><span id="whats-new-label">Yang baru di versi 1.31.0</span> <span id="whats-new-dot" class="hidden w-2 h-2 rounded-full bg-limeAccent border border-ink" aria-hidden="true"></span></button>
       </div>
       <p class="text-xs text-inkMuted"><span id="license-owner-label"></span>Email bantuan: contact@stackdevv.com · <span id="app-version-label">Versi</span></p>
     </div>
@@ -2784,26 +2720,23 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.30.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.31.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Sheet dari foto tiap sudut kini hanya berisi foto yang kamu unggah. Susunannya mengikuti jumlah foto (3 foto jadi satu baris, 4 foto jadi 2x2), jadi tidak ada lagi kotak "Belum ada foto".</li>
+        <li>Tombol Gabung jadi Sheet diganti pratinjau otomatis: buka Cara lanjutan, Sheet tersusun sendiri setiap foto berubah, lalu tinggal unduh.</li>
+        <li>Location Sheet kini memuat keempat foto lokasi, termasuk Detail props, dengan nama sudut apa adanya, tanpa arah mata angin karangan.</li>
+        <li>Foto identitas lebih lega: tiap petak cukup Unggah dan Hapus. Membuat foto dengan Gemini memakai satu tombol untuk semua petak dan hanya muncul bila Gemini API Key terpasang.</li>
+        <li>Lebih ringkas: isi lewat suara di Langkah 1 dihapus, pilihan engine cukup di Storyboard, dan "Custom Background" kini bernama Latar sendiri.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.30.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Gaya konten baru: Raw Amateur / POV lingkungan, dari formula rekaman HP mentah Aksara. Kamera goyang dan tidak sempurna, suara ambient, tanpa narator. Cocok untuk hook candid dan jualan halus.</li>
         <li>Langkah 3 punya dua kartu arah video: Bicara ke kamera (UGC natural, jualan langsung) dan Rekaman candid POV (Raw Amateur, jualan halus). Sembilan gaya lain tetap di menu di bawahnya, dan bawaannya tetap UGC natural.</li>
         <li>Di gaya Raw Amateur, dialog jadi opsional: pilih dialog pendek sambil lalu atau tanpa dialog. Adegan tanpa dialog memakai suara ambient saja, dan Cek sebelum render menandai dialog sebagai Dilewati, bukan Kurang.</li>
         <li>Naskah gaya ini punya panduan singkat: hook 3 detik, satu emosi, satu pesan, dan jembatan ke produk di adegan terakhir.</li>
         <li>Prompt Raw Amateur tetap mengunci wajah, baju, produk, dan lokasi. Yang dibuat tidak sempurna hanya kamera dan framing, dan kamera tenang serta fokus di adegan produk dan penutup supaya label terbaca.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.29.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Jalur utama di tiap langkah tampil lebih dulu. Produk, Karakter, dan Lokasi memakai kartu 3 langkah yang sama: unggah 1 foto, salin prompt, unggah Sheet hasilnya. Lokasi kini kartu sendiri.</li>
-        <li>Fitur lanjutan pindah ke Cara lanjutan yang tertutup: 9 foto identitas, pose, generate dengan API Key, semua format, engine lain, frame awal, serta gabung, audio, QC, caption, dan uji A/B. Proyek lama yang sudah memakainya membuka lipatan itu sendiri.</li>
-        <li>Langkah 3 dimulai dari 3 resep: UGC vertikal (bawaan, 9:16, 4 adegan × 8 detik), Iklan lanskap 16:9, dan Testimoni vertikal.</li>
-        <li>Panduan kredit Flow ditulis ulang: kuota gratis per bulan, render uji dulu di 360p x1 (±8 kredit per klip 8 detik, dicek 11 Desember 2026), 720p sebagai pilihan lanjutan.</li>
-        <li>Salin prompt di Storyboard kini menyalin prompt Render yang lengkap. Status foto depan di Langkah 2 sama di judul, petak, dan hitungan, dan Character Sheet unggahan ikut dihitung.</li>
-        <li>Adegan bawaan mengikuti lokasi utama atau Location Sheet, produk terlihat di hook dan ajakan, dan karakter menatap kamera di adegan ajakan.</li>
-        <li>Cek sebelum render menulis yang kurang dengan bahasa sehari-hari dan punya tombol ke slot unggah yang tepat. Isi ZIP ditulis sebelum diunduh, nama filenya sama dengan tombol unduh.</li>
-        <li>Nama proyek bisa diisi di Langkah 1, Kosongkan formulir pindah ke Proyek tersimpan, dan API Key ditandai opsional.</li>
       </ul>
       
 
@@ -3190,7 +3123,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.30.0";
+    const APP_VERSION = "1.31.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -3671,8 +3604,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       { id: "teras", label: "Teras rumah", clause: () => "sitting on a bench on the front porch of an Indonesian house in soft afternoon light", background: () => "the same front porch" },
       { id: "mobil", label: "Di mobil (parkir)", clause: () => "sitting in the driver's seat of a parked car, talking to a camera mounted on the dashboard", background: () => "the same parked car interior" },
       { id: "kantor", label: "Kantor atau coworking", clause: () => "sitting at a desk in a bright coworking space with a laptop", background: () => "the same bright coworking space" },
-      // Custom Background (P13e): latar tulisan sendiri per adegan, kosong berarti lokasi utama.
-      { id: "custom", label: "Custom Background", custom: true, clause: (setting, custom) => `set in ${custom || setting}`, background: (setting, custom) => custom || setting }
+      // Latar sendiri (P13e): latar tulisan sendiri per adegan, kosong berarti lokasi utama.
+      { id: "custom", label: "Latar sendiri", custom: true, clause: (setting, custom) => `set in ${custom || setting}`, background: (setting, custom) => custom || setting }
     ];
 
     // Padanan bahasa Inggris untuk isi kolom preset dan contoh Scripta, supaya prompt
@@ -3850,7 +3783,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return activity.background(locationTextOf(proj), customBackgroundText(proj, index));
     }
 
-    // Custom Background per adegan (P13e): { text, en }. Prompt memakai terjemahan
+    // Latar sendiri per adegan (P13e): { text, en }. Prompt memakai terjemahan
     // bahasa Inggris bila ada (dengan API Key), selain itu teks apa adanya.
     function customBackgroundOf(proj, index) {
       const raw = (proj?.sceneBackgrounds || [])[index];
@@ -3878,15 +3811,15 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         + `<optgroup label="${locked ? "Tulis sendiri (buka kunci lokasi di Langkah 2)" : "Tulis sendiri"}" ${locked ? "disabled" : ""}>${own.map(option).join("")}</optgroup>`;
     }
 
-    // Isian Custom Background di bawah menu aktivitas, hanya saat pilihan itu aktif.
+    // Isian Latar sendiri di bawah menu aktivitas, hanya saat pilihan itu aktif.
     function customBackgroundHtml(proj, index) {
       if (sceneActivityId(proj, index) !== "custom") return "";
       const bg = customBackgroundOf(proj, index);
       return `
         <label class="film-activity">
-          <span class="film-label">Custom Background adegan ${sceneNo(index + 1)}</span>
+          <span class="film-label">Latar sendiri adegan ${sceneNo(index + 1)}</span>
           <input type="text" maxlength="200" data-custom-bg="${index}" value="${escapeHtml(bg.text)}" oninput="previewSceneBackground(${index}, this.value)" onchange="setSceneBackground(${index}, this.value)"
-            aria-label="Custom Background scene ${index + 1}" placeholder="Contoh: rooftop garden at sunset"
+            aria-label="Latar sendiri adegan ${index + 1}" placeholder="Contoh: rooftop garden at sunset"
             class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
           <span class="text-xs text-inkMuted block">${bg.text
             ? bg.en && bg.en !== bg.text ? `Masuk prompt sebagai: ${escapeHtml(bg.en)}` : "Masuk ke prompt adegan ini saja."
@@ -4952,7 +4885,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       if (lost) showToast(`Prompt scene ${index + 1} sudah kamu edit, jadi aktivitas baru ditambahkan di awal. Cek lagi supaya tidak bertabrakan dengan aktivitas lama.`);
     }
 
-    // 13g-1: Custom Background langsung masuk ke prompt adegan saat diketik. Hanya
+    // 13g-1: Latar sendiri langsung masuk ke prompt adegan saat diketik. Hanya
     // kotak prompt adegan itu yang diperbarui supaya kolom tidak kehilangan fokus.
     // Terjemahan (dengan API Key) dan render ulang tetap saat kolom ditinggalkan.
     function previewSceneBackground(index, value) {
@@ -4981,7 +4914,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       applySceneActivity(proj, index);
       saveToStorage();
       renderStoryboard();
-      showToast(text ? `Custom Background adegan ${index + 1} dipakai di prompt adegan itu.` : `Adegan ${index + 1} kembali ke lokasi utama.`);
+      showToast(text ? `Latar sendiri adegan ${index + 1} dipakai di prompt adegan itu.` : `Adegan ${index + 1} kembali ke lokasi utama.`);
     }
 
     // Sheet lama menanam lokasi ("set in ..." atau "sitting at a wooden desk").
@@ -5809,7 +5742,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
           pronunciation: "SKRIP-ta",
           phoneColor: "hitam-matte",
           kind: "aplikasi",
-          story: "Produkku namanya Scripta, dibacanya SKRIP-ta. Ini aplikasi buat nulis naskah konten video sama carousel. Cukup isi Blueprint pribadi sekali, naskahnya langsung jadi sesuai gaya bahasa kita. Harganya tiga puluh sembilan ribu sebulan. Cocok buat kreator pemula yang pengin konsisten posting tapi sering buntu ide, soalnya banyak yang bengong berjam-jam depan layar kosong nggak tahu mau posting apa.",
           benefit: "Menulis naskah konten video dan carousel dari Blueprint pribadi, tanpa buntu ide",
           price: "Rp 39.000 per bulan",
           audience: "Kreator pemula Indonesia yang mau konsisten posting tapi sering buntu ide dan naskah",
@@ -6528,6 +6460,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         localStorage.setItem(STORAGE_KEY_API, JSON.stringify(apiSettings));
         updateApiStatus();
         renderStoryboard();
+        renderIdentitySet();
         showToast("Pengaturan API tersimpan di perangkat ini.");
         ensureProductSheetTranslated();
       } catch (err) {
@@ -6785,7 +6718,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       renderProductSheetLang();
       ensureProductSheetTranslated();
       document.getElementById("prod-pronunciation").value = proj.product.pronunciation || "";
-      document.getElementById("prod-story").value = proj.product.story || "";
       renderPhoneColorOptions();
       renderProductKind();
 
@@ -6828,7 +6760,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         pronunciation: document.getElementById("prod-pronunciation").value.trim(),
         phoneColor: phoneColorOf({ phoneColor: document.getElementById("prod-phone-color").value }).id,
         kind: productKindOf(proj.product),
-        story: document.getElementById("prod-story").value.trim(),
         // 13h-3: terjemahan Product Sheet ikut disimpan; hanya dipakai bila teksnya masih sama.
         sheetEn: previous.sheetEn || "",
         sheetEnFor: previous.sheetEnFor || ""
@@ -6843,7 +6774,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     }
 
     // Auto-save saat mengetik di langkah 1
-    ["prod-name", "prod-pronunciation", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet", "prod-phone-color", "prod-story"].forEach(id => {
+    ["prod-name", "prod-pronunciation", "prod-benefit", "prod-price", "prod-audience", "prod-problem", "prod-sheet", "prod-phone-color"].forEach(id => {
       document.getElementById(id).addEventListener("input", syncProductFromInputs);
     });
     // 13h-3: Product Sheet bahasa Indonesia diterjemahkan saat kolom ditinggalkan (butuh API Key).
@@ -6928,11 +6859,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       ]);
     }
 
-    function setProductEntry(mode) {
-      const panel = document.getElementById("story-panel");
-      if (panel) panel.hidden = mode !== "suara";
-    }
-
     const SAMPLE_NOTICE_KEY = "svr_sample_notice_hidden";
     function renderSampleNotice() {
       const box = document.getElementById("sample-notice");
@@ -6979,7 +6905,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const sample = createDefaultScriptaProject();
       const proj = getActiveProject();
       const product = proj?.product || {};
-      const hasData = ["name", "benefit", "price", "audience", "problem", "sheet", "story"].some(key => String(product[key] || "").trim());
+      const hasData = ["name", "benefit", "price", "audience", "problem", "sheet"].some(key => String(product[key] || "").trim());
       if (!hasData) {
         proj.product = { ...sample.product };
         loadActiveProjectIntoUI();
@@ -6994,243 +6920,6 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       loadActiveProjectIntoUI();
       goToStep(1);
       showToast("Contoh Scripta dibuka sebagai proyek terpisah. Proyekmu tetap utuh di Tersimpan.");
-    }
-
-    // -------------------------------------------------------------------------
-    // Cerita lewat suara (P8): rekam -> transkrip yang bisa disunting -> AI mengisi formulir.
-    // Pengenal suara bawaan browser (gratis, tanpa API Key) dipakai lebih dulu. Browser
-    // tanpa fitur itu (misalnya Firefox) merekam audio lalu meminta Gemini menuliskannya.
-    // -------------------------------------------------------------------------
-    const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const STORY_MAX_SECONDS = 180;
-    const story = { active: false, rec: null, recorder: null, stream: null, chunks: [], base: "", finals: "", timer: null, startedAt: 0, error: "" };
-
-    function storyStatus(text) {
-      document.getElementById("story-status").textContent = text;
-    }
-
-    function renderStoryRecording() {
-      const btn = document.getElementById("btn-story-record");
-      btn.classList.toggle("is-recording", story.active);
-      btn.setAttribute("aria-pressed", String(story.active));
-      document.getElementById("story-record-label").textContent = story.active ? "Selesai merekam" : "Mulai rekam";
-      document.getElementById("story-record-time").classList.toggle("hidden", !story.active);
-    }
-
-    function tickStoryTimer() {
-      const seconds = Math.floor((Date.now() - story.startedAt) / 1000);
-      document.getElementById("story-record-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-      if (seconds >= STORY_MAX_SECONDS) stopStoryRecording();
-    }
-
-    function toggleStoryRecording() {
-      if (story.active) stopStoryRecording();
-      else startStoryRecording();
-    }
-
-    const SPEECH_ERRORS = {
-      "not-allowed": "Izin mikrofon ditolak. Klik ikon gembok di samping alamat situs, izinkan mikrofon, lalu klik Mulai rekam lagi.",
-      "service-not-allowed": "Izin mikrofon ditolak. Klik ikon gembok di samping alamat situs, izinkan mikrofon, lalu klik Mulai rekam lagi.",
-      "audio-capture": "Mikrofon tidak ditemukan. Pastikan mikrofon terpasang, atau ketik ceritamu langsung di kotak.",
-      "network": "Pengenal suara butuh koneksi internet. Periksa koneksi lalu coba lagi, atau ketik ceritamu langsung di kotak.",
-      "no-speech": "Suara belum terdengar. Dekatkan HP ke mulut lalu coba lagi."
-    };
-
-    function startStoryRecording() {
-      const box = document.getElementById("prod-story");
-      story.base = box.value.trim();
-      story.finals = "";
-      story.error = "";
-      if (SpeechRecognitionApi) {
-        const rec = new SpeechRecognitionApi();
-        rec.lang = "id-ID";
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.onresult = event => {
-          let interim = "";
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const text = event.results[i][0].transcript.trim();
-            if (event.results[i].isFinal) story.finals += `${text} `;
-            else interim += `${text} `;
-          }
-          box.value = [story.base, `${story.finals}${interim}`.trim()].filter(Boolean).join(" ");
-        };
-        rec.onerror = event => { story.error = SPEECH_ERRORS[event.error] || ""; };
-        // Chrome berhenti sendiri setelah jeda hening; lanjutkan selama pengguna belum menekan Selesai.
-        rec.onend = () => {
-          if (story.active && !story.error) { try { rec.start(); return; } catch { /* lanjut ke selesai */ } }
-          finishStoryRecording();
-        };
-        story.rec = rec;
-        try { rec.start(); }
-        catch { storyStatus("Perekaman belum bisa dimulai. Muat ulang halaman lalu coba lagi."); return; }
-        beginStoryTimer();
-        storyStatus("Sedang merekam. Ceritakan produkmu, lalu klik Selesai merekam.");
-        return;
-      }
-      startStoryAudioFallback();
-    }
-
-    async function startStoryAudioFallback() {
-      if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
-        storyStatus("Browser ini belum bisa merekam suara. Ketik ceritamu di kotak, atau pakai tombol mikrofon di keyboard HP.");
-        return;
-      }
-      if (!apiSettings.gemini) {
-        storyStatus("Di browser ini rekaman suara diubah jadi teks lewat Gemini, jadi butuh Gemini API Key. Atau buka di Chrome, atau pakai tombol mikrofon di keyboard HP.");
-        return;
-      }
-      try {
-        story.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch {
-        storyStatus(SPEECH_ERRORS["not-allowed"]);
-        return;
-      }
-      const type = ["audio/ogg;codecs=opus", "audio/mp4", "audio/webm;codecs=opus"].find(t => MediaRecorder.isTypeSupported?.(t)) || "";
-      story.chunks = [];
-      story.recorder = new MediaRecorder(story.stream, type ? { mimeType: type } : undefined);
-      story.recorder.ondataavailable = event => { if (event.data.size) story.chunks.push(event.data); };
-      story.recorder.onstop = () => transcribeStoryAudio(new Blob(story.chunks, { type: story.recorder.mimeType || type || "audio/webm" }));
-      story.recorder.start();
-      beginStoryTimer();
-      storyStatus("Sedang merekam. Ceritakan produkmu, lalu klik Selesai merekam.");
-    }
-
-    function beginStoryTimer() {
-      story.active = true;
-      story.startedAt = Date.now();
-      clearInterval(story.timer);
-      story.timer = setInterval(tickStoryTimer, 500);
-      tickStoryTimer();
-      renderStoryRecording();
-    }
-
-    function stopStoryRecording() {
-      story.active = false;
-      clearInterval(story.timer);
-      renderStoryRecording();
-      if (story.rec) story.rec.stop();
-      else if (story.recorder && story.recorder.state !== "inactive") story.recorder.stop();
-    }
-
-    function finishStoryRecording() {
-      story.active = false;
-      story.rec = null;
-      clearInterval(story.timer);
-      renderStoryRecording();
-      syncProductFromInputs();
-      const words = document.getElementById("prod-story").value.trim().split(/\s+/).filter(Boolean).length;
-      storyStatus(story.error || (words
-        ? "Rekaman selesai. Periksa teksnya, sunting bila ada kata yang keliru, lalu klik Isi formulir dari cerita."
-        : SPEECH_ERRORS["no-speech"]));
-    }
-
-    async function transcribeStoryAudio(blob) {
-      story.stream?.getTracks().forEach(track => track.stop());
-      story.stream = null;
-      story.recorder = null;
-      storyStatus("Mengubah rekaman jadi teks...");
-      try {
-        const data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-        const result = await fetchWithBackoff("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiSettings.gemini },
-          body: JSON.stringify({ contents: [{ parts: [
-            { text: "Tuliskan transkrip rekaman ini persis seperti yang diucapkan, dalam Bahasa Indonesia. Jawab hanya dengan teks transkripnya." },
-            { inlineData: { mimeType: blob.type.split(";")[0] || "audio/ogg", data } }
-          ] }] })
-        });
-        const text = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-        if (!text) throw { detail: "invalid-json" };
-        const box = document.getElementById("prod-story");
-        box.value = [story.base, text].filter(Boolean).join(" ");
-        finishStoryRecording();
-      } catch (err) {
-        console.error("Gagal mentranskrip rekaman:", err);
-        storyStatus(apiErrorMessage(err));
-      }
-    }
-
-    // Isi kolom Langkah 1 dari cerita. Kolom yang tidak disebut di cerita dibiarkan apa adanya.
-    const STORY_FIELDS = [
-      { key: "name", el: "prod-name", label: "Nama produk", max: 80 },
-      { key: "pronunciation", el: "prod-pronunciation", label: "Cara baca", max: 60 },
-      { key: "benefit", el: "prod-benefit", label: "Manfaat utama", max: 300 },
-      { key: "price", el: "prod-price", label: "Harga", max: 80 },
-      { key: "audience", el: "prod-audience", label: "Target pembeli", max: 300 },
-      { key: "problem", el: "prod-problem", label: "Masalah", max: 300 },
-      { key: "sheet", el: "prod-sheet", label: "Product Sheet", max: 400 }
-    ];
-
-    function storyExtractPrompt() {
-      return `Kamu membantu penjual Indonesia mengisi formulir produk dari cerita lisannya (hasil pengenal suara, bisa ada salah ketik).
-Jawab hanya JSON valid (format json, tanpa markdown) berbentuk objek dengan properti persis ini, semua bertipe string:
-{"name": "", "pronunciation": "", "benefit": "", "price": "", "audience": "", "problem": "", "kind": "", "sheet": ""}
-Aturan:
-- Isi hanya dari yang benar-benar disebut di cerita. Bila tidak disebut, isi "" (jangan mengarang).
-- name: nama produk atau merek, ejaan resminya (perbaiki salah dengar, misalnya "nes kafe" jadi "Nescafe").
-- pronunciation: hanya bila nama memakai kata asing atau penjual menyebut cara bacanya. Tulis sesuai bunyi, suku kata dipisah tanda hubung, suku kata yang ditekan huruf besar (contoh: NES-ka-fe). Selain itu "".
-- benefit: satu kalimat hasil paling terasa bagi pembeli.
-- price: format "Rp 39.000" plus satuannya bila disebut (contoh: "Rp 39.000 per bulan"). Ubah angka yang diucapkan jadi angka.
-- audience: siapa yang paling butuh produk ini, satu kalimat.
-- problem: satu kalimat keluhan sehari-hari sebelum memakai produk.
-- kind: "fisik" untuk barang yang bisa dipegang (makanan, minuman, kosmetik, pakaian, alat), "aplikasi" untuk aplikasi, situs, atau produk digital, "disebut" untuk jasa, kursus, layanan, acara, atau produk yang tidak ditunjukkan. Bila ragu, "".
-- sheet: hanya untuk kind "fisik", ciri fisik yang disebut (bentuk kemasan, warna, ukuran, tulisan label) dalam Bahasa Indonesia. Selain itu "".
-Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebihan, tanpa tanda em dash.`;
-    }
-
-    async function fillProductFromStory() {
-      if (story.active) stopStoryRecording();
-      const text = document.getElementById("prod-story").value.trim();
-      if (text.split(/\s+/).filter(Boolean).length < 8) {
-        storyStatus("Ceritanya masih terlalu pendek. Sebut minimal nama produk, manfaat, dan harganya.");
-        return;
-      }
-      if (!hasTextApiKey()) {
-        storyStatus("Mengisi otomatis butuh API Key DeepSeek atau Gemini. Ceritamu sudah tersimpan. Atur kunci lewat Pengaturan API di pojok kanan atas, atau salin isinya ke kolom formulir produk.");
-        return;
-      }
-      const btn = document.getElementById("btn-story-fill");
-      const label = btn.querySelector("span");
-      const original = label.textContent;
-      btn.disabled = true;
-      label.textContent = "Mengisi formulir...";
-      try {
-        const raw = await requestText(storyExtractPrompt(), `Cerita penjual:\n${text}`, true, "");
-        let parsed;
-        try { parsed = JSON.parse(String(raw || "").replace(/^```(?:json)?\s*|\s*```$/g, "")); }
-        catch { throw { detail: "invalid-json" }; }
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw { detail: "invalid-json" };
-        const kind = PRODUCT_KINDS.includes(parsed.kind) ? parsed.kind : productKindOf(getActiveProject().product);
-        const filled = [];
-        STORY_FIELDS.forEach(field => {
-          if (field.key === "sheet" && kind !== "fisik") return;
-          const value = typeof parsed[field.key] === "string" ? parsed[field.key].replace(/\s*\u2014\s*/g, ", ").trim().slice(0, field.max) : "";
-          if (!value) return;
-          document.getElementById(field.el).value = value;
-          filled.push(field.label);
-        });
-        syncProductFromInputs();
-        if (PRODUCT_KINDS.includes(parsed.kind)) setProductKind(parsed.kind);
-        const missing = productRequiredIds()
-          .filter(id => !document.getElementById(id).value.trim())
-          .map(id => STORY_FIELDS.find(field => field.el === id).label.toLowerCase());
-        storyStatus(filled.length
-          ? `${filled.length} kolom terisi. ${missing.length ? `Belum disebut: ${missing.join(", ")}. Lengkapi sendiri atau rekam tambahan.` : "Periksa lagi isinya sebelum lanjut."}`
-          : "Belum ada kolom yang bisa diisi. Coba sebut nama produk, manfaat, dan harganya dengan jelas.");
-        showToast(filled.length ? "Formulir produk terisi dari ceritamu." : "Formulir belum terisi.");
-      } catch (err) {
-        console.error("Gagal mengisi formulir dari cerita:", err);
-        storyStatus(apiErrorMessage(err));
-      } finally {
-        btn.disabled = false;
-        label.textContent = original;
-      }
     }
 
     // P13l: Kosongkan formulir selalu lewat konfirmasi di tempat, tidak sekali klik.
@@ -7260,7 +6949,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       if (box) box.hidden = true;
       document.getElementById("btn-clear-product")?.setAttribute("aria-expanded", "false");
       const proj = getActiveProject();
-      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id, kind: "fisik", story: "" };
+      proj.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id, kind: "fisik" };
       loadActiveProjectIntoUI();
       saveToStorage();
       showToast("Formulir produk dikosongkan.");
@@ -7306,6 +6995,7 @@ Tulis semua isian dalam Bahasa Indonesia lisan yang jujur, tanpa klaim berlebiha
       grid.querySelector("[data-photo-main]").innerHTML = slotsHtml[0];
       grid.querySelector("[data-photo-extra]").innerHTML = slotsHtml.slice(1).join("");
       openSheetAdvIfUsed("product-sheet-adv", images.some(img => img.dataUrl && img.id !== PRODUCT_PHOTO_SLOTS[0].id));
+      scheduleSheetPreview("product");
       renderSheetUploads();
     }
 
@@ -8661,13 +8351,15 @@ Tanpa tanda em dash.`;
     const ID_ICON_SPARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"></path></svg>`;
     const ID_ICON_PERSON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>`;
 
-    // P13k: satu baris ringkas per slot. Unggah, Buat dari foto depan, dan Salin prompt
-    // ada di baris yang sama dengan slot yang mereka isi.
+    // P13aa (1.31.0): baris slot cukup Unggah/Ganti dan Hapus. Dulu tiap slot juga punya
+    // Buat dari foto depan dan Salin prompt (24 tombol setara di Cara lanjutan), padahal jalur
+    // Salin prompt Character Sheet sudah membuat semua sudut sekaligus. Generate lewat API kini
+    // satu tombol massal; Buat ulang kecil hanya muncul bila Gemini Key terpasang dan slot berisi.
     function identityRowHtml(item, index, image, locked) {
       const isFront = item.id === "set-front";
       const label = escapeHtml(item.label);
       const lockAttr = locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : "";
-      const genTitle = `Buat ${item.label} dari foto depan dengan Gemini (${GEMINI_IMAGE_COST})`;
+      const canRegen = !isFront && image && !locked && Boolean(apiSettings.gemini);
       return `
           <div class="identity-row" data-identity-row="${item.id}">
             <div class="identity-row-main">
@@ -8684,9 +8376,7 @@ Tanpa tanda em dash.`;
             <div class="identity-row-actions">
               <button type="button" class="chip-btn btn-transition" data-identity-upload="${item.id}" onclick="pickIdentityPhoto(${index})" ${lockAttr}>${image ? "Ganti" : "Unggah"}</button>
               <input id="identity-photo-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${label}" onchange="uploadIdentityPhoto(event, '${item.id}')">
-              ${isFront ? "" : `
-              <button type="button" class="chip-btn btn-transition gen-btn" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ${label} dari foto depan" title="${escapeHtml(locked ? CHARACTER_UPLOAD_LOCKED : genTitle)}" ${locked ? `aria-disabled="true"` : ""}>${ID_ICON_SPARK}<span>Buat dari foto depan</span></button>
-              <button type="button" class="chip-btn btn-transition" data-identity-copy="${item.id}" onclick="copyIdentityPrompt('${item.id}', this)" aria-label="Salin prompt ${label}">Salin prompt</button>`}
+              ${canRegen ? `<button type="button" class="row-remove" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ulang ${label} dari foto depan" title="${escapeHtml(`Buat ulang dengan Gemini (${GEMINI_IMAGE_COST})`)}">Buat ulang</button>` : ""}
               ${image && !locked ? `<button type="button" class="row-remove" onclick="removeIdentityPhoto('${item.id}')" aria-label="Hapus foto ${label}">Hapus</button>` : ""}
             </div>
           </div>`;
@@ -8708,6 +8398,7 @@ Tanpa tanda em dash.`;
       document.getElementById("identity-extra-count").textContent = `${extraDone} dari ${extra.length}`;
       // P13x: Cara lanjutan tertutup untuk proyek baru; terbuka sendiri bila foto tiap sudut sudah dipakai.
       openSheetAdvIfUsed("identity-extra", extraDone > 0);
+      scheduleSheetPreview("character");
       renderSheetUploads();
       const count = identitySetCount(character);
       document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} terisi`;
@@ -8716,7 +8407,9 @@ Tanpa tanda em dash.`;
       if (gen) {
         const missing = IDENTITY_SET_SLOTS.length - count;
         const manual = characterModeOf(character) === "manual";
-        gen.classList.toggle("hidden", manual);
+        const hasKey = Boolean(apiSettings.gemini);
+        gen.classList.toggle("hidden", manual || !hasKey);
+        document.querySelector("[data-identity-free-key]")?.classList.toggle("hidden", hasKey && !manual);
         // Biaya disebut sekali, di tombolnya. Tanpa API Key klik memberi pesan Atur API Key dulu.
         document.getElementById("btn-generate-set-label").textContent = missing
           ? `Buat ${missing} foto identitas (total sekitar US$${(missing * 0.067).toFixed(2).replace(".", ",")})`
@@ -8788,25 +8481,6 @@ Tanpa tanda em dash.`;
       return `Character identity reference photo. ${hasBase ? "Keep the exact same person, face, facial features, skin tone, body build, hairstyle, and clothing from the reference image. " : ""}${item.shot}. Character details: ${sheet}. ${poseFinishText()}`;
     }
 
-    // Prompt untuk disalin ke aplikasi Gemini / ChatGPT bersama foto depan (key gratis).
-    function identityCopyPrompt(slotId) {
-      const proj = getActiveProject();
-      const slot = editSlot(proj);
-      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
-      const sheet = (castSheetOf(proj, slot) || "").trim() || buildEnglishCharacterSheetFromInputs();
-      return `Use the attached photo as the reference. It shows the front view of the person. Create a new photorealistic photo of exactly the same person: same face, facial features, skin tone, body build, hairstyle, and outfit. Do not change who the person is. Shot: ${item.shot}. Character details: ${sheet}. ${poseFinishText()}`;
-    }
-
-    // P13k: konfirmasi yang menetap: tombol jadi Tersalin, toast, dan baris status.
-    function copyIdentityPrompt(slotId, buttonEl) {
-      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
-      copyTextValue(identityCopyPrompt(slotId), buttonEl);
-      const text = `Prompt ${item.label} tersalin. Lampirkan foto depan saat mengirim di Gemini / ChatGPT, lalu unggah hasilnya ke baris ${item.label}.`;
-      const status = document.getElementById("identity-angle-status");
-      if (status) status.textContent = text;
-      showToast(text);
-    }
-
     async function generateIdentityAngle(slotId) {
       const proj = getActiveProject();
       const slot = editSlot(proj);
@@ -8816,7 +8490,7 @@ Tanpa tanda em dash.`;
       if (!item || item.id === "set-front") return;
       if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
       if (!apiSettings.gemini) {
-        const text = `${GEMINI_KEY_FIRST} Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT.`;
+        const text = `${GEMINI_KEY_FIRST} Kalau key kamu gratis, pakai Salin prompt Character Sheet di langkah 2.`;
         status.textContent = text;
         showToast(text);
         return;
@@ -8850,7 +8524,7 @@ Tanpa tanda em dash.`;
         console.error("Kesalahan foto identitas:", err);
         status.textContent = err?.name === "QuotaExceededError"
           ? "Ruang penyimpanan foto browser penuh. Ekspor backup dan kosongkan ruang browser, lalu coba lagi."
-          : `${apiErrorMessage(err, "image")} Kalau key kamu gratis, pakai tombol Salin prompt lalu generate di aplikasi Gemini / ChatGPT.`;
+          : `${apiErrorMessage(err, "image")} Kalau key kamu gratis, pakai Salin prompt Character Sheet di langkah 2.`;
         showToast(status.textContent);
       } finally {
         identityAngleBusy = false;
@@ -9006,6 +8680,7 @@ Tanpa tanda em dash.`;
       grid.querySelector("[data-photo-main]").innerHTML = slotsHtml[0];
       grid.querySelector("[data-photo-extra]").innerHTML = slotsHtml.slice(1).join("");
       openSheetAdvIfUsed("location-sheet-adv", images.some(img => img.dataUrl && img.id !== LOCATION_PHOTO_SLOTS[0].id));
+      scheduleSheetPreview("location");
       renderSheetUploads();
       document.getElementById("location-photos-count").textContent = `${locationPhotosInUse(proj).length} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
       showReason("location-photos-reason", locked ? LOCATION_UPLOAD_LOCKED : "");
@@ -9150,7 +8825,6 @@ Tanpa tanda em dash.`;
     // Product Sheet 3x2, Location Sheet 2x2. Disusun di browser lewat canvas, tanpa AI: panel
     // tanpa foto dibiarkan kosong berlabel, tidak diisi gambar tebakan. Sheet tidak disimpan,
     // selalu dibuat ulang dari slot terbaru. Slot foto satu-satu tetap ada.
-    const SHEET_EMPTY_LABEL = "Belum ada foto";
     const SHEET_NOT_PROVIDED = "Not provided";
 
     // ----- P13x: satu foto jadi satu Sheet -----
@@ -9320,20 +8994,29 @@ Tanpa tanda em dash.`;
     function sheetReportText(proj, spec) {
       if (spec.uploaded) return `Sheet unggahan dari jalur 1 foto. ${SHEET_UPLOAD_RECON}`;
       if (spec.kind === "character") return characterSheetReport(spec.slot === "b" ? proj.character2 : proj.character).join(" ");
-      return `${spec.filled} dari ${spec.panels.length} panel berisi foto, panel lain kosong`;
+      return sheetComposedNote(spec.filled);
     }
-    const SHEET_RECON_NOTE = "Panel badan penuh tanpa foto sengaja dikosongkan. Bagian yang tidak ada di foto sumber adalah rekonstruksi, bukan foto asli, jadi jangan dianggap fakta.";
+
+    // P13aa (1.31.0): Sheet gabungan hanya berisi panel yang ada fotonya. Dulu kisinya tetap
+    // (3x3, 3x2, 2x2) dan beberapa panel tidak punya slot unggah, jadi Sheet selalu punya kotak
+    // "Belum ada foto" walau semua slot terisi. Sekarang kisi mengikuti jumlah foto.
     const SHEET_FLOW_NOTE = "Unggah ketiga Sheet ini di Flow sebagai Bahan/Ingredients. Foto sumber asli tetap menjadi referensi utama; bila satu panel wajahnya beda dari foto sumber, Sheet itu tidak bisa diandalkan.";
-    const SHEET_ROWS_CHARACTER = ["Face", "Upper body & detail", "Full body"];
+    function sheetComposedNote(count) {
+      return `Disusun dari ${count} foto yang kamu unggah. Tidak ada gambar tambahan yang dibuat.`;
+    }
+
+    // Kolom x baris untuk n panel: 1, 2, 3 sebaris; 4 jadi 2x2; 5 sampai 6 jadi 3x2; 7 sampai 9 jadi 3x3.
+    function sheetGrid(count) {
+      if (count <= 3) return { cols: Math.max(1, count), rows: 1 };
+      if (count === 4) return { cols: 2, rows: 2 };
+      return { cols: 3, rows: Math.ceil(count / 3) };
+    }
 
     function findImg(list, id) {
       return (list || []).find(img => img && img.id === id && img.dataUrl) || null;
     }
 
-    // 13t-1 (1.26.0): tiap panel punya sumber foto. Dulu kisi sudut tetap (depan, tiga-perempat,
-    // samping) membuang samping kanan, close-up ekspresi, dan detail pakaian tanpa pemberitahuan,
-    // dan 4 panel tiga-perempat/samping tidak punya slot. Sekarang 9 foto identitas mengisi 9 panel
-    // (13u: Pose 02 hanya cadangan panel setengah badan); name dan fill dipakai laporan panel kosong (13t-2).
+    // Tiap panel punya sumber foto; name dan fill dipakai untuk saran slot yang belum diisi.
     function characterSheetPanels(character) {
       const set = character?.setImages || [];
       const poses = character?.images || [];
@@ -9352,47 +9035,33 @@ Tanpa tanda em dash.`;
       ];
     }
 
-    // 13t-2: laporan jujur di bawah Character Sheet: berapa foto identitas masuk, panel mana
-    // yang kosong, dan di mana mengisinya.
+    // Laporan jujur di bawah Character Sheet: berapa foto masuk, dan slot opsional yang belum diisi.
     function characterSheetReport(character) {
       const panels = characterSheetPanels(character);
-      const setCount = identitySetCount(character);
+      const filled = panels.filter(panel => panel.img).length;
       const empty = panels.filter(panel => !panel.img);
-      const lines = [`${panels.length - empty.length} dari ${panels.length} panel berisi foto. ${setCount ? `Semua ${setCount} foto identitas yang terisi masuk Sheet.` : "Belum ada foto identitas."}`];
-      if (empty.length) lines.push(`Panel kosong: ${empty.map(panel => `${panel.name} (${panel.fill})`).join("; ")}.`);
+      const lines = [filled ? sheetComposedNote(filled) : "Belum ada foto identitas."];
+      if (filled && empty.length) lines.push(`Opsional, belum diisi: ${empty.map(panel => panel.name).join(", ")}.`);
       return lines;
     }
 
+    // Hanya slot yang bisa diunggah. Sisi tanpa slot (samping, tiga-perempat) tidak lagi jadi panel kosong.
     function productSheetPanels(proj) {
       const photos = productPhotosInUse(proj);
       const app = productKindOf(proj?.product) === "aplikasi";
-      const cap = findImg(photos, "prod-3");
-      if (app) {
-        return [
-          ...PRODUCT_PHOTO_SLOTS.map(slot => ({ label: slot.general.toUpperCase(), img: findImg(photos, slot.id) })),
-          { label: "EXTRA", img: null },
-          { label: "EXTRA", img: null }
-        ];
-      }
-      return [
-        { label: "FRONT", img: findImg(photos, "prod-1") },
-        { label: "SIDE", img: null },
-        { label: "THREE-QUARTER", img: null },
-        { label: "BACK", img: findImg(photos, "prod-2") },
-        // Sudut bawah tidak ada slotnya; diganti sudut yang memang terlihat (tutup).
-        cap ? { label: "TOP / CAP", img: cap } : { label: "BOTTOM / BASE", img: null },
-        { label: "DETAIL", img: findImg(photos, "prod-4") }
-      ];
+      return PRODUCT_PHOTO_SLOTS.map(slot => ({
+        label: (app ? slot.general : slot.en).toUpperCase(),
+        img: findImg(photos, slot.id),
+        name: app ? slot.general : slot.label
+      }));
     }
 
+    // Keempat foto lokasi masuk Sheet dengan nama slotnya. Dulu Detail props tidak pernah masuk
+    // dan sudut kiri/kanan diberi arah mata angin yang tidak ada di foto sumber.
+    const LOCATION_SHEET_LABELS = { "loc-wide": "WIDE SHOT", "loc-left": "LEFT ANGLE", "loc-right": "RIGHT ANGLE", "loc-props": "PROPS DETAIL" };
     function locationSheetPanels(proj) {
       const photos = locationPhotosInUse(proj);
-      return [
-        { label: "UTARA (NORTH)", img: findImg(photos, "loc-wide") },
-        { label: "TIMUR (EAST)", img: findImg(photos, "loc-right") },
-        { label: "SELATAN (SOUTH)", img: null },
-        { label: "BARAT (WEST)", img: findImg(photos, "loc-left") }
-      ];
+      return LOCATION_PHOTO_SLOTS.map(slot => ({ label: LOCATION_SHEET_LABELS[slot.id], img: findImg(photos, slot.id), name: slot.label }));
     }
 
     function characterSheetMeta(proj, slot = "a") {
@@ -9404,7 +9073,8 @@ Tanpa tanda em dash.`;
     }
 
     // Daftar Sheet proyek (data murni, tanpa canvas). Peran tanpa satu foto pun dilewati.
-    // P13x: Sheet unggahan (jalur 1 foto) menang atas Sheet gabungan dari foto. Gabung di
+    // allPanels = semua slot (untuk saran), panels = hanya yang berfoto (yang digambar).
+    // P13x: Sheet unggahan (jalur 1 foto) menang atas Sheet gabungan dari foto. Pratinjau di
     // Cara lanjutan memakai ignoreUploads supaya tetap menyusun dari foto tiap sudut.
     function sheetSpecs(proj, kinds = ["character", "product", "location"], opts = {}) {
       const specs = [];
@@ -9414,28 +9084,29 @@ Tanpa tanda em dash.`;
           const character = slot === "b" ? proj.character2 : proj.character;
           if (!character) return;
           const id = slot === "b" ? "CHAR_02" : "CHAR_01";
-          const panels = characterSheetPanels(character);
           specs.push({
             kind: "character", id, slot, title: `Character Sheet${slot === "b" ? " tokoh 2" : ""}`, file: `${id}-character-sheet.png`,
-            cols: 3, rows: 3, width: 1500, height: 2000, panels, rowLabels: SHEET_ROWS_CHARACTER, meta: characterSheetMeta(proj, slot),
-            notes: panels.slice(6).some(panel => !panel.img) ? [SHEET_RECON_NOTE] : []
+            width: 1500, aspect: 4 / 3, allPanels: characterSheetPanels(character), meta: characterSheetMeta(proj, slot)
           });
         });
       }
       if (kinds.includes("product") && !isMentionOnly(proj)) {
         specs.push({ kind: "product", id: "PROD_01", title: "Product Sheet", file: "PROD_01-product-sheet.png",
-          cols: 3, rows: 2, width: 1800, height: 1400, panels: productSheetPanels(proj), meta: [], notes: ["Panel tanpa foto dikosongkan. Sisi yang tidak terlihat di foto sumber tidak digambar."] });
+          width: 1800, aspect: 1, allPanels: productSheetPanels(proj), meta: [] });
       }
       if (kinds.includes("location")) {
         specs.push({ kind: "location", id: "LOC_01", title: "Location Sheet", file: "LOC_01-location-sheet.png",
-          cols: 2, rows: 2, width: 1600, height: 1600, panels: locationSheetPanels(proj), meta: [], notes: ["UTARA sesuai foto sumber. Panel tanpa foto dikosongkan, tanpa furnitur baru."] });
+          width: 1600, aspect: 3 / 4, allPanels: locationSheetPanels(proj), meta: [] });
       }
       return specs.map(spec => {
+        const panels = spec.allPanels.filter(panel => panel.img);
+        const filled = panels.length;
+        const grid = sheetGrid(filled);
+        const base = { ...spec, panels, filled, cols: grid.cols, rows: grid.rows, notes: filled ? [sheetComposedNote(filled)] : [] };
         const upload = opts.ignoreUploads ? null : uploadedSheet(proj, spec.id);
-        const filled = spec.panels.filter(panel => panel.img).length;
-        if (!upload) return { ...spec, filled };
+        if (!upload) return base;
         const ext = /^data:image\/png/.test(upload.dataUrl) ? "png" : "jpg";
-        return { ...spec, filled, uploaded: upload.dataUrl, file: spec.file.replace(/\.png$/, `.${ext}`) };
+        return { ...base, uploaded: upload.dataUrl, file: spec.file.replace(/\.png$/, `.${ext}`) };
       }).filter(spec => spec.uploaded || spec.filled > 0);
     }
 
@@ -9461,47 +9132,54 @@ Tanpa tanda em dash.`;
     }
 
     // Satu gambar PNG dari spec. Latar putih polos, foto dimuat utuh (contain) di panelnya.
+    // Tinggi kanvas dihitung dari kisi, jadi tidak ada ruang kosong di bawah panel terakhir.
     async function composeSheet(spec) {
-      const canvas = document.createElement("canvas");
-      canvas.width = spec.width;
-      canvas.height = spec.height;
-      const ctx = canvas.getContext("2d");
-      const ink = "#181815", muted = "#6B675C", line = "#D9D5C8";
+      const width = spec.width;
+      const pad = Math.round(width * 0.03);
+      const gap = Math.round(width * 0.012);
+      const labelH = Math.round(width * 0.026);
+      const titleH = Math.round(width * 0.05);
+      const metaH = spec.meta.length ? Math.round(width * 0.06) : 0;
+      const noteSize = Math.round(width * 0.014);
       const font = (size, weight = 600) => `${weight} ${size}px "Plus Jakarta Sans", Arial, sans-serif`;
-      const pad = Math.round(spec.width * 0.03);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      const ctx = canvas.getContext("2d");
+      ctx.font = font(noteSize, 500);
+      const noteLines = spec.notes.flatMap(note => wrapCanvasText(ctx, note, width - pad * 2));
+      // Satu baris berisi 1 sampai 2 panel tidak dibuat raksasa: lebar panel dibatasi seperti kisi 3 kolom.
+      const cellW = Math.min((width - pad * 2 - gap * (spec.cols - 1)) / spec.cols, (width - pad * 2 - gap * 2) / 2);
+      const imgH = Math.round(cellW * spec.aspect);
+      const gridW = cellW * spec.cols + gap * (spec.cols - 1);
+      const left = pad + (width - pad * 2 - gridW) / 2;
+      const top = pad + titleH + metaH;
+      const gridH = spec.rows * (imgH + labelH) + gap * (spec.rows - 1);
+      canvas.height = Math.round(top + gridH + (noteLines.length ? gap + noteLines.length * noteSize * 1.4 : 0) + pad);
+      const ink = "#181815", muted = "#6B675C", line = "#D9D5C8";
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, spec.width, spec.height);
+      ctx.fillRect(0, 0, width, canvas.height);
       ctx.fillStyle = ink;
       ctx.textBaseline = "top";
-      ctx.font = font(Math.round(spec.width * 0.032), 800);
+      ctx.font = font(Math.round(width * 0.032), 800);
       ctx.fillText(spec.title.toUpperCase(), pad, pad);
-      let top = pad + Math.round(spec.width * 0.05);
       if (spec.meta.length) {
-        ctx.font = font(Math.round(spec.width * 0.016), 600);
-        const cell = (spec.width - pad * 2) / spec.meta.length;
+        ctx.font = font(Math.round(width * 0.016), 600);
+        const cell = (width - pad * 2) / spec.meta.length;
         spec.meta.forEach(([key, value], i) => {
           ctx.fillStyle = muted;
-          ctx.fillText(key, pad + cell * i, top);
+          ctx.fillText(key, pad + cell * i, pad + titleH);
           ctx.fillStyle = ink;
-          ctx.fillText(value, pad + cell * i, top + Math.round(spec.width * 0.022));
+          ctx.fillText(value, pad + cell * i, pad + titleH + Math.round(width * 0.022));
         });
-        top += Math.round(spec.width * 0.06);
       }
-      const noteSize = Math.round(spec.width * 0.014);
-      ctx.font = font(noteSize, 500);
-      const noteLines = spec.notes.flatMap(note => wrapCanvasText(ctx, note, spec.width - pad * 2));
-      const bottom = spec.height - pad - noteLines.length * noteSize * 1.4;
-      const rowLabelW = spec.rowLabels ? Math.round(spec.width * 0.035) : 0;
-      const gap = Math.round(spec.width * 0.012);
-      const labelH = Math.round(spec.width * 0.026);
-      const cellW = (spec.width - pad * 2 - rowLabelW - gap * (spec.cols - 1)) / spec.cols;
-      const cellH = (bottom - top - gap * spec.rows) / spec.rows;
-      const imgH = cellH - labelH;
-      const images = await Promise.all(spec.panels.map(panel => panel.img ? loadSheetImage(panel.img.dataUrl).catch(() => null) : null));
+      const images = await Promise.all(spec.panels.map(panel => loadSheetImage(panel.img.dataUrl).catch(() => null)));
       spec.panels.forEach((panel, i) => {
         const col = i % spec.cols, row = Math.floor(i / spec.cols);
-        const x = pad + rowLabelW + col * (cellW + gap);
-        const y = top + row * (cellH + gap);
+        // Baris terakhir yang tidak penuh ditaruh di tengah, bukan menyisakan lubang di kanan.
+        const inRow = row === spec.rows - 1 ? spec.panels.length - row * spec.cols : spec.cols;
+        const rowShift = (spec.cols - inRow) * (cellW + gap) / 2;
+        const x = left + rowShift + col * (cellW + gap);
+        const y = top + row * (imgH + labelH + gap);
         ctx.strokeStyle = line;
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y, cellW, imgH);
@@ -9510,29 +9188,14 @@ Tanpa tanda em dash.`;
           const scale = Math.min(cellW / img.width, imgH / img.height);
           const w = img.width * scale, h = img.height * scale;
           ctx.drawImage(img, x + (cellW - w) / 2, y + (imgH - h) / 2, w, h);
-        } else {
-          ctx.fillStyle = muted;
-          ctx.font = font(Math.round(spec.width * 0.015), 600);
-          const tw = ctx.measureText(SHEET_EMPTY_LABEL).width;
-          ctx.fillText(SHEET_EMPTY_LABEL, x + (cellW - tw) / 2, y + imgH / 2 - 10);
         }
         ctx.fillStyle = ink;
-        ctx.font = font(Math.round(spec.width * 0.0125), 700);
+        ctx.font = font(Math.round(width * 0.0125), 700);
         ctx.fillText(panel.label, x, y + imgH + Math.round(labelH * 0.25));
-        if (spec.rowLabels && col === 0) {
-          ctx.save();
-          ctx.translate(pad + rowLabelW * 0.3, y + imgH / 2);
-          ctx.rotate(-Math.PI / 2);
-          ctx.fillStyle = muted;
-          ctx.font = font(Math.round(spec.width * 0.013), 700);
-          const text = spec.rowLabels[row].toUpperCase();
-          ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
-          ctx.restore();
-        }
       });
       ctx.fillStyle = muted;
       ctx.font = font(noteSize, 500);
-      noteLines.forEach((text, i) => ctx.fillText(text, pad, bottom + i * noteSize * 1.4 + 4));
+      noteLines.forEach((text, i) => ctx.fillText(text, pad, top + gridH + gap + i * noteSize * 1.4));
       return canvas.toDataURL("image/png");
     }
 
@@ -9543,52 +9206,62 @@ Tanpa tanda em dash.`;
       return out;
     }
 
-    // 13s-3: pesan saat Gabung diklik tanpa foto. Dulu teks polos yang terbaca seperti catatan
-    // tetap, jadi tombol terasa diam. Sekarang kotak peringatan, toast, dan gulir ke kolom foto.
-    const SHEET_KINDS_EMPTY = {
-      character: "Belum ada foto karakter, jadi Sheet belum bisa digabung. Isi foto depan, samping, belakang, atau pose setengah badan di atas dulu, lalu klik lagi.",
-      product: "Belum ada foto produk, jadi Sheet belum bisa digabung. Isi foto produk di atas dulu, lalu klik lagi.",
-      location: "Belum ada foto lokasi, jadi Sheet belum bisa digabung. Isi wide shot, sudut kiri, atau sudut kanan di atas dulu, lalu klik lagi."
-    };
-    const SHEET_PHOTO_TARGET = { character: "#identity-set-wrap", product: "#product-photos-grid", location: "#location-photos-wrap" };
+    // P13aa: pratinjau Sheet dari foto tiap sudut tersusun sendiri setiap foto berubah, tanpa
+    // tombol Gabung. Hanya dibuat saat Cara lanjutan terbuka; Render dan ZIP menyusunnya sendiri.
+    const SHEET_PREVIEW_DETAILS = { character: "identity-extra", product: "product-sheet-adv", location: "location-sheet-adv" };
+    const sheetPreviewState = { character: { key: "", token: 0 }, product: { key: "", token: 0 }, location: { key: "", token: 0 } };
+    const sheetPreviewTimers = {};
 
-    async function mergeSheet(kind, btn) {
+    function scheduleSheetPreview(kind) {
+      clearTimeout(sheetPreviewTimers[kind]);
+      sheetPreviewTimers[kind] = setTimeout(() => renderSheetPreview(kind), 120);
+    }
+
+    async function renderSheetPreview(kind) {
       const box = document.querySelector(`[data-sheet-preview="${kind}"]`);
-      if (!box) return;
+      const details = document.getElementById(SHEET_PREVIEW_DETAILS[kind]);
       const proj = getActiveProject();
-      if (!sheetSpecs(proj, [kind], { ignoreUploads: true }).length) {
-        box.innerHTML = `<p class="soft-warn" role="alert" data-sheet-empty="${kind}">${escapeHtml(SHEET_KINDS_EMPTY[kind])}</p>`;
-        showToast("Belum ada foto, Sheet belum bisa digabung.");
-        const target = document.querySelector(SHEET_PHOTO_TARGET[kind]);
-        if (target && target.offsetParent !== null) target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      if (!box || !proj || (details && !details.open)) return;
+      const state = sheetPreviewState[kind];
+      const spec = sheetSpecs(proj, [kind], { ignoreUploads: true })[0] || null;
+      const key = spec ? `${proj.id}|${spec.title}|${spec.meta.map(m => m[1]).join(",")}|${spec.panels.map(p => `${p.label}:${p.img.dataUrl.length}:${p.img.dataUrl.slice(-24)}`).join("|")}|${uploadedSheet(proj, spec.id) ? 1 : 0}` : `${proj.id}|empty`;
+      if (key === state.key && box.childElementCount) return;
+      state.key = key;
+      const token = ++state.token;
+      if (!spec) {
+        box.innerHTML = `<p class="text-xs text-inkMuted" data-sheet-empty="${kind}">Pratinjau Sheet muncul di sini setelah ada foto.</p>`;
         return;
       }
-      if (btn) btn.disabled = true;
       try {
-        const sheets = await composeSheets(proj, [kind], { ignoreUploads: true });
-        box.innerHTML = sheets.map((sheet, i) => `
-          <figure class="sheet-preview" data-sheet-id="${sheet.id}">
-            <img src="${sheet.dataUrl}" alt="Pratinjau ${escapeHtml(sheet.title)}" loading="lazy">
+        const dataUrl = await composeSheet(spec);
+        if (token !== state.token) return;
+        const report = spec.kind === "character"
+          ? characterSheetReport(spec.slot === "b" ? proj.character2 : proj.character)
+          : [sheetComposedNote(spec.filled), ...(spec.allPanels.length > spec.filled ? [`Opsional, belum diisi: ${spec.allPanels.filter(p => !p.img).map(p => p.name).join(", ")}.`] : [])];
+        box.innerHTML = `
+          <figure class="sheet-preview" data-sheet-id="${spec.id}">
+            <img src="${dataUrl}" alt="Pratinjau ${escapeHtml(spec.title)}" loading="lazy">
             <figcaption>
-              <span class="text-sm font-bold">${escapeHtml(sheet.title)}</span>
-              ${sheet.kind === "character"
-                ? characterSheetReport(sheet.slot === "b" ? proj.character2 : proj.character).map(line => `<span class="text-xs text-inkMuted" data-sheet-report>${escapeHtml(line)}</span>`).join("")
-                : `<span class="text-xs text-inkMuted">${sheet.filled} dari ${sheet.panels.length} panel berisi foto. Panel lain kosong, tidak ditebak.</span>`}
-              <button type="button" class="chip-btn btn-transition" data-sheet-download="${i}">Unduh ${escapeHtml(sheet.title)} (.png)</button>
+              <span class="text-sm font-bold">${escapeHtml(spec.title)}</span>
+              ${report.map(line => `<span class="text-xs text-inkMuted" data-sheet-report>${escapeHtml(line)}</span>`).join("")}
+              <button type="button" class="chip-btn btn-transition" data-sheet-download>Unduh ${escapeHtml(spec.title)} (.png)</button>
             </figcaption>
-          </figure>`).join("") + `<p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`
-          + (sheets.some(sheet => uploadedSheet(proj, sheet.id)) ? `<p class="soft-warn" data-sheet-upload-wins>Kamu juga sudah mengunggah Sheet di atas. Render dan ZIP memakai Sheet unggahan itu; hapus unggahannya bila ingin memakai Sheet gabungan ini.</p>` : "");
-        box.querySelectorAll("[data-sheet-download]").forEach(button => {
-          const sheet = sheets[Number(button.dataset.sheetDownload)];
-          button.addEventListener("click", () => downloadSingleImage(sheet.dataUrl, sheet.file));
-        });
+          </figure>
+          <p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`
+          + (uploadedSheet(proj, spec.id) ? `<p class="text-xs text-ink" data-sheet-upload-wins>Render dan ZIP memakai Sheet unggahanmu di langkah 3. Hapus unggahan itu untuk memakai Sheet dari foto tiap sudut ini.</p>` : "");
+        box.querySelector("[data-sheet-download]").addEventListener("click", () => downloadSingleImage(dataUrl, spec.file));
       } catch (err) {
         console.error("Gagal menyusun Sheet:", err);
-        box.innerHTML = `<p class="text-sm text-ink" role="status">Sheet belum bisa disusun di browser ini. Coba muat ulang halaman, lalu klik lagi.</p>`;
-      } finally {
-        if (btn) btn.disabled = false;
+        if (token === state.token) {
+          state.key = "";
+          box.innerHTML = `<p class="text-sm text-ink" role="status">Pratinjau Sheet belum bisa disusun di browser ini. Coba muat ulang halaman.</p>`;
+        }
       }
     }
+
+    Object.entries(SHEET_PREVIEW_DETAILS).forEach(([kind, id]) => {
+      document.getElementById(id)?.addEventListener("toggle", () => scheduleSheetPreview(kind));
+    });
 
 
     // Semua foto yang perlu diunggah ulang di Flow, dengan nama file dan nama @ di Flow.
@@ -11376,9 +11049,9 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     // Sejak P13e punya langkah sendiri (Langkah 4, opsional, boleh dilewati). Target, masalah,
     // dan solusi jadi 10 ide (AI, atau templat tanpa API Key). Ide yang dipakai ikut ke prompt
     // naskah dan storyboard (juga multi-format P6-4 karena proyek disalin utuh), menyetel
-    // Sudut cerita, dan boleh membawa Custom Background semua adegan (lewat jalur lokasi, jadi
+    // Sudut cerita, dan boleh membawa Latar sendiri semua adegan (lewat jalur lokasi, jadi
     // kunci lokasi P12 tetap menang). Gaya visual sekarang milik proyek (visualStyleOf),
-    // Custom Background per adegan ada di menu aktivitas Langkah 6. Tanpa ide, prompt tetap.
+    // Latar sendiri per adegan ada di menu aktivitas Langkah 6. Tanpa ide, prompt tetap.
     // =========================================================================
     // 13r-1 (1.24.0): ide dibuat 5 per klik; Tambah 5 ide lagi sampai 10 tanpa menghapus yang lama.
     const IDEA_COUNT = 5;
@@ -12038,7 +11711,7 @@ Jumlah adegan per video: ${count}`;
       delete proj.idea;
       saveToStorage();
       renderIdeaPanel();
-      showToast("Ide dilepas, Custom Background semua adegan ikut dilepas. Naskah, storyboard, dan gaya visual tidak diubah.");
+      showToast("Ide dilepas, Latar sendiri semua adegan ikut dilepas. Naskah, storyboard, dan gaya visual tidak diubah.");
     }
 
     function renderIdeaPanel() {
@@ -12053,8 +11726,8 @@ Jumlah adegan per video: ${count}`;
       });
       const used = ideaOf(proj);
       const ideas = (proj.ideas || []).map(normalizeIdea).filter(Boolean);
-      const usedLine = used ? `<strong>Ide dipakai:</strong> ${escapeHtml(used.title)}${used.background ? `. Custom Background semua adegan: ${escapeHtml(used.background)}` : ""}.` : "";
-      const lockWarn = used?.background && locationLockOf(proj) ? `<p class="soft-warn">Kunci lokasi di Langkah 2 sedang aktif, jadi Custom Background dari ide tidak dipakai.</p>` : "";
+      const usedLine = used ? `<strong>Ide dipakai:</strong> ${escapeHtml(used.title)}${used.background ? `. Latar sendiri semua adegan: ${escapeHtml(used.background)}` : ""}.` : "";
+      const lockWarn = used?.background && locationLockOf(proj) ? `<p class="soft-warn">Kunci lokasi di Langkah 2 sedang aktif, jadi Latar sendiri dari ide tidak dipakai.</p>` : "";
       const status = document.getElementById("idea-status");
       if (status) status.innerHTML = used ? `
         <div class="idea-used" role="status">
@@ -12106,7 +11779,7 @@ Jumlah adegan per video: ${count}`;
           <div class="idea-detail">
             ${idea.beats.length ? `<p class="text-xs font-bold">Alur per adegan</p><ol class="idea-beats">${idea.beats.map(beat => `<li>${escapeHtml(beat)}</li>`).join("")}</ol>` : ""}
             <label class="block space-y-1.5">
-              <span class="text-xs font-bold text-inkMuted block">Custom Background semua adegan (opsional)</span>
+              <span class="text-xs font-bold text-inkMuted block">Latar sendiri semua adegan (opsional)</span>
               <input id="idea-background" type="text" maxlength="200" value="${escapeHtml(isUsed ? used.background : "")}" placeholder="Contoh: dapur rumah minimalis pagi hari"
                 class="w-full min-h-[44px] px-3.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
               <span class="text-xs text-inkMuted block">${hasTextKey() ? "Diterjemahkan ke bahasa Inggris dan menggantikan lokasi utama semua adegan." : "Tanpa API Key, tulis dalam bahasa Inggris supaya cocok di prompt."} Latar per adegan bisa diubah lagi di Langkah 5. Kunci lokasi di Langkah 2 tetap menang.</span>
@@ -14573,7 +14246,15 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
         </div>`;
     }
 
-    // Pemilih di Langkah 6 dan 7, catatan perbandingan, dan semua label nama engine.
+    // Dari Render: buka Storyboard, buka Cara lanjutan, lalu gulir ke pemilih engine.
+    function openEngineChoice() {
+      goToStep(6);
+      const adv = document.getElementById("sb-adv");
+      if (adv) adv.open = true;
+      setTimeout(() => document.getElementById("engine-line-6")?.scrollIntoView({ block: "center" }), 250);
+    }
+
+    // Pemilih engine (hanya di Storyboard), catatan perbandingan, dan semua label nama engine.
     function renderEngineUi() {
       const proj = getActiveProject();
       if (!proj) return;
@@ -14774,7 +14455,6 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       if (!proj) return;
       const flow = ensureFlowState(proj);
       // 13y-3: lipatan lanjutan Render terbuka sendiri bila sudah dipakai di proyek ini.
-      openSheetAdvIfUsed("engine-adv", !isFlowEngine(proj));
       openSheetAdvIfUsed("after-render-adv", Boolean(composeCaption(proj.caption)) || /true/.test(JSON.stringify(proj.finishing || {})));
 
       document.getElementById("flow-open-link").href = FLOW_URL;
@@ -15104,7 +14784,7 @@ ${proj.script}`;
     }
 
     // 13s-2: Persiapan 1 berisi Sheet yang benar-benar ada, dengan tombol Unduh per Sheet.
-    // Tanpa foto: jelaskan bahwa foto perlu digabung jadi Sheet dulu di Langkah 1 dan 2.
+    // Tanpa foto: jelaskan cara mendapatkan Sheet di Langkah 1 dan 2.
     let setupSheetsToken = 0;
     function renderFlowSetupSheets(proj) {
       const box = document.getElementById("flow-setup-sheets");
@@ -15120,7 +14800,7 @@ ${proj.script}`;
             </div>
           </div>` : "";
       if (!specs.length) {
-        box.innerHTML = `<p class="text-sm text-ink" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Unggah Sheet hasil generate di Langkah 1 (produk) dan Langkah 2 (karakter), atau Gabung dulu foto menjadi Sheet lewat Cara lanjutan, baru unduh Sheet-nya di sini.</p>${missingHtml}`;
+        box.innerHTML = `<p class="text-sm text-ink" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Unggah Sheet hasil generate di Langkah 1 (produk) dan Langkah 2 (karakter), atau isi foto tiap sudut di Cara lanjutan supaya Sheet tersusun otomatis.</p>${missingHtml}`;
         return;
       }
       const card = (spec, dataUrl = "") => {
@@ -15555,7 +15235,7 @@ ${proj.script}`;
     }
 
     // 13n-1: foto bahan wajib ada sebelum langkah "Unduh foto" boleh tercentang.
-    const FLOW_PHOTOS_MISSING = "Sheet belum lengkap. Isi foto depan di Langkah 2 dan foto produk di Langkah 1, gabung jadi Sheet, lalu unduh Sheet-nya di sini.";
+    const FLOW_PHOTOS_MISSING = "Sheet belum lengkap. Isi foto depan di Langkah 2 dan foto produk di Langkah 1, lalu unduh Sheet-nya di sini.";
     function flowPhotosReady(proj) {
       return characterPhotosReady(proj) && productPhotosReady(proj);
     }

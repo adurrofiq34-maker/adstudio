@@ -181,7 +181,7 @@ try {
     assert.ok((await page.locator('[data-scene-credit="0"]').textContent()).includes('±8 kredit (360p, x1, 8 detik)'), `${tag}: kredit 8 tampil sebelum salin`);
     assert.ok((await top('[data-scene-credit="0"]')) < (await top('#flow-scenes button[onclick^="copyFlowScenePrompt(0"]')), `${tag}: kredit di atas tombol salin`);
     assert.equal(await page.locator('[data-scene-materials]').count(), 0, `${tag}: daftar Bahan per adegan dihapus`);
-    for (const id of ['engine-adv', 'after-render-adv']) assert.equal(await isOpen(id), false, `${tag}: ${id} tertutup`);
+    for (const id of ['after-render-adv']) assert.equal(await isOpen(id), false, `${tag}: ${id} tertutup`);
     assert.deepEqual((await page.locator('#render-subnav a').allTextContents()).map(t => t.replace(/\s+\d+\/\d+$/, '').trim()), ['Persiapan', 'Cek', 'Adegan', 'Lanjutan'], `${tag}: subnav ringkas`);
     // Isi ZIP sama dengan nama file di tombol unduh Sheet.
     const zipNames = await page.locator('[data-zip-contents] code').allTextContents();
