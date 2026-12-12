@@ -229,7 +229,11 @@ try {
     await page.evaluate(() => { getActiveProject().hookLine = ''; renderFlowWorkbench(); });
     assert.equal(await state('hook'), 'skip', `${tag}: hook kosong dilewati`);
 
-    // QC per adegan
+    // QC per adegan. Perbaikan 1.33.0: QC terkunci sampai klip ditandai jadi.
+    assert.equal(await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').isDisabled(), true, `${tag}: QC terkunci sebelum klip jadi`);
+    assert.equal(await page.locator('[data-qc="1"] [data-qc-locked-note]').count(), 1, `${tag}: keterangan QC terkunci`);
+    await page.evaluate(() => [0, 1, 2].forEach(i => toggleFlowSceneDone(i, true)));
+    assert.equal(await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').isDisabled(), false, `${tag}: QC terbuka setelah klip jadi`);
     const before = await page.evaluate(() => JSON.stringify({ sb: getActiveProject().storyboard, flow: getActiveProject().flow }));
     await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').click();
     assert.equal(await page.locator('[data-qc="1"]').getAttribute('data-qc-status'), 'revise', `${tag}: adegan 2 ditandai Revise`);

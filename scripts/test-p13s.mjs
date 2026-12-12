@@ -105,7 +105,8 @@ try {
     for (const stale of ['pilih 4 foto', 'Unduh foto karakter dan produk', 'durasi 8 Dtk', '4 adegan 8 detik', 'unggah 1 sampai 3 foto karakter']) {
       assert.equal(setup.includes(stale) || (await text('#step-7')).includes(stale), false, `${tag}: Render tanpa "${stale}"`);
     }
-    assert.ok(setup.includes('1. Unduh 3 Sheet terkunci'), `${tag}: persiapan 1 Unduh 3 Sheet`);
+    // Perbaikan 1.33.0: proyek contoh belum punya Sheet, jadi judul tidak mengklaim "3 Sheet".
+    assert.ok(setup.includes('1. Siapkan Sheet terkunci') && !setup.includes('3 Sheet'), `${tag}: persiapan 1 tanpa klaim 3 Sheet`);
     assert.ok(setup.includes('pilih Character Sheet yang tadi kamu unduh'), `${tag}: daftar karakter memakai Character Sheet`);
     const notes = await page.locator('[data-upload-note]').evaluateAll(els => els.map(el => el.textContent));
     assert.ok(notes.length >= 2 && notes.every(n => n.includes('unggah ulang Sheet itu di Flow')), `${tag}: catatan unggah menyebut Sheet`);

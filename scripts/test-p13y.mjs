@@ -86,8 +86,9 @@ try {
     await page.setInputFiles('#sheet-upload-product', { name: 'product-sheet.png', mimeType: 'image/png', buffer: PNG });
     await page.waitForFunction(() => uploadedSheet(getActiveProject(), 'PROD_01'));
     const after = await productCount();
-    assert.ok(Number(after.split(' ')[0]) === Number(before.split(' ')[0]) + 1, `${tag}: Product Sheet dihitung (${before} jadi ${after})`);
-    assert.ok((await page.locator('#product-adv [data-adv-sum]').textContent()).includes('Terisi: Product Sheet'), `${tag}: ringkasan menyebut Product Sheet`);
+    // Perbaikan 1.33.0: Product Sheet kini di kartu utama, jadi lipatan Detail produk tidak menghitungnya.
+    assert.equal(after, before, `${tag}: Product Sheet tidak dihitung di lipatan (${before} tetap ${after})`);
+    assert.ok(!(await page.locator('#product-adv [data-adv-sum]').textContent()).includes('Product Sheet'), `${tag}: ringkasan lipatan tidak menyebut Product Sheet`);
     assert.ok((await page.locator('label[for="prod-sheet"]').textContent()).startsWith('Deskripsi produk (teks)'), `${tag}: deskripsi teks diberi nama jelas`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 1 tanpa scroll horizontal`);
 
@@ -127,6 +128,10 @@ try {
       await writeIdentitySet(proj, 'a', [{ id: 'set-front', label: 'Depan', dataUrl: png }]);
       renderIdentitySet();
     }, `data:image/png;base64,${PNG.toString('base64')}`);
+    // Perbaikan 1.33.0: foto depan saja di proyek baru belum Siap sampai jenis kelamin dipilih.
+    assert.equal(await hintState(), 'todo', `${tag}: foto depan saja, jenis kelamin kosong, belum Siap`);
+    await page.evaluate(() => goToStep(2));
+    await page.locator('#char-gender').selectOption('Perempuan');
     assert.equal(await hintState(), 'done', `${tag}: foto depan saja, judul langkah siap`);
     assert.equal(await page.evaluate(() => preflightItems(getActiveProject()).find(i => i.id === 'assets').note.includes('karakter')), false, `${tag}: foto depan saja, Cek sepakat`);
     // Location Sheet mengunci adegan bawaan ke lokasi utama.

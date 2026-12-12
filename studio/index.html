@@ -315,6 +315,7 @@
     .identity-row-actions .gen-btn { display: inline-flex; align-items: center; gap: 6px; }
     .identity-row-actions .row-remove { min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-decoration: underline; }
     .identity-row-actions .chip-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .qc-row .chip-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
     @media (max-width: 479px) { .identity-row:has([data-identity-generate]) .identity-row-actions { flex: 1 1 100%; } .identity-row:has([data-identity-generate]) .identity-row-actions .chip-btn:not(.icon-only) { flex: 1 1 auto; justify-content: center; } .identity-row-main { flex-basis: 160px; } }
     #identity-extra .adv-body { gap: 12px; }
     /* P13l: kepala kartu foto identitas, petunjuk biru langit, dan petak di layar lebar */
@@ -1469,6 +1470,7 @@
           <div>
             <label for="char-gender" class="field-label">Jenis kelamin</label>
             <select id="char-gender" onchange="updateCharacterSheetPreview()" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+              <option value="">Pilih sesuai foto</option>
               <option value="Perempuan">Perempuan</option>
               <option value="Laki-laki">Laki-laki</option>
             </select>
@@ -1589,8 +1591,8 @@
             </div>
             <div class="sheet-path-step">
               <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
-              <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-gemini-handoff="location" onclick="openGeminiHandoff('location', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button></div>
-              <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto lokasi, lalu membuka Gemini di tab baru. Hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT juga boleh lewat Salin prompt.</p>
+              <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="location" onclick="openGeminiHandoff('location', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="location" onclick="copyMuseSheetPrompt('location', this)">Salin prompt Location Sheet</button></div>
+              <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto lokasi bila sudah ada, lalu membuka Gemini di tab baru. Tanpa foto, Gemini membuat tempat dari teks Latar. Hasilnya 1 Location Sheet utuh 4 arah. Untuk lokasi, ChatGPT juga boleh lewat Salin prompt.</p>
               <div class="gemini-steps" data-gemini-steps="location" role="status" aria-live="polite" hidden></div>
             </div>
             <div class="sheet-path-step">
@@ -1834,7 +1836,7 @@
     <section id="step-5" class="step-section hidden space-y-7 sm:space-y-8">
       <div class="step-head">
         <div>
-          <h1 class="font-bold">Susun naskah bicara <span data-duration-label>±32 detik</span></h1>
+          <h1 class="font-bold"><span id="script-step-title">Susun naskah bicara</span> <span data-duration-label>±32 detik</span></h1>
           <p class="step-sub">Ditulis dengan bahasa lisan kreator Indonesia yang natural, bukan bahasa brosur.</p>
         </div>
       </div>
@@ -2110,7 +2112,7 @@
       <div class="sb-controls">
           <details id="sheet-panel-6" class="adv-group">
             <summary>
-              <span class="adv-text"><span class="adv-title">Tiga sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
+              <span class="adv-text"><span class="adv-title">Teks Sheet di setiap prompt</span><span class="adv-sum" data-sheet-sum></span></span>
               <span class="adv-count" data-sheet-count></span>
               <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
@@ -2234,18 +2236,18 @@
                 <li>Salin prompt Sheet di Langkah 1 (produk) dan Langkah 2 (karakter dan lokasi).</li>
                 <li>Generate di ChatGPT atau Nano Banana bersama 1 foto referensi.</li>
                 <li>Unggah Sheet hasilnya kembali ke AdStudio di langkah yang sama.</li>
-                <li>Unduh 3 Sheet di sini.</li>
-                <li>Unggah ketiganya di Flow sebagai Bahan.</li>
+                <li>Unduh Sheet-nya di sini.</li>
+                <li>Unggah semuanya di Flow sebagai Bahan.</li>
               </ol>
               <p class="text-sm">Untuk karakter, utamakan Nano Banana supaya wajahnya sama; untuk produk dan lokasi, ChatGPT boleh.</p>
             </div>
-            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet, Location Sheet), lalu tempel promptnya.</p>
+            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah Sheet di bawah ini, lalu tempel promptnya.</p>
             <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
             <p class="text-sm text-ink" data-render-identity-note>Semua foto identitas (kiri, kanan, setengah badan, ekspresi, detail pakaian, badan penuh, belakang) sudah masuk Character Sheet, jadi tidak perlu diunggah satu-satu. Bila karaktermu hanya menghadap depan di semua adegan, Sheet dengan foto depan saja sudah cukup. Sheet diunggah sekali di awal Flow, bukan diulang per adegan.</p>
             <p class="text-sm text-ink" data-render-pose-note>Foto acuan gerak di Langkah 2 opsional dan tidak masuk Sheet. Bila kamu mengisinya, adegan 1 memakai pose 1 dan seterusnya, dan pose itu tertulis di kartu adegannya di bawah. Tanpa foto pose, kartu adegan tidak menyebut pose.</p>
             <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
-              <li>Unduh ketiga Sheet satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt), 3 Sheet, dan folder foto-sumber.</li>
-              <li>Di Flow, unggah Character Sheet, Product Sheet, dan Location Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.</li>
+              <li data-render-step-download>Unduh Sheet satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt), Sheet yang sudah ada, dan folder foto-sumber.</li>
+              <li data-render-step-upload>Di Flow, unggah setiap Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.</li>
               <li>Cek panel wajah di Character Sheet sama dengan foto sumber. Bila beda, pakai foto sumber.</li>
               <li>Tempel prompt adegan, atur durasi sesuai adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
             </ol>
@@ -2266,7 +2268,7 @@
                   <input type="checkbox" id="flow-setup-photos" class="flow-check" onchange="toggleFlowSetup('photos', this.checked)">
                   <div class="flex-1 min-w-0 space-y-3">
                     <label for="flow-setup-photos" class="block cursor-pointer">
-                      <span class="text-lg font-bold block">1. Unduh 3 Sheet terkunci</span>
+                      <span class="text-lg font-bold block" data-setup-sheet-title>1. Unduh Sheet terkunci</span>
                       <span class="text-sm text-inkMuted block mt-0.5">Simpan ke HP atau laptop. Di Flow, Character Sheet diunggah sebagai Character, Product Sheet dan Location Sheet sebagai Bahan/Ingredients. Sheet ini menjaga wajah, kemasan, dan lokasi tetap sama antar adegan.</span>
                     </label>
                     <div id="flow-setup-sheets" aria-live="polite"></div>
@@ -2730,7 +2732,7 @@
         <li>Paket 24 pose di Langkah 2 (opsional): satu prompt untuk 24 pose terpisah orang yang sama, bernomor 01 sampai 24. Prompt-nya juga ikut ZIP bahan.</li>
         <li>Kalimat yang diucapkan kini bisa diedit langsung di kartu adegan Storyboard, dan naskah Langkah 4 ikut berubah (begitu juga sebaliknya). Adegan yang punya gambar mendapat Revisi di Gemini.</li>
         <li>Unduh lembaran storyboard (.png) di Langkah 5: satu gambar berisi judul, durasi, rasio, dan semua adegan dengan gambar, waktu, visual, dan dialog. Disusun di perangkatmu tanpa API Key.</li>
-        <li>Isi dari foto produk pindah ke kartu Product Sheet dan bertanya dulu sebelum mengganti deskripsi yang sudah kamu tulis. Kartu kemajuan Storyboard di layar lebar tidak lagi tampil sebagai panel kosong besar.</li>
+        <li>Isi dari foto produk pindah ke kartu Product Sheet dan bertanya dulu sebelum mengganti deskripsi yang sudah kamu tulis. Kartu kemajuan Storyboard di layar lebar tidak lagi tampil sebagai panel kosong besar. Proyek baru mulai tanpa tokoh contoh, daftar bahan Render hanya menyebut Sheet yang sudah ada, dan QC klip aktif setelah klip ditandai jadi.</li>
       </ul>
       <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.32.0</p>
       <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
@@ -4798,6 +4800,14 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       return { words, seconds, status, clipSec: sec };
     }
 
+    // Perbaikan 1.33.0 (temuan Muse 3): gaya Raw Amateur memakai patokan ucapan sambil lalu
+    // (3 sampai 10 kata), jadi "terlalu panjang" mulai lewat 12 kata, bukan patokan durasi klip.
+    const RAW_MAX_WORDS = 12;
+    function rawDialogueTiming(text, clipSec = DEFAULT_CLIP_SEC) {
+      const timing = dialogueTiming(text, clipSec);
+      return { ...timing, status: timing.words > RAW_MAX_WORDS ? "long" : "ok" };
+    }
+
     function dialogueTimingLabel(timing) {
       if (timing.status === "turns") return "Terlalu banyak giliran";
       if (timing.status === "long") return "Terlalu panjang";
@@ -6698,7 +6708,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       }
       if (stepNum === 2) renderCharacterPresets();
       if (stepNum === 3) renderVisualStyleControls();
-      if (stepNum === 5) { renderIdeaPanel(); syncIdeaFold(); refreshDurationLabels(); }
+      // Perbaikan 1.33.0: judul, label format, dan panduan Raw ikut gaya terbaru saat Naskah dibuka.
+      if (stepNum === 5) { renderIdeaPanel(); syncIdeaFold(); refreshDurationLabels(); renderScriptHeading(); renderRawScriptGuide(getActiveProject()); }
       if (stepNum === 6 || stepNum === 7) syncStoryboardCharacter(getActiveProject());
       if (stepNum === 6 || stepNum === 7) ensureProductSheetTranslated();
       if (stepNum === 6) { renderStoryboard(); renderEngineUi(); renderVisualStyleControls(); }
@@ -6855,9 +6866,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const kind = productKindOf(proj?.product);
       renderAdvGroup("product-adv", [
         { label: "cara baca", filled: Boolean(document.getElementById("prod-pronunciation")?.value.trim()) },
-        { label: "foto produk", filled: (proj?.productImages || []).some(img => img.dataUrl), show: kind !== "disebut" },
-        // 13y-1: gambar Product Sheet yang diunggah dihitung, terpisah dari deskripsi teks.
-        { label: "Product Sheet", filled: Boolean(uploadedSheet(proj, "PROD_01")), show: kind !== "disebut" },
+        // Perbaikan 1.33.0: foto produk dan gambar Product Sheet ada di kartu utama Product Sheet,
+        // bukan di lipatan ini, jadi tidak lagi disebut di ringkasannya.
         { label: "deskripsi teks", filled: Boolean(document.getElementById("prod-sheet")?.value.trim()), show: kind !== "disebut" }
       ]);
     }
@@ -7308,7 +7318,9 @@ Describe only what is visible. Do not mention people, background, price, or bene
         const raw = String(value || "").trim();
         return raw ? (translate ? characterTextEn(c, raw) : raw) : fallback;
       };
-      const gender = CHARACTER_GENDER_EN[c.gender] || "woman";
+      // Perbaikan 1.33.0: jenis kelamin yang sengaja dikosongkan (proyek baru) ditulis netral,
+      // supaya prompt tidak menebak "woman" untuk foto laki-laki. Data lama tanpa kolom tetap woman.
+      const gender = c.gender === "" ? "person" : (CHARACTER_GENDER_EN[c.gender] || "woman");
       const age = CHARACTER_AGE_EN[c.age] || "in their late 20s";
       // Gaya "Gen Z" untuk karakter 50+ akan bertabrakan dengan usianya di prompt.
       const style = c.age === "50+" && c.style === "Gen Z" ? "youthful-spirited" : (CHARACTER_STYLE_EN[c.style] || "casual");
@@ -7357,6 +7369,7 @@ Describe only what is visible. Do not mention people, background, price, or bene
       scheduleCharacterTranslation();
       renderCastSimilarity();
       renderCharacterAdvGroup();
+      renderCharacterHint();
     }
 
     function renderCharacterAdvGroup() {
@@ -7367,6 +7380,9 @@ Describe only what is visible. Do not mention people, background, price, or bene
         { label: "ciri wajah", filled: Boolean(val("char-face")) },
         { label: "postur", filled: Boolean(val("char-build")) },
         { label: "etnis", filled: Boolean(val("char-ethnicity")) },
+        // Perbaikan 1.33.0: gaya pembawaan dari karakter contoh (misalnya Gen Z) ikut ke prompt,
+        // jadi disebut di kepala grup supaya tidak tersembunyi di lipatan.
+        { label: val("char-style") && val("char-style") !== "Kasual" ? `gaya ${val("char-style")}` : "gaya pembawaan", filled: Boolean(val("char-style")) && val("char-style") !== "Kasual" },
         { label: "gaya gerak", filled: Boolean(val("char-pose-style")) && val("char-pose-style") !== "natural", show: editSlot(proj) !== "b" }
       ]);
     }
@@ -7377,6 +7393,17 @@ Describe only what is visible. Do not mention people, background, price, or bene
       if (!proj) return;
       const slots = isDuo(proj) ? CAST_SLOTS : ["a"];
       const have = slots.filter(slot => characterFrontReady(proj, slot)).length;
+      // Perbaikan 1.33.0: foto ada tetapi jenis kelamin masih kosong tidak dianggap Siap, supaya
+      // teks prompt tidak bertentangan dengan wajah di foto. POV tangan dan Character Sheet unggahan
+      // (jalur utama sudah selesai) tidak butuh ini.
+      const noGender = proj.formatId !== "pov-hand" && slots.some(slot => !castLockOf(proj, slot) && !uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01") && castCharacter(proj, slot)?.gender === "");
+      if (have >= slots.length && noGender) {
+        renderStepHint("hint-2", 2, {
+          text: "Foto sudah ada. Pilih jenis kelamin dan usia sesuai foto, supaya teks di prompt cocok dengan wajahnya.",
+          doneText: "", done: false, progress: "Pilih jenis kelamin"
+        });
+        return;
+      }
       // 13ab-7: proyek contoh Scripta tidak membawa foto; jelaskan, bukan sekadar "belum siap".
       const sampleNote = isScriptaSample(proj) && have < slots.length
         ? "Proyek contoh Scripta tidak membawa foto, jadi kamu tetap bisa lanjut melihat hasilnya. Di proyekmu sendiri, "
@@ -8963,8 +8990,8 @@ Tanpa tanda em dash.`;
       if (!state) return "";
       const spec = geminiHandoffSpec(proj, kind);
       const done = state.fileName
-        ? `Prompt tersalin, ${escapeHtml(state.fileName)} terunduh${state.blocked ? "." : ", Gemini terbuka di tab baru."}`
-        : `Prompt tersalin${state.blocked ? "." : ", Gemini terbuka di tab baru."}`;
+        ? `Prompt tersalin, ${escapeHtml(state.fileName)} terunduh${state.blocked ? "." : ", Gemini sudah dibuka di tab baru."}`
+        : `Prompt tersalin${state.blocked ? "." : ", Gemini sudah dibuka di tab baru."}`;
       return `
         <p class="gemini-steps-done" data-gemini-done>${done}</p>
         ${state.blocked ? `<p class="soft-warn" data-gemini-blocked>Browser memblokir tab baru. Klik Buka Gemini di bawah.</p>` : ""}
@@ -8975,7 +9002,16 @@ Tanpa tanda em dash.`;
           <li>${escapeHtml(spec.result)}</li>
         </ol>
         <p class="gemini-steps-quota" data-gemini-quota>${escapeHtml(GEMINI_QUOTA_NOTE)}</p>
-        <a href="${GEMINI_APP_URL}" target="_blank" rel="noopener noreferrer">Buka Gemini${state.blocked ? "" : " lagi"}</a>`;
+        <span class="flex flex-wrap items-center gap-3"><a href="${GEMINI_APP_URL}" target="_blank" rel="noopener noreferrer">Buka Gemini${state.blocked ? "" : " lagi"}</a><button type="button" class="chip-btn btn-transition" data-gemini-close onclick="closeGeminiSteps('${kind}')">Tutup panduan</button></span>`;
+    }
+
+    // Perbaikan 1.33.0: panduan Gemini bisa ditutup, supaya tidak tertinggal setelah tab Gemini ditutup.
+    function closeGeminiSteps(kind) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      delete geminiHandoffState[`${proj.id}:${kind}`];
+      if (/^revise-/.test(kind)) renderSceneReviseSteps(proj, Number(kind.split("-")[1]));
+      else renderGeminiSteps(kind);
     }
 
     function renderGeminiSteps(kind) {
@@ -9144,7 +9180,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     // =========================================================================
     const SB_SHEET = { width: 1600, pad: 56, gap: 28, cols: 2, ink: "#181815", muted: "#58564E", paper: "#F7F5EE", card: "#FDFCF8", dim: "#ECE8DC", lime: "#D3F94F" };
 
-    function wrapCanvasText(ctx, text, maxWidth) {
+    function wrapParagraphText(ctx, text, maxWidth) {
       const lines = [];
       String(text || "").split(/\n+/).forEach(paragraph => {
         let line = "";
@@ -9205,11 +9241,11 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       // Tinggi tiap panel dihitung dari teks utuhnya, jadi tidak ada kalimat yang terpotong.
       const layouts = panels.map(panel => {
         measure.font = "700 24px 'Plus Jakarta Sans', sans-serif";
-        const nameLines = wrapCanvasText(measure, panel.name, textW);
+        const nameLines = wrapParagraphText(measure, panel.name, textW);
         measure.font = bodyFont;
-        const visualLines = wrapCanvasText(measure, panel.visual, textW);
+        const visualLines = wrapParagraphText(measure, panel.visual, textW);
         measure.font = dialogFont;
-        const dialogLines = wrapCanvasText(measure, panel.dialog, textW);
+        const dialogLines = wrapParagraphText(measure, panel.dialog, textW);
         const textH = 70 + nameLines.length * 32 + 16 + 26 + visualLines.length * 30 + 20 + 26 + dialogLines.length * 34;
         const inner = aw >= ah ? thumbH + 24 + textH : Math.max(thumbH, textH);
         return { nameLines, visualLines, dialogLines, height: inner + 48 };
@@ -9265,7 +9301,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
           } else {
             ctx.fillStyle = dim; ctx.fillRect(tx0, ty0, thumbW, thumbH);
             ctx.fillStyle = muted; ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
-            wrapCanvasText(ctx, "Belum ada gambar adegan. Unggah atau buat frame awal di Langkah 5.", thumbW - 32)
+            wrapParagraphText(ctx, "Belum ada gambar adegan. Unggah atau buat frame awal di Langkah 5.", thumbW - 32)
               .forEach((line, li) => ctx.fillText(line, tx0 + 16, ty0 + thumbH / 2 - 30 + li * 24, thumbW - 32));
           }
           ctx.restore();
@@ -9471,7 +9507,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     // P13aa (1.31.0): Sheet gabungan hanya berisi panel yang ada fotonya. Dulu kisinya tetap
     // (3x3, 3x2, 2x2) dan beberapa panel tidak punya slot unggah, jadi Sheet selalu punya kotak
     // "Belum ada foto" walau semua slot terisi. Sekarang kisi mengikuti jumlah foto.
-    const SHEET_FLOW_NOTE = "Unggah ketiga Sheet ini di Flow sebagai Bahan/Ingredients. Foto sumber asli tetap menjadi referensi utama; bila satu panel wajahnya beda dari foto sumber, Sheet itu tidak bisa diandalkan.";
+    const SHEET_FLOW_NOTE = "Unggah Sheet ini di Flow sebagai Bahan/Ingredients. Foto sumber asli tetap menjadi referensi utama; bila satu panel wajahnya beda dari foto sumber, Sheet itu tidak bisa diandalkan.";
     function sheetComposedNote(count) {
       return `Disusun dari ${count} foto yang kamu unggah. Tidak ada gambar tambahan yang dibuat.`;
     }
@@ -9807,12 +9843,33 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
         </li>`;
     }
 
+    // Perbaikan 1.33.0 (temuan Muse 1): teks Langkah 6 menyebut jumlah dan nama Sheet yang
+    // benar-benar ada, tidak lagi selalu "3 Sheet".
+    function joinNamesId(list) {
+      return list.length < 2 ? (list[0] || "") : `${list.slice(0, -1).join(", ")} dan ${list[list.length - 1]}`;
+    }
+
+    function refreshSheetCopy(proj, specs = sheetSpecs(proj)) {
+      const names = joinNamesId(specs.map(spec => spec.title));
+      const reupload = document.querySelector("[data-render-reupload]");
+      if (reupload) reupload.textContent = specs.length
+        ? `Render tidak terjadi di AdStudio. Buka Flow, unggah ${specs.length} Sheet di bawah ini (${names}), lalu tempel promptnya.`
+        : "Render tidak terjadi di AdStudio. Sheet belum ada: buat dulu di Langkah 1 dan 2 supaya wajah dan kemasan tetap sama, lalu buka Flow dan tempel promptnya.";
+      const title = document.querySelector("[data-setup-sheet-title]");
+      if (title) title.textContent = specs.length ? `1. Unduh ${specs.length} Sheet terkunci` : "1. Siapkan Sheet terkunci";
+      const upload = document.querySelector("[data-render-step-upload]");
+      if (upload) upload.textContent = specs.length
+        ? `Di Flow, unggah ${names} lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.`
+        : "Di Flow, unggah setiap Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.";
+    }
+
     let renderMaterialsToken = 0;
     function renderRenderMaterials(proj) {
       const list = document.getElementById("render-materials-list");
       if (!list || !proj) return;
       const items = flowMaterialItems(proj);
       const specs = sheetSpecs(proj);
+      refreshSheetCopy(proj, specs);
       if (!items.length && !specs.length) {
         list.innerHTML = `<p class="text-sm text-ink">Belum ada foto bahan di proyek ini. Tambah foto produk di Langkah 1, lalu foto karakter dan lokasi di Langkah 2.</p>`;
         return;
@@ -9823,7 +9880,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       });
       const sheetsHtml = items => `<ul class="material-list" data-sheet-list>${items.map(materialItemHtml).join("")}</ul>`;
       list.innerHTML = `
-        <h3 class="text-base font-bold" data-sheet-total>${specs.length} Sheet untuk diunggah ke Flow</h3>
+        <h3 class="text-base font-bold" data-sheet-total>${specs.length ? `${specs.length} Sheet untuk diunggah ke Flow` : "Belum ada Sheet untuk diunggah"}</h3>
         <p class="text-sm text-ink" data-sheet-flow-note>${escapeHtml(SHEET_FLOW_NOTE)}</p>
         <div data-sheet-slot>${specs.length ? sheetsHtml(specs.map(spec => sheetItem(spec))) : `<p class="text-sm text-ink">Belum ada foto untuk disusun jadi Sheet.</p>`}</div>
         ${items.length ? `<details class="adv-group material-optional" data-material-optional>
@@ -9914,7 +9971,8 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       const character = castCharacter(proj, slot);
       const fallbacks = { gender: "Perempuan", age: "Akhir 20-an", style: "Kasual", skin: "Sawo matang hangat", ethnicity: "", hair: "", outfit: "", face: "", build: "" };
       Object.entries(fallbacks).forEach(([key, fallback]) => {
-        document.getElementById(`char-${key}`).value = character[key] || fallback;
+        // Perbaikan 1.33.0: jenis kelamin yang sengaja kosong (proyek baru) tetap kosong di formulir.
+        document.getElementById(`char-${key}`).value = key === "gender" && character.gender === "" ? "" : (character[key] || fallback);
       });
       document.getElementById("char-bg").value = proj.character.bg || "";
       document.getElementById("character-sheet-text").value = character.sheet || "";
@@ -11036,16 +11094,27 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       if (!proj) return;
       const targetLine = document.getElementById("script-target-line");
       if (targetLine) targetLine.textContent = scriptTargetText(proj);
+      renderScriptHeading(proj);
       renderRawScriptGuide(proj);
       const editor = document.getElementById("script-editor");
       if (editor) updateWordCounter(editor.value);
     }
 
+    // Perbaikan 1.33.0 (temuan Muse 3): judul Langkah 4 dan label format ikut gaya Raw Amateur.
+    // Format dan gaya memang dua pilihan terpisah, jadi keduanya disebut.
+    function renderScriptHeading(proj = getActiveProject()) {
+      if (!proj) return;
+      const raw = isRawStyle(proj);
+      const title = document.getElementById("script-step-title");
+      if (title) title.textContent = raw ? "Susun dialog pendek" : "Susun naskah bicara";
+      const badge = document.getElementById("script-format-badge");
+      if (badge) badge.textContent = `${formatOf(proj).title}${raw ? " · gaya Raw Amateur" : ""}`;
+    }
+
     function updateScriptUI() {
       const proj = getActiveProject();
       renderIdeaPanel();
-      const formatObj = FORMAT_MODES.find(f => f.id === proj.formatId) || FORMAT_MODES[0];
-      document.getElementById("script-format-badge").textContent = formatObj.title;
+      renderScriptHeading(proj);
       const duration = durationFor(proj);
       document.querySelectorAll("[data-duration-label]").forEach(el => { el.textContent = durationTotalLabel(proj); });
       const end = duration.scenes * 8;
@@ -11375,7 +11444,7 @@ Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP candid yang teras
       const secs = scriptClipSecs(proj, count);
       const ambient = rawAmbientOnly(proj);
       const lines = splitScriptToScenes(text, count).map(rawLine);
-      const timings = lines.map((line, i) => dialogueTiming(line, secs[i]));
+      const timings = lines.map((line, i) => rawDialogueTiming(line, secs[i]));
       const long = ambient ? [] : timings.map((t, i) => t.status === "long" ? i : -1).filter(i => i >= 0);
       const notes = [];
       if (ambient) notes.push("Mode tanpa dialog: naskah ini tidak masuk prompt. Semua adegan memakai suara ambient saja.");
@@ -11431,7 +11500,7 @@ Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP candid yang teras
       const b = ensureCharacter2(proj);
       const voiceA = castVoiceProfile(proj, "a");
       const voiceB = castVoiceProfile(proj, "b");
-      const person = (name, c, voice) => `${name}: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}`;
+      const person = (name, c, voice) => `${name}: ${c.gender || "jenis kelamin sesuai foto karakter"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}`;
       const systemPrompt = `Kamu adalah penulis naskah video pendek (TikTok, Reels, Shopee Video) berpengalaman di Indonesia. Kali ini kamu menulis dialog dua orang yang terdengar seperti obrolan sungguhan, bukan iklan yang dibacakan bergantian.
 Tulis naskah dialog berdurasi ${duration.label} (sekitar ${words.words} kata ucapan, nama tidak dihitung) dalam Bahasa Indonesia lisan yang hidup, natural, dan jujur.
 Pemeran:
@@ -12245,7 +12314,7 @@ Aturan ketat:
 
       const userQuery = `Buatkan naskah video ${duration.label} dengan detail berikut:
 - Format video: ${formatObj.title} (${formatObj.desc})
-- Pembicara: ${c.gender || "Perempuan"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}
+- Pembicara: ${c.gender || "jenis kelamin sesuai foto karakter"}, usia ${c.age || "akhir 20-an"}, gaya ${c.style || "kasual"}${voice ? `, suaranya ${voice.label.toLowerCase()}` : ""}
 - Nama produk: ${productNameOf(proj)}
 - Manfaat utama: ${proj.product.benefit}
 ${String(proj.product.price || "").trim() ? `- Harga: ${proj.product.price}\n` : ""}- Target pembeli: ${proj.product.audience}
@@ -12779,6 +12848,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
                     <div>
                       <span class="film-label">Teks di layar</span>
                       ${isRawStyle(proj) && !String(scene.onScreenText || "").trim() ? `<span class="text-sm text-inkMuted block">Tanpa teks layar.</span>` : `<span class="film-onscreen">${escapeHtml(scene.onScreenText)}</span>`}
+                      ${String(scene.onScreenText || "").trim() ? `<p class="text-xs text-inkMuted mt-1.5" data-onscreen-note="${index}">Saran judul untuk CapCut. Tidak ikut berubah saat dialog diedit; ganti teksnya saat menyunting di CapCut.</p>` : ""}
                       ${rawOnScreenNoteHtml(proj)}
                     </div>
                     <div>
@@ -12891,14 +12961,14 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
     function sceneDialogMetaHtml(proj, scene) {
       const raw = isRawStyle(proj);
       const spoken = spokenDialogueOf(proj, scene);
-      const t = dialogueTiming(spoken, clipSecOf(scene));
+      const t = (raw ? rawDialogueTiming : dialogueTiming)(spoken, clipSecOf(scene));
       if (raw && !spoken) return "";
       return `<span class="text-xs text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${!raw || t.status === "long" ? timingChip(t) : ""}`;
     }
 
     function sceneDialogWarnHtml(proj, scene, index) {
       const spoken = spokenDialogueOf(proj, scene);
-      const t = dialogueTiming(spoken, clipSecOf(scene));
+      const t = (isRawStyle(proj) ? rawDialogueTiming : dialogueTiming)(spoken, clipSecOf(scene));
       if (!isRawStyle(proj)) {
         return t.status === "ok" ? "" : `<p class="film-dialog-warn" role="status" data-dialog-warn="${index}">${escapeHtml(dialogueWarning(t.status, t.clipSec))}</p>`;
       }
@@ -13179,7 +13249,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
                   <div class="clip-picker" data-clip-picker="${index}">
                     <span class="film-label" id="clip-label-${index}">Durasi adegan</span>
                     <div class="clip-options" role="group" aria-labelledby="clip-label-${index}">
-                      ${CLIP_SECONDS.map(sec => `<button type="button" class="chip-btn clip-chip btn-transition" data-clip-sec="${sec}" aria-pressed="${sec === current}" onclick="setSceneClipSec(${index}, ${sec})" aria-label="${sec} detik, patokan ${CLIP_WORD_RANGE[sec][0]} sampai ${CLIP_WORD_RANGE[sec][1]} kata">${sec} dtk</button>`).join("")}
+                      ${CLIP_SECONDS.map(sec => `<button type="button" class="chip-btn clip-chip btn-transition" data-clip-sec="${sec}" aria-pressed="${sec === current}" onclick="setSceneClipSec(${index}, ${sec})" aria-label="${isRawStyle(getActiveProject()) ? `${sec} detik` : `${sec} detik, patokan ${CLIP_WORD_RANGE[sec][0]} sampai ${CLIP_WORD_RANGE[sec][1]} kata`}">${sec} dtk</button>`).join("")}
                     </div>
                     <span class="clip-words" data-clip-words="${index}">${isRawStyle(getActiveProject()) ? "Gaya Raw Amateur: dialog boleh kosong atau pendek." : `Patokan ${lo} sampai ${hi} kata.`} Atur durasi yang sama di Flow.</span>
                   </div>`;
@@ -14241,6 +14311,11 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       base.product = { name: "", benefit: "", price: "", audience: "", problem: "", sheet: "", pronunciation: "", phoneColor: PHONE_COLORS[0].id, kind: "fisik" };
       base.character.images = [];
       base.character.refImages = [];
+      // Perbaikan 1.33.0 (temuan Muse 4): proyek baru tidak mewarisi tokoh Scripta (perempuan,
+      // rambut sebahu, sweater krem) dan latarnya. Kolom diisi sendiri sesuai foto depan.
+      Object.assign(base.character, { gender: "", style: "Kasual", hair: "", outfit: "", face: "", build: "", bg: "", translations: {} });
+      base.character.sheet = buildCharacterSheet(base.character);
+      base.storyboardSheet = base.character.sheet;
       base.productImages = [];
       base.sceneImages = [];
       base.script = "";
@@ -15584,14 +15659,22 @@ ${proj.script}`;
       return `${qc.status === "fail" ? "Fail: buang klip ini. " : "Revise: "}${issue.fix}`;
     }
 
+    // Perbaikan 1.33.0 (temuan Muse 5): QC baru bisa diisi setelah klip ditandai jadi. Proyek lama
+    // yang sudah punya hasil QC tetap terbuka supaya hasilnya tidak terkunci.
+    function qcLocked(proj, i) {
+      return !ensureFlowState(proj).scenes[i]?.done && !qcOf(proj)[i].status;
+    }
+
     function qcBlockHtml(proj, i) {
       const qc = qcOf(proj)[i];
       const needsIssue = qc.status === "revise" || qc.status === "fail";
+      const locked = qcLocked(proj, i);
       return `
-            <div class="qc-box" data-qc="${i}" data-qc-status="${qc.status || "none"}">
+            <div class="qc-box" data-qc="${i}" data-qc-status="${qc.status || "none"}" ${locked ? "data-qc-locked" : ""}>
               <p class="text-xs font-bold">QC klip adegan ${i + 1}</p>
+              ${locked ? `<p class="text-xs text-inkMuted" data-qc-locked-note>Centang Klip sudah jadi dulu, lalu nilai klipnya di sini.</p>` : ""}
               <div class="qc-row" role="group" aria-label="Hasil QC adegan ${i + 1}">
-                ${QC_STATUSES.map(st => `<button type="button" class="chip-btn btn-transition" data-qc-status-btn="${st.id}" aria-pressed="${qc.status === st.id}" onclick="setSceneQc(${i}, '${st.id}')">${st.label}</button>`).join("")}
+                ${QC_STATUSES.map(st => `<button type="button" class="chip-btn btn-transition" data-qc-status-btn="${st.id}" aria-pressed="${qc.status === st.id}" ${locked ? "disabled" : ""} onclick="setSceneQc(${i}, '${st.id}')">${st.label}</button>`).join("")}
               </div>
               ${needsIssue ? `
               <label class="block space-y-1">
@@ -15608,6 +15691,7 @@ ${proj.script}`;
     function setSceneQc(index, status) {
       const proj = getActiveProject();
       if (!proj || !QC_STATUSES.some(st => st.id === status)) return;
+      if (qcLocked(proj, index)) { showToast("Centang Klip sudah jadi dulu, lalu nilai klipnya."); return; }
       const qc = qcOf(proj);
       qc[index] = { status: qc[index].status === status ? "" : status, issue: status === "pass" ? "" : qc[index].issue };
       proj.qc = qc;

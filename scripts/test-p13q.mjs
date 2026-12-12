@@ -224,7 +224,7 @@ try {
     assert.equal(render.count, '3 Sheet untuk diunggah ke Flow', `${tag}: judul 3 Sheet`);
     assert.deepEqual(render.sheets, ['CHAR_01', 'PROD_01', 'LOC_01'], `${tag}: daftar Sheet`);
     assert.deepEqual(render.visible, ['sheet', 'sheet', 'sheet'], `${tag}: yang terlihat hanya 3 Sheet`);
-    assert.ok(render.note.startsWith('Unggah ketiga Sheet ini di Flow sebagai Bahan/Ingredients.') && render.note.includes('Sheet itu tidak bisa diandalkan'), `${tag}: penjelasan Sheet di Render`);
+    assert.ok(render.note.startsWith('Unggah Sheet ini di Flow sebagai Bahan/Ingredients.') && render.note.includes('Sheet itu tidak bisa diandalkan'), `${tag}: penjelasan Sheet di Render`);
     assert.equal(render.optionalOpen, false, `${tag}: foto satu-satu di lipatan tertutup`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 7 tanpa scroll horizontal`);
 

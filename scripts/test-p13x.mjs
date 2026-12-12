@@ -118,11 +118,16 @@ try {
     // 13ab-6: usia ikut di baris gender; rambut tanpa hijab ditulis None, hijab ditulis dari kolomnya.
     const { gender, age, hair } = await page.evaluate(() => { const c = getActiveProject().character; return { gender: c.gender, age: c.age, hair: c.hair }; });
     const ageEn = { 'Awal 20-an': 'in their early 20s', 'Akhir 20-an': 'in their late 20s', '30-an': 'in their 30s', '40-an': 'in their 40s', '50+': 'in their late 50s to 60s, graceful mature face with natural smile lines' }[age];
-    const genderEn = `${{ Perempuan: 'Female', 'Laki-laki': 'Male' }[gender]}, ${ageEn}`;
-    assert.ok(hair && !/hijab/i.test(hair), `${tag}: rambut bawaan tanpa hijab`);
-    assert.equal(await lastCopied(), fill(MUSE.character, charPairs(NP, genderEn, 'None')), `${tag}: prompt karakter = file Muse, nama kosong Not provided, usia ikut, hijab None`);
+    // Perbaikan 1.33.0: proyek baru tidak mewarisi tokoh Scripta, jadi jenis kelamin dan rambut kosong
+    // dan prompt Muse menulis Not provided, bukan tebakan Female/None.
+    assert.equal(gender + hair, '', `${tag}: proyek baru tanpa jenis kelamin dan rambut Scripta`);
+    const genderEn = NP;
+    assert.equal(await lastCopied(), fill(MUSE.character, charPairs(NP, genderEn, NP)), `${tag}: prompt karakter = file Muse, nama kosong Not provided, usia ikut, hijab None`);
     assert.equal(await page.evaluate(() => { const p = getActiveProject(); p.cast = { ...(p.cast || {}), names: { ...(p.cast?.names || {}), a: 'Nadia' } }; return museSheetPrompt(p, 'character'); }),
-      fill(MUSE.character, charPairs('Nadia', genderEn, 'None')), `${tag}: nama tokoh terisi otomatis`);
+      fill(MUSE.character, charPairs('Nadia', genderEn, NP)), `${tag}: nama tokoh terisi otomatis`);
+    // Setelah jenis kelamin dipilih, usia ikut di baris gender dan rambut tanpa hijab ditulis None.
+    const picked = await page.evaluate(() => { const p = getActiveProject(); const old = { ...p.character }; Object.assign(p.character, { gender: 'Laki-laki', hair: 'Rambut pendek hitam' }); const out = museSheetPrompt(p, 'character'); Object.assign(p.character, { gender: old.gender, hair: old.hair }); return out; });
+    assert.ok(picked.includes(`Male, ${ageEn}`) && picked.includes('Hijab: None'), `${tag}: jenis kelamin terpilih, usia ikut, hijab None`);
     const hijabPrompt = await page.evaluate(() => { const p = getActiveProject(); const old = p.character.hair; p.character.hair = 'Hijab pashmina krem'; const out = museSheetPrompt(p, 'character'); p.character.hair = old; return out; });
     assert.ok(hijabPrompt.includes('Hijab: Hijab pashmina krem') || /Hijab: [^\n|]*hijab/i.test(hijabPrompt), `${tag}: hijab dari kolom Rambut atau hijab masuk prompt Sheet`);
     assert.ok(!hijabPrompt.includes(`Hijab: ${NP}`), `${tag}: hijab tidak lagi Not provided bila diisi`);
@@ -168,7 +173,7 @@ try {
     const guide = page.locator('#step-7 [data-free-key-guide]'); // 13y-4: Langkah 1 juga punya kotak ringkas
     assert.equal(await guide.isVisible(), true, `${tag}: kotak panduan key gratis terlihat`);
     const guideText = await guide.textContent();
-    for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'Unggah ketiganya di Flow sebagai Bahan', 'utamakan Nano Banana']) {
+    for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'Unggah semuanya di Flow sebagai Bahan', 'utamakan Nano Banana']) {
       assert.ok(guideText.includes(part), `${tag}: panduan memuat "${part}"`);
     }
     for (const promise of ['segera hadir', 'akan bisa', 'nanti bisa']) assert.equal(guideText.toLowerCase().includes(promise), false, `${tag}: tanpa janji "${promise}"`);
