@@ -150,7 +150,7 @@ try {
   let [download] = await Promise.all([page.waitForEvent('download'), zipButton.click()]);
   assert.ok(download.suggestedFilename().endsWith('.zip'), 'tombol mengunduh .zip');
   let names = zipNames(readFileSync(await download.path()));
-  assert.deepEqual(names, ['prompt-formula-sabun-test.txt', 'prompt-paket-24-pose.txt', 'kartu-karakter-karakter_sabun_test.txt'], 'tanpa foto: ZIP berisi prompt .txt, prompt Paket 24 pose (14a-5), dan Kartu Karakter (P14d)');
+  assert.deepEqual(names, ['prompt-formula-sabun-test.txt', 'kartu-karakter-karakter_sabun_test.txt'], 'tanpa foto: ZIP berisi prompt .txt dan Kartu Karakter (P14d), tanpa prompt Paket 24 pose (dihapus 1.35.1)');
   // Tambah foto produk dan karakter, ZIP ikut memuat fotonya.
   await page.evaluate(async png => {
     const p = getActiveProject();

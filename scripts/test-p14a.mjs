@@ -3,7 +3,7 @@
 //   tombol Salin, foto acuan terunduh bila ada, tab Gemini dibuka, panel 3 langkah + baris kuota.
 // - 14a-2: karakter contoh dan preset format yang sudah live tetap bekerja.
 // - 14a-4: badge Baru dan nomor versi.
-// - 14a-5: Paket 24 pose bernomor 01 sampai 24, ikut ZIP.
+// - 14a-5: Paket 24 pose dihapus di 1.35.1: tidak tampil dan tidak ikut ZIP.
 // - 14a-6: dialog adegan diedit di kartu adegan, tersinkron dua arah dengan Langkah 4; Revisi di Gemini.
 // - 14a-7: lembaran storyboard PNG dengan panel sejumlah adegan apa adanya.
 // - 14a-8: Isi dari foto produk di kartu Product Sheet, tidak menimpa tanpa konfirmasi.
@@ -58,7 +58,7 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.35.0', `${tag}: versi 1.35.0`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.35.1', `${tag}: versi 1.35.1`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
     assert.equal((await badge.textContent()).trim(), 'Baru', `${tag}: badge Baru di Product Sheet`);
@@ -134,22 +134,9 @@ try {
     assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), 'Opsional, Sheet sudah ada', `${tag}: hitungan karakter tidak lagi 0 dari 8 saat Sheet ada`);
     assert.equal(await page.locator('[data-sheet-upload-wins]').count() === 0 || !(await page.locator('[data-sheet-upload-wins]').first().textContent()).includes('di langkah 3'), true, `${tag}: catatan tidak lagi menyebut "di langkah 3"`);
 
-    // ===== 14a-5: Paket 24 pose =====
-    await page.evaluate(() => { document.getElementById('pose-pack').open = true; });
-    assert.equal(await page.locator('#pose-pack-list li').count(), 24, `${tag}: daftar 24 pose tampil`);
-    assert.equal((await page.locator('#pose-pack-list li').first().textContent()).trim(), '01. Close up', `${tag}: pose pertama bernomor 01`);
-    assert.equal((await page.locator('#pose-pack-list li').last().textContent()).trim(), '24. Senyum lebar', `${tag}: pose terakhir bernomor 24`);
-    await page.locator('[data-pose-pack-copy]').click();
-    const pose = await lastCopied();
-    const numbers = [...pose.matchAll(/^(\d+)\. /gm)].map(m => m[1]);
-    assert.deepEqual(numbers, Array.from({ length: 24 }, (_, i) => String(i + 1).padStart(2, '0')), `${tag}: penomoran 01 sampai 24`);
-    assert.ok(!/\b0\d\d\. /.test(pose), `${tag}: tidak ada nomor 010 sampai 024`);
-    assert.ok(pose.includes('11. Holding product:') && pose.includes('Use the attached front photo'), `${tag}: pose memegang produk dan kunci wajah`);
-    assert.ok(pose.includes(await page.evaluate(() => characterTextEn(getActiveProject().character, getActiveProject().character.bg))), `${tag}: latar mengikuti kolom Latar`);
-    dls = await waitDownload(() => page.locator('[data-gemini-handoff="pose24"]').click());
-    assert.equal(await lastCopied(), pose, `${tag}: Buat di Gemini paket pose menyalin prompt yang sama`);
-    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.png'], `${tag}: paket pose mengunduh foto depan`);
-    assert.ok((await page.locator('[data-gemini-steps="pose24"]').innerText()).includes('Simpan pose terbaik'), `${tag}: langkah 3 paket pose`);
+    // ===== 14a-5: Paket 24 pose dihapus (1.35.1) =====
+    assert.equal(await page.locator('#pose-pack, [data-gemini-handoff="pose24"], [data-new-badge="paket-pose"]').count(), 0, `${tag}: Paket 24 pose tidak tampil lagi`);
+    assert.equal(await page.evaluate(() => typeof posePackPrompt), 'undefined', `${tag}: prompt paket pose sudah dihapus`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 2 tanpa scroll horizontal`);
 
     // ===== 14a-2: karakter contoh dan preset format tetap bekerja =====
@@ -253,13 +240,12 @@ try {
     assert.ok(counts.long.includes('kata40'), `${tag}: dialog di lembaran utuh`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 5 tanpa scroll horizontal`);
 
-    // ===== ZIP bahan memuat prompt Paket 24 pose =====
+    // ===== ZIP bahan tanpa prompt Paket 24 pose (1.35.1) =====
     await page.evaluate(() => goToStep(7));
     dls = await waitDownload(() => page.evaluate(() => downloadFlowImagesZip()));
     const zip = readFileSync(await dls[0].path());
-    assert.ok(zip.includes(Buffer.from('prompt-paket-24-pose.txt')), `${tag}: ZIP memuat prompt-paket-24-pose.txt`);
-    assert.ok(zip.includes(Buffer.from('24. Wide smile:')), `${tag}: isi prompt pose utuh di ZIP`);
-    assert.ok((await page.locator('[data-zip-contents]').innerText()).includes('prompt-paket-24-pose.txt'), `${tag}: daftar isi ZIP menyebut prompt pose`);
+    assert.ok(!zip.includes(Buffer.from('prompt-paket-24-pose.txt')), `${tag}: ZIP tidak lagi memuat prompt-paket-24-pose.txt`);
+    assert.ok(!(await page.locator('[data-zip-contents]').innerText()).includes('24 pose'), `${tag}: daftar isi ZIP tidak menyebut 24 pose`);
 
     // ===== Proyek lama tetap terbuka setelah muat ulang =====
     await page.evaluate(() => saveToStorage());
@@ -273,7 +259,7 @@ try {
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     await context.close();
   }
-  console.log('Uji P14a lolos: Buat di Gemini (produk, karakter, lokasi, paket pose, revisi) menyalin prompt yang sama, mengunduh foto bila ada, membuka Gemini, panel 3 langkah + kuota; Isi dari foto produk di kartu Product Sheet dan bertanya dulu; Paket 24 pose 01-24 di ZIP; dialog adegan sinkron dua arah tanpa dipotong; lembaran storyboard PNG sejumlah adegan; kartu kemajuan Storyboard; teks basi; status Sheet; badge Baru; 375px dan 1440px.');
+  console.log('Uji P14a lolos: Buat di Gemini (produk, karakter, lokasi, revisi) menyalin prompt yang sama, mengunduh foto bila ada, membuka Gemini, panel 3 langkah + kuota; Isi dari foto produk di kartu Product Sheet dan bertanya dulu; Paket 24 pose 01-24 di ZIP; dialog adegan sinkron dua arah tanpa dipotong; lembaran storyboard PNG sejumlah adegan; kartu kemajuan Storyboard; teks basi; status Sheet; badge Baru; 375px dan 1440px.');
 } finally {
   await browser.close();
 }
