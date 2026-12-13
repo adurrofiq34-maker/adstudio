@@ -107,7 +107,8 @@ try {
     }
     // Perbaikan 1.33.0: proyek contoh belum punya Sheet, jadi judul tidak mengklaim "3 Sheet".
     assert.ok(setup.includes('1. Siapkan Sheet terkunci') && !setup.includes('3 Sheet'), `${tag}: persiapan 1 tanpa klaim 3 Sheet`);
-    assert.ok(setup.includes('pilih Character Sheet yang tadi kamu unduh'), `${tag}: daftar karakter memakai Character Sheet`);
+    // P14c (1.34.0): menu Karakter memakai foto wajah depan, Character Sheet jadi Bahan pendukung.
+    assert.ok(setup.includes('pilih foto wajah depan yang tadi kamu unduh di langkah 1, bukan Character Sheet'), `${tag}: daftar karakter memakai foto wajah depan`);
     const notes = await page.locator('[data-upload-note]').evaluateAll(els => els.map(el => el.textContent));
     assert.ok(notes.length >= 2 && notes.every(n => n.includes('unggah ulang Sheet itu di Flow')), `${tag}: catatan unggah menyebut Sheet`);
 

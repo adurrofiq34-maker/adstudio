@@ -62,7 +62,7 @@ try {
     })));
     assert.deepEqual(specs.map(s => s.kind), ['character', 'product', 'location'], `${tag}: 3 Sheet`);
     const [ch, pr, lo] = specs;
-    assert.deepEqual(ch.all, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · EXPRESSION', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: 9 slot karakter`);
+    assert.deepEqual(ch.all, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · FACE', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: 9 slot karakter`);
     assert.deepEqual(ch.labels, ['FACE · FRONT', 'FACE · LEFT', 'UPPER BODY · FRONT', 'FULL BODY · BACK'], `${tag}: Character Sheet hanya panel berfoto`);
     assert.deepEqual([ch.cols, ch.rows], [2, 2], `${tag}: 4 foto karakter jadi 2x2`);
     assert.deepEqual(ch.meta.map(m => m[0]), ['NAME', 'GENDER', 'HEIGHT', 'WEIGHT'], `${tag}: strip metadata`);
@@ -142,7 +142,8 @@ try {
 
     // ZIP: 3 Sheet di folder utama, foto sumber di foto-sumber/.
     const zipNames = await page.evaluate(async () => (await flowZipEntries(getActiveProject())).map(f => f.name));
-    assert.deepEqual(zipNames.filter(n => !n.includes('/')), ['CHAR_01-character-sheet.png', 'PROD_01-product-sheet.png', 'LOC_01-location-sheet.png'], `${tag}: ZIP berisi 3 Sheet`);
+    // P14c (1.34.0): foto wajah depan (acuan wajah utama) ikut di folder utama, sebelum Sheet.
+    assert.deepEqual(zipNames.filter(n => !n.includes('/') && !/-wajah-depan\./.test(n)), ['CHAR_01-character-sheet.png', 'PROD_01-product-sheet.png', 'LOC_01-location-sheet.png'], `${tag}: ZIP berisi 3 Sheet`);
     assert.ok(zipNames.filter(n => n.includes('/')).every(n => n.startsWith('foto-sumber/')) && zipNames.length > 3, `${tag}: foto sumber di folder foto-sumber`);
 
     // ===== 13q-2: durasi per adegan =====
@@ -223,8 +224,10 @@ try {
     }));
     assert.equal(render.count, '3 Sheet untuk diunggah ke Flow', `${tag}: judul 3 Sheet`);
     assert.deepEqual(render.sheets, ['CHAR_01', 'PROD_01', 'LOC_01'], `${tag}: daftar Sheet`);
-    assert.deepEqual(render.visible, ['sheet', 'sheet', 'sheet'], `${tag}: yang terlihat hanya 3 Sheet`);
-    assert.ok(render.note.startsWith('Unggah Sheet ini di Flow sebagai Bahan/Ingredients.') && render.note.includes('Sheet itu tidak bisa diandalkan'), `${tag}: penjelasan Sheet di Render`);
+    // P14c (1.34.0): foto wajah depan (acuan wajah utama) tampil di atas ketiga Sheet.
+    assert.deepEqual(render.visible, ['face', 'sheet', 'sheet', 'sheet'], `${tag}: yang terlihat foto wajah depan dan 3 Sheet`);
+    // P14c (1.34.0): Sheet pendukung, acuan wajah utama foto wajah depan.
+    assert.ok(render.note.startsWith('Sheet adalah Bahan/Ingredients pendukung') && render.note.includes('Acuan wajah utama tetap foto wajah depan'), `${tag}: penjelasan Sheet di Render`);
     assert.equal(render.optionalOpen, false, `${tag}: foto satu-satu di lipatan tertutup`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 7 tanpa scroll horizontal`);
 

@@ -26,6 +26,13 @@
    kaca. Edisi Muse menambahkan aturan pencahayaan untuk permukaan mengkilap
    supaya tidak ada highlight yang pecah.
 
+### PERUBAHAN 1.34 (P14c, keputusan Rofik 13 Des 2026)
+- **Langsung generate, seperti Aksara.** Pertanyaan fitur DETAIL dihapus: generator
+  memilih fitur paling khas sendiri dan menyebutnya setelah gambar jadi. Poin 1 di
+  atas tidak berlaku lagi.
+- Bagian pembuka berbahasa Indonesia ini (sampai garis di bawah) tidak ikut ditanam ke
+  aplikasi. Yang disalin pengguna dimulai dari ROLE.
+
 ---
 
 ### ROLE
@@ -42,10 +49,7 @@ When the user uploads this Markdown file together with one or more product photo
 - If multiple photos show the same product, use them together to resolve shape, color, construction, and hidden sides.
 - If photos show different products or variants, do not merge them into one design. Ask which product/variant should be the subject.
 
-**[MUSE+] Before generating, ask one question only: "Fitur apa yang harus
-ditampilkan di panel DETAIL?" (label / tutup / tekstur / jahitan / konektor /
-lainnya — satu pilihan). If the user does not answer, choose the most
-distinctive visible feature and state which one you chose.**
+**[MUSE+ 1.34] Do not ask any question before generating. Choose the most distinctive visible feature for the DETAIL panel yourself (label, cap, texture, stitching, connector, or similar) and state which one you chose after generating.**
 
 ## OUTPUT — ONE IMAGE
 Generate exactly **one high-resolution product sheet** in a clean **3×2 grid with six panels**. Use equal panel sizes, thin dividers, consistent spacing, and a plain neutral studio background. No extra products, people, hands, decorative props, promotional copy, watermarks, or unnecessary graphic elements.

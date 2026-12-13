@@ -82,7 +82,8 @@ try {
     // ===== 13v-2: bilah dan kotak frame awal di Langkah 5 =====
     await page.evaluate(() => goToStep(6));
     const count = await page.evaluate(() => getActiveProject().storyboard.length);
-    const cost = (count * 0.067).toFixed(2).replace('.', ',');
+    // P14c (1.34.0): frame awal lewat API berukuran 2K.
+    const cost = (count * 0.101).toFixed(2).replace('.', ',');
     await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
     assert.ok(await page.locator('#scene-frames-bar').isVisible(), `${tag}: bilah Frame awal tampil`);
     assert.equal((await page.locator('#scene-frames-count').textContent()).trim(), `0 dari ${count} siap`, `${tag}: hitungan frame`);

@@ -99,9 +99,9 @@ try {
 
     // ===== 14a-1: Product Sheet dengan foto: foto terunduh =====
     dls = await waitDownload(() => page.locator('[data-gemini-handoff="product"]').click());
-    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-produk.jpg'], `${tag}: foto produk terunduh dengan nama jelas`);
+    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-produk.png'], `${tag}: foto produk terunduh dengan nama jelas (P14c: format asli, tidak diubah jadi JPG)`);
     assert.equal(await page.locator('[data-gemini-steps="product"] [data-gemini-nophoto]').count(), 0, `${tag}: tanpa peringatan foto saat foto ada`);
-    assert.ok((await productSteps.innerText()).includes('foto-produk.jpg terunduh'), `${tag}: panel menyebut file yang terunduh`);
+    assert.ok((await productSteps.innerText()).includes('foto-produk.png terunduh'), `${tag}: panel menyebut file yang terunduh`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 1 tanpa scroll horizontal`);
 
     // ===== 14a-1: Character Sheet =====
@@ -112,7 +112,7 @@ try {
     await page.waitForFunction(() => getActiveProject().character.setImages?.some(img => img.id === 'set-front' && img.dataUrl));
     dls = await waitDownload(() => page.locator('[data-gemini-handoff="character"]').click());
     assert.equal(await lastCopied(), charCopy, `${tag}: Buat di Gemini menyalin prompt Character Sheet yang sama persis`);
-    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.jpg'], `${tag}: foto depan terunduh`);
+    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.png'], `${tag}: foto depan terunduh`);
     assert.ok((await page.locator('[data-gemini-steps="character"]').innerText()).includes('Ctrl+V'), `${tag}: panel karakter tampil`);
 
     // ===== 14a-1: Location Sheet tanpa foto =====
@@ -148,7 +148,7 @@ try {
     assert.ok(pose.includes(await page.evaluate(() => characterTextEn(getActiveProject().character, getActiveProject().character.bg))), `${tag}: latar mengikuti kolom Latar`);
     dls = await waitDownload(() => page.locator('[data-gemini-handoff="pose24"]').click());
     assert.equal(await lastCopied(), pose, `${tag}: Buat di Gemini paket pose menyalin prompt yang sama`);
-    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.jpg'], `${tag}: paket pose mengunduh foto depan`);
+    assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.png'], `${tag}: paket pose mengunduh foto depan`);
     assert.ok((await page.locator('[data-gemini-steps="pose24"]').innerText()).includes('Simpan pose terbaik'), `${tag}: langkah 3 paket pose`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 2 tanpa scroll horizontal`);
 

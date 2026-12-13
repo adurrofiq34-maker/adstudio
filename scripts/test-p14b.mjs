@@ -129,7 +129,8 @@ try {
     }
     const charPrompt = await page.evaluate(() => museSheetPrompt(getActiveProject(), 'character'));
     assert.ok(charPrompt.includes('Write the field labels exactly as: Name, Gender, Height, Weight, Hijab. Do not translate the labels'), `${tag}: label strip persis, tidak diterjemahkan`);
-    assert.ok(charPrompt.includes('No labels, captions, numbers, or titles on or under the nine photo panels'), `${tag}: tanpa label di panel foto`);
+    // P14c (1.34.0): strip metadata tidak digambar lagi, seluruh gambar tanpa teks.
+    assert.ok(charPrompt.includes('No text anywhere in the image'), `${tag}: tanpa label di panel foto`);
     assert.ok(charPrompt.includes('No beauty filter and no skin smoothing'), `${tag}: tanpa filter kecantikan`);
     assert.ok(!charPrompt.includes('—') || muse.character.includes('—'), `${tag}: em dash hanya dari file Muse asli`);
 

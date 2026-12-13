@@ -10,8 +10,17 @@ export const MUSE_FILES = {
   location: 'docs/muse/muse-location-sheet-generator-v1.0.md'
 };
 
+// P14c (1.34.0): pembuka berbahasa Indonesia (asal-usul dan daftar perubahan) tetap di docs/muse/
+// tapi tidak ikut ditanam. Yang disalin pengguna ke Gemini dimulai dari "### ROLE".
+export const MUSE_START = '### ROLE';
+export function potongPembuka(text) {
+  const at = text.indexOf(MUSE_START);
+  if (at < 0) throw new Error('Penanda ### ROLE tidak ketemu di file Muse.');
+  return text.slice(at);
+}
+
 export function bacaMuse() {
-  return Object.fromEntries(Object.entries(MUSE_FILES).map(([kind, path]) => [kind, readFileSync(path, 'utf8').replace(/\r\n/g, '\n')]));
+  return Object.fromEntries(Object.entries(MUSE_FILES).map(([kind, path]) => [kind, potongPembuka(readFileSync(path, 'utf8').replace(/\r\n/g, '\n'))]));
 }
 
 const START = '<script type="application/json" id="muse-sheet-prompts">';

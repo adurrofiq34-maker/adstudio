@@ -208,7 +208,7 @@ try {
   assert.equal(await page.locator('[data-flow-cast="b"] img').count(), 2, 'foto Tokoh 2 tampil di Langkah 7');
   assert.ok((await page.locator('#flow-scenes').textContent()).includes(`@${out.flowName} dan @dimas_scripta ada di prompt`), 'pengingat menyebut kedua nama Flow');
   const zipNames = await page.evaluate(() => flowDownloadFiles(getActiveProject()).map(file => file.name));
-  assert.ok(zipNames.includes('dimas_scripta-01-closeup.jpg') && zipNames.includes('dimas_scripta-02-medium.jpg'), `ZIP memuat foto Tokoh 2: ${zipNames.join(', ')}`);
+  assert.ok(zipNames.includes('dimas_scripta-01-closeup.png') && zipNames.includes('dimas_scripta-02-medium.png'), `ZIP memuat foto Tokoh 2: ${zipNames.join(', ')}`);
   await page.locator('#flow-char-name-b').fill(out.flowName);
   assert.equal(await page.evaluate(() => ensureFlowState(getActiveProject()).charNameB), 'dimas_scripta', 'nama Flow Tokoh 2 tidak boleh sama dengan Tokoh 1');
   await page.locator('#flow-char-name-b').fill('Bayu Scripta');

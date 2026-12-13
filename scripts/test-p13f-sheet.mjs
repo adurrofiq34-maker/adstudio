@@ -15,7 +15,7 @@ import { pasangLisensiUji } from './lisensi.mjs';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const file = name => ({ name, mimeType: 'image/png', buffer: PNG });
 const UPLOAD_NOTE = 'Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.';
-const REUPLOAD = 'Render tidak terjadi di AdStudio. Buka Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet dan Location Sheet), lalu tempel promptnya.';
+const REUPLOAD = 'Render tidak terjadi di AdStudio. Buka Flow, daftarkan foto wajah depan di menu Karakter, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet dan Location Sheet), lalu tempel promptnya.';
 const LANDING_LINE = 'AdStudio tidak me-render video. Render dilakukan di Google Flow / Kling / Higgsfield / Seedance dengan akun dan biaya Anda sendiri.';
 // 13s-2: kredit harian dihitung dari total durasi adegan proyek (proyek contoh 32 detik).
 // 13y-1: kuota gratis Flow dihitung per bulan, render uji 360p x1 (dicek 11 Desember 2026).
@@ -107,7 +107,7 @@ try {
 
   // ===== 13f-1: set foto identitas 6 slot =====
   assert.deepEqual(await page.locator('#identity-set-wrap .identity-row-label').allTextContents(),
-    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Setengah badan depan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], '9 slot set foto (P13k + P13t + P13u)');
+    ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Setengah badan depan', 'Belakang (full body)', 'Close-up wajah', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], '9 slot set foto (P13k + P13t + P13u)');
   assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', 'hitungan jujur 0 dari 9');
   assert.ok(/bukan jaminan/i.test(await page.locator('#identity-set-wrap').textContent()), 'tidak menjanjikan wajah sama');
   assert.deepEqual(await visibleNotes('#identity-set-wrap'), [UPLOAD_NOTE], '13f-5: penjelasan di bawah unggah set foto');
@@ -222,15 +222,15 @@ try {
   assert.ok(await page.locator('[data-render-reupload]').isVisible(), 'teks unggah ulang terlihat');
   assert.ok((await page.locator('[data-render-photo-note]').textContent()).includes('bukan berarti AdStudio langsung membuat video dari foto itu'), 'penjelasan foto bukan video');
   const materials = await page.locator('#render-materials-list').textContent();
-  for (const part of ['set-wajah-depan', 'lokasi-wide.jpg', 'lokasi-props.jpg', 'produk-depan', 'produk-belakang', 'latar-adegan-02', '@latar_adegan_01', '@latar_adegan_02', 'Latar adegan 01']) {
+  for (const part of ['set-wajah-depan', 'lokasi-wide.png', 'lokasi-props.png', 'produk-depan', 'produk-belakang', 'latar-adegan-02', '@latar_adegan_01', '@latar_adegan_02', 'Latar adegan 01']) {
     assert.ok(materials.includes(part), `daftar bahan memuat ${part}`);
   }
   assert.match(materials, /@karakter_/, 'nama @ karakter tercantum');
   assert.match(materials, /@produk_/, 'nama @ produk tercantum');
   assert.match(materials, /@lokasi_/, 'nama @ lokasi tercantum');
   const zipNames = await page.evaluate(() => flowDownloadFiles(getActiveProject()).map(f => f.name));
-  assert.ok(zipNames.some(n => n.includes('-set-wajah-depan')) && zipNames.includes('lokasi-wide.jpg') && zipNames.some(n => n.startsWith('latar-adegan-02')), 'ZIP bahan memuat set, lokasi, dan latar sendiri');
-  assert.equal(zipNames.filter(n => n === 'lokasi-wide.jpg').length, 1, 'foto lokasi yang dipakai latar tidak digandakan di ZIP');
+  assert.ok(zipNames.some(n => n.includes('-set-wajah-depan')) && zipNames.includes('lokasi-wide.png') && zipNames.some(n => n.startsWith('latar-adegan-02')), 'ZIP bahan memuat set, lokasi, dan latar sendiri');
+  assert.equal(zipNames.filter(n => n === 'lokasi-wide.png').length, 1, 'foto lokasi yang dipakai latar tidak digandakan di ZIP');
   // P13aa: pemilih, lencana, dan perbandingan engine hanya di Storyboard; Render menyebut engine aktif.
   assert.equal(await page.locator('#step-7 [data-flow-recommended-slot]').count(), 0, 'Render tanpa pemilih engine kedua');
   assert.ok(await page.locator('#engine-render-line').isVisible(), 'Render menyebut engine aktif');

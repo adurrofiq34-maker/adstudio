@@ -94,7 +94,7 @@ try {
     assert.ok(tap, `${tag}: tombol baris minimal 44x44px`);
 
     // ===== 13k-4: label tidak ambigu =====
-    assert.deepEqual(labels, ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Setengah badan depan', 'Belakang (full body)', 'Close-up ekspresi', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], `${tag}: 13k-4 label slot`);
+    assert.deepEqual(labels, ['Potret wajah depan', 'Samping kiri', 'Samping kanan', 'Setengah badan depan', 'Belakang (full body)', 'Close-up wajah', 'Detail pakaian dan aksesoris', 'Badan penuh depan', 'Badan penuh samping'], `${tag}: 13k-4 label slot`);
     assert.ok(labels.every(label => !label.includes('/')), `${tag}: 13k-4 tidak ada label bergaris miring`);
     assert.equal(await page.locator('#identity-set-count').textContent(), '0 dari 9 terisi', `${tag}: 13k-4 penghitung 9 slot (P13u)`);
 

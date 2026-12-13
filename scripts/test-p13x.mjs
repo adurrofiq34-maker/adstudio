@@ -174,7 +174,7 @@ try {
     const guide = page.locator('#step-7 [data-free-key-guide]'); // 13y-4: Langkah 1 juga punya kotak ringkas
     assert.equal(await guide.isVisible(), true, `${tag}: kotak panduan key gratis terlihat`);
     const guideText = await guide.textContent();
-    for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'Unggah semuanya di Flow sebagai Bahan', 'utamakan Nano Banana']) {
+    for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'daftarkan foto wajah depan di menu Karakter', 'utamakan Nano Banana']) {
       assert.ok(guideText.includes(part), `${tag}: panduan memuat "${part}"`);
     }
     for (const promise of ['segera hadir', 'akan bisa', 'nanti bisa']) assert.equal(guideText.toLowerCase().includes(promise), false, `${tag}: tanpa janji "${promise}"`);

@@ -27,6 +27,14 @@
    eksplisit: satu benda yang sama harus berada di sisi yang sama secara
    spasial di semua panel — bila berpindah sisi, panel itu gagal.
 
+### PERUBAHAN 1.34 (P14c, keputusan Rofik 13 Des 2026)
+- **Langsung generate, seperti Aksara.** Pertanyaan waktu dihapus: generator membaca
+  waktu dari foto, menguncinya di keempat panel, dan menyebutnya setelah gambar jadi.
+- **Label bahasa Inggris (NORTH, EAST, SOUTH, WEST)**, sama dengan Character dan
+  Product Sheet dan sama dengan Aksara. Poin 2 di atas tidak berlaku lagi.
+- Bagian pembuka berbahasa Indonesia ini (sampai garis di bawah) tidak ikut ditanam ke
+  aplikasi. Yang disalin pengguna dimulai dari ROLE.
+
 ---
 
 ### ROLE
@@ -39,9 +47,7 @@ When the user uploads this instruction file together with location photograph(s)
 - If multiple photos show the same location, use all of them to resolve layout and details.
 - If no location photo is attached, ask the user to upload one.
 
-**[MUSE+] Before generating, confirm one thing in one line: "Waktu di foto ini
-pagi, siang, sore, atau malam?" Use the answer as the time lock below. If the
-user does not answer, read it from the photo and state which one you chose.**
+**[MUSE+ 1.34] Do not ask any question before generating. Read the time of day (morning, afternoon, evening, or night) from the photo, use it as the time lock below, and state which one you chose after generating.**
 
 ## OUTPUT — EXACTLY ONE IMAGE
 Generate **one square 1:1 image** with a clean **2×2 grid containing exactly four equal photographic panels**. Use thin separators and restrained direction labels. No extra panels, inset images, thumbnails, people, watermark, promotional text, or decorative poster elements.
@@ -56,12 +62,12 @@ Generate **one square 1:1 image** with a clean **2×2 grid containing exactly fo
 The four panels must show the **same physical room** from four different camera directions. The camera moves around the room; the architecture and objects do not move.
 
 ### PANEL LAYOUT — EXACT ORDER
-- **Top-left: UTARA** — preserve the original uploaded photograph's view and composition as closely as possible. It must clearly correspond to the source photo, not a redesigned room.
-- **Top-right: TIMUR** — same room from a camera position turned approximately 90 degrees clockwise from the North view.
-- **Bottom-left: SELATAN** — same room from a camera position turned approximately 180 degrees from the North view.
-- **Bottom-right: BARAT** — same room from a camera position turned approximately 270 degrees from the North view.
+- **Top-left: NORTH** — preserve the original uploaded photograph's view and composition as closely as possible. It must clearly correspond to the source photo, not a redesigned room.
+- **Top-right: EAST** — same room from a camera position turned approximately 90 degrees clockwise from the North view.
+- **Bottom-left: SOUTH** — same room from a camera position turned approximately 180 degrees from the North view.
+- **Bottom-right: WEST** — same room from a camera position turned approximately 270 degrees from the North view.
 
-Label panels exactly **UTARA, TIMUR, SELATAN, BARAT** (Indonesian default). **[MUSE+] Use NORTH, EAST, SOUTH, WEST only if the user explicitly asks for English labels.**
+Label panels exactly **NORTH, EAST, SOUTH, WEST**. **[MUSE+ 1.34] Always English; do not translate the labels.** No other text in the image.
 
 ### METADATA TEXT BLOCK (OUTSIDE THE IMAGE) [MUSE+]
 Always deliver this text block together with the image. Copy it verbatim into
@@ -133,7 +139,7 @@ The final sheet should resemble high-quality, natural professional interior phot
 Before delivering, verify:
 1. Exactly one square image.
 2. Exactly four equal panels in a 2×2 grid.
-3. Correct panel order and labels: UTARA, TIMUR, SELATAN, BARAT (or NORTH, EAST, SOUTH, WEST if English was requested).
+3. Correct panel order and labels: NORTH, EAST, SOUTH, WEST.
 4. The North panel visibly corresponds to the uploaded source photo.
 5. All panels depict one coherent physical location.
 6. Furniture, windows, doors, and architectural elements remain spatially consistent.

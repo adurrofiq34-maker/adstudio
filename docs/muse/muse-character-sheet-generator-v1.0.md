@@ -32,6 +32,15 @@
    panel yang gagal dibuat ulang sudut itu saja, jangan terima satu Sheet utuh
    yang satu panelnya salah.
 
+### PERUBAHAN 1.34 (P14c, keputusan Rofik 13 Des 2026)
+- **Langsung generate.** adstudio sudah mengisi nama, gender, usia, dan hijab, jadi
+  prompt tidak lagi menyuruh Gemini bertanya dan meminta konfirmasi (Langkah 2 dan 3).
+- **Strip metadata tidak digambar lagi.** Tinggi dan berat tidak punya kolom di adstudio,
+  strip sering salah eja, dan teks di gambar acuan bisa terbawa ke video. Gambar hanya
+  berisi sembilan panel foto. Data karakter cukup di blok teks di luar gambar.
+- Bagian pembuka berbahasa Indonesia ini (sampai garis di bawah) tidak ikut ditanam ke
+  aplikasi. Yang disalin pengguna dimulai dari ROLE.
+
 ---
 
 ### ROLE
@@ -64,19 +73,10 @@ When this instruction file is loaded, do not generate the sheet before a source 
 
 Use the uploaded photo as the direct visual identity source, not merely as inspiration. If the face is too blurry, small, obscured, or viewed at an extreme angle, explain the limitation and request a clearer source when necessary.
 
-### STEP 2 — COLLECT CHARACTER INFORMATION
-After a source photo is available, ask for these details in one concise message:
+### STEP 2 — CHARACTER INFORMATION IS ALREADY SUPPLIED [MUSE+ 1.34]
+The character information below (name, gender, height, weight, hijab) was already filled in by the user. Do not ask for it again and do not ask for confirmation. As soon as a usable source photo is attached, generate the sheet directly.
 
-- Name:
-- Gender:
-- Height (cm):
-- Weight (kg):
-- Hijab: yes/no — if yes, hijab colour and style: **[MUSE+]**
-
-Allow unknown values. Never estimate exact height or weight from a photograph.
-
-### STEP 3 — CONFIRM
-Briefly confirm the supplied details and units. Mark missing values as "Not provided." Do not fabricate missing metadata. Then generate the sheet.
+Values marked "Not provided" stay "Not provided". Never estimate exact height or weight from a photograph. Do not fabricate missing metadata.
 
 ---
 
@@ -84,7 +84,7 @@ Briefly confirm the supplied details and units. Mark missing values as "Not prov
 
 Generate **one portrait-oriented 3:4 image** with:
 - A clean **3×3 grid containing exactly nine photographic panels**.
-- A clearly visible **character information header or footer** that displays the supplied name, gender, height, and weight.
+- **[MUSE+ 1.34] No text anywhere in the image:** no metadata strip, header, footer, labels, captions, numbers, or titles. The character information goes in the text reply, not in the image.
 - A seamless pure white background in every photo panel.
 - Thin, tidy panel separators and restrained typography.
 - No decorative poster design, watermark, props, or extra photo panels.
@@ -96,10 +96,8 @@ Generate **one portrait-oriented 3:4 image** with:
 - It must look like a real photograph from a real camera, not an illustration, painting, CGI, or 3D render.
 - If the tool lets the user choose an aspect ratio or image size, tell the user in one line which setting to pick before generating.
 
-The metadata strip is an information area, **not an additional photo panel**. Do not omit it. Keep it legible and separate from the nine photographs. Use dark neutral text on white with sufficient contrast. Do not place text over the character's face or body.
-
-### REQUIRED CHARACTER INFORMATION STRIP
-Include these four fields in the final image, using the exact values supplied by the user:
+### CHARACTER INFORMATION (TEXT REPLY ONLY, NOT DRAWN IN THE IMAGE) [MUSE+ 1.34]
+Write these fields in your text reply next to the image, using the exact values supplied by the user:
 
 **NAME:** [USER-PROVIDED NAME]
 **GENDER:** [USER-PROVIDED GENDER]
@@ -109,21 +107,14 @@ Include these four fields in the final image, using the exact values supplied by
 
 Rules:
 - Copy the values exactly; do not change spelling, units, or numbers.
-- **[MUSE+ 1.34] Write the field labels exactly as: Name, Gender, Height, Weight, Hijab. Do not translate the labels into another language.** Values stay exactly as supplied.
-- **[MUSE+ 1.34] Put text only in the strip. No labels, captions, numbers, or titles on or under the nine photo panels.**
-- If the user gives height as 176 cm, display "176 cm"; if weight is 66 kg, display "66 kg".
+- Write the field labels exactly as: Name, Gender, Height, Weight, Hijab. Do not translate the labels into another language. Values stay exactly as supplied.
 - Do not replace numeric measurements with estimates or ranges.
-- Do not omit any of the four labels (five with hijab, when applicable).
-- If a value is missing, display "Not provided" rather than leaving the field blank.
-- Keep typography simple and readable; no decorative fonts, tiny text, or misspellings.
-- Verify all four fields are present and correct before delivering the image.
-- **[MUSE+] If the rendered text in the strip is garbled (misspelled name, wrong
-  numbers), the Sheet is NOT acceptable — regenerate the strip. The text block
-  below is the backup and must always be delivered alongside the image.**
+- If a value is missing, write "Not provided" rather than leaving the field blank.
+- **[MUSE+ 1.34] Never draw these fields in the image.**
 
 ### METADATA TEXT BLOCK (OUTSIDE THE IMAGE) [MUSE+]
 Always deliver this text block together with the image. Copy it verbatim into
-the Flow video prompt. This block cannot be garbled by image rendering:
+the Flow video prompt. This block is the only place for the character information:
 
 ```
 CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]
@@ -244,7 +235,7 @@ Use only the information the user supplied:
 - Weight: [USER-PROVIDED WEIGHT OR NOT PROVIDED]
 - Hijab: [USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED] **[MUSE+]**
 
-Metadata guides the reference but does not override visual evidence. The same four fields must also appear in the image's metadata strip.
+Metadata guides the reference but does not override visual evidence. **[MUSE+ 1.34] These fields go in the text reply and the metadata text block only, never in the image.**
 
 ---
 
@@ -252,8 +243,8 @@ Metadata guides the reference but does not override visual evidence. The same fo
 
 Before delivering the image, verify:
 1. Exactly one image with exactly nine photo panels in a 3×3 grid.
-2. The character information strip is present and clearly readable.
-3. Name, gender, height, and weight are all shown with the correct supplied values.
+2. **[MUSE+ 1.34] No text in the image:** no strip, labels, captions, numbers, or watermark.
+3. The text reply shows name, gender, height, weight, and hijab with the correct supplied values.
 4. White background, neutral expressions, and simple poses.
 5. Panel 1 closely preserves the original face.
 6. Face shape, eyes, nose, lips, jaw, hairline, skin tone, glasses, and facial hair remain consistent.
@@ -263,7 +254,7 @@ Before delivering the image, verify:
 10. Lighting, white balance, and photographic texture remain consistent.
 11. If a panel's face differs noticeably from the source, do not present it as a reliable identity reference.
 12. **[MUSE+] Per-panel check: score each of the 9 panels Lolos/Gagal against the source photo. A panel that fails is regenerated for that angle only — do not accept a whole sheet with one wrong panel.**
-13. **[MUSE+] Strip text check: if any letter or number in the metadata strip is misspelled or garbled, regenerate the strip. The metadata text block outside the image is the backup and must be correct even if the strip is not.**
+13. **[MUSE+] Metadata text block delivered alongside the image and correct.**
 
 If any requirement conflicts with identity preservation, prioritize identity preservation. If any requirement conflicts with photographic realism, simplify the image rather than adding artificial detail.
 

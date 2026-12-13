@@ -49,7 +49,7 @@ try {
       getActiveProject().character.images = [];
     });
     let spec = await page.evaluate(() => { const s = sheetSpecs(getActiveProject(), ['character'])[0]; return { labels: s.panels.map(p => p.label), n: s.filled, grid: [s.cols, s.rows] }; });
-    assert.deepEqual(spec.labels, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'CLOSE-UP · EXPRESSION', 'DETAIL · OUTFIT', 'FULL BODY · BACK'], `${tag}: keenam foto lama masuk Sheet, tanpa panel kosong`);
+    assert.deepEqual(spec.labels, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'CLOSE-UP · FACE', 'DETAIL · OUTFIT', 'FULL BODY · BACK'], `${tag}: keenam foto lama masuk Sheet, tanpa panel kosong`);
     assert.deepEqual(spec.grid, [3, 2], `${tag}: 6 foto jadi 3x2`);
 
     // ===== 13t-2: laporan di bawah Sheet =====
