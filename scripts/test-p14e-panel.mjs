@@ -191,6 +191,16 @@ try {
     });
     assert.ok(names.some(n => /^kartu-karakter-.*\.txt$/.test(n)), `${tag}: Kartu Karakter tetap ikut ZIP`);
     assert.ok(!names.includes('prompt-paket-24-pose.txt'), `${tag}: tanpa prompt Paket 24 pose`);
+    // Daftar Isi ZIP sama dengan isi ZIP: Kartu Karakter tercantum dan benar-benar ada, dan setiap
+    // berkas atau folder di ZIP tercantum di daftar (dan sebaliknya).
+    const listed = await page.locator('[data-zip-contents] code').allTextContents();
+    const cards = names.filter(n => /^kartu-karakter-.*\.txt$/.test(n));
+    assert.equal(cards.length, 1, `${tag}: satu Kartu Karakter di ZIP`);
+    assert.ok(listed.includes(cards[0]), `${tag}: Kartu Karakter ${cards[0]} tercantum di daftar Isi ZIP`);
+    assert.ok((await page.locator('[data-zip-contents] [data-zip-card]').innerText()).includes('Kartu Karakter'), `${tag}: baris Kartu Karakter berlabel jelas`);
+    const topLevel = [...new Set(names.map(n => n.includes('/') ? n.slice(0, n.indexOf('/') + 1) : n))].sort();
+    assert.deepEqual([...listed].sort(), topLevel, `${tag}: daftar Isi ZIP sama persis dengan isi ZIP`);
+    assert.ok((await page.locator('[data-zip-contents] p').first().innerText()).includes(`(${topLevel.length} item)`), `${tag}: jumlah item di daftar sesuai isi ZIP`);
 
     // ===== sumber panel tersimpan setelah muat ulang =====
     await page.evaluate(() => saveToStorage());

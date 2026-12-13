@@ -16475,6 +16475,9 @@ ${proj.script}`;
       const panelSheets = sheets.filter(spec => spec.kind === "character" && spec.uploaded).length;
       const rows = [
         `<li><code>${escapeHtml(promptFormulaFileName(proj))}</code>, semua prompt adegan</li>`,
+        // 1.35.1: daftar mengikuti isi ZIP. Kartu Karakter dan foto wajah depan memang ikut ZIP (zipTextEntries, flowZipEntries).
+        ...characterCardFiles(proj).map(file => `<li data-zip-card><code>${escapeHtml(file.name)}</code>, Kartu Karakter (.txt)</li>`),
+        ...faceAnchorItems(proj).filter(face => face.img).map(face => `<li><code>${escapeHtml(face.name)}</code>, ${escapeHtml(face.label.toLowerCase())}, acuan wajah utama</li>`),
         ...sheets.map(spec => `<li><code>${escapeHtml(spec.file)}</code>, ${escapeHtml(spec.title)}</li>`),
         panelSheets ? `<li><code>${SHEET_PANEL_DIR}</code>, ${panelSheets * SHEET_PANELS.length} panel potongan Character Sheet (PNG)</li>` : "",
         sources ? `<li><code>${ZIP_SOURCE_DIR}</code>, ${sources} foto sumber</li>` : ""
