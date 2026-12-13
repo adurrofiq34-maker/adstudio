@@ -58,7 +58,7 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.34.0', `${tag}: versi 1.34.0`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.35.0', `${tag}: versi 1.35.0`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
     assert.equal((await badge.textContent()).trim(), 'Baru', `${tag}: badge Baru di Product Sheet`);

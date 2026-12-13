@@ -358,6 +358,25 @@
     .scene-revise input { width: 100%; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); font-size: 14px; }
     .sheet-upload-thumb { background: var(--bg-muted); }
     .free-key-guide { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--sky); color: var(--ink); }
+    /* P14d: Tokoh dari nol. Panel redup di dalam kartu (bukan kartu bergaris di dalam kartu). */
+    .builder-switch { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .builder-switch .mode-tabs { max-width: 520px; }
+    .builder-switch .new-badge { margin-left: 4px; }
+    .new-badge[hidden] { display: none; }
+    .builder-panel { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 14px; background: var(--bg-muted); min-width: 0; }
+    .builder-panel[hidden] { display: none; }
+    .builder-head { display: flex; flex-direction: column; gap: 4px; }
+    .builder-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+    .builder-head .field-help { max-width: 70ch; margin: 0; }
+    .builder-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 14px; }
+    @media (min-width: 560px) { .builder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .builder-wide { grid-column: 1 / -1; } }
+    @media (min-width: 1024px) { .builder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .builder-panel .adv-group { background: var(--bg-card); }
+    .builder-actions, .builder-sub { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .builder-sub + .builder-sub { padding-top: 12px; border-top: 2px dashed var(--border-warm); }
+    .builder-honest { font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--text-muted); max-width: 70ch; }
+    .builder-panel .chip-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+    .builder-panel .gemini-steps { background: var(--bg-card); border: 2px solid var(--ink); }
     .identity-main { display: flex; flex-direction: column; gap: 8px; }
     .identity-col-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
     .identity-col-title .slot-tag { margin: 0; align-self: center; }
@@ -1382,10 +1401,61 @@
           <p data-kind-hint>Satu foto depan, satu prompt, hasilnya satu Character Sheet untuk diunggah di Flow. Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
         </div>
         <p class="hint-sky" data-identity-optional>Satu foto depan sudah cukup untuk jalur utama. Delapan foto lain opsional di Cara lanjutan; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Sheet tidak menjamin wajah 100% sama.</p>
+        <!-- P14d (1.35.0): Tokoh dari nol, jalur kedua untuk tokoh fiktif. Hasilnya satu potret yang diunggah ke slot foto depan. -->
+        <fieldset class="builder-switch">
+          <legend class="field-label">Wajah tokohnya dari mana?</legend>
+          <div class="mode-tabs">
+            <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="char-source" value="foto" onchange="setCharacterSource('foto')" checked> Punya foto orangnya</label>
+            <label class="flex items-center gap-2 min-h-[44px] px-3 cursor-pointer"><input type="radio" name="char-source" value="nol" onchange="setCharacterSource('nol')"> Tokoh dari nol <span class="new-badge" data-new-badge="tokoh-nol"></span></label>
+          </div>
+        </fieldset>
+        <div id="builder-panel" class="builder-panel" hidden>
+          <div class="builder-head">
+            <h3 class="builder-title">Tokoh dari nol</h3>
+            <p class="field-help">Untuk tokoh fiktif tanpa foto orang sungguhan. Isi formulir, buat satu potret wajah depan di Gemini, lalu unggah potretnya di baris foto depan di bawah. Setelah itu langkahnya sama seperti jalur foto. Formulir ini juga mengisi kartu Penampilan dan blok data Character Sheet.</p>
+          </div>
+          <div data-builder-fields></div>
+          <p id="builder-missing" class="lock-reason hidden" role="status"></p>
+          <div class="builder-actions">
+            <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">A</span>Buat potret wajah depan</p>
+            <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="portrait" data-builder-needs-ready onclick="openGeminiHandoff('portrait', this)">Buat potret di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-builder-copy data-builder-needs-ready onclick="copyBuilderPortraitPrompt(this)">Salin prompt potret</button></div>
+            <p class="field-help">Satu potret tegak 3:4: latar putih polos, satu cahaya keras dari satu arah, warna netral, tanpa tulisan. Tidak perlu melampirkan foto.</p>
+            <div class="gemini-steps" data-gemini-steps="portrait" role="status" aria-live="polite" hidden></div>
+            <p class="builder-honest" data-builder-honest>Potret ini menjadi foto depan, satu-satunya acuan wajah untuk Character Sheet dan Render. Tidak ada jaminan wajahnya 100% sama di setiap gambar atau adegan.</p>
+          </div>
+          <details id="builder-more" class="adv-group">
+            <summary>
+              <span class="adv-text"><span class="adv-title">Cara lanjutan: revisi potret, ganti outfit, Kartu Karakter</span><span class="adv-sum">Wajah dari foto depan dipertahankan, yang berubah hanya yang kamu tulis</span></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="adv-body">
+              <p class="field-help" data-builder-front-note>Revisi dan ganti outfit butuh foto depan. Unggah potretmu dulu di baris foto depan.</p>
+              <div class="builder-sub">
+                <label for="builder-revise" class="field-label">Revisi potret: apa yang diubah?</label>
+                <input type="text" id="builder-revise" maxlength="300" autocomplete="off" oninput="setBuilderRevise(this.value)" placeholder="Contoh: rambut sedikit lebih pendek" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm">
+                <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-gemini-handoff="portrait-revise" data-builder-needs-front onclick="openGeminiHandoff('portrait-revise', this)">Revisi di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button></div>
+                <div class="gemini-steps" data-gemini-steps="portrait-revise" role="status" aria-live="polite" hidden></div>
+              </div>
+              <div class="builder-sub">
+                <p class="field-label">Ganti outfit</p>
+                <p class="field-help">Ubah atasan, bawahan, alas kaki, atau aksesoris di formulir, lalu klik Ganti outfit. Foto pakaian opsional dipakai sebagai acuan bentuk dan warna pakaian saja.</p>
+                <div class="identity-row" data-builder-outfit-ref></div>
+                <input id="builder-outfit-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto pakaian acuan" onchange="uploadBuilderOutfitRef(event)">
+                <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-gemini-handoff="outfit-swap" data-builder-needs-front onclick="openGeminiHandoff('outfit-swap', this)">Ganti outfit di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button></div>
+                <div class="gemini-steps" data-gemini-steps="outfit-swap" role="status" aria-live="polite" hidden></div>
+              </div>
+              <div class="builder-sub">
+                <p class="field-label">Kartu Karakter</p>
+                <p class="field-help">Catatan .txt berisi nama, umur, tinggi, berat, rambut atau hijab, outfit, dan teks karakter Inggris. Ikut ZIP bahan di Render.</p>
+                <div class="gemini-actions"><button type="button" class="chip-btn btn-transition" data-builder-card onclick="downloadCharacterCard()">Unduh Kartu Karakter (.txt)</button></div>
+              </div>
+            </div>
+          </details>
+        </div>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
         <div class="identity-layout">
           <div class="identity-main">
-            <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span>Unggah 1 foto depan</span></p>
+            <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span data-identity-col-title>Unggah 1 foto depan</span></p>
             <p class="field-help" data-identity-photo-rules>Wajah menghadap depan dan jelas, mata terbuka, tanpa kacamata hitam dan filter wajah, cahaya rata. Untuk tokoh anak, pakai foto buatan AI, jangan foto anak asli.</p>
             <div id="identity-set-grid" class="identity-rows" data-identity-main></div>
           </div>
@@ -1517,6 +1587,7 @@
                   <option value="Kuning langsat">Kuning langsat</option>
                   <option value="Cokelat manis">Cokelat manis</option>
                   <option value="Putih cerah natural">Putih cerah natural</option>
+                  <option value="Cokelat gelap">Cokelat gelap</option>
                 </select>
               </div>
               <div>
@@ -2726,24 +2797,24 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.34.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.35.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Tokoh dari nol di Langkah 2: belum punya foto orangnya? Isi formulir (nama, umur, suku, warna kulit, rambut atau hijab, mood, outfit), lalu klik Buat potret di Gemini. Hasilnya satu potret wajah depan berlatar putih yang kamu unggah ke baris foto depan. Setelah itu langkahnya sama seperti biasa: Character Sheet, lalu Render.</li>
+        <li>Nilai bawaan formulir sudah terisi, jadi prompt potret bisa langsung disalin. Tombolnya aktif hanya bila nama, umur, suku, warna kulit, rambut atau hijab, dan atasan terisi. Hijab punya kolom sendiri: model, warna, dan cakupan.</li>
+        <li>Data formulir mengisi kartu Penampilan dan blok data Character Sheet, termasuk tinggi dan berat yang dulu selalu "Not provided". Kartu Karakter (.txt) bisa diunduh dan ikut ZIP bahan di Render.</li>
+        <li>Revisi potret dan ganti outfit di Cara lanjutan: prompt meminta Gemini mempertahankan wajah dari foto depan dan mengubah hanya yang kamu tulis. Foto pakaian acuan opsional. Wajah tetap tidak dijamin 100% sama di setiap gambar.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.34.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Foto yang kamu unggah kini disimpan utuh, tidak dikecilkan dan tidak diubah jadi JPG: foto wajah depan, foto tiap sudut, Acuan gerak, foto produk, foto lokasi, foto latar adegan, frame awal, dan Sheet. Gemini menerima bahan yang lebih tajam. Di baris Sheet tampil ukuran berkasnya. Batasnya 10 MB per foto dan 25 MB per Sheet.</li>
         <li>Prompt Character, Product, dan Location Sheet kini meminta resolusi tertinggi, rasio yang jelas (3:4, 3:2, 1:1), dan foto kamera sungguhan. Gemini langsung membuat Sheet tanpa bertanya dulu. Character Sheet tidak lagi memuat strip tulisan di gambar (data karakter ada di blok teks), dan label Location Sheet memakai NORTH, EAST, SOUTH, WEST.</li>
         <li>Panduan Buat di Gemini bertambah dua langkah: periksa rasio (dengan kalimat balasan siap pakai bila rasionya salah) dan unduh lewat tombol unduh di gambar, bukan tangkapan layar. Ukuran hasil tetap bergantung pada model dan kuota akun Gemini kamu.</li>
         <li>Foto identitas dan frame awal yang dibuat dengan Gemini API kini berukuran 2K (sekitar US$0,101 per gambar, disebut di tombol). Foto identitas memakai latar putih, satu cahaya keras dari satu arah, dan ekspresi netral seperti Character Sheet. Frame awal memakai kunci cahaya yang sama dengan prompt video, tidak lagi cahaya lembut.</li>
         <li>Render: foto wajah depan kini menjadi acuan wajah utama. Daftarkan sekali di menu Karakter Flow (gratis), lalu di setiap adegan pilih karakternya bersama Product Sheet dan lokasi adegan itu sebagai Bahan. Character Sheet menjadi Bahan pendukung, dan Sheet yang disusun dari foto tiap sudut kini lebih besar supaya panelnya tidak mengecil.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.33.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Tombol Buat di Gemini di kartu Product Sheet, Character Sheet, dan Location Sheet. Satu klik menyalin prompt, mengunduh fotomu dengan nama jelas, dan membuka Gemini di tab baru. Tinggal tempel, lampirkan foto, generate, lalu unggah hasilnya. Gemini gratis bisa dipakai dengan kuota terbatas.</li>
-        <li>Paket 24 pose di Langkah 2 (opsional): satu prompt untuk 24 pose terpisah orang yang sama, bernomor 01 sampai 24. Prompt-nya juga ikut ZIP bahan.</li>
-        <li>Kalimat yang diucapkan kini bisa diedit langsung di kartu adegan Storyboard, dan naskah Langkah 4 ikut berubah (begitu juga sebaliknya). Adegan yang punya gambar mendapat Revisi di Gemini.</li>
-        <li>Unduh lembaran storyboard (.png) di Langkah 5: satu gambar berisi judul, durasi, rasio, dan semua adegan dengan gambar, waktu, visual, dan dialog. Disusun di perangkatmu tanpa API Key.</li>
-        <li>Isi dari foto produk pindah ke kartu Product Sheet dan bertanya dulu sebelum mengganti deskripsi yang sudah kamu tulis. Kartu kemajuan Storyboard di layar lebar tidak lagi tampil sebagai panel kosong besar. Proyek baru mulai tanpa tokoh contoh, daftar bahan Render hanya menyebut Sheet yang sudah ada, dan QC klip aktif setelah klip ditandai jadi.</li>
-      </ul>
+
 
       
 
@@ -3130,7 +3201,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.34.0";
+    const APP_VERSION = "1.35.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -7332,7 +7403,8 @@ Describe only what is visible. Do not mention people, background, price, or bene
       "Sawo matang hangat": "warm tan brown skin",
       "Kuning langsat": "fair warm olive skin",
       "Cokelat manis": "rich medium-dark brown skin",
-      "Putih cerah natural": "natural light skin"
+      "Putih cerah natural": "natural light skin",
+      "Cokelat gelap": "deep dark brown skin"
     };
 
     // Character Sheet dibangun dari ciri karakter dalam bahasa Inggris. Kolom ketikan
@@ -7832,6 +7904,7 @@ Tanpa tanda em dash.`;
       if (locRow) locRow.innerHTML = `${lockRowHtml(locLocked, "location")}${locLocked ? `<button type="button" onclick="saveCurrentLocationToLibrary()" class="chip-btn btn-transition">Simpan lokasi</button>
         <span class="text-xs text-inkMuted">Semua adegan di lokasi ini. Mau ganti tempat per adegan? Klik Ubah kunci.</span>` : ""}`;
       CHARACTER_LOCK_CONTROLS.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = charLocked; });
+      renderBuilderPanel();
       const sheet = document.getElementById("character-sheet-text");
       if (sheet) sheet.readOnly = charLocked;
       LOCATION_LOCK_CONTROLS.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locLocked; });
@@ -8453,6 +8526,8 @@ Tanpa tanda em dash.`;
       }
       // 13y-1: judul langkah, petak, dan hitungan membaca foto depan yang sama.
       renderCharacterHint();
+      // P14d: tombol revisi dan ganti outfit Tokoh dari nol mengikuti foto depan.
+      renderBuilderPanel({ keepInputs: "identity" });
     }
 
     function pickIdentityPhoto(index) {
@@ -8860,7 +8935,10 @@ Tanpa tanda em dash.`;
       const np = SHEET_NOT_PROVIDED;
       if (kind === "character") {
         const character = castCharacter(proj, slot) || {};
-        const name = cleanCastName(proj?.cast?.names?.[slot]) || np;
+        // P14d: nama, tinggi, dan berat dari formulir Tokoh dari nol bila diisi.
+        const name = builderDisplayName(proj, slot) || np;
+        const height = /^\d{2,3}$/.test(String(character.height || "")) ? `${character.height} cm` : np;
+        const weight = /^\d{2,3}$/.test(String(character.weight || "")) ? `${character.weight} kg` : np;
         // 13ab-6: usia ikut di baris gender, dan hijab diisi dari kolom Rambut atau hijab.
         // Rambut tanpa hijab ditulis "None" supaya generator tidak menambah hijab sendiri.
         const baseGender = MUSE_GENDER_EN[character.gender] || String(character.gender || "").trim();
@@ -8870,10 +8948,10 @@ Tanpa tanda em dash.`;
         const hijab = !hairRaw ? np : HIJAB_WORDS.test(hairRaw) ? characterTextEn(character, hairRaw) : "None";
         return [
           ["[USER-PROVIDED NAME]", name], ["[USER-PROVIDED GENDER]", gender],
-          ['[USER-PROVIDED HEIGHT + UNIT, OR "NOT PROVIDED"]', np], ["[USER-PROVIDED HEIGHT OR NOT PROVIDED]", np],
-          ['[USER-PROVIDED WEIGHT + UNIT, OR "NOT PROVIDED"]', np], ["[USER-PROVIDED WEIGHT OR NOT PROVIDED]", np],
+          ['[USER-PROVIDED HEIGHT + UNIT, OR "NOT PROVIDED"]', height], ["[USER-PROVIDED HEIGHT OR NOT PROVIDED]", height],
+          ['[USER-PROVIDED WEIGHT + UNIT, OR "NOT PROVIDED"]', weight], ["[USER-PROVIDED WEIGHT OR NOT PROVIDED]", weight],
           ['[USER-PROVIDED HIJAB COLOUR/STYLE, OR "NONE" / "NOT PROVIDED"]', hijab], ["[USER-PROVIDED HIJAB COLOUR/STYLE OR NONE / NOT PROVIDED]", hijab],
-          ["CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]", `CHARACTER: ${name} | ${gender} | ${np} | ${np} | Hijab: ${hijab}`]
+          ["CHARACTER: [NAME] | [GENDER] | [HEIGHT] | [WEIGHT] | Hijab: [COLOUR/STYLE or None]", `CHARACTER: ${name} | ${gender} | ${height} | ${weight} | Hijab: ${hijab}`]
         ];
       }
       if (kind === "product") {
@@ -8910,7 +8988,7 @@ Tanpa tanda em dash.`;
 
     // 14a-4: badge "Baru" mengikuti pola changelog. Fitur tampil Baru sampai 3 rilis minor setelah
     // rilisnya, lalu badge hilang sendiri. Raw Amateur (1.30.0) masih Baru di 1.33.0.
-    const FEATURE_BADGES = { "buat-di-gemini": "1.33.0", "paket-pose": "1.33.0", "lembaran": "1.33.0", "revisi": "1.33.0", "raw-amateur": "1.30.0" };
+    const FEATURE_BADGES = { "tokoh-nol": "1.35.0", "buat-di-gemini": "1.33.0", "paket-pose": "1.33.0", "lembaran": "1.33.0", "revisi": "1.33.0", "raw-amateur": "1.30.0" };
     function minorOf(version) {
       const [major, minor] = String(version || "0.0").split(".").map(Number);
       return (major || 0) * 1000 + (minor || 0);
@@ -8993,6 +9071,26 @@ Tanpa tanda em dash.`;
       }
       const slot = editSlot(proj);
       const front = identityFrontImage(castCharacter(proj, slot));
+      // P14d: Tokoh dari nol. Potret dibuat dari teks (tanpa foto); revisi dan ganti outfit memakai foto depan.
+      if (kind === "portrait" || kind === "portrait-revise" || kind === "outfit-swap") {
+        const b = builderOf(castCharacter(proj, slot));
+        const ref = kind === "outfit-swap" ? builderOutfitRef(proj, slot) : null;
+        const frontBase = slot === "b" ? "foto-depan-tokoh-2" : "foto-depan-karakter";
+        const resultStep = "4. Unduh potretnya lewat tombol unduh di gambar (ukuran penuh bila ada), lalu klik Unggah atau Ganti di baris foto depan di bawah.";
+        if (kind === "portrait") {
+          return { prompt: builderPortraitPrompt(b), photo: null, noPhoto: true, base: "", noun: "potret", missing: "", ratio: SHEET_RATIOS.character, result: resultStep };
+        }
+        return {
+          prompt: kind === "outfit-swap" ? builderOutfitPrompt(b, Boolean(ref)) : builderRevisePrompt(b),
+          photo: front || null,
+          extra: ref ? [{ photo: ref, base: "pakaian-acuan" }] : [],
+          base: frontBase,
+          noun: "foto depan",
+          missing: "Foto depan belum ada. Buat potret dulu, unggah di baris foto depan, lalu coba lagi.",
+          ratio: SHEET_RATIOS.character,
+          result: resultStep
+        };
+      }
       return {
         prompt: kind === "pose24" ? posePackPrompt(proj, slot) : museSheetPrompt(proj, "character", slot),
         photo: front || null,
@@ -9011,17 +9109,33 @@ Tanpa tanda em dash.`;
       if (!proj) return;
       const spec = geminiHandoffSpec(proj, kind);
       if (!spec.prompt) { showToast("Prompt belum termuat. Muat ulang halaman, lalu coba lagi."); return; }
+      // P14d: potret Tokoh dari nol hanya bila kolom wajib lengkap; revisi dan ganti outfit butuh foto depan.
+      if (kind === "portrait") {
+        const missing = builderMissing(builderOf(castCharacter(proj, editSlot(proj))));
+        if (missing.length) { showToast(`Lengkapi dulu: ${missing.join(", ")}.`); return; }
+      }
+      if ((kind === "portrait-revise" || kind === "outfit-swap") && !spec.photo) { showToast(spec.missing); return; }
+      if (kind === "portrait-revise" && !builderOf(castCharacter(proj, editSlot(proj))).revise.trim()) {
+        showToast("Tulis dulu apa yang ingin diubah, misalnya: rambut sedikit lebih pendek.");
+        return;
+      }
       // 1. Salin prompt (fungsi yang sama dengan tombol Salin prompt).
       // Penampung tombol tiruan: copyTextValue tidak memunculkan toast kedua, toast ringkas di bawah.
       copyTextValue(spec.prompt, { textContent: "" });
       // 2. Unduh foto acuan bila ada. Clipboard hanya memegang teks; foto lewat unduhan.
       const fileName = spec.photo ? `${spec.base}.${imageExt(spec.photo.dataUrl)}` : "";
       if (spec.photo) downloadSingleImage(spec.photo.dataUrl, fileName);
+      // P14d: lampiran kedua (foto pakaian acuan) diunduh sesudah foto utama.
+      const extraNames = (spec.extra || []).map((item, i) => {
+        const name = `${item.base}.${imageExt(item.photo.dataUrl)}`;
+        setTimeout(() => downloadSingleImage(item.photo.dataUrl, name), 350 * (i + 1));
+        return name;
+      });
       // 3. Buka Gemini di tab baru. Diblokir browser: panel menampilkan tautan cadangan.
       let opened = null;
       try { opened = window.open(GEMINI_APP_URL, "_blank"); } catch (err) { opened = null; }
       if (opened) { try { opened.opener = null; } catch (err) {} }
-      geminiHandoffState[`${proj.id}:${kind}`] = { fileName, blocked: !opened };
+      geminiHandoffState[`${proj.id}:${kind}`] = { fileName, extraNames, blocked: !opened };
       if (/^revise-/.test(kind)) renderSceneReviseSteps(proj, Number(kind.split("-")[1]));
       else renderGeminiSteps(kind);
       if (buttonEl) {
@@ -9029,23 +9143,25 @@ Tanpa tanda em dash.`;
         buttonEl.textContent = "Prompt tersalin";
         setTimeout(() => { buttonEl.innerHTML = label; }, 1600);
       }
-      showToast(fileName ? `Prompt tersalin dan ${fileName} terunduh. Tempel di Gemini, lampirkan fotonya.` : `Prompt tersalin. ${spec.noun[0].toUpperCase()}${spec.noun.slice(1)} belum ada.`);
+      showToast(spec.noPhoto ? "Prompt potret tersalin. Tempel di Gemini, tanpa lampiran foto."
+        : fileName ? `Prompt tersalin dan ${[fileName, ...extraNames].join(" dan ")} terunduh. Tempel di Gemini, lampirkan fotonya.` : `Prompt tersalin. ${spec.noun[0].toUpperCase()}${spec.noun.slice(1)} belum ada.`);
     }
 
     function geminiStepsHtml(proj, kind) {
       const state = geminiHandoffState[`${proj.id}:${kind}`];
       if (!state) return "";
       const spec = geminiHandoffSpec(proj, kind);
+      const files = [state.fileName, ...(state.extraNames || [])].filter(Boolean);
       const done = state.fileName
-        ? `Prompt tersalin, ${escapeHtml(state.fileName)} terunduh${state.blocked ? "." : ", Gemini sudah dibuka di tab baru."}`
+        ? `Prompt tersalin, ${escapeHtml(files.join(" dan "))} terunduh${state.blocked ? "." : ", Gemini sudah dibuka di tab baru."}`
         : `Prompt tersalin${state.blocked ? "." : ", Gemini sudah dibuka di tab baru."}`;
       return `
         <p class="gemini-steps-done" data-gemini-done>${done}</p>
         ${state.blocked ? `<p class="soft-warn" data-gemini-blocked>Browser memblokir tab baru. Klik Buka Gemini di bawah.</p>` : ""}
-        ${state.fileName ? "" : `<p class="soft-warn" data-gemini-nophoto>${escapeHtml(spec.missing)}</p>`}
+        ${state.fileName || spec.noPhoto ? "" : `<p class="soft-warn" data-gemini-nophoto>${escapeHtml(spec.missing)}</p>`}
         <ol data-gemini-list>
           <li>1. Tempel prompt di Gemini (Ctrl+V). Di HP: tekan lama kolom ketik, lalu Tempel.</li>
-          <li>2. Lampirkan foto yang baru terunduh.</li>
+          <li data-gemini-attach>${spec.noPhoto ? "2. Tidak perlu melampirkan foto. Potret dibuat dari teks prompt." : files.length > 1 ? `2. Lampirkan ${files.length} foto yang baru terunduh, foto depan lebih dulu.` : "2. Lampirkan foto yang baru terunduh."}</li>
           <li data-gemini-ratio>${escapeHtml(geminiRatioStep(spec.ratio))}</li>
           <li>${escapeHtml(spec.result)}</li>
         </ol>
@@ -9072,7 +9188,7 @@ Tanpa tanda em dash.`;
     }
 
     function renderGeminiPanels() {
-      ["product", "character", "location", "pose24"].forEach(renderGeminiSteps);
+      ["product", "character", "location", "pose24", "portrait", "portrait-revise", "outfit-swap"].forEach(renderGeminiSteps);
       renderPosePackList();
       renderDescribeProductWrap();
     }
@@ -9150,6 +9266,563 @@ ${lines.join("\n")}`;
       list.innerHTML = POSE_PACK.map(([id], i) => `<li>${String(i + 1).padStart(2, "0")}. ${escapeHtml(id)}</li>`).join("");
     }
 
+
+    // =========================================================================
+    // P14d (1.35.0): Tokoh dari nol.
+    // Jalur kedua di Langkah 2 untuk tokoh fiktif tanpa foto orang sungguhan. Formulir menghasilkan
+    // SATU prompt potret wajah depan (latar putih, satu cahaya keras, WB netral, 3:4). Potret hasil
+    // Gemini diunggah ke slot foto depan (set-front) yang sudah ada, lalu alur lama berjalan:
+    // Character Sheet 3x3, foto wajah depan sebagai acuan utama di Render. Tidak ada format Sheet kedua.
+    // Data formulir disimpan di character.builder dan mengisi kolom karakter yang sudah ada.
+    // =========================================================================
+    const BUILDER_ETHNICITIES = [
+      { group: "Indonesia", items: [
+        ["jawa", "Jawa", "Javanese Indonesian", "Southeast Asian"], ["sunda", "Sunda", "Sundanese Indonesian", "Southeast Asian"],
+        ["minang", "Minang", "Minangkabau Indonesian", "Southeast Asian"], ["batak", "Batak", "Batak Indonesian", "Southeast Asian"],
+        ["melayu", "Melayu", "Malay Indonesian", "Southeast Asian"], ["betawi", "Betawi", "Betawi Indonesian", "Southeast Asian"],
+        ["bugis", "Bugis", "Buginese Indonesian", "Southeast Asian"], ["bali", "Bali", "Balinese Indonesian", "Southeast Asian"],
+        ["madura", "Madura", "Madurese Indonesian", "Southeast Asian"], ["aceh", "Aceh", "Acehnese Indonesian", "Southeast Asian"],
+        ["dayak", "Dayak", "Dayak Indonesian", "Southeast Asian"], ["minahasa", "Manado (Minahasa)", "Minahasan Indonesian", "Southeast Asian"],
+        ["toraja", "Toraja", "Torajan Indonesian", "Southeast Asian"], ["sasak", "Sasak (Lombok)", "Sasak Indonesian", "Southeast Asian"],
+        ["ambon", "Ambon (Maluku)", "Moluccan Indonesian", "Melanesian and Southeast Asian"], ["papua", "Papua", "Papuan Indonesian", "Melanesian"],
+        ["tionghoa-id", "Tionghoa Indonesia", "Chinese Indonesian", "East and Southeast Asian"], ["arab-id", "Arab Indonesia", "Arab Indonesian", "Middle Eastern and Southeast Asian"]
+      ] },
+      { group: "Internasional", items: [
+        ["malaysia", "Melayu Malaysia", "Malaysian Malay", "Southeast Asian"], ["filipina", "Filipina", "Filipino", "Southeast Asian"],
+        ["thailand", "Thailand", "Thai", "Southeast Asian"], ["vietnam", "Vietnam", "Vietnamese", "Southeast Asian"],
+        ["korea", "Korea", "Korean", "East Asian"], ["jepang", "Jepang", "Japanese", "East Asian"], ["tionghoa", "Tionghoa", "Chinese", "East Asian"],
+        ["india", "India", "Indian", "South Asian"], ["timur-tengah", "Timur Tengah", "Middle Eastern", "Middle Eastern"],
+        ["eropa", "Eropa", "European", "European"], ["afrika", "Afrika", "African", "African"], ["latin", "Amerika Latin", "Latin American", "Latin American"]
+      ] }
+    ];
+    const BUILDER_ETHNICITY_LIST = BUILDER_ETHNICITIES.flatMap(group => group.items.map(([id, label, en, region]) => ({ id, label, en, region })));
+    const BUILDER_SKINS = ["Putih cerah natural", "Kuning langsat", "Sawo matang hangat", "Cokelat manis", "Cokelat gelap"];
+    const BUILDER_HAIRS = [
+      { id: "lurus-sebahu", label: "Hitam lurus sebahu", text: "Rambut hitam lurus sebahu", en: "straight shoulder-length black hair" },
+      { id: "panjang-gelombang", label: "Panjang bergelombang", text: "Rambut panjang bergelombang cokelat gelap", en: "long wavy dark brown hair" },
+      { id: "dikuncir", label: "Panjang dikuncir", text: "Rambut hitam panjang dikuncir rapi", en: "long black hair in a neat ponytail" },
+      { id: "bob", label: "Bob sebatas dagu", text: "Rambut bob hitam sebatas dagu", en: "a chin-length black bob" },
+      { id: "pendek-samping", label: "Pendek disisir samping", text: "Rambut pendek rapi disisir ke samping", en: "short neat side-parted hair" },
+      { id: "cepak", label: "Cepak", text: "Rambut hitam cepak rapi", en: "neat short-cropped black hair" },
+      { id: "comma", label: "Comma hair", text: "Rambut hitam model comma hair", en: "black hair in a comma hairstyle" },
+      { id: "ikal-pendek", label: "Ikal pendek", text: "Rambut hitam ikal pendek", en: "short curly black hair" },
+      { id: "beruban", label: "Pendek sedikit uban", text: "Rambut pendek dengan sedikit uban", en: "short hair with a few gray strands" }
+    ];
+    const BUILDER_HIJABS = [
+      { id: "none", label: "Tanpa hijab" },
+      { id: "pashmina", label: "Pashmina", en: "pashmina hijab" },
+      { id: "segi-empat", label: "Segi empat", en: "square hijab folded neatly" },
+      { id: "bergo", label: "Bergo (instan)", en: "slip-on bergo hijab" },
+      { id: "khimar", label: "Khimar", en: "khimar" }
+    ];
+    const BUILDER_HIJAB_COLORS = [
+      ["krem", "cream"], ["hitam", "black"], ["putih tulang", "off-white"], ["cokelat susu", "milk-brown"], ["dusty pink", "dusty pink"],
+      ["abu-abu", "gray"], ["navy", "navy blue"], ["hijau zaitun", "olive green"], ["maroon", "maroon"]
+    ];
+    const BUILDER_HIJAB_COVERS = [
+      { id: "dada", label: "menutup dada", en: "covering the chest" },
+      { id: "leher", label: "sebatas leher dan bahu", en: "covering the neck and shoulders" },
+      { id: "panjang", label: "panjang sampai pinggang", en: "long, falling to the waist" }
+    ];
+    const BUILDER_BUILDS = [
+      { id: "kurus", label: "Kurus", en: "slim build", build: "Ramping" },
+      { id: "proporsional", label: "Proporsional", en: "average proportional build", build: "Sedang" },
+      { id: "berisi", label: "Berisi", en: "full, slightly heavier build", build: "Berisi" },
+      { id: "berotot", label: "Berotot", en: "muscular athletic build", build: "Atletis" }
+    ];
+    const BUILDER_MOODS = [
+      { id: "ramah", label: "Ramah", en: "friendly and approachable, a very slight closed-mouth smile" },
+      { id: "kalem", label: "Kalem", en: "calm and relaxed, soft neutral expression" },
+      { id: "percaya-diri", label: "Percaya diri", en: "confident, steady direct gaze, relaxed neutral mouth" },
+      { id: "ceria", label: "Ceria", en: "bright and cheerful eyes, a light closed-mouth smile" },
+      { id: "serius", label: "Serius", en: "serious and focused, neutral closed mouth" }
+    ];
+    // Isian pakaian berpreset. Ketikan sendiri tetap boleh; teks yang tidak dikenal dipakai apa adanya.
+    const BUILDER_OUTFIT_OPTIONS = {
+      top: [["Kemeja linen putih lengan panjang", "a white long-sleeve linen shirt"], ["Kaus putih polos", "a plain white T-shirt"], ["Blus rajut krem", "a cream knit blouse"],
+        ["Tunik katun hijau sage", "a sage green cotton tunic"], ["Kemeja batik lengan pendek", "a short-sleeve batik shirt"], ["Kaos polo hijau tua", "a dark green polo shirt"],
+        ["Sweater rajut tipis warna krem kasual", "a casual thin cream knit sweater"], ["Kemeja biru muda dengan lengan digulung", "a light blue shirt with rolled-up sleeves"]],
+      bottom: [["Celana chino krem", "cream chino trousers"], ["Celana kulot krem", "cream culottes"], ["Rok plisket panjang hitam", "a long black pleated skirt"],
+        ["Celana jeans biru", "blue jeans"], ["Celana bahan hitam", "black tailored trousers"]],
+      shoes: [["Sneakers putih", "white sneakers"], ["Sandal kulit cokelat", "brown leather sandals"], ["Flat shoes hitam", "black flat shoes"], ["Sepatu loafer cokelat", "brown loafers"]],
+      accessories: [["Jam tangan kulit cokelat", "a brown leather watch"], ["Anting mutiara kecil", "small pearl earrings"], ["Kacamata bening", "clear glasses"], ["Kalung tipis emas", "a thin gold necklace"]]
+    };
+    const BUILDER_TEXT_EN = Object.fromEntries(Object.values(BUILDER_OUTFIT_OPTIONS).flat());
+    const BUILDER_DEFAULT_NAMES = { "Perempuan": "Nadia", "Laki-laki": "Raka" };
+    const BUILDER_DEFAULTS = {
+      on: false, name: "Nadia", gender: "Perempuan", age: "26", height: "160", weight: "52", build: "proporsional",
+      ethnicity: "jawa", skin: "Sawo matang hangat", hair: "lurus-sebahu", hijab: "none", hijabColor: "krem", hijabCover: "dada",
+      mood: "ramah", top: "Kemeja linen putih lengan panjang", bottom: "Celana chino krem", shoes: "Sneakers putih", accessories: "Jam tangan kulit cokelat",
+      revise: ""
+    };
+    const BUILDER_TEXT_KEYS = ["name", "top", "bottom", "shoes", "accessories", "revise"];
+    const BUILDER_AGE_MIN = 18, BUILDER_AGE_MAX = 75;
+
+    // Data formulir selalu dibaca lewat fungsi ini: proyek dan backup lama tanpa builder mendapat
+    // nilai bawaan, nilai yang tidak dikenal kembali ke bawaan, teks dipotong.
+    function normalizeBuilder(raw) {
+      const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      const pick = (key, ok) => (typeof src[key] === "string" && ok(src[key]) ? src[key] : BUILDER_DEFAULTS[key]);
+      const digits = (key, max) => (typeof src[key] === "string" ? src[key].replace(/[^0-9]/g, "").slice(0, max) : BUILDER_DEFAULTS[key]);
+      const text = (key, max) => (typeof src[key] === "string" ? src[key].replace(/\s+/g, " ").slice(0, max) : BUILDER_DEFAULTS[key]);
+      return {
+        on: src.on === true,
+        name: text("name", 24), gender: pick("gender", v => v in BUILDER_DEFAULT_NAMES || v === ""),
+        age: digits("age", 2), height: digits("height", 3), weight: digits("weight", 3),
+        build: pick("build", v => BUILDER_BUILDS.some(b => b.id === v)),
+        ethnicity: pick("ethnicity", v => v === "" || BUILDER_ETHNICITY_LIST.some(e => e.id === v)),
+        skin: pick("skin", v => v === "" || BUILDER_SKINS.includes(v)),
+        hair: pick("hair", v => v === "" || BUILDER_HAIRS.some(h => h.id === v)),
+        hijab: pick("hijab", v => BUILDER_HIJABS.some(h => h.id === v)),
+        hijabColor: pick("hijabColor", v => BUILDER_HIJAB_COLORS.some(([id]) => id === v)),
+        hijabCover: pick("hijabCover", v => BUILDER_HIJAB_COVERS.some(c => c.id === v)),
+        mood: pick("mood", v => BUILDER_MOODS.some(m => m.id === v)),
+        top: text("top", 120), bottom: text("bottom", 120), shoes: text("shoes", 120), accessories: text("accessories", 120),
+        revise: text("revise", 300)
+      };
+    }
+
+    function builderOf(character) {
+      return normalizeBuilder(character?.builder);
+    }
+
+    function builderOn(character) {
+      return character?.builder?.on === true;
+    }
+
+    const builderFind = (list, id) => list.find(item => item.id === id) || null;
+    function builderHasHijab(b) {
+      return b.gender === "Perempuan" && b.hijab !== "none";
+    }
+
+    // Kolom wajib yang masih kosong atau di luar batas, dalam bahasa sehari-hari.
+    function builderMissing(b) {
+      const missing = [];
+      if (b.name.trim().length < 2) missing.push("nama");
+      if (!b.gender) missing.push("jenis kelamin");
+      const age = Number(b.age);
+      if (!b.age || age < BUILDER_AGE_MIN || age > BUILDER_AGE_MAX) missing.push(`umur ${BUILDER_AGE_MIN} sampai ${BUILDER_AGE_MAX} tahun`);
+      if (!b.ethnicity) missing.push("suku");
+      if (!b.skin) missing.push("warna kulit");
+      if (!builderHasHijab(b) && !b.hair) missing.push("tipe rambut");
+      if (!b.top.trim()) missing.push("atasan");
+      if (b.height && (Number(b.height) < 120 || Number(b.height) > 220)) missing.push("tinggi 120 sampai 220 cm");
+      if (b.weight && (Number(b.weight) < 30 || Number(b.weight) > 200)) missing.push("berat 30 sampai 200 kg");
+      return missing;
+    }
+
+    function builderTextEn(text) {
+      const raw = String(text || "").trim();
+      return BUILDER_TEXT_EN[raw] || CHARACTER_TEXT_EN[raw] || raw;
+    }
+
+    // Kolom Rambut atau hijab di kartu Penampilan: hijab mengisi kalimat hijab, bukan rambut.
+    function builderHairText(b) {
+      if (builderHasHijab(b)) {
+        const style = builderFind(BUILDER_HIJABS, b.hijab);
+        const cover = builderFind(BUILDER_HIJAB_COVERS, b.hijabCover);
+        return `Hijab ${style.label.replace(/ \(instan\)/, "").toLowerCase()} warna ${b.hijabColor}, ${cover.label}`;
+      }
+      return builderFind(BUILDER_HAIRS, b.hair)?.text || "";
+    }
+
+    function builderHairEn(b) {
+      if (builderHasHijab(b)) {
+        const style = builderFind(BUILDER_HIJABS, b.hijab);
+        const cover = builderFind(BUILDER_HIJAB_COVERS, b.hijabCover);
+        const color = (BUILDER_HIJAB_COLORS.find(([id]) => id === b.hijabColor) || [, "cream"])[1];
+        return `a ${color} ${style.en}, ${cover.en}, no hair visible`;
+      }
+      return builderFind(BUILDER_HAIRS, b.hair)?.en || "";
+    }
+
+    const BUILDER_OUTFIT_KEYS = ["top", "bottom", "shoes", "accessories"];
+    function builderOutfitText(b) {
+      const [top, bottom, shoes, acc] = BUILDER_OUTFIT_KEYS.map(key => b[key].trim());
+      return [top, bottom, shoes, acc ? `aksesoris ${acc}` : ""].filter(Boolean).join(", ");
+    }
+
+    function builderOutfitEn(b) {
+      const [top, bottom, shoes, acc] = BUILDER_OUTFIT_KEYS.map(key => builderTextEn(b[key]));
+      return [top, bottom, shoes, acc ? `with ${acc}` : ""].filter(Boolean).join(", ");
+    }
+
+    // Semua bagian pakaian punya padanan Inggris, jadi terjemahan bisa langsung disimpan.
+    function builderOutfitKnown(b) {
+      return BUILDER_OUTFIT_KEYS.every(key => !b[key].trim() || builderTextEn(b[key]) !== b[key].trim() || !looksIndonesian(b[key]));
+    }
+
+    function builderAgeBucket(age) {
+      const n = Number(age);
+      return n < 25 ? "Awal 20-an" : n < 30 ? "Akhir 20-an" : n < 40 ? "30-an" : n < 50 ? "40-an" : "50+";
+    }
+
+    function builderPersonLine(b) {
+      const eth = builderFind(BUILDER_ETHNICITY_LIST, b.ethnicity);
+      const build = builderFind(BUILDER_BUILDS, b.build);
+      const gender = b.gender === "Laki-laki" ? "man" : "woman";
+      const body = [b.height ? `about ${b.height} cm tall` : "", b.weight ? `about ${b.weight} kg` : ""].filter(Boolean).join(" and ");
+      return `A ${b.age}-year-old ${eth ? eth.en : "Indonesian"} ${gender} with natural ${eth ? eth.region : "Southeast Asian"} facial features, ${CHARACTER_SKIN_EN[b.skin] || "warm brown skin"}, ${build ? build.en : "average build"}${body ? ` (${body}; keep the body proportions believable, do not exaggerate)` : ""}.`;
+    }
+
+    // Satu prompt potret wajah depan, bahasa Inggris. Tanpa frasa cacat palsu dan tanpa em dash.
+    function builderPortraitPrompt(b) {
+      const mood = builderFind(BUILDER_MOODS, b.mood);
+      const hijab = builderHasHijab(b);
+      const rest = [b.bottom, b.shoes].map(builderTextEn).filter(Boolean).join(", ");
+      const acc = builderTextEn(b.accessories);
+      return `FRONT IDENTITY PORTRAIT: one photo of one fictional adult person
+
+Create one new photorealistic portrait photo of a fictional person. This is a made-up person, not a real or famous person, and must not resemble any celebrity.
+
+Person: ${builderPersonLine(b)}
+${hijab ? "Hijab" : "Hair"}: ${builderHairEn(b)}.
+Wearing: ${builderTextEn(b.top) || "a plain casual top"}, visible from the chest up.${rest ? ` The rest of the outfit is not in frame: ${rest}.` : ""}${acc ? ` Accessory: ${acc}, only if it is visible in this framing.` : ""}
+Expression: ${mood ? mood.en : "calm neutral expression"}. Eyes open and looking straight into the lens.
+
+Framing: front view, face and shoulders square to the camera, head to mid-chest, camera at eye level, centered, the whole head${hijab ? " and hijab" : " and hair"} inside the frame with a little space above.
+Background: plain pure white seamless studio background, nothing else in the frame.
+Light: one hard key light from one direction (camera left, about 45 degrees), a crisp natural shadow on the other side of the face, no ring light, no beauty light, no rim light.
+Color: neutral white balance, true-to-life skin tone, not yellow, not orange, not gray.
+Skin and detail: real natural skin texture as seen by a real camera, no retouching, no airbrushing, no plastic or waxy look. Do not add marks or spots that are not described. Sharp focus on the eyes, realistic hair strands, eyebrows, and fabric weave.
+Camera: 85 mm portrait lens look, natural perspective, no wide-angle distortion.
+Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
+No text, no letters, no labels, no logo, no watermark, no border, and no frame anywhere in the image.
+Only this one person. No sunglasses, no hat${hijab ? "" : ", no head covering"}, no hands near the face, no props.`;
+    }
+
+    // Revisi potret: pertahankan wajah dari foto depan, ubah hanya yang ditulis.
+    function builderRevisePrompt(b) {
+      const note = b.revise.trim();
+      return `Edit the attached front identity portrait.
+Keep the face exactly the same as in the attached photo: the same person, the same facial features, face shape, eyes, nose, mouth, skin tone, and age.
+Change only this: ${note || "[write what to change]"}
+Keep everything else the same: plain pure white background, one hard key light from camera left, neutral white balance, front view at eye level, head to mid-chest framing, natural real skin texture without retouching.
+Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
+No text, no letters, no logo, no watermark, no border anywhere in the image.`;
+    }
+
+    // Ganti outfit: pakaian dari formulir, opsional foto pakaian sebagai lampiran kedua.
+    function builderOutfitPrompt(b, hasRef) {
+      return `Edit the attached front identity portrait${hasRef ? " (first image)" : ""}.
+Keep the face exactly the same as in the front photo: the same person, the same facial features, face shape, skin tone, age, ${builderHasHijab(b) ? "and the same hijab" : "and the same hairstyle"}.
+Change only the clothing to: ${builderOutfitEn(b) || "[write the new outfit]"}.${hasRef ? `
+Use the second attached image as the clothing reference only: copy the garment design, color, fabric, and pattern. Ignore the person, face, body, and background in that image.` : ""}
+Keep everything else the same: plain pure white background, one hard key light from camera left, neutral white balance, front view at eye level, head to mid-chest framing, natural real skin texture without retouching.
+Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
+No text, no letters, no logo, no watermark, no border anywhere in the image.`;
+    }
+
+    // Foto pakaian acuan hanya untuk sesi ini (tidak disimpan di proyek maupun backup).
+    const builderOutfitRefs = new Map();
+    function builderOutfitRef(proj, slot) {
+      return builderOutfitRefs.get(`${proj?.id}:${slot}`) || null;
+    }
+
+    // Data formulir mengisi kolom karakter yang sudah ada: nama, jenis kelamin, usia, kulit, postur,
+    // etnis, rambut atau hijab, pakaian, tinggi, berat. Nama hanya ditulis bila withName.
+    function applyBuilderToCharacter(proj, slot, { withName = false } = {}) {
+      const character = castCharacter(proj, slot);
+      if (!character || castLockOf(proj, slot)) return;
+      const b = builderOf(character);
+      const eth = builderFind(BUILDER_ETHNICITY_LIST, b.ethnicity);
+      const hairText = builderHairText(b);
+      const outfitText = builderOutfitText(b);
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+      set("char-gender", b.gender);
+      set("char-age", builderAgeBucket(b.age || 26));
+      set("char-skin", b.skin || "Sawo matang hangat");
+      set("char-build", builderFind(BUILDER_BUILDS, b.build)?.build || "");
+      set("char-ethnicity", eth ? `${eth.en}, natural ${eth.region} features` : "");
+      set("char-hair", hairText);
+      set("char-outfit", outfitText);
+      character.translations = { ...(character.translations || {}) };
+      if (hairText) character.translations[hairText] = builderHairEn(b);
+      if (outfitText && builderOutfitKnown(b)) character.translations[outfitText] = builderOutfitEn(b);
+      character.height = b.height;
+      character.weight = b.weight;
+      if (withName && b.name.trim().length >= 2) builderSyncName(proj, slot, b.name);
+      if (editSlot(proj) === slot) updateCharacterSheetPreview();
+      syncStoryboardCharacter(proj);
+    }
+
+    function builderSyncName(proj, slot, name) {
+      if (isDuo(proj)) {
+        const clean = cleanCastName(name);
+        if (clean && clean.toLowerCase() !== castName(proj, slot === "a" ? "b" : "a").toLowerCase()) setCastName(slot, clean);
+        return;
+      }
+      const slug = slugFlowName(name);
+      if (!slug) return;
+      proj.cast = { ...(proj.cast || {}), names: { ...(proj.cast?.names || {}), [slot]: cleanCastName(name) } };
+      if (slot === "a") {
+        ensureFlowState(proj).charName = slug;
+        const input = document.getElementById("cast-flow-name");
+        if (input) input.value = slug;
+      }
+    }
+
+    function builderDisplayName(proj, slot) {
+      const character = castCharacter(proj, slot);
+      if (builderOn(character) && builderOf(character).name.trim()) return builderOf(character).name.trim();
+      return cleanCastName(proj?.cast?.names?.[slot]) || "";
+    }
+
+    // Pilih jalur: foto sendiri atau Tokoh dari nol. Data formulir tetap tersimpan saat kembali ke foto.
+    function setCharacterSource(source) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      if (castLockOf(proj, slot)) { showToast(CHARACTER_LOCKED_MESSAGE); renderBuilderPanel(); return; }
+      const first = !character.builder;
+      const b = builderOf(character);
+      b.on = source === "nol";
+      character.builder = b;
+      if (b.on) {
+        // Nama di Flow hanya diganti bila masih nama bawaan, supaya nama yang sudah diketik tidak hilang.
+        const flowDefault = slot === "a" && ensureFlowState(proj).charName === defaultFlowCharName(proj);
+        applyBuilderToCharacter(proj, slot, { withName: first && (isDuo(proj) || flowDefault) });
+      }
+      saveToStorage();
+      renderBuilderPanel();
+      renderCastPanel();
+      renderIdentitySet();
+    }
+
+    function setBuilderField(key, value) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const slot = editSlot(proj);
+      if (castLockOf(proj, slot)) { showToast(CHARACTER_LOCKED_MESSAGE); return; }
+      const character = castCharacter(proj, slot);
+      const b = builderOf(character);
+      const before = b.gender;
+      b[key] = String(value ?? "");
+      // Ganti jenis kelamin: nama contoh ikut berganti, hijab hanya untuk perempuan.
+      const swapName = key === "gender" && before !== b.gender && b.name === BUILDER_DEFAULT_NAMES[before] && Boolean(BUILDER_DEFAULT_NAMES[b.gender]);
+      if (swapName) b.name = BUILDER_DEFAULT_NAMES[b.gender];
+      b.on = true;
+      character.builder = normalizeBuilder(b);
+      applyBuilderToCharacter(proj, slot, { withName: key === "name" || swapName });
+      saveToStorage();
+      renderBuilderPanel({ keepInputs: BUILDER_TEXT_KEYS.includes(key) ? key : "" });
+    }
+
+    function builderSelectHtml(id, key, value, options, attrs = "") {
+      return `<select id="${id}" data-builder="${key}" onchange="setBuilderField('${key}', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm" ${attrs}>${options}</select>`;
+    }
+    const builderOption = (value, label, current) => `<option value="${escapeHtml(value)}"${value === current ? " selected" : ""}>${escapeHtml(label)}</option>`;
+
+    function builderFieldsHtml(b) {
+      const hijab = builderHasHijab(b);
+      const ethOptions = `<option value="">Pilih suku</option>${BUILDER_ETHNICITIES.map(group => `<optgroup label="${group.group}">${group.items.map(([id, label]) => builderOption(id, label, b.ethnicity)).join("")}</optgroup>`).join("")}`;
+      const textInput = (id, key, list, attrs = "") => `<input type="text" id="${id}" data-builder="${key}" value="${escapeHtml(b[key])}" ${list ? `list="${list}"` : ""} autocomplete="off" oninput="setBuilderField('${key}', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm" ${attrs}>`;
+      const datalists = Object.entries(BUILDER_OUTFIT_OPTIONS).map(([key, items]) => `<datalist id="builder-${key}-list">${items.map(([text]) => `<option value="${escapeHtml(text)}"></option>`).join("")}</datalist>`).join("");
+      return `
+        <div class="builder-grid">
+          <div><label for="builder-name" class="field-label">Nama</label>
+            <input type="text" id="builder-name" data-builder="name" value="${escapeHtml(b.name)}" maxlength="24" autocomplete="off" onchange="setBuilderField('name', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></div>
+          <div><label for="builder-gender" class="field-label">Jenis kelamin</label>
+            ${builderSelectHtml("builder-gender", "gender", b.gender, `<option value="">Pilih</option>${builderOption("Perempuan", "Perempuan", b.gender)}${builderOption("Laki-laki", "Laki-laki", b.gender)}`)}</div>
+          <div><label for="builder-age" class="field-label">Umur (tahun)</label>
+            <input type="number" id="builder-age" data-builder="age" value="${escapeHtml(b.age)}" min="${BUILDER_AGE_MIN}" max="${BUILDER_AGE_MAX}" inputmode="numeric" onchange="setBuilderField('age', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></div>
+          <div><label for="builder-ethnicity" class="field-label">Suku</label>
+            ${builderSelectHtml("builder-ethnicity", "ethnicity", b.ethnicity, ethOptions)}</div>
+          <div><label for="builder-skin" class="field-label">Warna kulit</label>
+            ${builderSelectHtml("builder-skin", "skin", b.skin, `<option value="">Pilih</option>${BUILDER_SKINS.map(s => builderOption(s, s, b.skin)).join("")}`)}</div>
+          <div><label for="builder-mood" class="field-label">Mood</label>
+            ${builderSelectHtml("builder-mood", "mood", b.mood, BUILDER_MOODS.map(m => builderOption(m.id, m.label, b.mood)).join(""))}</div>
+          ${b.gender === "Perempuan" ? `<div><label for="builder-hijab" class="field-label">Hijab</label>
+            ${builderSelectHtml("builder-hijab", "hijab", b.hijab, BUILDER_HIJABS.map(h => builderOption(h.id, h.label, b.hijab)).join(""))}</div>` : ""}
+          ${hijab ? `<div><label for="builder-hijab-color" class="field-label">Warna hijab</label>
+            ${builderSelectHtml("builder-hijab-color", "hijabColor", b.hijabColor, BUILDER_HIJAB_COLORS.map(([id]) => builderOption(id, id.charAt(0).toUpperCase() + id.slice(1), b.hijabColor)).join(""))}</div>
+          <div><label for="builder-hijab-cover" class="field-label">Cakupan hijab</label>
+            ${builderSelectHtml("builder-hijab-cover", "hijabCover", b.hijabCover, BUILDER_HIJAB_COVERS.map(c => builderOption(c.id, c.label.charAt(0).toUpperCase() + c.label.slice(1), b.hijabCover)).join(""))}</div>`
+          : `<div><label for="builder-hair" class="field-label">Tipe rambut</label>
+            ${builderSelectHtml("builder-hair", "hair", b.hair, `<option value="">Pilih</option>${BUILDER_HAIRS.map(h => builderOption(h.id, h.label, b.hair)).join("")}`)}</div>`}
+          <div class="builder-wide"><label for="builder-top" class="field-label">Atasan</label>
+            ${textInput("builder-top", "top", "builder-top-list", 'placeholder="Contoh: kemeja linen putih"')}</div>
+        </div>
+        <details id="builder-adv" class="adv-group">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Cara lanjutan: tubuh dan outfit lengkap</span><span class="adv-sum" data-builder-adv-sum>${escapeHtml(builderAdvSummary(b))}</span></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body">
+            <p class="field-help">Tinggi dan berat ditulis di blok data Character Sheet dan Kartu Karakter. Bawahan dan alas kaki tidak terlihat di potret, tapi dipakai di prompt adegan.</p>
+            <div class="builder-grid">
+              <div><label for="builder-height" class="field-label">Tinggi (cm)<span class="opt-tag">opsional</span></label>
+                <input type="number" id="builder-height" data-builder="height" value="${escapeHtml(b.height)}" min="120" max="220" inputmode="numeric" onchange="setBuilderField('height', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></div>
+              <div><label for="builder-weight" class="field-label">Berat (kg)<span class="opt-tag">opsional</span></label>
+                <input type="number" id="builder-weight" data-builder="weight" value="${escapeHtml(b.weight)}" min="30" max="200" inputmode="numeric" onchange="setBuilderField('weight', this.value)" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></div>
+              <div><label for="builder-build" class="field-label">Postur</label>
+                ${builderSelectHtml("builder-build", "build", b.build, BUILDER_BUILDS.map(item => builderOption(item.id, item.label, b.build)).join(""))}</div>
+              <div><label for="builder-bottom" class="field-label">Bawahan<span class="opt-tag">opsional</span></label>${textInput("builder-bottom", "bottom", "builder-bottom-list")}</div>
+              <div><label for="builder-shoes" class="field-label">Alas kaki<span class="opt-tag">opsional</span></label>${textInput("builder-shoes", "shoes", "builder-shoes-list")}</div>
+              <div><label for="builder-accessories" class="field-label">Aksesoris<span class="opt-tag">opsional</span></label>${textInput("builder-accessories", "accessories", "builder-accessories-list")}</div>
+            </div>
+          </div>
+        </details>
+        ${datalists}`;
+    }
+
+    function builderAdvSummary(b) {
+      const build = builderFind(BUILDER_BUILDS, b.build)?.label.toLowerCase() || "";
+      return [b.height ? `Tinggi ${b.height} cm` : "", b.weight ? `berat ${b.weight} kg` : "", build, b.bottom.trim() ? "bawahan" : "", b.shoes.trim() ? "alas kaki" : "", b.accessories.trim() ? "aksesoris" : ""]
+        .filter(Boolean).join(", ") || "Tinggi, berat, postur, bawahan, alas kaki, aksesoris";
+    }
+
+    // keepInputs: kolom ketik yang sedang diisi tidak digambar ulang, supaya kursor tidak lompat.
+    function renderBuilderPanel(opts = {}) {
+      const proj = getActiveProject();
+      const panel = document.getElementById("builder-panel");
+      if (!proj || !panel) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const on = builderOn(character);
+      const locked = Boolean(castLockOf(proj, slot));
+      document.querySelectorAll('input[name="char-source"]').forEach(input => {
+        input.checked = input.value === (on ? "nol" : "foto");
+        input.disabled = locked;
+      });
+      panel.hidden = !on;
+      const colTitle = document.querySelector("[data-identity-col-title]");
+      if (colTitle) colTitle.textContent = on ? "Unggah potret hasilnya sebagai foto depan" : "Unggah 1 foto depan";
+      document.querySelector("[data-identity-photo-rules]")?.toggleAttribute("hidden", on);
+      if (!on) return;
+      const b = builderOf(character);
+      const fields = panel.querySelector("[data-builder-fields]");
+      const adv = document.getElementById("builder-adv");
+      const advOpen = adv?.open;
+      if (opts.keepInputs) {
+        const sum = panel.querySelector("[data-builder-adv-sum]");
+        if (sum) sum.textContent = builderAdvSummary(b);
+      } else if (fields) {
+        const active = document.activeElement?.id;
+        fields.innerHTML = builderFieldsHtml(b);
+        if (advOpen) document.getElementById("builder-adv").open = true;
+        if (active && fields.querySelector(`#${active}`)) fields.querySelector(`#${active}`).focus();
+      }
+      panel.querySelectorAll("[data-builder]").forEach(el => { el.disabled = locked; });
+      const missing = builderMissing(b);
+      const ready = !missing.length && !locked;
+      panel.querySelectorAll("[data-builder-needs-ready]").forEach(btn => {
+        btn.disabled = !ready;
+        btn.setAttribute("aria-disabled", String(!ready));
+      });
+      showReason("builder-missing", locked ? CHARACTER_LOCKED_MESSAGE : missing.length ? `Lengkapi dulu: ${missing.join(", ")}.` : "");
+      const front = identityFrontImage(character);
+      const revise = panel.querySelector("#builder-revise");
+      if (revise && document.activeElement !== revise) revise.value = b.revise;
+      panel.querySelectorAll("[data-builder-needs-front]").forEach(btn => { btn.disabled = !front || locked; });
+      const frontNote = panel.querySelector("[data-builder-front-note]");
+      if (frontNote) frontNote.hidden = Boolean(front);
+      const ref = builderOutfitRef(proj, slot);
+      const refBox = panel.querySelector("[data-builder-outfit-ref]");
+      if (refBox) {
+        refBox.innerHTML = `
+          <span class="identity-thumb">${ref ? `<img src="${ref.dataUrl}" alt="Foto pakaian acuan">` : ID_ICON_PERSON}</span>
+          <span class="identity-row-text"><span class="identity-row-label">Foto pakaian acuan</span><span class="identity-row-meta"><span class="slot-tag" data-slot-tag="optional">Opsional</span><span>${ref ? "Ikut terunduh sebagai lampiran kedua" : "Tidak disimpan di proyek"}</span></span></span>
+          <span class="identity-row-actions"><button type="button" class="chip-btn btn-transition" onclick="document.getElementById('builder-outfit-file').click()" ${locked ? "disabled" : ""}>${ref ? "Ganti" : "Unggah"}</button>${ref ? `<button type="button" class="row-remove" onclick="removeBuilderOutfitRef()">Hapus</button>` : ""}</span>`;
+      }
+      ["portrait", "portrait-revise", "outfit-swap"].forEach(renderGeminiSteps);
+    }
+
+    function setBuilderRevise(value) {
+      const proj = getActiveProject();
+      const character = castCharacter(proj, editSlot(proj));
+      const b = builderOf(character);
+      b.revise = String(value || "").slice(0, 300);
+      character.builder = b;
+      saveToStorage();
+    }
+
+    async function uploadBuilderOutfitRef(event) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!isAllowedImageFile(file)) { showToast("Pilih foto PNG, JPG, atau WebP berukuran paling besar 10 MB."); return; }
+      const proj = getActiveProject();
+      builderOutfitRefs.set(`${proj.id}:${editSlot(proj)}`, { id: "outfit-ref", dataUrl: await readFileAsDataUrl(file) });
+      renderBuilderPanel({ keepInputs: "ref" });
+      showToast("Foto pakaian siap. Klik Ganti outfit di Gemini.");
+    }
+
+    function removeBuilderOutfitRef() {
+      const proj = getActiveProject();
+      builderOutfitRefs.delete(`${proj.id}:${editSlot(proj)}`);
+      renderBuilderPanel({ keepInputs: "ref" });
+    }
+
+    function copyBuilderPortraitPrompt(buttonEl) {
+      const proj = getActiveProject();
+      const b = builderOf(castCharacter(proj, editSlot(proj)));
+      const missing = builderMissing(b);
+      if (missing.length) { showToast(`Lengkapi dulu: ${missing.join(", ")}.`); return; }
+      copyTextValue(builderPortraitPrompt(b), buttonEl);
+    }
+
+    // ----- Kartu Karakter (.txt): isi dari data karakter, sama dengan footer Sheet -----
+    function characterCardFileName(proj, slot) {
+      const flow = ensureFlowState(proj);
+      return `kartu-karakter-${(slot === "b" ? flow.charNameB : flow.charName) || "karakter"}.txt`;
+    }
+
+    function characterCardText(proj, slot = "a") {
+      const character = castCharacter(proj, slot) || {};
+      const flow = ensureFlowState(proj);
+      const on = builderOn(character);
+      const b = builderOf(character);
+      const name = builderDisplayName(proj, slot);
+      const flowName = slot === "b" ? flow.charNameB : flow.charName;
+      const dash = "Tidak diisi";
+      const eth = on ? builderFind(BUILDER_ETHNICITY_LIST, b.ethnicity)?.label : "";
+      const lines = [
+        `KARTU KARAKTER${isDuo(proj) ? ` TOKOH ${slot === "b" ? 2 : 1}` : ""}`,
+        "",
+        `Nama: ${name || dash}`,
+        `Nama di Flow: @${flowName}`,
+        `Asal wajah: ${on ? "Tokoh dari nol (tokoh fiktif buatan AI)" : "Foto depan yang diunggah"}`,
+        `Jenis kelamin: ${character.gender || dash}`,
+        `Umur: ${on && b.age ? `${b.age} tahun` : character.age || dash}`,
+        `Tinggi: ${character.height ? `${character.height} cm` : dash}`,
+        `Berat: ${character.weight ? `${character.weight} kg` : dash}`,
+        `Postur: ${on ? builderFind(BUILDER_BUILDS, b.build)?.label : character.build || dash}`,
+        ...(on ? [`Suku: ${eth || dash}`] : []),
+        `Warna kulit: ${character.skin || dash}`,
+        `Rambut atau hijab: ${character.hair || dash}`,
+        ...(on ? [`Mood: ${builderFind(BUILDER_MOODS, b.mood)?.label || dash}`] : []),
+        `Outfit: ${character.outfit || dash}`,
+        "",
+        "Teks karakter di prompt (Inggris):",
+        String(castLockOf(proj, slot) || character.sheet || buildCharacterSheet(character)).trim(),
+        "",
+        "Cara pakai:",
+        `1. Foto wajah depan (${flowName}-wajah-depan) adalah acuan wajah utama. Daftarkan sekali di menu Karakter Flow dengan nama @${flowName}.`,
+        "2. Character Sheet menjadi Bahan pendukung. Di setiap adegan, sertakan hanya lokasi adegan itu.",
+        "3. Kartu ini catatan untukmu. Tidak perlu diunggah ke Flow.",
+        "",
+        "Catatan jujur: Character Sheet dan foto acuan membantu, tapi tidak menjamin wajah 100% sama di setiap gambar atau adegan."
+      ];
+      return lines.join("\n");
+    }
+
+    function characterCardFiles(proj) {
+      return (isDuo(proj) || isDuoStoryboard(proj) ? CAST_SLOTS : ["a"])
+        .filter(slot => castCharacter(proj, slot))
+        .map(slot => ({ name: characterCardFileName(proj, slot), text: characterCardText(proj, slot) }));
+    }
+
+    function downloadCharacterCard() {
+      const proj = getActiveProject();
+      const slot = editSlot(proj);
+      const blob = new Blob([characterCardText(proj, slot)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      downloadSingleImage(url, characterCardFileName(proj, slot));
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("Kartu Karakter (.txt) sedang diunduh. Kartu ini juga ikut ZIP bahan di Render.");
+    }
     // ----- 14a-6: Revisi di Gemini per gambar adegan -----
     function sceneRevisePrompt(proj, index) {
       const scene = (proj?.storyboard || [])[index] || {};
@@ -9654,9 +10327,11 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     function characterSheetMeta(proj, slot = "a") {
       const character = slot === "b" ? proj?.character2 : proj?.character;
       const flow = ensureFlowState(proj);
-      const name = String((slot === "b" ? flow.charNameB : flow.charName) || "").trim();
-      const gender = String(character?.gender || "").trim();
-      return [["NAME", name || SHEET_NOT_PROVIDED], ["GENDER", gender || SHEET_NOT_PROVIDED], ["HEIGHT", SHEET_NOT_PROVIDED], ["WEIGHT", SHEET_NOT_PROVIDED]];
+      // P14d: nama dari formulir Tokoh dari nol bila dipakai; tinggi dan berat dari kolom karakter.
+      const name = builderOn(character) && builderOf(character).name.trim() ? builderOf(character).name.trim() : String((slot === "b" ? flow.charNameB : flow.charName) || "").trim();
+      const gender = MUSE_GENDER_EN[character?.gender] || String(character?.gender || "").trim();
+      const num = (value, unit) => /^\d{2,3}$/.test(String(value || "")) ? `${value} ${unit}` : SHEET_NOT_PROVIDED;
+      return [["NAME", name || SHEET_NOT_PROVIDED], ["GENDER", gender || SHEET_NOT_PROVIDED], ["HEIGHT", num(character?.height, "cm")], ["WEIGHT", num(character?.weight, "kg")]];
     }
 
     // Daftar Sheet proyek (data murni, tanpa canvas). Peran tanpa satu foto pun dilewati.
@@ -9941,7 +10616,9 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
           name: img ? `${name}-wajah-depan.${imageExt(img.dataUrl)}` : "",
           dataUrl: img?.dataUrl || "", flowName: `@${name}`,
           where: "menu Karakter (Characters), daftarkan sekali lalu pilih di setiap adegan",
-          sub: "Acuan wajah utama. Satu potret yang sama untuk semua adegan."
+          sub: builderOn(character)
+            ? "Acuan wajah utama, dari potret Tokoh dari nol. Satu potret yang sama untuk semua adegan."
+            : "Acuan wajah utama. Satu potret yang sama untuk semua adegan."
         };
       });
     }
@@ -13985,6 +14662,9 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Karakter tidak valid");
       const fields = ["gender", "age", "style", "skin", "ethnicity", "hair", "outfit", "bg", "sheet", "face", "build"];
       const character = Object.fromEntries(fields.map(field => [field, safeBackupText(raw[field])]));
+      // Tokoh dari nol (P14d): backup lama tanpa field ini tetap terbaca tanpa tinggi, berat, dan formulir.
+      ["height", "weight"].forEach(field => { if (typeof raw[field] === "string" && /^\d{0,3}$/.test(raw[field])) character[field] = raw[field]; });
+      if (raw.builder && typeof raw.builder === "object" && !Array.isArray(raw.builder)) character.builder = normalizeBuilder(raw.builder);
       character.mode = raw.mode === "manual" ? "manual" : "gemini";
       if (POSE_STYLES.some(style => style.id === raw.poseStyle)) character.poseStyle = raw.poseStyle;
       if (VOICE_PROFILES.some(voice => voice.id === raw.voice)) character.voice = raw.voice;
@@ -16164,19 +16844,26 @@ ${proj.script}`;
       ];
     }
 
+    // Berkas teks ZIP: prompt formula, prompt Paket 24 pose (14a-5), dan Kartu Karakter tiap tokoh (P14d).
+    function zipTextEntries(proj) {
+      return [
+        { name: promptFormulaFileName(proj), text: promptFormulaText(proj) },
+        { name: POSE_PACK_FILE, text: posePackPrompt(proj, "a") },
+        ...characterCardFiles(proj)
+      ];
+    }
+
     async function downloadFlowImagesZip(btn) {
       const proj = getActiveProject();
       const files = await flowZipEntries(proj);
-      const promptFile = { name: promptFormulaFileName(proj), bytes: new TextEncoder().encode(promptFormulaText(proj)) };
-      // 14a-5: prompt Paket 24 pose ikut ZIP.
-      const posePackFile = { name: POSE_PACK_FILE, bytes: new TextEncoder().encode(posePackPrompt(proj, "a")) };
+      const textFiles = zipTextEntries(proj).map(file => ({ name: file.name, bytes: new TextEncoder().encode(file.text) }));
       try {
-        const blob = buildStoredZip([promptFile, posePackFile, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
+        const blob = buildStoredZip([...textFiles, ...files.map(file => ({ name: file.name, bytes: dataUrlToBytes(file.dataUrl) }))]);
         const url = URL.createObjectURL(blob);
         downloadSingleImage(url, `${ensureFlowState(proj).charName}-bahan-flow.zip`);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
         if (flowPhotosReady(proj)) toggleFlowSetup("photos", true);
-        showToast(files.length ? "File ZIP bahan (prompt, Sheet, dan foto sumber) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
+        showToast(files.length ? "File ZIP bahan (prompt, Kartu Karakter, Sheet, dan foto sumber) sedang diunduh." : "File ZIP berisi prompt sedang diunduh. Belum ada foto bahan di proyek ini.");
       } catch (err) {
         console.error("Gagal membuat ZIP:", err);
         downloadPromptFormulaTxt();
