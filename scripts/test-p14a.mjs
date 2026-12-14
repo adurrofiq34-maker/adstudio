@@ -58,12 +58,12 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.37.0', `${tag}: versi 1.37.0`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.38.0', `${tag}: versi 1.38.0`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
     // Rapikan UX: badge Baru hanya bertahan satu rilis minor, jadi Buat di Gemini (1.33.0) sudah tanpa badge.
     assert.equal((await badge.textContent()).trim(), '', `${tag}: badge Buat di Gemini sudah hilang`);
-    assert.equal(await page.evaluate(() => isNewFeature('tokoh-nol')), false, `${tag}: fitur 1.35.0 tidak lagi Baru di 1.37.0 (satu rilis minor)`);
+    assert.equal(await page.evaluate(() => isNewFeature('tokoh-nol')), false, `${tag}: fitur 1.35.0 tidak lagi Baru di 1.38.0 (satu rilis minor)`);
 
     // ===== 14a-1: Product Sheet tanpa foto =====
     await page.locator('[data-sheet-copy="product"]').click();

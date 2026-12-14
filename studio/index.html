@@ -2775,21 +2775,20 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.37.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.38.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Prompt adegan kini terbaca seperti video HP kreator, bukan iklan studio: cahaya keras datang dari jendela atau matahari di lokasi adegan (sisinya sama di semua klip), kalimat pembuka rekaman iPhone, dan aturan siapa yang memegang kamera. Gaya Commercial tetap memakai lampu studio.</li>
+        <li>Prompt adegan dan frame awal ditutup daftar Hindari (lampu studio, filter kecantikan, kulit plastik, kamera melayang). Prompt frame awal tidak lagi menulis ciri karakter dua kali.</li>
+        <li>Tokoh dari nol: prompt potret kini bergaya foto iPhone mentah dengan latar gelap polos dan cahaya jendela dari satu sisi, kulit berpori alami tanpa jerawat. Revisi dan ganti outfit mempertahankan gaya foto yang sama.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.37.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Langkah Character Sheet ditata ulang: foto depan, Buat di Gemini, dan unggah Sheet kini berjejer, lalu kisi 9 sudut karakter selebar kartu di bawahnya.</li>
         <li>Sheet yang kamu unggah langsung mengisi kesembilan sudut (wajah, setengah badan, badan penuh). Tiap sudut punya tombol Ubah untuk mengganti dengan foto sendiri, membuat ulang dengan Gemini, atau kembali ke panel Sheet. Foto depan tidak pernah diubah.</li>
         <li>Cara lanjutan: foto tiap sudut dan tombol Isi dari panel dihapus. Foto samping lama pindah ke sudut Wajah samping; foto lama lain tetap tersimpan di Foto dari versi lama.</li>
         <li>ZIP bahan: folder panel/ berisi satu file per sudut sesuai isi petaknya, tanpa gambar dobel di foto-sumber.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.36.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Tampilan dirapikan supaya alurnya lebih jelas. Render kini lebih pendek: satu bagian Siapkan (cek otomatis ada di dalamnya), lalu Adegan, lalu Setelah render. Penjelasan panjang dipindah ke lipatan.</li>
-        <li>Pilihan engine lain (Kling, Higgsfield, Seedance) dibuang. Prompt adegan disiapkan untuk Google Flow saja. Proyek dan backup lama yang memilih engine lain otomatis kembali ke Flow.</li>
-        <li>Tombol Pass, Revise, dan Fail di tiap adegan diganti satu pertanyaan "Ada masalah di klip ini?" yang memberi satu saran perbaikan. Menu Mulai dari contoh karakter dan tombol Unduh Prompt Formula di Storyboard juga dibuang; file prompt .txt tetap ikut ZIP bahan.</li>
-        <li>Location Sheet, karakter suara, gaya konten lain, dan rincian dialog per scene kini terlipat. Lipatan terbuka sendiri bila proyekmu sudah memakainya.</li>
       </ul>
 
       
@@ -3180,7 +3179,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.37.0";
+    const APP_VERSION = "1.38.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
