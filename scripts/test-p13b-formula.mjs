@@ -12,7 +12,7 @@ import { bukaGrup, bukaLanjutan } from './grup-v4.mjs';
 
 const LABELS = ['01 Global Style:', '02 Camera Movement:', '03 Setting:', '04 Anti-AI:', '05 Camera Instruction:', 'End Note:'];
 const HAND = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
-const SKIN = 'natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin';
+const SKIN = 'natural skin texture true to the character reference, keep the natural variation in skin tone, no added blemishes, no smoothing or airbrushed plastic skin';
 const STYLE = 'natural lighting, photorealistic';
 const IMAGE_FIRST = 'Start from the uploaded scene image as the first frame';
 const countOf = (text, part) => text.split(part).length - 1;

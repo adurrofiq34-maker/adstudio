@@ -1,7 +1,8 @@
 // Uji P14d "Tokoh dari nol" (1.35.0, 13 Des 2026):
 // (a) formulir terisi bawaan, tombol potret aktif hanya bila kolom wajib terisi;
-// (b) prompt potret: latar putih, satu cahaya keras satu arah, WB netral, 3:4, resolusi tertinggi,
-//     tanpa frasa cacat palsu, tanpa teks di gambar, tanpa em dash;
+// (b) prompt potret (resep Aksara, 1.37.1): foto iPhone mentah, latar gelap polos, cahaya jendela satu
+//     sisi, WB netral, 3:4, resolusi tertinggi, pori dan bulu halus tapi tanpa jerawat atau noda
+//     tambahan, daftar negatif, tanpa teks di gambar, tanpa em dash;
 // (c) data formulir mengisi kolom karakter, blok data Character Sheet, footer Sheet gabungan, dan Kartu
 //     Karakter; Kartu ikut ZIP; potret diunggah ke slot foto depan lalu jadi acuan wajah di Render;
 //     revisi dan ganti outfit lewat Buat di Gemini;
@@ -15,7 +16,9 @@ import { chromium } from 'playwright-core';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
-const FAKE_DEFECTS = /faint acne|visible pores|acne scars|freckles added|skin blemish|blemish|pimple|pockmark/i;
+// Tokoh dari nol (1.37.1) boleh menyebut pori dan bulu halus (tidak ada wajah asli yang dijaga),
+// tapi tetap tidak boleh menambah jerawat, bekas, atau noda.
+const ADDED_DEFECTS = /faint acne|acne scars|freckles added|skin blemish|blemish|pimple|pockmark/i;
 const TINY = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
 
 try {
@@ -105,19 +108,25 @@ try {
     // ===== (b) prompt potret =====
     const prompt = await page.evaluate(() => builderPortraitPrompt(builderOf(getActiveProject().character)));
     for (const [label, re] of [
-      ['latar putih', /plain pure white seamless studio background/],
-      ['satu cahaya keras satu arah', /one hard key light from one direction/],
+      ['foto HP mentah', /^RAW UNEDITED PHOTO taken by a real person on an iPhone/],
+      ['latar gelap polos', /plain dark charcoal wall/],
+      ['cahaya jendela satu sisi', /soft daylight from a window on camera left/],
+      ['close-up', /close-up head-and-shoulders portrait/],
+      ['pori dan bulu halus', /visible pores, fine peach fuzz/],
+      ['tanpa jerawat', /no acne/],
+      ['daftar negatif', /Avoid: studio lighting, softbox, beauty filter/],
       ['WB netral', /neutral white balance/],
       ['rasio 3:4', /Aspect ratio 3:4/],
       ['resolusi tertinggi', /highest resolution available/],
       ['tanpa teks', /No text, no letters, no labels, no logo, no watermark/],
       ['tokoh fiktif', /fictional person/],
-      ['tekstur kulit alami', /real natural skin texture/],
+      ['tekstur kulit asli', /Real skin texture/],
       ['umur dan suku', /27-year-old Javanese Indonesian woman/],
       ['tinggi dan berat', /about 160 cm tall and about 52 kg/],
       ['hijab', /a dusty pink pashmina hijab, covering the chest/]
     ]) assert.ok(re.test(prompt), `${tag}: prompt potret memuat ${label}`);
-    assert.ok(!FAKE_DEFECTS.test(prompt), `${tag}: tanpa frasa cacat palsu`);
+    assert.ok(!ADDED_DEFECTS.test(prompt), `${tag}: tanpa jerawat atau noda tambahan`);
+    assert.ok(!/photorealistic|even skin tone|white (?:wall|background|backdrop|seamless)|hard key|professional photographer/i.test(prompt), `${tag}: tanpa latar putih, lampu studio, dan kata pemicu render`);
     assert.ok(!prompt.includes('\u2014'), `${tag}: tanpa em dash`);
     assert.ok(!/[ÀÁÂÃÄ]|\b(dan|dengan|warna|rambut)\b/.test(prompt), `${tag}: prompt potret berbahasa Inggris`);
 
@@ -198,7 +207,8 @@ try {
     assert.ok(outfit.steps.includes('Lampirkan 2 foto'), `${tag}: panel menyebut 2 lampiran`);
     assert.ok(downloads.includes('foto-depan-karakter.png') && downloads.includes('pakaian-acuan.png'), `${tag}: foto depan dan foto pakaian terunduh (${downloads.join(', ')})`);
     for (const p of [revisePrompt, outfit.prompt]) {
-      assert.ok(!FAKE_DEFECTS.test(p) && !p.includes('\u2014') && /highest resolution/.test(p), `${tag}: prompt revisi bersih`);
+      assert.ok(!ADDED_DEFECTS.test(p) && !p.includes('\u2014') && /highest resolution/.test(p), `${tag}: prompt revisi bersih`);
+      assert.ok(p.includes('plain dark charcoal background') && p.includes('same soft window light') && p.includes('no acne'), `${tag}: revisi menjaga latar, cahaya, dan kulit potret`);
     }
 
     // Kembali ke jalur foto: data formulir tetap tersimpan.
@@ -249,7 +259,7 @@ try {
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     await context.close();
   }
-  console.log('Uji P14d lolos: Tokoh dari nol terisi bawaan dan tervalidasi; prompt potret latar putih, satu cahaya keras, WB netral, 3:4, resolusi tertinggi, tanpa cacat palsu, tanpa teks, tanpa em dash; data formulir mengisi kolom karakter, blok data, footer Sheet, dan Kartu Karakter yang ikut ZIP; potret jadi foto depan dan acuan wajah Render; revisi dan ganti outfit; backup baru dan lama, muat ulang; 375px dan 1440px.');
+  console.log('Uji P14d lolos: Tokoh dari nol terisi bawaan dan tervalidasi; prompt potret resep Aksara (foto iPhone mentah, latar gelap, cahaya jendela, pori tanpa jerawat), WB netral, 3:4, resolusi tertinggi, tanpa teks, tanpa em dash; data formulir mengisi kolom karakter, blok data, footer Sheet, dan Kartu Karakter yang ikut ZIP; potret jadi foto depan dan acuan wajah Render; revisi dan ganti outfit; backup baru dan lama, muat ulang; 375px dan 1440px.');
 } finally {
   await browser.close();
 }

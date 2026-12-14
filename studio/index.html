@@ -1460,7 +1460,7 @@
           <div class="builder-actions">
             <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">A</span>Buat potret wajah depan</p>
             <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="portrait" data-builder-needs-ready onclick="openGeminiHandoff('portrait', this)">Buat potret di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-builder-copy data-builder-needs-ready onclick="copyBuilderPortraitPrompt(this)">Salin prompt potret</button></div>
-            <p class="field-help">Satu potret tegak 3:4: latar putih polos, satu cahaya keras dari satu arah, warna netral, tanpa tulisan. Tidak perlu melampirkan foto.</p>
+            <p class="field-help">Satu potret tegak 3:4 bergaya foto HP asli: latar gelap polos, cahaya jendela dari satu sisi, tekstur kulit alami, tanpa tulisan. Tidak perlu melampirkan foto.</p>
             <div class="gemini-steps" data-gemini-steps="portrait" role="status" aria-live="polite" hidden></div>
             <p class="builder-honest" data-builder-honest>Potret ini menjadi foto depan, satu-satunya acuan wajah untuk Character Sheet dan Render. Tidak ada jaminan wajahnya 100% sama di setiap gambar atau adegan.</p>
           </div>
@@ -3893,8 +3893,13 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // 13o-1 (Aksara): realisme dari cahaya dan gerak yang believable, bukan cacat kulit buatan.
     // Frasa lama ("visible pores, faint acne scars, natural imperfections") membuat wajah
     // berjerawat acak di klip Makuku 4-5, jadi dibuang dari semua prompt yang keluar.
-    const SKIN_GUARD = "natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin";
-    const LEGACY_SKIN_GUARDS = ["realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin"];
+    // 1.37.1: "even skin tone" dibuang karena mendorong kulit rata seperti filter. Tetap tanpa
+    // cacat tambahan; variasi warna kulit asli dari foto acuan dipertahankan.
+    const SKIN_GUARD = "natural skin texture true to the character reference, keep the natural variation in skin tone, no added blemishes, no smoothing or airbrushed plastic skin";
+    const LEGACY_SKIN_GUARDS = [
+      "realistic skin texture, visible pores, faint acne scars, natural imperfections, no airbrushed plastic skin",
+      "natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin"
+    ];
     // Kunci cahaya dan warna (13o-1): satu cahaya keras dari satu arah, WB netral, kulit sesuai referensi.
     // Ditulis sekali per prompt adegan, tidak di format animasi.
     const LIGHT_LOCK = "one hard key light from a single visible direction, the lit side of the face, the shadow direction, and a crisp shadow edge stay the same in every clip, minimal fill light, neutral white balance so whites stay white with no yellow or orange cast, skin tone matches the character reference, no global orange color grade";
@@ -9289,7 +9294,7 @@ Tanpa tanda em dash.`;
     // =========================================================================
     // P14d (1.35.0): Tokoh dari nol.
     // Jalur kedua di Langkah 2 untuk tokoh fiktif tanpa foto orang sungguhan. Formulir menghasilkan
-    // SATU prompt potret wajah depan (latar putih, satu cahaya keras, WB netral, 3:4). Potret hasil
+    // SATU prompt potret wajah depan (resep Aksara sejak 1.37.1: foto HP mentah, latar gelap, cahaya jendela, WB netral, 3:4). Potret hasil
     // Gemini diunggah ke slot foto depan (set-front) yang sudah ada, lalu alur lama berjalan:
     // Character Sheet 3x3, foto wajah depan sebagai acuan utama di Render. Tidak ada format Sheet kedua.
     // Data formulir disimpan di character.builder dan mengisi kolom karakter yang sudah ada.
@@ -9484,31 +9489,39 @@ Tanpa tanda em dash.`;
       return `A ${b.age}-year-old ${eth ? eth.en : "Indonesian"} ${gender} with natural ${eth ? eth.region : "Southeast Asian"} facial features, ${CHARACTER_SKIN_EN[b.skin] || "warm brown skin"}, ${build ? build.en : "average build"}${body ? ` (${body}; keep the body proportions believable, do not exaggerate)` : ""}.`;
     }
 
-    // Satu prompt potret wajah depan, bahasa Inggris. Tanpa frasa cacat palsu dan tanpa em dash.
+    // Satu prompt potret wajah depan, bahasa Inggris, tanpa em dash.
+    // 1.37.1 (keputusan Rofik 14 Des 2026): resep Character Builder Aksara. Foto HP mentah oleh
+    // orang biasa, latar gelap polos, cahaya jendela lembut dari satu sisi, close-up kepala dan
+    // bahu, kulit dengan pori dan bulu halus tapi tanpa jerawat, daftar negatif di akhir.
+    // Prompt lama (studio putih, lampu keras, fotografer profesional) tetap terlihat seperti
+    // pas foto katalog. Hanya Tokoh dari nol yang boleh menyebut pori: tidak ada wajah asli
+    // yang harus dijaga. Jalur foto depan tetap tanpa frasa cacat.
     function builderPortraitPrompt(b) {
       const mood = builderFind(BUILDER_MOODS, b.mood);
       const hijab = builderHasHijab(b);
       const rest = [b.bottom, b.shoes].map(builderTextEn).filter(Boolean).join(", ");
       const acc = builderTextEn(b.accessories);
-      return `FRONT IDENTITY PORTRAIT: one photo of one fictional adult person
+      return `RAW UNEDITED PHOTO taken by a real person on an iPhone 17 Pro Max, rear camera. Front identity portrait of one fictional adult person.
 
-Create one new photorealistic portrait photo of a fictional person. This is a made-up person, not a real or famous person, and must not resemble any celebrity.
-
-Person: ${builderPersonLine(b)}
+Subject: ${builderPersonLine(b)} This is a fictional person, not a real or famous person, with no celebrity likeness.
 ${hijab ? "Hijab" : "Hair"}: ${builderHairEn(b)}.
-Wearing: ${builderTextEn(b.top) || "a plain casual top"}, visible from the chest up.${rest ? ` The rest of the outfit is not in frame: ${rest}.` : ""}${acc ? ` Accessory: ${acc}, only if it is visible in this framing.` : ""}
-Expression: ${mood ? mood.en : "calm neutral expression"}. Eyes open and looking straight into the lens.
+Wearing: ${builderTextEn(b.top) || "a plain casual top"}.${rest ? ` The rest of the outfit is not in frame: ${rest}.` : ""}${acc ? ` Accessory: ${acc}, only if it is visible in this framing.` : ""}
+Expression: ${mood ? mood.en : "calm neutral expression"}, relaxed and natural, looking straight into the camera.
 
-Framing: front view, face and shoulders square to the camera, head to mid-chest, camera at eye level, centered, the whole head${hijab ? " and hijab" : " and hair"} inside the frame with a little space above.
-Background: plain pure white seamless studio background, nothing else in the frame.
-Light: one hard key light from one direction (camera left, about 45 degrees), a crisp natural shadow on the other side of the face, no ring light, no beauty light, no rim light.
-Color: neutral white balance, true-to-life skin tone, not yellow, not orange, not gray.
-Skin and detail: real natural skin texture as seen by a real camera, no retouching, no airbrushing, no plastic or waxy look. Do not add marks or spots that are not described. Sharp focus on the eyes, realistic hair strands, eyebrows, and fabric weave.
-Camera: 85 mm portrait lens look, natural perspective, no wide-angle distortion.
+Shot: close-up head-and-shoulders portrait, front view, camera at eye level, the whole head${hijab ? " and hijab" : " and hair"} in frame.
+Background: plain dark charcoal wall a few meters behind the person, slightly out of focus, nothing else in the frame.
+Light: soft daylight from a window on camera left. The face is lit from one side with a gentle, gradual falloff toward the other cheek, and both sides of the face stay clearly visible. No studio lights, no flash, no ring light.
+
+Realism: it must look exactly like an authentic, unedited phone photo of a real person. Real skin texture with visible pores, fine peach fuzz on the cheeks, slight natural unevenness in skin tone, natural asymmetry between the two sides of the face${hijab ? "" : ", and a few loose flyaway hairs"}. Clear, healthy skin with no acne. True-to-life colors, neutral white balance, no color grading.
+
 Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
 No text, no letters, no labels, no logo, no watermark, no border, and no frame anywhere in the image.
-Only this one person. No sunglasses, no hat${hijab ? "" : ", no head covering"}, no hands near the face, no props.`;
+Only this one person. No sunglasses, no hat${hijab ? "" : ", no head covering"}, no hands near the face, no props.
+Avoid: studio lighting, softbox, beauty filter, smooth or airbrushed skin, professional retouching, 3D render, illustration, CGI look.`;
     }
+
+    // Kalimat "sisanya tetap" untuk revisi dan ganti outfit: latar, cahaya, dan kulit yang sama dengan potret.
+    const BUILDER_KEEP_LOOK = "Keep everything else the same: a raw unedited iPhone photo, the plain dark charcoal background, the same soft window light from camera left, neutral white balance, front view at eye level, close-up head-and-shoulders framing, and the same real skin texture with visible pores and no acne, no beauty filter.";
 
     // Revisi potret: pertahankan wajah dari foto depan, ubah hanya yang ditulis.
     function builderRevisePrompt(b) {
@@ -9516,7 +9529,7 @@ Only this one person. No sunglasses, no hat${hijab ? "" : ", no head covering"},
       return `Edit the attached front identity portrait.
 Keep the face exactly the same as in the attached photo: the same person, the same facial features, face shape, eyes, nose, mouth, skin tone, and age.
 Change only this: ${note || "[write what to change]"}
-Keep everything else the same: plain pure white background, one hard key light from camera left, neutral white balance, front view at eye level, head to mid-chest framing, natural real skin texture without retouching.
+${BUILDER_KEEP_LOOK}
 Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
 No text, no letters, no logo, no watermark, no border anywhere in the image.`;
     }
@@ -9527,7 +9540,7 @@ No text, no letters, no logo, no watermark, no border anywhere in the image.`;
 Keep the face exactly the same as in the front photo: the same person, the same facial features, face shape, skin tone, age, ${builderHasHijab(b) ? "and the same hijab" : "and the same hairstyle"}.
 Change only the clothing to: ${builderOutfitEn(b) || "[write the new outfit]"}.${hasRef ? `
 Use the second attached image as the clothing reference only: copy the garment design, color, fabric, and pattern. Ignore the person, face, body, and background in that image.` : ""}
-Keep everything else the same: plain pure white background, one hard key light from camera left, neutral white balance, front view at eye level, head to mid-chest framing, natural real skin texture without retouching.
+${BUILDER_KEEP_LOOK}
 Aspect ratio 3:4, vertical portrait. Output at the highest resolution available.
 No text, no letters, no logo, no watermark, no border anywhere in the image.`;
     }

@@ -9,7 +9,7 @@ import { pasangLisensiUji } from './lisensi.mjs';
 import { bukaGrup } from './grup-v4.mjs';
 
 const HANDS = 'only two hands, each with five fingers, correct anatomy, no extra limbs';
-const SKIN = 'natural skin texture true to the character reference, even skin tone, no added blemishes, no airbrushed plastic skin';
+const SKIN = 'natural skin texture true to the character reference, keep the natural variation in skin tone, no added blemishes, no smoothing or airbrushed plastic skin';
 const SCREEN = 'phone screen facing the camera showing the app interface';
 const SOUND = 'Scripta, pronounced SKRIP-ta';
 const count = (text, part) => text.split(part).length - 1;
