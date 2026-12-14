@@ -58,11 +58,12 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.35.1', `${tag}: versi 1.35.1`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.36.0', `${tag}: versi 1.36.0`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
-    assert.equal((await badge.textContent()).trim(), 'Baru', `${tag}: badge Baru di Product Sheet`);
-    assert.equal(await badge.getAttribute('title'), 'Baru di versi 1.33.0', `${tag}: badge menyebut versinya`);
+    // Rapikan UX: badge Baru hanya bertahan satu rilis minor, jadi Buat di Gemini (1.33.0) sudah tanpa badge.
+    assert.equal((await badge.textContent()).trim(), '', `${tag}: badge Buat di Gemini sudah hilang`);
+    assert.equal(await page.evaluate(() => isNewFeature('tokoh-nol')), true, `${tag}: fitur 1.35.0 masih Baru`);
 
     // ===== 14a-1: Product Sheet tanpa foto =====
     await page.locator('[data-sheet-copy="product"]').click();
@@ -115,7 +116,8 @@ try {
     assert.deepEqual(dls.map(d => d.suggestedFilename()), ['foto-depan-karakter.png'], `${tag}: foto depan terunduh`);
     assert.ok((await page.locator('[data-gemini-steps="character"]').innerText()).includes('Ctrl+V'), `${tag}: panel karakter tampil`);
 
-    // ===== 14a-1: Location Sheet tanpa foto =====
+    // ===== 14a-1: Location Sheet tanpa foto (Rapikan UX: lipatan opsional dibuka dulu) =====
+    await page.evaluate(() => { document.getElementById('location-photo-adv').open = true; });
     await page.locator('[data-sheet-copy="location"]').click();
     const locCopy = await lastCopied();
     dls = await waitDownload(() => page.locator('[data-gemini-handoff="location"]').click());
@@ -141,8 +143,7 @@ try {
 
     // ===== 14a-2: karakter contoh dan preset format tetap bekerja =====
     await page.evaluate(() => { const p = getActiveProject(); p.character.lock = null; p.characterLock = null; });
-    assert.equal(await page.locator('#character-presets').evaluate(el => el.tagName), 'SELECT', `${tag}: menu contoh karakter masih ada`);
-    assert.ok(await page.locator('#character-presets option').count() >= 9, `${tag}: contoh karakter masih lengkap`);
+    assert.equal(await page.locator('#character-presets').count(), 0, `${tag}: menu Mulai dari contoh dibuang (Rapikan UX)`);
     await page.evaluate(() => goToStep(3));
     await page.evaluate(() => selectRecipe('iklan-lanskap'));
     assert.equal(await page.evaluate(() => getActiveProject().aspectRatio), '16:9', `${tag}: preset format mengganti rasio`);

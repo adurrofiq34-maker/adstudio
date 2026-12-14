@@ -62,12 +62,7 @@ try {
     assert.equal((await page.locator('#char-voice-label').textContent()).trim(), 'Karakter suara', `${tag}: label suara polos di 1 orang`);
 
     // ===== 13ab-4 / 13ab-7: menu contoh, tidak mengganti Latar, saran dari produk =====
-    assert.equal(await page.locator('#character-presets').evaluate(el => el.tagName), 'SELECT', `${tag}: preset berupa menu`);
-    const groups = await page.locator('#character-presets optgroup').evaluateAll(list => list.map(g => ({ label: g.label, items: [...g.children].map(o => o.value) })));
-    assert.equal(groups[0]?.label, 'Cocok untuk produkmu', `${tag}: grup saran di atas`);
-    // Scripta: target pembeli kreator konten, jadi contoh kreator di atas.
-    assert.ok(groups[0].items.includes('mahasiswi-hijab') && groups[0].items.length <= 3, `${tag}: saran Scripta memuat contoh kreator, paling banyak 3`);
-    assert.equal(groups[0].items.length + groups[1].items.length, 9, `${tag}: total tetap 9 contoh`);
+    assert.equal(await page.locator('#character-presets').count(), 0, `${tag}: menu Mulai dari contoh dibuang (Rapikan UX)`);
     const suggestions = await page.evaluate(() => ({
       kopi: suggestedPresetIds({ product: { name: 'Kopi Susu Gula Aren', benefit: 'Segar', audience: 'Pekerja muda', problem: 'Ngantuk', kind: 'fisik' } }),
       serum: suggestedPresetIds({ product: { name: 'Serum Wajah Cerah', benefit: 'Kulit wajah lembap', audience: 'Perempuan 20-an', problem: 'Kusam', kind: 'fisik' } }),
@@ -80,10 +75,9 @@ try {
     assert.deepEqual(suggestions.kosong, [], `${tag}: produk kosong tanpa saran`);
 
     const bgBefore = await page.locator('#char-bg').inputValue();
-    await page.locator('#character-presets').selectOption('bapak-umkm');
+    await page.evaluate(() => applyCharacterPreset('bapak-umkm'));
     assert.equal(await page.locator('#char-hair').inputValue(), 'Rambut pendek dengan sedikit uban', `${tag}: contoh mengisi kolom rambut`);
     assert.equal(await page.locator('#char-bg').inputValue(), bgBefore, `${tag}: contoh tidak mengganti Latar`);
-    assert.equal(await page.locator('#character-presets').inputValue(), '', `${tag}: menu kembali ke Pilih contoh karakter`);
 
     // ===== 13ab-3: Isi dari foto depan =====
     await page.locator('#btn-photo-fill').click();

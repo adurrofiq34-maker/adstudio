@@ -1,7 +1,6 @@
 // Uji P13h (perbaikan P0 peninjauan mendalam kedua 1.13.0, 9 Des 2026):
 // 13h-1 Pakai ide ini membuka Langkah 5 Naskah, Naskah belum selesai sampai dilanjutkan,
-// 13h-2 ganti engine bolak-balik mengembalikan prompt per engine di semua adegan, juga
-//       setelah Custom Background diterjemahkan dan prompt Kling ditempel ke kotak prompt,
+// 13h-2 (Rapikan UX: hanya Flow) prompt Kling lama yang ditempel ke kotak prompt dilepas ekornya,
 // 13h-3 Product Sheet bahasa Indonesia diterjemahkan (dengan API Key) atau ditandai (tanpa).
 // Tanpa API Key asli: terjemahan disimulasikan di halaman. Profil browser kosong.
 // Butuh: npm run build.
@@ -9,7 +8,6 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { bukaLanjutan } from './grup-v4.mjs';
 import { pasangLisensiUji } from './lisensi.mjs';
 
 const SHEET_ID = 'Botol kaca BIRU TUA, tutup HITAM, label MERAH bertuliskan UJI2.';
@@ -142,44 +140,23 @@ try {
       const p = getActiveProject();
       return { copy: p.storyboard.map((_, i) => realisticScenePrompt(p, i)), flow: p.storyboard.map(s => buildFlowPrompt(p, s)) };
     });
-    await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
-    const pick = id => page.locator(`#step-6 [data-engine="${id}"]`).first().click();
+    // Rapikan UX: pemilih engine dibuang. Prompt Kling lama yang ditempel ke kotak prompt
+    // tetap dilepas ekornya, jadi prompt salin kembali persis ke prompt Flow.
     const flow1 = await prompts();
     assert.ok(flow1.copy[0].includes(BG_EN), `${tag}: latar terjemahan di adegan 1`);
     flow1.copy.forEach((text, i) => assert.equal(text.includes('Stability:'), false, `${tag}: Flow adegan ${i + 1} tanpa ekor engine`));
-    await pick('kling');
-    assert.ok((await toast()).includes('disesuaikan untuk Kling'), `${tag}: toast disesuaikan saat prompt berubah`);
-    assert.equal(await page.locator('[data-engine-name]').first().textContent(), 'Kling', `${tag}: header Kling`);
-    const kling = await prompts();
-    kling.copy.forEach((text, i) => {
-      assert.equal(text.split(KLING).length - 1, 1, `${tag}: Kling adegan ${i + 1} berekor Kling tepat sekali`);
-      assert.ok(text.endsWith('natural physics.'), `${tag}: ekor Kling adegan ${i + 1} utuh di akhir`);
-    });
-    assert.ok((await page.locator('[data-engine-prompt-note="0"]').textContent()).includes('Saat disalin untuk Kling'), `${tag}: catatan ekor Kling di bawah kotak prompt`);
-    // Peninjau menempel prompt Kling ke kotak prompt adegan 1 dan 3, lalu kembali ke Flow.
-    await page.evaluate(([a, b]) => { updateSceneField(0, 'visualPrompt', a); updateSceneField(2, 'visualPrompt', b); }, [kling.copy[0], kling.copy[2]]);
-    await pick('flow');
-    assert.equal(await page.locator('[data-engine-name]').first().textContent(), 'Google Flow', `${tag}: header Flow`);
+    const klingTail = await page.evaluate(() => engineEmphasis({}, 'kling'));
+    assert.ok(klingTail.startsWith(KLING), `${tag}: ekor Kling lama masih dikenali`);
+    const withKling = flow1.copy.map(text => `${text.replace(/[.,\s]+$/, '')}. ${klingTail}.`);
+    await page.evaluate(([a, b]) => { updateSceneField(0, 'visualPrompt', a); updateSceneField(2, 'visualPrompt', b); }, [withKling[0], withKling[2]]);
     const flow2 = await prompts();
     flow2.copy.forEach((text, i) => {
-      assert.equal(text.includes('Stability:'), false, `${tag}: Flow lagi adegan ${i + 1} tanpa sisa ekor Kling`);
-      assert.ok(/no on-screen text, no subtitles, no watermark$|No on-screen text, no subtitles, no watermark\.$/.test(text), `${tag}: Flow lagi adegan ${i + 1} berakhir dengan ekor Flow utuh`);
+      assert.equal(text.includes('Stability:'), false, `${tag}: adegan ${i + 1} tanpa sisa ekor Kling`);
+      assert.ok(/no on-screen text, no subtitles, no watermark$|No on-screen text, no subtitles, no watermark\.$/.test(text), `${tag}: adegan ${i + 1} berakhir dengan ekor Flow utuh`);
     });
     flow2.flow.forEach((text, i) => assert.equal(text.includes('Stability:'), false, `${tag}: Render adegan ${i + 1} tanpa ekor Kling`));
-    [1, 3].forEach(i => assert.equal(flow2.copy[i], flow1.copy[i], `${tag}: adegan ${i + 1} kembali persis ke prompt Flow`));
+    [1, 3].forEach(i => assert.equal(flow2.copy[i], flow1.copy[i], `${tag}: adegan ${i + 1} tetap persis prompt Flow`));
     assert.ok(flow2.copy[0].includes(BG_EN) && flow2.copy[2].includes(SHEET_EN), `${tag}: latar dan produk terjemahan tetap ada`);
-    assert.ok((await page.locator('[data-engine-prompt-note="0"]').textContent()).includes('tanpa ekor tambahan'), `${tag}: catatan Flow tanpa ekor`);
-    // Bolak-balik sekali lagi: hasil sama persis.
-    await pick('kling');
-    assert.deepEqual((await prompts()).copy.map(t => t.split(KLING).length - 1), flow2.copy.map(() => 1), `${tag}: Kling kedua tetap berekor sekali`);
-    await pick('flow');
-    assert.deepEqual((await prompts()).copy, flow2.copy, `${tag}: Flow -> Kling -> Flow stabil`);
-
-    // Toast "disesuaikan" hanya bila prompt berubah: proyek tanpa storyboard.
-    await page.evaluate(() => { getActiveProject().storyboard = []; saveToStorage(); renderStoryboard(); });
-    await page.evaluate(() => setVideoEngine('kling'));
-    assert.ok((await toast()).includes('Engine diganti ke Kling'), `${tag}: tanpa perubahan prompt, toast netral`);
-    assert.equal((await page.locator('#toast-container').textContent()).includes('Prompt adegan disesuaikan untuk Kling'), false, `${tag}: tidak ada toast disesuaikan palsu`);
 
     // Backup menyimpan terjemahan Product Sheet.
     const restored = await page.evaluate(() => {

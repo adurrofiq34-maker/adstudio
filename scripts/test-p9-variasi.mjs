@@ -82,6 +82,7 @@ try {
   // ===== Karakter suara =====
   const voiceDesc = await page.locator('#char-voice-desc').textContent();
   assert.ok(voiceDesc.includes('santai gaul'), `ikut format Ulasan gaya kreator = santai gaul: ${voiceDesc}`);
+  await page.evaluate(() => { document.getElementById('cast-voice-adv').open = true; });
   await page.locator('#char-voice').selectOption('dramatis');
   const flow = await page.evaluate(() => {
     const proj = getActiveProject();

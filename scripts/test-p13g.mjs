@@ -140,8 +140,8 @@ try {
   assert.equal(/±\s?32 kredit\)/.test(render), false, 'tidak ada lagi 32 kredit tanpa resolusi');
 
   // ===== 13g-5: ZIP bahan selalu ada, berisi prompt .txt, lalu foto =====
-  assert.equal(await page.locator('#render-materials').innerText().then(t => t.includes('(ZIP)')), false, 'daftar bahan tidak lagi menulis (ZIP)');
-  assert.ok((await page.locator('#render-materials').innerText()).includes('Unduh semua bahan (.zip)'), 'daftar bahan menyebut tombol .zip');
+  assert.equal(await page.locator('#r7-setup').innerText().then(t => t.includes('(ZIP)')), false, 'daftar bahan tidak lagi menulis (ZIP)');
+  assert.ok((await page.locator('#r7-setup').innerText()).includes('Unduh semua bahan (.zip)'), 'daftar bahan menyebut tombol .zip');
   const zipButton = page.locator('#btn-materials-zip');
   assert.equal((await zipButton.innerText()).trim(), 'Unduh semua bahan (.zip)', 'tombol ZIP tampil walau belum ada foto');
   assert.equal(await page.getByRole('button', { name: 'Unduh semua bahan (.txt)' }).count(), 0, 'tidak ada tombol .txt bernama semua bahan');
@@ -182,9 +182,7 @@ try {
 
   // ===== 13g-2: tanpa preset mereset semua kolom karakter =====
   await page.evaluate(() => goToStep(2));
-  const presetOption = page.locator('#character-presets option', { hasText: 'Mahasiswi berhijab' });
-  assert.equal(await presetOption.count(), 1, 'contoh Mahasiswi berhijab ada di menu');
-  await page.locator('#character-presets').selectOption('mahasiswi-hijab');
+  await page.evaluate(() => applyCharacterPreset('mahasiswi-hijab'));
   await page.evaluate(() => { document.getElementById('char-adv').open = true; });
   await page.locator('#char-style').selectOption('Gen Z');
   await page.locator('#char-age').selectOption('Awal 20-an');

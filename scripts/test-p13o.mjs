@@ -149,6 +149,8 @@ try {
 
     // ===== 13o-4: satu Gaya konten =====
     await page.evaluate(() => goToStep(3));
+    assert.equal(await page.locator('#content-style-more').evaluate(el => el.open), false, `${tag}: Gaya lain terlipat`);
+    await page.evaluate(() => { document.getElementById('content-style-more').open = true; });
     assert.equal(await page.locator('#content-style').isVisible(), true, `${tag}: pilihan Gaya konten di Langkah 3`);
     assert.equal(await page.locator('#content-style option').count(), 11, `${tag}: 11 gaya konten (13z: Raw Amateur ke-11)`);
     assert.equal(await page.locator('#visual-style-4, #visual-style-6, [data-visual-style]').count(), 0, `${tag}: Gaya visual lama tidak ada lagi di Langkah 4 dan 6`);
@@ -229,27 +231,23 @@ try {
     await page.evaluate(() => { getActiveProject().hookLine = ''; renderFlowWorkbench(); });
     assert.equal(await state('hook'), 'skip', `${tag}: hook kosong dilewati`);
 
-    // QC per adegan. Perbaikan 1.33.0: QC terkunci sampai klip ditandai jadi.
-    assert.equal(await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').isDisabled(), true, `${tag}: QC terkunci sebelum klip jadi`);
-    assert.equal(await page.locator('[data-qc="1"] [data-qc-locked-note]').count(), 1, `${tag}: keterangan QC terkunci`);
+    // QC per adegan. Rapikan UX: tombol Pass, Revise, Fail dibuang. Setelah klip jadi muncul satu
+    // pertanyaan "Ada masalah di klip ini?" yang memberi satu saran perbaikan.
+    assert.equal(await page.locator('[data-qc-status-btn]').count(), 0, `${tag}: tanpa tombol Pass, Revise, Fail`);
+    assert.equal(await page.locator('[data-qc="1"]').isVisible(), false, `${tag}: QC tersembunyi sebelum klip jadi`);
     await page.evaluate(() => [0, 1, 2].forEach(i => toggleFlowSceneDone(i, true)));
-    assert.equal(await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').isDisabled(), false, `${tag}: QC terbuka setelah klip jadi`);
+    assert.equal(await page.locator('[data-qc-issue="1"]').isVisible(), true, `${tag}: pertanyaan masalah muncul setelah klip jadi`);
+    assert.equal(await page.locator('[data-qc-fix="1"]').isVisible(), false, `${tag}: tanpa masalah, tanpa saran`);
     const before = await page.evaluate(() => JSON.stringify({ sb: getActiveProject().storyboard, flow: getActiveProject().flow }));
-    await page.locator('[data-qc="1"] [data-qc-status-btn="revise"]').click();
-    assert.equal(await page.locator('[data-qc="1"]').getAttribute('data-qc-status'), 'revise', `${tag}: adegan 2 ditandai Revise`);
-    assert.match(await page.locator('[data-qc-fix="1"]').textContent(), /Pilih jenis kerusakannya dulu/, `${tag}: minta jenis kerusakan`);
     await page.locator('[data-qc-issue="1"]').selectOption('yellow');
-    assert.match(await page.locator('[data-qc-fix="1"]').textContent(), /^Revise: .*neutral white balance.*adegan ini saja/, `${tag}: saran perbaikan kuning untuk adegan itu saja`);
-    await page.locator('[data-qc="2"] [data-qc-status-btn="fail"]').click();
+    assert.match(await page.locator('[data-qc-fix="1"]').textContent(), /neutral white balance.*adegan ini saja/, `${tag}: saran perbaikan kuning untuk adegan itu saja`);
     await page.locator('[data-qc-issue="2"]').selectOption('face');
-    assert.match(await page.locator('[data-qc-fix="2"]').textContent(), /^Fail: .*CHAR_01/, `${tag}: Fail wajah berubah memakai CHAR_01`);
-    await page.locator('[data-qc="0"] [data-qc-status-btn="pass"]').click();
-    assert.equal(await page.locator('[data-qc-issue="0"]').count(), 0, `${tag}: Pass tanpa klasifikasi`);
-    const after = await page.evaluate(() => ({ data: JSON.stringify({ sb: getActiveProject().storyboard, flow: getActiveProject().flow }), qc: qcOf(getActiveProject()).slice(0, 3) }));
+    assert.match(await page.locator('[data-qc-fix="2"]').textContent(), /CHAR_01/, `${tag}: saran wajah berubah memakai CHAR_01`);
+    const after = await page.evaluate(() => ({ data: JSON.stringify({ sb: getActiveProject().storyboard, flow: getActiveProject().flow }), qc: qcOf(getActiveProject()).slice(0, 3).map(q => q.issue) }));
     assert.equal(after.data, before, `${tag}: data generate tidak berubah oleh QC`);
-    assert.deepEqual(after.qc, [{ status: 'pass', issue: '' }, { status: 'revise', issue: 'yellow' }, { status: 'fail', issue: 'face' }], `${tag}: QC tersimpan`);
+    assert.deepEqual(after.qc, ['', 'yellow', 'face'], `${tag}: QC tersimpan`);
     const backup = await page.evaluate(() => readBackupProject(JSON.parse(JSON.stringify(getActiveProject())), 'b1'));
-    assert.deepEqual(backup.qc.slice(0, 3), after.qc, `${tag}: QC ikut backup`);
+    assert.deepEqual(backup.qc.slice(0, 3).map(q => q.issue), after.qc, `${tag}: QC ikut backup`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 7 tanpa scroll horizontal`);
 
     // Proyek lama tanpa field baru tetap terbuka.

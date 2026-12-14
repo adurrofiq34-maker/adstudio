@@ -33,7 +33,7 @@ try {
   const smallTargets = selector => page.evaluate(sel => [...document.querySelectorAll(sel)]
     .filter(el => el.getClientRects().length)
     .map(el => ({ id: el.id || el.textContent.trim().slice(0, 30), h: el.getBoundingClientRect().height }))
-    .filter(item => item.h < 44), selector);
+    .filter(item => Math.round(item.h) < 44), selector); // bulatkan: 43.9998px adalah pembulatan subpiksel, bukan target kecil
   const outputs = () => page.evaluate(() => {
     const proj = getActiveProject();
     let copied = '';

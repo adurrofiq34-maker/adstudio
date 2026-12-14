@@ -66,7 +66,10 @@ try {
   await page.locator('#loc-adv > summary').click();
   // 13y-3: deskripsi lokasi (teks) pindah ke Cara lanjutan bersama properti, cahaya, dan suasana.
   assert.equal(await page.locator('#location-text').isVisible(), false, 'deskripsi lokasi teks ikut tertutup di Cara lanjutan');
-  assert.equal(await page.locator('[data-sheet-copy="location"]').isVisible(), true, 'jalur Location Sheet tetap terlihat saat grup ditutup');
+  // Rapikan UX: Location Sheet opsional, dilipat sendiri dan tertutup di proyek tanpa foto lokasi.
+  assert.equal(await page.locator('[data-sheet-copy="location"]').isVisible(), false, 'Location Sheet terlipat bawaan');
+  await page.locator('#location-photo-adv > summary').click();
+  assert.equal(await page.locator('[data-sheet-copy="location"]').isVisible(), true, 'jalur Location Sheet terlihat setelah lipatannya dibuka');
   assert.ok(await noHorizontalScroll(), 'Langkah 2 tanpa scroll horizontal di 375px');
 
   // Contoh Scripta: adegan 02 dipindah ke Jalan santai (pindah tempat) di sini; sejak 13y-1 (K3)

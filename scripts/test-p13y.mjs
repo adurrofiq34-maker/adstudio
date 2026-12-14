@@ -97,7 +97,10 @@ try {
     // 13ab-4: penampilan tepat di bawah Character Sheet, sebelum Lokasi.
     const order = [await top('#identity-set-wrap'), await top('#char-form-title'), await top('#location-card'), await top('#char-result-adv')];
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${tag}: urutan Character Sheet, penampilan, Location Sheet, lanjutan`);
-    assert.equal((await page.locator('#location-title').textContent()).trim(), 'Location Sheet dari 1 foto', `${tag}: Lokasi kartu 3 langkah`);
+    assert.equal((await page.locator('#location-title').textContent()).trim(), 'Lokasi adegan', `${tag}: kartu Lokasi`);
+    // Rapikan UX: Location Sheet opsional terlipat; dibuka dulu sebelum diperiksa.
+    assert.equal(await isOpen('location-photo-adv'), false, `${tag}: Location Sheet terlipat bawaan`);
+    await page.evaluate(() => { document.getElementById('location-photo-adv').open = true; });
     for (const kind of ['character', 'location']) {
       assert.equal(await page.locator(`[data-sheet-copy="${kind}"]`).isVisible(), true, `${tag}: Salin prompt ${kind} terlihat`);
       assert.equal(await page.locator(`[data-sheet-upload-pick="${kind}"]`).isVisible(), true, `${tag}: Unggah ${kind} Sheet terlihat`);
@@ -188,7 +191,7 @@ try {
     assert.ok((await top('[data-scene-credit="0"]')) < (await top('#flow-scenes button[onclick^="copyFlowScenePrompt(0"]')), `${tag}: kredit di atas tombol salin`);
     assert.equal(await page.locator('[data-scene-materials]').count(), 0, `${tag}: daftar Bahan per adegan dihapus`);
     for (const id of ['after-render-adv']) assert.equal(await isOpen(id), false, `${tag}: ${id} tertutup`);
-    assert.deepEqual((await page.locator('#render-subnav a').allTextContents()).map(t => t.replace(/\s+\d+\/\d+$/, '').trim()), ['Persiapan', 'Cek', 'Adegan', 'Lanjutan'], `${tag}: subnav ringkas`);
+    assert.deepEqual((await page.locator('#render-subnav a').allTextContents()).map(t => t.replace(/\s+\d+\/\d+$/, '').trim()), ['Siapkan', 'Adegan', 'Setelah render'], `${tag}: subnav ringkas`);
     // Isi ZIP sama dengan nama file di tombol unduh Sheet.
     const zipNames = await page.locator('[data-zip-contents] code').allTextContents();
     const buttonNames = (await page.locator('[data-setup-sheet-download]').allTextContents()).map(t => t.replace('Unduh ', '').trim());

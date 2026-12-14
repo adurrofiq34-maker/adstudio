@@ -213,19 +213,20 @@ try {
     assert.equal(await page.locator('[data-flow-credit-total-low]').first().textContent(), '28', `${tag}: 4+6+10+8 = 28 detik = ± 28 kredit 360p`);
     assert.ok(await page.locator('[data-flow-clip-sec="2"]').textContent().then(t => t.includes('10 detik')), `${tag}: kartu Render menyebut durasi Flow per adegan`);
 
-    // ===== 13q-1: Langkah 7 hanya meminta 3 Sheet =====
-    await page.locator('[data-sheet-list] li img').first().waitFor();
+    // ===== 13q-1: Langkah 7 hanya meminta 3 Sheet (Rapikan UX: satu daftar Sheet, di Siapkan 1) =====
+    await page.waitForFunction(() => document.querySelectorAll('#flow-setup-sheets [data-setup-sheet-download]').length === 3);
     const render = await page.evaluate(() => ({
       count: document.querySelector('[data-sheet-total]').textContent,
-      sheets: [...document.querySelectorAll('[data-sheet-list] li')].map(li => li.dataset.sheetId),
-      visible: [...document.querySelectorAll('#render-materials-list li[data-material]')].filter(li => li.checkVisibility()).map(li => li.dataset.material),
+      sheets: [...document.querySelectorAll('#flow-setup-sheets [data-setup-sheet-download]')].map(btn => btn.dataset.setupSheetDownload),
+      faces: [...document.querySelectorAll('#render-materials-list [data-face-anchor-list] li')].filter(li => li.checkVisibility()).length,
+      sheetListGone: document.querySelectorAll('[data-sheet-list]').length === 0,
       note: document.querySelector('[data-sheet-flow-note]').textContent,
       optionalOpen: document.querySelector('[data-material-optional]')?.open
     }));
     assert.equal(render.count, '3 Sheet untuk diunggah ke Flow', `${tag}: judul 3 Sheet`);
     assert.deepEqual(render.sheets, ['CHAR_01', 'PROD_01', 'LOC_01'], `${tag}: daftar Sheet`);
-    // P14c (1.34.0): foto wajah depan (acuan wajah utama) tampil di atas ketiga Sheet.
-    assert.deepEqual(render.visible, ['face', 'sheet', 'sheet', 'sheet'], `${tag}: yang terlihat foto wajah depan dan 3 Sheet`);
+    assert.equal(render.faces, 1, `${tag}: foto wajah depan terlihat sebagai acuan utama`);
+    assert.ok(render.sheetListGone, `${tag}: tidak ada daftar Sheet kedua`);
     // P14c (1.34.0): Sheet pendukung, acuan wajah utama foto wajah depan.
     assert.ok(render.note.startsWith('Sheet adalah Bahan/Ingredients pendukung') && render.note.includes('Acuan wajah utama tetap foto wajah depan'), `${tag}: penjelasan Sheet di Render`);
     assert.equal(render.optionalOpen, false, `${tag}: foto satu-satu di lipatan tertutup`);

@@ -110,13 +110,13 @@ try {
 
   // ===== P6-2: perpustakaan karakter =====
   await page.evaluate(() => goToStep(2));
-  // Preset hanya tampil di menu Mulai dari contoh di Langkah 2; perpustakaan berisi karakter simpanan saja.
+  // Menu Mulai dari contoh dibuang (Rapikan UX); perpustakaan berisi karakter simpanan saja.
   assert.equal(await page.locator('#char-lib-count').textContent(), '0', 'perpustakaan hanya menghitung karakter simpanan');
   await page.getByRole('button', { name: /Perpustakaan karakter/ }).click();
   assert.equal(await page.locator('#char-library-list [data-starter]').count(), 0, 'preset tidak digandakan di perpustakaan');
   assert.ok(await noHorizontalScroll(), 'modal perpustakaan tanpa scroll horizontal');
   await page.evaluate(() => closeCharacterLibraryModal());
-  await page.locator('#character-presets').selectOption('food-vlogger');
+  await page.evaluate(() => applyCharacterPreset('food-vlogger'));
   const starter = await page.evaluate(() => ({ sheet: getActiveProject().character.sheet, prompts: getActiveProject().storyboard.map(s => s.visualPrompt) }));
   assert.ok(starter.sheet.includes('a brown canvas apron'), 'starter Food vlogger memuat pakaiannya');
   starter.prompts.forEach((p, i) => assert.ok(p.includes(starter.sheet), `starter: scene ${i + 1} ikut karakter starter`));

@@ -1103,12 +1103,13 @@
           <h1 class="font-bold text-ink">Ceritakan produkmu</h1>
           <p class="step-sub">Dipakai di naskah, karakter, dan semua prompt adegan. Tulis singkat dan jujur seperti menjelaskan ke teman.</p>
         </div>
-        <div class="step-head-aside">
+        <!-- Rapikan UX: tombol contoh hanya tampil di proyek sendiri; di proyek Scripta banner di bawah sudah cukup -->
+        <div class="step-head-aside" id="example-entry">
           <button type="button" onclick="fillExampleScripta()" class="chip-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
             <span>Lihat contoh Scripta</span>
           </button>
-          <p class="field-help">Scripta adalah proyek contoh yang terisi lengkap. Bila formulirmu sudah berisi, contohnya dibuka di proyek terpisah.</p>
+          <p class="field-help">Dibuka di proyek terpisah, proyekmu tidak berubah.</p>
         </div>
       </div>
           <div id="sample-notice" class="sample-notice hidden" role="note" aria-labelledby="sample-notice-title">
@@ -1389,11 +1390,19 @@
           </fieldset>
         </div>
         <!-- 13ab-5: karakter suara pindah dari "Detail wajah" ke kartu Pemeran; hanya kolom ini yang terdengar langsung di video -->
-        <div id="cast-voice-wrap" class="cast-voice">
-          <label for="char-voice" class="field-label"><span id="char-voice-label">Karakter suara</span></label>
-          <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full sm:max-w-[420px] min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
-          <p id="char-voice-desc" class="field-help"></p>
-        </div>
+        <!-- Rapikan UX: bawaan "Ikuti format video" sudah benar untuk hampir semua proyek, jadi pilihan suara dilipat.
+             Lipatan terbuka sendiri bila proyek memakai suara lain (renderCastPanel). -->
+        <details id="cast-voice-adv" class="adv-group">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Cara lanjutan: suara karakter</span><span class="adv-sum" id="cast-voice-sum">Bawaan: ikuti format video</span></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div id="cast-voice-wrap" class="cast-voice adv-body">
+            <label for="char-voice" class="field-label"><span id="char-voice-label">Karakter suara</span></label>
+            <select id="char-voice" onchange="setCharacterVoice(this.value)" aria-describedby="char-voice-desc" class="w-full sm:max-w-[420px] min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
+            <p id="char-voice-desc" class="field-help"></p>
+          </div>
+        </details>
       </section>
 
       <!-- Set foto identitas (P13f, ditata ulang P13k, P13l): selebar layar, foto depan dan foto tambahan sebagai petak -->
@@ -1509,11 +1518,8 @@
         <div class="work-card-head"><h2 id="char-form-title" class="font-bold">Penampilan di prompt adegan</h2><p>Teks ini ditulis di awal setiap prompt adegan. Jenis kelamin, usia, dan rambut atau hijab juga ikut masuk ke prompt Character Sheet. Samakan dengan foto depan supaya Flow tidak dapat dua petunjuk yang berbeda.</p></div>
 
         <div class="char-start-row">
-          <div class="char-start-pick">
-            <label for="character-presets" class="field-label">Mulai dari contoh<span class="opt-tag">opsional</span></label>
-            <select id="character-presets" onchange="applyCharacterPreset(this.value)" aria-describedby="character-presets-help" class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"></select>
-            <p id="character-presets-help" class="field-help">Hanya mengisi kolom di bawah. Latar lokasi tidak ikut berubah.</p>
-          </div>
+          <!-- Rapikan UX (keputusan 14 Desember 2026): menu "Mulai dari contoh" dibuang. "Isi dari foto depan"
+               dan "Tokoh dari nol" sudah mengisi kolom yang sama. Fungsi applyCharacterPreset tetap ada untuk data lama dan uji. -->
           <div class="char-start-actions">
             <button type="button" id="btn-photo-fill" onclick="fillCharacterFromFrontPhoto()" class="chip-btn btn-transition">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -1630,8 +1636,8 @@
       <!-- 13y-4: Lokasi jadi kartu setara dengan pola 3 langkah yang sama seperti Produk dan Karakter -->
       <section id="location-card" aria-labelledby="location-title" class="work-card">
         <div class="work-card-head">
-          <h2 id="location-title" class="font-bold">Location Sheet dari 1 foto</h2>
-          <p>Satu foto tempat, satu prompt, hasilnya satu Location Sheet 4 arah. Opsional: tanpa foto, lokasi tetap ditulis lewat kolom Latar.</p>
+          <h2 id="location-title" class="font-bold">Lokasi adegan</h2>
+          <p>Cukup tulis latarnya. Location Sheet dari foto tempat opsional, untuk lokasi yang harus sama persis di semua adegan.</p>
         </div>
         <div>
           <label for="char-bg" class="field-label">Latar</label>
@@ -1639,6 +1645,13 @@
             class="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm"
             placeholder="Contoh: saung di pinggir sawah">
         </div>
+        <!-- Rapikan UX: foto lokasi dan Location Sheet opsional, jadi dilipat. Terbuka sendiri bila proyek sudah memakainya. -->
+        <details id="location-photo-adv" class="adv-group">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Location Sheet dari 1 foto (opsional)</span><span class="adv-sum" id="location-photo-sum">Satu foto tempat, satu prompt, hasilnya Location Sheet 4 arah</span></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body">
         <fieldset id="location-photos-wrap" class="space-y-2.5">
           <legend class="field-label flex flex-wrap items-center justify-between gap-2 w-full"><span class="flex flex-wrap items-center gap-2"><span>Foto lokasi<span class="opt-tag">opsional, boleh kosong</span></span><span class="kind-tag" data-kind="lokasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lokasi</span></span></legend>
           <p class="field-help" data-kind-hint>Foto tempat adegan: wide shot, sudut kiri, sudut kanan, dan detail props. Bisa dipilih sebagai foto latar per adegan di Langkah 5 dan muncul di daftar bahan Render.</p>
@@ -1676,6 +1689,8 @@
             </details>
           </div>
         </fieldset>
+          </div>
+        </details>
         <details id="loc-adv" class="adv-group">
           <summary>
             <span class="adv-text"><span class="adv-title">Cara lanjutan: properti, cahaya, suasana, dan kunci lokasi</span><span class="adv-sum" data-adv-sum></span></span>
@@ -1870,9 +1885,18 @@
         <p class="text-sm text-inkMuted">Satu gaya untuk seluruh video. Gaya ini mengubah arahan kamera, akting, komposisi, tempo, dan suara di prompt semua adegan.</p>
         <!-- 13z-3: dua arah yang paling sering dipilih tampil sebagai kartu; 11 gaya tetap di menu di bawahnya. -->
         <div id="style-direction" class="style-pick-grid" role="group" aria-label="Arah video"></div>
-        <label for="content-style" class="block text-sm font-bold pt-1">Atau pilih gaya lain</label>
-        <select id="content-style" onchange="setContentStyle(this.value)"
-          class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+        <!-- Rapikan UX: 9 gaya lain dilipat; terbuka sendiri bila proyek memakai gaya di luar dua kartu di atas -->
+        <details id="content-style-more" class="adv-group">
+          <summary>
+            <span class="adv-text"><span class="adv-title">Gaya lain</span><span class="adv-sum" id="content-style-more-sum">Commercial, review, vlog, testimoni, dan lainnya</span></span>
+            <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="adv-body space-y-2">
+            <label for="content-style" class="block text-sm font-bold">Pilih gaya</label>
+            <select id="content-style" onchange="setContentStyle(this.value)"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm"></select>
+          </div>
+        </details>
         <p class="text-xs text-inkMuted" data-content-style-desc aria-live="polite"></p>
         <p class="text-xs text-inkMuted" data-content-style-source></p>
       </section>
@@ -2189,9 +2213,6 @@
           <button type="button" onclick="copyAllPrompts()" class="min-h-[44px] px-4 py-2 rounded-full bg-ink text-paperCard text-xs font-semibold hover:opacity-90 btn-transition">
             Salin semua prompt
           </button>
-          <button type="button" onclick="downloadPromptFormulaTxt()" class="min-h-[44px] px-4 py-2 rounded-full bg-paperCard border border-ink text-xs font-semibold hover:bg-paperMuted btn-transition">
-            Unduh Prompt Formula (.txt)
-          </button>
           <button type="button" id="btn-storyboard-sheet" onclick="downloadStoryboardSheet(this)" class="chip-btn btn-transition">
             Unduh lembaran storyboard (.png) <span class="new-badge" data-new-badge="lembaran"></span>
           </button>
@@ -2200,20 +2221,14 @@
           </button>
       </div>
 
-      <!-- 13y-3: engine lain, frame awal, dan template formula di satu Cara lanjutan.
+      <!-- 13y-3: frame awal dan template formula di satu Cara lanjutan (pilihan engine lain dibuang di Rapikan UX).
            Terbuka sendiri bila proyek sudah memakai salah satunya. -->
       <details id="sb-adv" class="adv-group">
         <summary>
-          <span class="adv-text"><span class="adv-title">Cara lanjutan: engine lain, frame awal, dan template formula</span><span class="adv-sum">Kling, Higgsfield, Seedance; frame awal per adegan; formula viral</span></span>
+          <span class="adv-text"><span class="adv-title">Cara lanjutan: frame awal dan template formula</span><span class="adv-sum">Frame awal per adegan; formula viral</span></span>
           <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </summary>
         <div class="adv-body space-y-5">
-          <div id="engine-line-6" class="engine-line">
-            <p class="text-sm text-ink">Prompt disiapkan untuk <strong data-engine-name>Google Flow</strong> (<span data-engine-strength>Paling realistis</span>). Ganti engine, prompt adegan ikut menyesuaikan.</p>
-            <div class="engine-picker" data-engine-picker role="group" aria-label="Pilih engine video untuk prompt adegan"></div>
-            <div data-flow-recommended-slot></div>
-            <div id="engine-notes" class="space-y-2"></div>
-          </div>
           <details id="formula-panel-6" class="adv-group">
             <summary>
               <span class="adv-text"><span class="adv-title">Template formula viral</span><span class="adv-sum" data-formula-sum></span></span>
@@ -2264,63 +2279,37 @@
       <div>
         <h1 class="text-2xl sm:text-4xl font-bold">Render <span data-flow-scene-count>4</span> adegan di <span data-engine-name>Google Flow</span></h1>
         <p class="text-inkMuted text-base mt-2 max-w-[68ch]">
-          Kerjakan dari atas ke bawah. Persiapan cukup sekali per proyek, lalu salin prompt scene satu per satu ke Flow. Semua bahan ada di halaman ini, jadi kamu tidak perlu kembali ke Langkah 2 atau 5.
-        </p>
-        <p class="hidden md:block text-sm text-inkMuted mt-2 max-w-[68ch]">
-          Tips: buka adstudio dan <span data-engine-name>Google Flow</span> berdampingan (split screen) supaya bisa salin dan tempel tanpa pindah tab.
+          Render terjadi di Google Flow, bukan di adstudio. Siapkan sekali per proyek, lalu salin prompt adegan satu per satu.
         </p>
         <div id="lock-indicator-7" class="lock-strip hidden mt-3 max-w-[68ch]" role="status"></div>
-        <!-- P13aa: engine dipilih di satu tempat (Storyboard, Cara lanjutan); Render hanya menampilkannya -->
-        <p id="engine-render-line" class="text-sm text-inkMuted mt-3 max-w-[68ch]">Prompt disiapkan untuk <strong class="text-ink" data-engine-name>Google Flow</strong>. Mau render di tool lain? <button type="button" onclick="openEngineChoice()" class="inline-flex items-center min-h-[44px] font-semibold text-ink underline underline-offset-4">Ganti di Storyboard</button></p>
       </div>
 
-      <!-- P13l: sub-menu Langkah 7, menempel saat digulir -->
+      <!-- P13l: sub-menu Langkah 7, menempel saat digulir. Rapikan UX: Persiapan dan Cek jadi satu bagian Siapkan. -->
       <nav id="render-subnav" class="render-subnav" aria-label="Bagian Langkah 6">
-        <a href="#r7-setup" onclick="return jumpRenderSection('r7-setup')">Persiapan <span data-subnav-count="setup">0/4</span></a>
-        <a href="#r7-preflight" onclick="return jumpRenderSection('r7-preflight')">Cek</a>
+        <a href="#r7-setup" onclick="return jumpRenderSection('r7-setup')">Siapkan <span data-subnav-count="setup">0/4</span></a>
         <a href="#r7-scenes" onclick="return jumpRenderSection('r7-scenes')">Adegan <span data-subnav-count="scenes">0/4</span></a>
-        <a href="#after-render-adv" onclick="return jumpRenderSection('after-render-adv')">Lanjutan</a>
+        <a href="#after-render-adv" onclick="return jumpRenderSection('after-render-adv')">Setelah render</a>
       </nav>
 
       <div class="flow-column">
         <div class="space-y-8 min-w-0">
 
-          <!-- Daftar bahan unggah ulang (P13f): foto tidak otomatis terkirim ke Flow -->
-          <section id="render-materials" aria-labelledby="render-materials-title" class="render-materials space-y-3">
-            <h2 id="render-materials-title" class="text-xl sm:text-2xl font-bold">Daftar bahan untuk diunggah ulang</h2>
-            <!-- P13x: alur resmi untuk API Key gratis -->
-            <div class="free-key-guide" data-free-key-guide role="note" aria-labelledby="free-key-guide-title">
-              <h3 id="free-key-guide-title" class="text-base font-bold">Pakai API Key gratis? Ini jalurnya</h3>
-              <p class="text-sm">Kunci API gratisan tidak bisa generate gambar langsung di dalam AdStudio, karena generate lewat API butuh billing aktif di Google Cloud. Itu bukan kerusakan.</p>
-              <ol class="list-decimal pl-5 space-y-1 text-sm">
-                <li>Salin prompt Sheet di Langkah 1 (produk) dan Langkah 2 (karakter dan lokasi).</li>
-                <li>Generate di ChatGPT atau Nano Banana bersama 1 foto referensi.</li>
-                <li>Unggah Sheet hasilnya kembali ke AdStudio di langkah yang sama.</li>
-                <li>Unduh Sheet-nya di sini.</li>
-                <li>Di Flow, daftarkan foto wajah depan di menu Karakter, lalu sertakan Product Sheet dan Location Sheet sebagai Bahan di setiap adegan.</li>
-              </ol>
-              <p class="text-sm">Untuk karakter, utamakan Nano Banana supaya wajahnya sama; untuk produk dan lokasi, ChatGPT boleh.</p>
-            </div>
-            <p class="text-base font-semibold text-ink" data-render-reupload>Render tidak terjadi di AdStudio. Buka Flow, unggah Sheet di bawah ini, lalu tempel promptnya.</p>
-            <p class="text-sm text-ink" data-render-photo-note>Unggah foto di AdStudio bukan berarti AdStudio langsung membuat video dari foto itu. AdStudio hanya membuat prompt dan deskripsi dari foto itu, video tetap dibuat di engine, dan engine yang memutuskan hasil akhirnya.</p>
-            <p class="text-sm text-ink" data-render-identity-note>Acuan wajah utama adalah foto wajah depan, bukan Character Sheet. Satu potret yang sama di setiap adegan menjaga wajah tetap sama dari klip ke klip. Character Sheet menjadi pendukung untuk badan penuh, pakaian, dan tampak belakang. Foto identitas lain (kiri, kanan, setengah badan, detail pakaian) sudah masuk Sheet itu, jadi tidak perlu diunggah satu-satu.</p>
-            <p class="text-sm text-ink" data-render-pose-note>Foto acuan gerak di Langkah 2 opsional dan tidak masuk Sheet. Bila kamu mengisinya, adegan 1 memakai pose 1 dan seterusnya, dan pose itu tertulis di kartu adegannya di bawah. Tanpa foto pose, kartu adegan tidak menyebut pose.</p>
-            <ol class="render-steps list-decimal pl-5 space-y-1 text-sm text-ink">
-              <li data-render-step-download>Unduh Sheet satu per satu, atau sekaligus lewat Unduh semua bahan (.zip) di bawah. ZIP berisi file prompt (.txt), foto wajah depan, Sheet yang sudah ada, dan folder foto-sumber.</li>
-              <li data-render-step-face>Di Flow, daftarkan foto wajah depan sekali lewat menu Karakter (Characters). Gratis, tidak memotong kredit.</li>
-              <li data-render-step-upload>Di Flow, unggah setiap Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.</li>
-              <li data-render-step-scene>Di setiap adegan, pilih karakternya, lalu Product Sheet dan lokasi adegan itu saja sebagai Bahan. Setelah render kotak prompt kosong lagi, jadi pilih ulang di adegan berikutnya.</li>
-              <li>Tempel prompt adegan, atur durasi sesuai adegan, lalu generate. Ulangi untuk adegan berikutnya.</li>
-            </ol>
-            <div id="render-materials-list"></div>
-          </section>
-
-          <!-- ========== BAGIAN A: PERSIAPAN SEKALI ========== -->
+          <!-- ========== BAGIAN A: SIAPKAN (persiapan sekali + cek otomatis) ========== -->
           <section id="r7-setup" aria-labelledby="flow-setup-title" class="space-y-4">
             <div class="flex items-end justify-between gap-3 flex-wrap">
-              <h2 id="flow-setup-title" class="text-xl sm:text-2xl font-bold">Persiapan sekali di <span data-engine-short>Flow</span></h2>
+              <h2 id="flow-setup-title" class="text-xl sm:text-2xl font-bold">Siapkan sekali di Flow</h2>
               <span id="flow-setup-progress" class="text-sm font-semibold text-inkMuted">0 dari 4 selesai</span>
             </div>
+            <p class="text-sm text-ink max-w-[68ch]" data-render-reupload>Unggah Sheet di bawah ini ke Flow, lalu tempel promptnya.</p>
+            <!-- Rapikan UX: penjelasan panjang dilipat, tidak dibuang -->
+            <details class="adv-group render-why" data-render-why>
+              <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold">Kenapa foto wajah depan, bukan Character Sheet?</summary>
+              <div class="space-y-2 pt-1">
+                <p class="text-sm text-ink" data-render-identity-note>Satu potret wajah depan yang sama di setiap adegan menjaga wajah tetap sama dari klip ke klip. Character Sheet menjadi pendukung untuk badan penuh, pakaian, dan tampak belakang.</p>
+                <p class="text-sm text-ink" data-render-photo-note>adstudio hanya menyusun prompt dan deskripsi dari fotomu. Videonya tetap dibuat di Flow, dan Flow yang memutuskan hasil akhirnya.</p>
+                <p class="text-sm text-ink" data-render-pose-note>Foto acuan gerak di Langkah 2 opsional. Bila diisi, adegan 1 memakai pose 1 dan seterusnya, dan pose itu tertulis di kartu adegannya.</p>
+              </div>
+            </details>
 
             <ol class="flow-setup-list space-y-3">
               <!-- A1: Foto karakter -->
@@ -2330,39 +2319,11 @@
                   <div class="flex-1 min-w-0 space-y-3">
                     <label for="flow-setup-photos" class="block cursor-pointer">
                       <span class="text-lg font-bold block" data-setup-sheet-title>1. Unduh Sheet terkunci</span>
-                      <span class="text-sm text-inkMuted block mt-0.5">Simpan ke HP atau laptop bersama foto wajah depan. Di Flow, foto wajah depan didaftarkan di menu Karakter, Product Sheet dan Location Sheet dipakai sebagai Bahan/Ingredients. Character Sheet menjadi Bahan pendukung bila adegan butuh badan penuh atau tampak belakang.</span>
+                      <span class="text-sm text-inkMuted block mt-0.5">Simpan foto wajah depan dan Sheet ke HP atau laptop. Unduh satu per satu, atau sekaligus lewat ZIP.</span>
                     </label>
+                    <div id="render-materials-list"></div>
                     <div id="flow-setup-sheets" aria-live="polite"></div>
                     <div id="flow-character-thumbs"></div>
-                  </div>
-                </div>
-              </li>
-
-              <!-- A2 engine lain (P13d): panduan umum, nama menu tiap tool berbeda -->
-              <li class="flow-step bg-paperCard border border-borderWarm rounded-card p-4 sm:p-5 hidden" data-setup="engine">
-                <div class="flex items-start gap-3">
-                  <input type="checkbox" id="flow-setup-engine" class="flow-check" onchange="toggleFlowSetup('engine', this.checked)">
-                  <div class="flex-1 min-w-0 space-y-3">
-                    <label for="flow-setup-engine" class="block cursor-pointer">
-                      <span class="text-lg font-bold block">2. Buka <span data-engine-name>Kling</span> dan siapkan klip</span>
-                      <span class="text-sm text-inkMuted block mt-0.5">Nama menu di tiap tool berbeda dan sering berubah, jadi langkah ini sengaja ditulis umum.</span>
-                    </label>
-                    <ul class="text-sm text-ink space-y-1.5 list-disc pl-5">
-                      <li>Pilih mode video dengan gambar acuan (biasanya disebut image to video atau reference).</li>
-                      <li>Unggah Character Sheet, dan Product Sheet bila ada, dari langkah 1 sebagai acuan di setiap scene.</li>
-                      <li>Rasio <strong data-engine-aspect>9:16</strong>, durasi paling dekat dengan durasi tiap adegan (<span data-flow-clip-summary>8 detik per adegan</span>, tertulis di kartu adegan).</li>
-                      <li>Kalau klip keluar tanpa suara bicara, pakai rekaman suara dari panel Audio dan suara di bawah.</li>
-                    </ul>
-                    <a id="engine-open-link" href="https://klingai.com" target="_blank" rel="noopener noreferrer" onclick="toggleFlowSetup('engine', true)"
-                      class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-ink text-paperCard font-bold text-sm border border-ink hover:opacity-90 btn-transition">
-                      <span>Buka <span data-engine-name>Kling</span> (<span data-engine-host>klingai.com</span>)</span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                      </svg>
-                    </a>
-                    <p class="flow-credit-line text-sm" data-engine-cost-setup><strong>Biaya:</strong> belum kami verifikasi. Cek di situs resminya sebelum generate.</p>
                   </div>
                 </div>
               </li>
@@ -2504,14 +2465,13 @@
               </li>
             </ol>
             <p class="text-xs text-inkMuted">Tampilan Flow bisa sedikit berbeda karena sering diperbarui Google. Panduan ini dicek per <span data-flow-date>28 November 2026</span>.</p>
-          </section>
 
-          <!-- ========== CEK SEBELUM RENDER (13o-5) ========== -->
-          <section id="r7-preflight" class="work-card space-y-3" aria-labelledby="preflight-title">
-            <div class="work-card-head"><h2 id="preflight-title" class="font-bold">Cek sebelum render</h2></div>
-            <p class="text-sm text-inkMuted">Dicentang otomatis dari data proyek. Item yang belum lolos menyebut apa yang kurang, supaya kredit tidak habis untuk klip yang pasti diulang.</p>
-            <p id="preflight-summary" class="text-sm font-bold" aria-live="polite"></p>
-            <ul id="preflight-list" class="preflight-list"></ul>
+            <!-- 13o-5, dirapikan: cek otomatis menjadi bagian akhir Siapkan, bukan kartu terpisah -->
+            <div id="r7-preflight" class="work-card space-y-3" aria-labelledby="preflight-title">
+              <div class="work-card-head"><h3 id="preflight-title" class="font-bold">Cek otomatis sebelum render</h3></div>
+              <p id="preflight-summary" class="text-sm font-bold" aria-live="polite"></p>
+              <ul id="preflight-list" class="preflight-list"></ul>
+            </div>
           </section>
 
           <!-- ========== BAGIAN B: MEJA KERJA SCENE ========== -->
@@ -2786,22 +2746,23 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.35.1</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.36.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Tampilan dirapikan supaya alurnya lebih jelas. Render kini lebih pendek: satu bagian Siapkan (cek otomatis ada di dalamnya), lalu Adegan, lalu Setelah render. Penjelasan panjang dipindah ke lipatan.</li>
+        <li>Pilihan engine lain (Kling, Higgsfield, Seedance) dibuang. Prompt adegan disiapkan untuk Google Flow saja. Proyek dan backup lama yang memilih engine lain otomatis kembali ke Flow.</li>
+        <li>Tombol Pass, Revise, dan Fail di tiap adegan diganti satu pertanyaan "Ada masalah di klip ini?" yang memberi satu saran perbaikan. Menu Mulai dari contoh karakter dan tombol Unduh Prompt Formula di Storyboard juga dibuang; file prompt .txt tetap ikut ZIP bahan.</li>
+        <li>Location Sheet, karakter suara, gaya konten lain, dan rincian dialog per scene kini terlipat. Lipatan terbuka sendiri bila proyekmu sudah memakainya.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.35.1</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Character Sheet yang kamu unggah kini dipotong otomatis jadi 9 panel di browser (wajah, setengah badan, badan penuh). Strip tulisan atau label dari Sheet lama dilewati. Panel hanya potongan Sheet, jadi resolusinya mengikuti Sheet sumber; foto wajah depan tetap acuan wajah utama.</li>
         <li>Tombol Isi foto tiap sudut dari panel mengisi petak setengah badan depan, badan penuh depan, dan belakang di Cara lanjutan. Petak yang sudah berisi fotomu tidak ditimpa tanpa ditanya dulu. Foto depan tidak pernah diubah.</li>
         <li>ZIP bahan di Render kini berisi Character Sheet utuh, folder panel/ dengan 9 PNG tiap pose dan sudut, dan Kartu Karakter.</li>
         <li>Paket 24 pose dihapus. Wajah dijaga satu foto wajah depan dan Character Sheet, jadi 24 gambar terpisah tidak lagi dibutuhkan dan hanya menghabiskan kuota Gemini. Proyek lama tetap terbuka seperti biasa.</li>
       </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.35.0</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Tokoh dari nol di Langkah 2: belum punya foto orangnya? Isi formulir (nama, umur, suku, warna kulit, rambut atau hijab, mood, outfit), lalu klik Buat potret di Gemini. Hasilnya satu potret wajah depan berlatar putih yang kamu unggah ke baris foto depan. Setelah itu langkahnya sama seperti biasa: Character Sheet, lalu Render.</li>
-        <li>Nilai bawaan formulir sudah terisi, jadi prompt potret bisa langsung disalin. Tombolnya aktif hanya bila nama, umur, suku, warna kulit, rambut atau hijab, dan atasan terisi. Hijab punya kolom sendiri: model, warna, dan cakupan.</li>
-        <li>Data formulir mengisi kartu Penampilan dan blok data Character Sheet, termasuk tinggi dan berat yang dulu selalu "Not provided". Kartu Karakter (.txt) bisa diunduh dan ikut ZIP bahan di Render.</li>
-        <li>Revisi potret dan ganti outfit di Cara lanjutan: prompt meminta Gemini mempertahankan wajah dari foto depan dan mengubah hanya yang kamu tulis. Foto pakaian acuan opsional. Wajah tetap tidak dijamin 100% sama di setiap gambar.</li>
-      </ul>
+
       
 
 
@@ -3190,7 +3151,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.35.1";
+    const APP_VERSION = "1.36.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -6965,6 +6926,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       let dismissed = false;
       try { dismissed = localStorage.getItem(SAMPLE_NOTICE_KEY) === "1"; } catch {}
       box.classList.toggle("hidden", dismissed || !isScriptaSample(getActiveProject()));
+      document.getElementById("example-entry")?.classList.toggle("hidden", isScriptaSample(getActiveProject()));
     }
 
     function dismissSampleNotice() {
@@ -7738,6 +7700,11 @@ Tanpa tanda em dash.`;
           ? `Tokoh 2 mengikuti skenario ${duoScenarioOf(proj).label.toLowerCase()} dengan suara ${effectiveLabel}. Nada tiap adegan diatur lagi di Storyboard.`
           : `Format ${formatOf(proj).title} memakai suara ${effectiveLabel}. Nada tiap adegan diatur lagi di Storyboard.`)
         : `${chosenVoice.desc} Nada tiap adegan diatur lagi di Storyboard.`;
+      // Rapikan UX: ringkasan lipatan suara menyebut pilihan yang berlaku; terbuka sendiri bila bukan bawaan.
+      const voiceSum = document.getElementById("cast-voice-sum");
+      if (voiceSum) voiceSum.textContent = chosenVoice.id === "format" ? `Bawaan: ikuti format video (${effectiveLabel})` : `Dipakai: ${chosenVoice.label}`;
+      const usedVoice = [proj.character, proj.character2].some(c => c?.voice && c.voice !== "format");
+      openSheetAdvIfUsed("cast-voice-adv", usedVoice);
     }
 
     function setPoseStyle(value) {
@@ -8744,6 +8711,11 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       const grid = document.getElementById("location-photos-grid");
       if (!proj || !grid) return;
+      // Rapikan UX: lipatan Location Sheet terbuka sendiri di proyek yang sudah punya foto lokasi atau Location Sheet.
+      const locUsed = locationPhotosInUse(proj).length > 0 || Boolean(uploadedSheet(proj, "LOC_01"));
+      openSheetAdvIfUsed("location-photo-adv", locUsed);
+      const locSum = document.getElementById("location-photo-sum");
+      if (locSum) locSum.textContent = locUsed ? `Dipakai: ${locationPhotosInUse(proj).length} foto lokasi` : "Satu foto tempat, satu prompt, hasilnya Location Sheet 4 arah";
       const locked = Boolean(locationLockOf(proj));
       const images = proj.locationImages || [];
       const slotsHtml = LOCATION_PHOTO_SLOTS.map((item, index) => photoSlotHtml({
@@ -8975,8 +8947,8 @@ Tanpa tanda em dash.`;
     const GEMINI_QUOTA_NOTE = "Gemini gratis bisa dipakai; kuotanya terbatas dan menyegarkan berkala. Langganan Plus/Pro hanya menaikkan kuota.";
     const geminiHandoffState = {};
 
-    // 14a-4: badge "Baru" mengikuti pola changelog. Fitur tampil Baru sampai 3 rilis minor setelah
-    // rilisnya, lalu badge hilang sendiri. Raw Amateur (1.30.0) masih Baru di 1.33.0.
+    // 14a-4: badge "Baru" mengikuti pola changelog. Rapikan UX: fitur tampil Baru di versi rilisnya
+    // dan satu versi minor sesudahnya, lalu badge hilang sendiri, supaya label Baru tidak menumpuk.
     const FEATURE_BADGES = { "tokoh-nol": "1.35.0", "buat-di-gemini": "1.33.0", "lembaran": "1.33.0", "revisi": "1.33.0", "raw-amateur": "1.30.0" };
     function minorOf(version) {
       const [major, minor] = String(version || "0.0").split(".").map(Number);
@@ -8984,7 +8956,7 @@ Tanpa tanda em dash.`;
     }
     function isNewFeature(id) {
       const since = FEATURE_BADGES[id];
-      return Boolean(since) && minorOf(APP_VERSION) - minorOf(since) <= 3 && minorOf(APP_VERSION) >= minorOf(since);
+      return Boolean(since) && minorOf(APP_VERSION) - minorOf(since) <= 1 && minorOf(APP_VERSION) >= minorOf(since);
     }
     function newBadgeHtml(id) {
       return isNewFeature(id) ? `<span class="new-badge" data-new-badge="${id}" title="Baru di versi ${FEATURE_BADGES[id]}">Baru</span>` : "";
@@ -9984,7 +9956,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
         showToast(`Lembaran storyboard ${panels} adegan sedang diunduh.`);
       } catch (err) {
         console.error("Gagal menyusun lembaran storyboard:", err);
-        showToast("Lembaran storyboard belum bisa dibuat. Coba lagi, atau pakai Unduh Prompt Formula (.txt).");
+        showToast("Lembaran storyboard belum bisa dibuat. Coba lagi, atau pakai Salin semua prompt.");
       } finally {
         if (buttonEl) buttonEl.disabled = false;
       }
@@ -10845,56 +10817,36 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       const names = joinNamesId(specs.map(spec => spec.title));
       const reupload = document.querySelector("[data-render-reupload]");
       if (reupload) reupload.textContent = specs.length
-        ? `Render tidak terjadi di AdStudio. Buka Flow, daftarkan foto wajah depan di menu Karakter, unggah ${specs.length} Sheet di bawah ini (${names}), lalu tempel promptnya.`
-        : "Render tidak terjadi di AdStudio. Sheet belum ada: buat dulu di Langkah 1 dan 2 supaya wajah dan kemasan tetap sama, lalu buka Flow dan tempel promptnya.";
+        ? `Daftarkan foto wajah depan di menu Karakter Flow, unggah ${specs.length} Sheet di bawah ini (${names}), lalu tempel promptnya.`
+        : "Sheet belum ada. Buat dulu di Langkah 1 dan 2 supaya wajah dan kemasan tetap sama. Cek otomatis di bawah menunjukkan yang kurang.";
       const title = document.querySelector("[data-setup-sheet-title]");
       if (title) title.textContent = specs.length ? `1. Unduh ${specs.length} Sheet terkunci` : "1. Siapkan Sheet terkunci";
-      const upload = document.querySelector("[data-render-step-upload]");
-      if (upload) upload.textContent = specs.length
-        ? `Di Flow, unggah ${names} lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.`
-        : "Di Flow, unggah setiap Sheet lewat tombol + sebagai Bahan/Ingredients, dengan nama @ yang tertulis.";
     }
 
     let renderMaterialsToken = 0;
     function renderRenderMaterials(proj) {
       const list = document.getElementById("render-materials-list");
       if (!list || !proj) return;
-      const items = flowMaterialItems(proj);
       const specs = sheetSpecs(proj);
       refreshSheetCopy(proj, specs);
-      if (!items.length && !specs.length) {
-        list.innerHTML = `<p class="text-sm text-ink">Belum ada foto bahan di proyek ini. Tambah foto produk di Langkah 1, lalu foto karakter dan lokasi di Langkah 2.</p>`;
-        return;
-      }
-      const sheetItem = (spec, dataUrl = "") => ({
-        kind: "sheet", sheetId: spec.id, label: spec.title, name: spec.file, dataUrl,
-        sub: sheetReportText(proj, spec), ...sheetFlowTarget(proj, spec)
-      });
-      const sheetsHtml = items => `<ul class="material-list" data-sheet-list>${items.map(materialItemHtml).join("")}</ul>`;
+      // Rapikan UX: daftar bahan tidak lagi berdiri sendiri. Di Siapkan 1 bagian ini menampilkan
+      // acuan wajah utama dan foto satu-satu (opsional, terlipat); daftar Sheet dengan tombol unduh
+      // hanya ada di flow-setup-sheets, jadi tidak ada daftar Sheet ganda.
       const faces = faceAnchorItems(proj);
-      const faceHtml = `
+      const optional = flowMaterialItems(proj);
+      list.innerHTML = `
         <h3 class="text-base font-bold" data-face-anchor-title>Acuan wajah utama</h3>
         ${faces.some(face => face.img)
           ? `<ul class="material-list" data-face-anchor-list>${faces.filter(face => face.img).map(face => materialItemHtml(face).replace("<li ", `<li data-face-anchor="${face.slot}" `)).join("")}</ul>`
           : ""}
-        ${faces.filter(face => !face.img).map(face => `<p class="soft-warn" data-face-anchor-missing="${face.slot}">${escapeHtml(face.label)} belum ada. Unggah di Foto identitas, Langkah 2, supaya wajah punya satu acuan yang sama di semua adegan.</p>`).join("")}`;
-      const optional = items;
-      list.innerHTML = `${faceHtml}
-        <h3 class="text-base font-bold" data-sheet-total>${specs.length ? `${specs.length} Sheet untuk diunggah ke Flow` : "Belum ada Sheet untuk diunggah"}</h3>
-        <p class="text-sm text-ink" data-sheet-flow-note>${escapeHtml(SHEET_FLOW_NOTE)}</p>
-        <div data-sheet-slot>${specs.length ? sheetsHtml(specs.map(spec => sheetItem(spec))) : `<p class="text-sm text-ink">Belum ada foto untuk disusun jadi Sheet.</p>`}</div>
+        ${faces.filter(face => !face.img).map(face => `<p class="text-sm text-inkMuted" data-face-anchor-missing="${face.slot}">${escapeHtml(face.label)} belum ada. Unggah di Langkah 2.</p>`).join("")}
+        <h3 class="text-base font-bold mt-2" data-sheet-total>${specs.length ? `${specs.length} Sheet untuk diunggah ke Flow` : "Sheet"}</h3>
+        ${specs.length ? `<p class="text-xs text-inkMuted" data-sheet-flow-note>${escapeHtml(SHEET_FLOW_NOTE)}</p>` : ""}
         ${optional.length ? `<details class="adv-group material-optional" data-material-optional>
           <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-bold">Foto satu-satu (opsional, ${optional.length} file)</summary>
           <p class="text-xs text-inkMuted">Tidak wajib diunggah. Pakai bila satu adegan butuh pose atau latar tertentu. Semua foto ini juga ada di ZIP, folder foto-sumber.</p>
           <ul class="material-list">${optional.map(materialItemHtml).join("")}</ul>
         </details>` : ""}`;
-      if (!specs.length) return;
-      const token = ++renderMaterialsToken;
-      composeSheets(proj).then(sheets => {
-        if (token !== renderMaterialsToken) return;
-        const slot = list.querySelector("[data-sheet-slot]");
-        if (slot) slot.innerHTML = sheetsHtml(sheets.map(sheet => sheetItem(sheet, sheet.dataUrl)));
-      }).catch(err => console.error("Gagal menyusun Sheet:", err));
     }
 
     // Gemini menjawab 200 tetapi tanpa isi saat permintaan diblokir filter keamanannya.
@@ -12424,12 +12376,20 @@ Gaya konten video ini Raw Amateur / POV lingkungan: rekaman HP candid yang teras
       if (short.length) notes.push(allDefault
         ? `Scene ${joinSceneNames(short)} kurang dari ${DIALOGUE_MIN_WORDS} kata. Terlalu pendek, Flow cenderung mengulang dialognya. Tambah kalimat sampai sekitar 15 kata.`
         : `Scene ${joinSceneNames(short)} terlalu pendek untuk durasinya, Flow cenderung mengulang dialognya. Tambah kalimat, atau pilih durasi lebih pendek di Langkah 5.`);
-      box.innerHTML = `
-        <p class="text-xs font-semibold text-ink" data-dialog-guide>Panjang dialog per scene mengikuti durasinya (${CLIP_WORD_GUIDE})</p>
-        <ul>
+      const rows = `<ul>
           ${timings.map((t, i) => `<li data-scene-timing="${i}"><strong>Scene ${i + 1} (${secs[i]} detik)</strong><span class="text-inkMuted">${t.words} kata, ~${Math.round(t.seconds)} detik</span>${timingChip(t)}${scriptPartChipHtml(proj, count, i)}</li>`).join("")}
-        </ul>
-        ${notes.length ? `<div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>` : ""}`;
+        </ul>`;
+      // Rapikan UX: bila semua scene pas, cukup satu baris; rincian per scene dilipat.
+      // Tabel terbuka hanya bila ada scene yang perlu diperbaiki.
+      box.innerHTML = notes.length
+        ? `<p class="text-xs font-semibold text-ink" data-dialog-guide>Panjang dialog per scene mengikuti durasinya (${CLIP_WORD_GUIDE})</p>
+          ${rows}
+          <div class="scene-timing-note" role="status">${notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>`
+        : `<details class="scene-timing-fold" data-scene-timing-fold>
+            <summary class="min-h-[44px] flex items-center gap-2 cursor-pointer text-sm font-semibold" data-scene-timing-sum>Panjang dialog ${count} scene pas dengan durasinya. Lihat rincian</summary>
+            <p class="text-xs text-inkMuted" data-dialog-guide>Patokan: ${CLIP_WORD_GUIDE}.</p>
+            ${rows}
+          </details>`;
     }
 
     // 13z-2: Raw Amateur, dialog opsional. Baris kosong atau "-" = suara ambient, tidak ada
@@ -12910,6 +12870,10 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
       const wrap = document.getElementById("style-direction");
       if (!wrap || !proj) return;
       const current = contentStyleOf(proj).id;
+      const other = !STYLE_DIRECTIONS.some(item => item.id === current);
+      openSheetAdvIfUsed("content-style-more", other);
+      const moreSum = document.getElementById("content-style-more-sum");
+      if (moreSum) moreSum.textContent = other ? `Dipakai: ${contentStyleOf(proj).label}` : "Commercial, review, vlog, testimoni, dan lainnya";
       wrap.innerHTML = STYLE_DIRECTIONS.map(item => {
         const on = item.id === current;
         return `
@@ -15668,7 +15632,11 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       { id: "seedance", name: "Seedance", short: "Seedance", url: "https://dreamina.capcut.com", host: "dreamina.capcut.com", strength: "Dipakai di 6 dari 7 studi kasus Aksara",
         note: "Prompt menekankan foto acuan (wajah, pakaian, produk) dan satu shot tanpa potongan." }
     ];
-    const ENGINE_IDS = VIDEO_ENGINES.map(engine => engine.id);
+    // Rapikan UX (keputusan 14 Desember 2026): adstudio hanya menyiapkan prompt untuk Google Flow.
+    // Pilihan Kling, Higgsfield, dan Seedance dibuang dari tampilan. Daftar di atas tetap disimpan
+    // hanya supaya ekor penekanan engine lama di proyek dan backup lama bisa dilepas dari prompt.
+    const LEGACY_ENGINE_IDS = VIDEO_ENGINES.map(engine => engine.id);
+    const ENGINE_IDS = ["flow"];
     // Format yang sengaja terlihat direkam HP: penekanan sinematik tidak mengubah gerak kameranya.
     const HANDHELD_FORMATS = ["vlog-candid", "daily-vlog", "day-in-life"];
     const ENGINE_REFERENCE_SOLO = "Use the uploaded reference photos for the person's face, hair, and outfit.";
@@ -15681,7 +15649,8 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
     }
 
     function engineOf(proj) {
-      return VIDEO_ENGINES.find(engine => engine.id === proj?.engine) || VIDEO_ENGINES[0];
+      // Proyek lama yang memilih engine lain kembali ke Flow.
+      return VIDEO_ENGINES[0];
     }
 
     function isFlowEngine(proj) {
@@ -15704,11 +15673,11 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
     // 13h-2: semua kalimat penekanan yang dikenal (keempat engine, juga varian handheld).
     function allEngineEmphases() {
       const set = new Set();
-      ENGINE_IDS.forEach(id => [false, true].forEach(handheld => {
+      LEGACY_ENGINE_IDS.forEach(id => [false, true].forEach(handheld => {
         const text = engineEmphasis({ formatId: handheld ? HANDHELD_FORMATS[0] : "" }, id);
         if (text) set.add(text);
       }));
-      ENGINE_IDS.forEach(id => {
+      LEGACY_ENGINE_IDS.forEach(id => {
         const raw = engineEmphasis({ contentStyle: RAW_STYLE_ID }, id);
         if (raw) set.add(raw);
       });
@@ -15898,11 +15867,12 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       const index = (proj.storyboard || []).indexOf(scene);
       // Formula viral (P13b): subjek dan aksi di depan, dialog di tengah, blok berlabel di akhir.
       const fx = index >= 0 ? formulaPrompt(proj, index) : null;
-      const visual = fx
+      // Rapikan UX: ekor engine lama (Kling dan lainnya) yang tersimpan di teks adegan dilepas, karena kini hanya Flow.
+      const visual = stripEngineEmphasis(fx
         ? fx.main
         : index >= 0
           ? realisticVisual(proj, index)
-          : stripNoTextGuard(scene?.visualPrompt).replace(/[.,\s]+$/, "");
+          : stripNoTextGuard(scene?.visualPrompt)).replace(/[.,\s]+$/, "");
       if (isDuoStoryboard(proj)) return buildDuoFlowPrompt(proj, scene, Math.max(index, 0), visual, fx);
       const dialogue = spokenDialogueOf(proj, scene).replace(/"/g, "'");
       const parts = [];
@@ -16362,17 +16332,11 @@ ${proj.script}`;
       const box = document.getElementById("flow-setup-sheets");
       if (!box || !proj) return;
       const specs = sheetSpecs(proj);
-      const status = preflightSheetStatus(proj);
-      const missingHtml = status.missing.length
-        ? `<div class="soft-warn space-y-2" data-setup-sheet-missing>
-            ${status.missing.map(text => `<p>${escapeHtml(text)}</p>`).join("")}
-            <div class="flex flex-wrap gap-2">
-              ${!isMentionOnly(proj) && !specs.some(spec => spec.kind === "product") ? '<button type="button" onclick="goToStep(1)" class="chip-btn btn-transition">Buka Langkah 1</button>' : ""}
-              ${status.missing.some(text => text.startsWith("Character")) ? '<button type="button" onclick="goToStep(2)" class="chip-btn btn-transition">Buka Langkah 2</button>' : ""}
-            </div>
-          </div>` : "";
+      // Rapikan UX: peringatan Sheet yang kurang hanya tampil sekali, di Cek otomatis (dengan tombol
+      // ke slot yang tepat). Di sini cukup satu kalimat bila belum ada Sheet sama sekali.
+      const missingHtml = "";
       if (!specs.length) {
-        box.innerHTML = `<p class="text-sm text-ink" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Unggah Sheet hasil generate di Langkah 1 (produk) dan Langkah 2 (karakter), atau isi foto tiap sudut di Cara lanjutan supaya Sheet tersusun otomatis.</p>${missingHtml}`;
+        box.innerHTML = `<p class="text-sm text-inkMuted" data-setup-sheet-empty>Belum ada Sheet untuk diunduh. Lihat Cek otomatis di bawah untuk yang perlu dilengkapi.</p>`;
         return;
       }
       const card = (spec, dataUrl = "") => {
@@ -16522,7 +16486,7 @@ ${proj.script}`;
       const locationNote = has("location") ? "" : " Location Sheet tidak dibuat karena belum ada foto lokasi (opsional, lokasi tetap dikunci lewat teks).";
       const note = missing.length
         ? `${missing.join(" ")}${ready.length ? ` Sudah ada: ${ready.join(", ")}.` : ""}`
-        : `Siap: ${ready.join(", ")}. Unduh di Daftar bahan di atas.${locationNote}`;
+        : `Siap: ${ready.join(", ")}. Unduh di langkah 1 Siapkan di atas.${locationNote}`;
       return { missing, note };
     }
 
@@ -16562,18 +16526,23 @@ ${proj.script}`;
           note: hook === null ? (isRawStyle(proj) && hookLineOf(proj) ? "Gaya Raw Amateur tanpa dialog, jadi hook yang diucapkan tidak diperiksa." : "Hook tidak diisi di Langkah 4, jadi tidak diperiksa.") : hook ? "Kalimat pertama naskah sama persis dengan hook." : "Kalimat pertama naskah berbeda dengan hook. Samakan di Langkah 4." },
         // 13z-2: hanya di gaya Raw Amateur. Dialog opsional, jadi item ini selalu Dilewati, tidak pernah Kurang.
         ...(isRawStyle(proj) ? [{ id: "dialog", label: "Dialog adegan (opsional)", state: "skip", note: rawDialogPreflightNote(proj, scenes) }] : []),
-        { id: "assets", label: "Foto dan storyboard ada", state: missing.length ? "fail" : "pass", fixes: assetFixes,
-          note: missing.length ? `Belum ada: ${missing.join(", ")}.` : "Karakter, produk, dan storyboard siap." },
+        // Rapikan UX: item "Sheet siap diunggah" digabung ke sini, supaya kekurangan Sheet disebut sekali.
+        (() => {
+          const sheetFixes = [
+            ...(sheets.missing.some(text => text.startsWith("Character")) ? [PREFLIGHT_FIX.character] : []),
+            ...(sheets.missing.some(text => text.startsWith("Product")) ? [PREFLIGHT_FIX.product] : [])
+          ];
+          const fixes = [...assetFixes, ...sheetFixes].filter((fix, i, all) => all.indexOf(fix) === i);
+          const fail = missing.length || sheets.missing.length;
+          const note = missing.length
+            ? `Belum ada: ${missing.join(", ")}.${sheets.missing.length ? ` ${sheets.note}` : ""}`
+            : sheets.missing.length ? sheets.note : `Karakter, produk, dan storyboard siap. ${sheets.note}`;
+          return { id: "assets", label: "Foto, Sheet, dan storyboard siap", state: fail ? "fail" : "pass", fixes, note };
+        })(),
         // 13s-1: gaya bawaan format dihitung sebagai pilihan, karena gaya itu yang masuk ke prompt.
         { id: "style", label: "Gaya konten sudah ditentukan", state: "pass",
           note: styleInfo.source === "pilihan" ? `${styleInfo.style.label}, dipilih di Langkah 3.` : `${contentStyleLabel(proj)} masuk ke prompt semua adegan. ${contentStyleSourceText(proj)}` },
-        // 13s-3: lolos hanya bila Sheet itu benar-benar bisa disusun dari foto (minimal 1 panel berisi foto).
-        { id: "sheets", label: "Sheet siap diunggah", state: sheets.missing.length ? "fail" : "pass", note: sheets.note,
-          fixes: [
-            ...(sheets.missing.some(text => text.startsWith("Character")) ? [PREFLIGHT_FIX.character] : []),
-            ...(sheets.missing.some(text => text.startsWith("Product")) ? [PREFLIGHT_FIX.product] : [])
-          ] },
-        { id: "duration", label: "Durasi cocok dengan engine", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail", fixes: scenes.length && badClip < 0 && !longDialog.length ? [] : [PREFLIGHT_FIX.storyboard],
+        { id: "duration", label: "Durasi cocok dengan Flow", state: scenes.length && badClip < 0 && !longDialog.length ? "pass" : "fail", fixes: scenes.length && badClip < 0 && !longDialog.length ? [] : [PREFLIGHT_FIX.storyboard],
           note: !scenes.length ? "Storyboard belum ada." : badClip >= 0 ? `Waktu adegan ${badClip + 1} tidak cocok dengan durasinya. Pilih ulang durasi adegan di Langkah 5.` : longDialog.length ? `Dialog adegan ${longDialog.join(", ")} melebihi patokan durasinya. Pendekkan atau pilih durasi lebih panjang di Langkah 5.${engineNote}` : `Semua klip ${clipSummaryText(proj).replace(" per adegan", "")} dan dialognya muat.${engineNote}` },
         // 13v-6: frame awal hanya saran, tidak pernah membuat Cek gagal.
         { id: "frames", label: "Frame awal adegan", state: framed && framed === scenes.length ? "pass" : "skip",
@@ -16661,53 +16630,32 @@ ${proj.script}`;
       });
     }
 
+    // Rapikan UX: tombol Pass / Revise / Fail dibuang karena centang "Klip sudah jadi" sudah melacak
+    // hal yang sama. Yang tersisa adalah bagian yang berguna: pilih masalah klip, dapat satu saran
+    // perbaikan. Data lama proj.qc[i].status tetap dibaca (qcOf) supaya backup lama tidak rusak.
     function qcFixText(proj, index) {
-      const qc = qcOf(proj)[index];
-      if (!qc.status || qc.status === "pass") return "";
-      const issue = QC_ISSUES.find(item => item.id === qc.issue);
-      if (!issue) return "Pilih jenis kerusakannya dulu, supaya saran perbaikannya tepat untuk adegan ini.";
-      return `${qc.status === "fail" ? "Fail: buang klip ini. " : "Revise: "}${issue.fix}`;
+      const issue = QC_ISSUES.find(item => item.id === qcOf(proj)[index].issue);
+      return issue ? issue.fix : "";
     }
 
-    // Perbaikan 1.33.0 (temuan Muse 5): QC baru bisa diisi setelah klip ditandai jadi. Proyek lama
-    // yang sudah punya hasil QC tetap terbuka supaya hasilnya tidak terkunci.
     function qcLocked(proj, i) {
-      return !ensureFlowState(proj).scenes[i]?.done && !qcOf(proj)[i].status;
+      return !ensureFlowState(proj).scenes[i]?.done && !qcOf(proj)[i].issue;
     }
 
     function qcBlockHtml(proj, i) {
       const qc = qcOf(proj)[i];
-      const needsIssue = qc.status === "revise" || qc.status === "fail";
-      const locked = qcLocked(proj, i);
+      if (qcLocked(proj, i)) return `<div data-qc="${i}" data-qc-locked hidden></div>`;
       return `
-            <div class="qc-box" data-qc="${i}" data-qc-status="${qc.status || "none"}" ${locked ? "data-qc-locked" : ""}>
-              <p class="text-xs font-bold">QC klip adegan ${i + 1}</p>
-              ${locked ? `<p class="text-xs text-inkMuted" data-qc-locked-note>Centang Klip sudah jadi dulu, lalu nilai klipnya di sini.</p>` : ""}
-              <div class="qc-row" role="group" aria-label="Hasil QC adegan ${i + 1}">
-                ${QC_STATUSES.map(st => `<button type="button" class="chip-btn btn-transition" data-qc-status-btn="${st.id}" aria-pressed="${qc.status === st.id}" ${locked ? "disabled" : ""} onclick="setSceneQc(${i}, '${st.id}')">${st.label}</button>`).join("")}
-              </div>
-              ${needsIssue ? `
+            <div class="qc-box" data-qc="${i}">
               <label class="block space-y-1">
-                <span class="text-xs font-semibold">Jenis kerusakan</span>
+                <span class="text-xs font-bold">Ada masalah di klip ${i + 1}?</span>
                 <select data-qc-issue="${i}" onchange="setSceneQcIssue(${i}, this.value)" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-paper border border-borderWarm text-base sm:text-sm">
-                  <option value="">Pilih jenis kerusakan</option>
+                  <option value="">Tidak ada, klip sudah bagus</option>
                   ${QC_ISSUES.map(issue => `<option value="${issue.id}" ${qc.issue === issue.id ? "selected" : ""}>${escapeHtml(issue.label)}</option>`).join("")}
                 </select>
               </label>
-              <p class="qc-fix" data-qc-fix="${i}">${escapeHtml(qcFixText(proj, i))}</p>` : ""}
+              <p class="qc-fix${qc.issue ? "" : " hidden"}" data-qc-fix="${i}">${escapeHtml(qcFixText(proj, i))}</p>
             </div>`;
-    }
-
-    function setSceneQc(index, status) {
-      const proj = getActiveProject();
-      if (!proj || !QC_STATUSES.some(st => st.id === status)) return;
-      if (qcLocked(proj, index)) { showToast("Centang Klip sudah jadi dulu, lalu nilai klipnya."); return; }
-      const qc = qcOf(proj);
-      qc[index] = { status: qc[index].status === status ? "" : status, issue: status === "pass" ? "" : qc[index].issue };
-      proj.qc = qc;
-      saveToStorage();
-      const box = document.querySelector(`[data-qc="${index}"]`);
-      if (box) box.outerHTML = qcBlockHtml(proj, index);
     }
 
     function setSceneQcIssue(index, issue) {
@@ -16718,7 +16666,7 @@ ${proj.script}`;
       proj.qc = qc;
       saveToStorage();
       const fix = document.querySelector(`[data-qc-fix="${index}"]`);
-      if (fix) fix.textContent = qcFixText(proj, index);
+      if (fix) { fix.textContent = qcFixText(proj, index); fix.classList.toggle("hidden", !qc[index].issue); }
     }
 
     function renderFlowScenes(proj) {

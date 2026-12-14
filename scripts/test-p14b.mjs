@@ -137,7 +137,7 @@ try {
     // ===== (c) panduan Buat di Gemini: rasio dan unduh ukuran penuh =====
     const expectRatio = { character: 'tegak 3:4', product: 'mendatar 3:2', location: 'persegi 1:1' };
     for (const kind of ['product', 'character', 'location']) {
-      await page.evaluate(k => goToStep(k === 'product' ? 1 : 2), kind);
+      await page.evaluate(k => { goToStep(k === 'product' ? 1 : 2); if (k === 'location') document.getElementById('location-photo-adv').open = true; }, kind);
       const btn = page.locator(`[data-gemini-handoff="${kind}"]`).first();
       await btn.scrollIntoViewIfNeeded();
       await btn.click();

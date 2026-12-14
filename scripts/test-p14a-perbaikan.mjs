@@ -43,16 +43,14 @@ try {
 
     // ===== Temuan 5: QC terkunci sampai klip jadi (proyek contoh Scripta punya 4 adegan) =====
     await page.evaluate(() => goToStep(7));
-    const qcBtn = (i, st) => page.locator(`[data-qc="${i}"] [data-qc-status-btn="${st}"]`);
-    assert.equal(await qcBtn(0, 'pass').isDisabled(), true, `${tag}: QC adegan 1 terkunci sebelum klip jadi`);
-    assert.match(await page.locator('[data-qc="0"] [data-qc-locked-note]').textContent(), /Centang Klip sudah jadi dulu/, `${tag}: keterangan QC terkunci`);
-    await page.evaluate(() => setSceneQc(1, 'pass'));
-    assert.equal(await page.evaluate(() => qcOf(getActiveProject())[1].status), '', `${tag}: QC lewat kode pun ditolak sebelum klip jadi`);
+    // Rapikan UX: tanpa tombol Pass, Revise, Fail; pertanyaan masalah baru muncul setelah klip jadi.
+    assert.equal(await page.locator('[data-qc-status-btn]').count(), 0, `${tag}: tanpa tombol Pass, Revise, Fail`);
+    assert.equal(await page.locator('[data-qc-issue="0"]').count(), 0, `${tag}: QC adegan 1 tersembunyi sebelum klip jadi`);
     await page.evaluate(() => toggleFlowSceneDone(0, true));
-    assert.equal(await qcBtn(0, 'pass').isDisabled(), false, `${tag}: QC terbuka setelah klip jadi`);
-    await qcBtn(0, 'pass').click();
-    assert.equal(await page.evaluate(() => qcOf(getActiveProject())[0].status), 'pass', `${tag}: QC tersimpan setelah klip jadi`);
-    assert.equal(await qcBtn(1, 'pass').isDisabled(), true, `${tag}: adegan lain tetap terkunci`);
+    assert.equal(await page.locator('[data-qc-issue="0"]').isVisible(), true, `${tag}: QC terbuka setelah klip jadi`);
+    await page.locator('[data-qc-issue="0"]').selectOption('light');
+    assert.equal(await page.evaluate(() => qcOf(getActiveProject())[0].issue), 'light', `${tag}: QC tersimpan setelah klip jadi`);
+    assert.equal(await page.locator('[data-qc-issue="1"]').count(), 0, `${tag}: adegan lain tetap tersembunyi`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 6 tanpa scroll horizontal`);
 
     // ===== Temuan 3: Raw Amateur di Langkah 4 dan 5 =====
@@ -111,7 +109,6 @@ try {
     await page.evaluate(() => goToStep(7));
     assert.equal((await page.locator('[data-sheet-total]').textContent()).trim(), '2 Sheet untuk diunggah ke Flow', `${tag}: judul 2 Sheet`);
     assert.match(await page.locator('[data-render-reupload]').textContent(), /unggah 2 Sheet di bawah ini \(Character Sheet dan Product Sheet\)/, `${tag}: teks unggah ulang 2 Sheet`);
-    assert.match(await page.locator('[data-render-step-upload]').textContent(), /unggah Character Sheet dan Product Sheet lewat tombol \+/, `${tag}: langkah unggah menyebut Sheet yang ada`);
     text = await step7();
     assert.ok(!/3 Sheet|ketiga Sheet|ketiganya/.test(text), `${tag}: tetap tidak ada klaim 3 Sheet`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 6 proyek baru tanpa scroll horizontal`);
@@ -132,6 +129,7 @@ try {
 
     // Panduan Gemini bisa ditutup.
     await page.evaluate(() => goToStep(2));
+    await page.evaluate(() => { document.getElementById('location-photo-adv').open = true; });
     await page.locator('[data-gemini-handoff="location"]').click();
     assert.equal(await page.locator('[data-gemini-steps="location"]').isVisible(), true, `${tag}: panduan Lokasi tampil`);
     assert.match(await page.locator('[data-gemini-steps="location"] [data-gemini-done]').textContent(), /sudah dibuka di tab baru/, `${tag}: panduan ditulis sebagai kejadian, bukan keadaan`);

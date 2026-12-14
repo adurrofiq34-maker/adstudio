@@ -108,6 +108,8 @@ try {
     assert.equal(await page.locator('#identity-extra-grid [data-identity-row]').count(), 8, `${tag}: delapan slot tambahan tetap ada`);
     assert.equal(await page.locator('#location-sheet-adv').evaluate(el => el.open), false, `${tag}: Cara lanjutan lokasi tertutup`);
     assert.equal(await page.locator('#location-photos-grid .product-slot').count(), 4, `${tag}: keempat slot lokasi tetap ada`);
+    assert.equal(await page.locator('#location-photo-adv').evaluate(el => el.open), false, `${tag}: Location Sheet opsional terlipat`);
+    await page.evaluate(() => { document.getElementById('location-photo-adv').open = true; });
     assert.equal(await page.locator('[data-sheet-copy="location"]').isVisible(), true, `${tag}: Salin prompt Location Sheet terlihat`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 2 tanpa scroll horizontal`);
     if (SHOTS) await page.locator('#identity-set-wrap').screenshot({ path: resolve(SHOTS, `p13x-karakter-${viewport.width}.png`) });
@@ -171,17 +173,12 @@ try {
 
     // ===== 13x-3: Render =====
     await page.evaluate(() => goToStep(7));
-    const guide = page.locator('#step-7 [data-free-key-guide]'); // 13y-4: Langkah 1 juga punya kotak ringkas
-    assert.equal(await guide.isVisible(), true, `${tag}: kotak panduan key gratis terlihat`);
-    const guideText = await guide.textContent();
-    for (const part of ['tidak bisa generate gambar langsung di dalam AdStudio', 'billing aktif di Google Cloud', 'bukan kerusakan', 'ChatGPT atau Nano Banana', 'daftarkan foto wajah depan di menu Karakter', 'utamakan Nano Banana']) {
-      assert.ok(guideText.includes(part), `${tag}: panduan memuat "${part}"`);
-    }
-    for (const promise of ['segera hadir', 'akan bisa', 'nanti bisa']) assert.equal(guideText.toLowerCase().includes(promise), false, `${tag}: tanpa janji "${promise}"`);
+    // Rapikan UX: kotak key gratis di Render dibuang; kotak yang sama sudah ada di Langkah 1.
+    assert.equal(await page.locator('#step-7 [data-free-key-guide]').count(), 0, `${tag}: Render tanpa kotak key gratis ganda`);
+    assert.equal(await page.locator('#step-1 [data-free-key-guide]').count(), 1, `${tag}: kotak key gratis tetap di Langkah 1`);
     await page.waitForFunction(() => document.querySelectorAll('[data-setup-sheet-report]').length === 3);
     assert.ok((await page.locator('[data-setup-sheet-report="PROD_01"]').textContent()).includes('Sheet unggahan dari jalur 1 foto'), `${tag}: Render menyebut Sheet unggahan`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Render tanpa scroll horizontal`);
-    if (SHOTS) await guide.screenshot({ path: resolve(SHOTS, `p13x-render-${viewport.width}.png`) });
     assert.equal(await page.locator('[data-identity-free-key]').count(), 1, `${tag}: satu baris jalur tanpa key di Cara lanjutan karakter`);
 
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);

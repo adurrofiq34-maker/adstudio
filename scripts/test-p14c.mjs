@@ -140,8 +140,9 @@ try {
         charName: flow.charName,
         face: document.querySelector('[data-face-anchor-list]').textContent,
         faceBeforeSheets: Boolean(document.querySelector('[data-face-anchor-title]').compareDocumentPosition(document.querySelector('[data-sheet-total]')) & Node.DOCUMENT_POSITION_FOLLOWING),
-        stepFace: document.querySelector('[data-render-step-face]')?.textContent || '',
-        stepScene: document.querySelector('[data-render-step-scene]')?.textContent || '',
+        // Rapikan UX: ringkasan langkah di atas Render dibuang; isinya ada di langkah Siapkan.
+        stepFace: document.getElementById('r7-setup').textContent,
+        stepScene: document.querySelector('[data-flow-scene-pick]')?.textContent || '',
         register: document.getElementById('flow-character-menu-guide').textContent,
         backup: FLOW_UPLOAD_GUIDE_SOLO,
         sheetTarget: sheetFlowTarget(getActiveProject(), { kind: 'character', slot: 'a' })
@@ -150,11 +151,11 @@ try {
     assert.ok(render.face.includes(`${render.charName}-wajah-depan.png`) && render.face.includes(`@${render.charName}`), `${tag}: foto wajah depan di daftar utama`);
     assert.ok(render.faceBeforeSheets, `${tag}: acuan wajah tampil sebelum Sheet`);
     assert.ok(render.stepFace.includes('menu Karakter') && render.stepFace.includes('tidak memotong kredit'), `${tag}: langkah daftar karakter`);
-    assert.ok(render.stepScene.includes('lokasi adegan itu saja'), `${tag}: lokasi per adegan`);
+    assert.ok(render.stepScene.includes('lokasi adegan itu'), `${tag}: lokasi per adegan`);
     assert.ok(render.register.includes('pilih foto wajah depan') && render.register.includes('bukan Character Sheet'), `${tag}: menu Karakter memakai foto wajah depan`);
     assert.ok(render.backup.startsWith('Jalur cadangan') && render.backup.includes('foto wajah depan'), `${tag}: jalur cadangan Bahan`);
     assert.equal(render.sheetTarget.flowName, `@${render.charName}_sheet`, `${tag}: Character Sheet bernama sendiri`);
-    assert.ok(!/lebih mirip/.test(await page.locator('#render-materials').innerText()), `${tag}: tanpa klaim wajah lebih mirip`);
+    assert.ok(!/lebih mirip/.test(await page.locator('#step-7').innerText()), `${tag}: tanpa klaim wajah lebih mirip`);
 
     const zip = await page.evaluate(async () => (await flowZipEntries(getActiveProject())).map(entry => entry.name));
     const faceName = `${render.charName}-wajah-depan.png`;

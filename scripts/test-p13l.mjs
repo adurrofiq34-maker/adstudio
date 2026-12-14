@@ -111,12 +111,12 @@ try {
 
     // ===== 13l-7: Render =====
     await page.evaluate(() => goToStep(7));
-    // 13y-3: sub-menu diringkas jadi Persiapan, Cek, Adegan, Lanjutan; panel setelah render dilipat di Lanjutan.
-    assert.equal(await page.locator('#render-subnav a').count(), 4, `${tag}: sub-menu empat bagian`);
+    // Rapikan UX: sub-menu Siapkan (Cek otomatis masuk ke dalamnya), Adegan, Setelah render.
+    assert.equal(await page.locator('#render-subnav a').count(), 3, `${tag}: sub-menu tiga bagian`);
     for (const id of ['merge-panel', 'audio-panel', 'finishing-panel', 'ab-guide']) {
       assert.equal(await page.locator(`#${id}`).evaluate(el => el.tagName === 'DETAILS' && !el.open), true, `${tag}: ${id} terlipat bawaan`);
     }
-    await page.locator('#render-subnav a', { hasText: 'Lanjutan' }).click();
+    await page.locator('#render-subnav a', { hasText: 'Setelah render' }).click();
     assert.equal(await page.locator('#after-render-adv').evaluate(el => el.open), true, `${tag}: sub-menu membuka lipatan`);
     await page.evaluate(async () => { await generateCaption(); });
     assert.equal(await page.locator('#caption-stale-note').isVisible(), false, `${tag}: caption baru belum usang`);

@@ -52,7 +52,7 @@ try {
   });
   assert.equal(blank[0], blank[1], 'kolom kosong tidak mengubah sheet lama');
 
-  await page.locator('#character-presets').selectOption('bapak-umkm');
+  await page.evaluate(() => applyCharacterPreset('bapak-umkm'));
   assert.equal(await page.locator('#char-build').inputValue(), 'Berisi', 'preset mengisi postur');
   assert.ok((await page.locator('#char-face').inputValue()).includes('kumis'), 'preset mengisi ciri wajah');
   const presetSheet = await page.locator('#character-sheet-text').inputValue();

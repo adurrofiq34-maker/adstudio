@@ -63,6 +63,7 @@ try {
     assert.equal(await bodyHasBelumDipilih(), false, `${tag}: tidak ada "Belum dipilih" di halaman`);
     // Pilih gaya lain: "(default)" hilang di semua tempat.
     await page.evaluate(() => goToStep(3));
+    await page.evaluate(() => { document.getElementById('content-style-more').open = true; });
     await page.locator('#content-style').selectOption('vlog');
     assert.equal(await page.locator('#content-style option:checked').textContent(), 'Vlog', `${tag}: pilihan sendiri tanpa (default)`);
     await page.evaluate(() => goToStep(6));
@@ -77,7 +78,6 @@ try {
       target: document.getElementById('script-target-line').textContent,
       l5: document.getElementById('storyboard-intro').textContent,
       sec: document.querySelector('#step-7 [data-flow-total-sec]').textContent,
-      daily: document.querySelector('[data-flow-daily]')?.textContent || '',
       l3: document.querySelector('[data-flow-daily-fit]').textContent
     }));
     await page.evaluate(() => goToStep(6));
@@ -88,7 +88,7 @@ try {
     assert.ok(t.target.includes('video ±30 detik'), `${tag}: target naskah 30 detik`);
     assert.ok(t.l5.includes('naskah ±30 detik'), `${tag}: pembuka Langkah 5 30 detik`);
     assert.equal(t.sec, '30', `${tag}: Render 30 detik`);
-    assert.ok(t.daily.includes('Proyek ini 30 detik × 1 kredit/detik = ±30 kredit di 360p'), `${tag}: kredit harian Flow dari total durasi`);
+    assert.ok(t.l3.includes('30 detik × 1 kredit/detik = ±30 kredit di 360p'), `${tag}: kredit harian Flow dari total durasi`);
     assert.ok(t.l3.startsWith('30 detik × 1 kredit/detik = ±30 kredit di 360p'), `${tag}: kuota Langkah 3 dari total durasi`);
     // Patokan kata di Naskah mengikuti durasi adegan.
     await page.evaluate(() => goToStep(5));
@@ -98,7 +98,7 @@ try {
     await page.evaluate(() => { goToStep(6); setSceneClipSec(0, 8); goToStep(7); });
     t = await totals();
     assert.equal(t.l4, '±32 detik', `${tag}: judul Langkah 4 kembali 32 detik`);
-    assert.ok(t.l5.includes('naskah ±32 detik') && t.sec === '32' && t.daily.includes('32 detik'), `${tag}: semua total kembali 32 detik`);
+    assert.ok(t.l5.includes('naskah ±32 detik') && t.sec === '32' && t.l3.includes('32 detik'), `${tag}: semua total kembali 32 detik`);
 
     // ===== 13s-2: Persiapan Render memakai Sheet =====
     const setup = await text('#r7-setup');
@@ -128,29 +128,31 @@ try {
     await warn.waitFor();
     assert.ok((await warn.textContent()).includes('setelah ada foto'), `${tag}: pratinjau kosong menyebut alasannya`);
 
-    // 13s-3: preflight Sheet "Kurang" pada proyek 0 foto.
+    // 13s-3: preflight Sheet "Kurang" pada proyek 0 foto (Rapikan UX: digabung di item Foto, Sheet, dan storyboard).
     await page.evaluate(() => goToStep(7));
-    assert.equal(await state('sheets'), 'fail', `${tag}: Sheet 0 foto kurang`);
-    assert.ok((await text('[data-preflight="sheets"]')).includes('Product Sheet: belum ada foto produk'), `${tag}: Sheet kurang menyebut produk`);
-    assert.ok((await text('#flow-setup-sheets')).includes('Sheet tersusun otomatis'), `${tag}: persiapan 1 tanpa Sheet menjelaskan caranya`);
+    assert.equal(await state('assets'), 'fail', `${tag}: Sheet 0 foto kurang`);
+    assert.ok((await text('[data-preflight="assets"]')).includes('Product Sheet: belum ada foto produk'), `${tag}: Sheet kurang menyebut produk`);
+    assert.ok((await text('#flow-setup-sheets')).includes('Lihat Cek otomatis di bawah'), `${tag}: persiapan 1 tanpa Sheet menunjuk ke Cek otomatis`);
     const failsOf = () => page.locator('[data-preflight][data-state="fail"]').count();
     const summary = () => text('#preflight-summary');
     // 13s-4b: judul mengikuti jumlah item Kurang; Dilewati disebut terpisah.
     let fails = await failsOf();
-    assert.ok((await summary()).startsWith(`${fails} dari 7 item belum lolos.`), `${tag}: judul preflight ${fails} dari 7 (P13v: item Frame awal)`);
+    assert.ok((await summary()).startsWith(`${fails} dari 6 item belum lolos.`), `${tag}: judul preflight ${fails} dari 6 (Rapikan UX: Sheet digabung ke Foto dan storyboard)`);
     assert.ok(/\d item dilewati/.test(await summary()), `${tag}: Dilewati disebut (P13v: Frame awal ikut dilewati)`);
 
     // Buat 1 Sheet (foto produk): item Sheet masih kurang karakter, tapi Product Sheet sudah ada.
     await page.evaluate(pixel => { const p = getActiveProject(); p.productImages = [{ id: 'prod-1', label: 'Depan', dataUrl: pixel }]; renderProductPhotos(); renderFlowWorkbench(); }, PIXEL);
-    assert.ok((await text('[data-preflight="sheets"]')).includes('Sudah ada: Product Sheet'), `${tag}: Product Sheet tercatat ada`);
-    assert.equal((await text('[data-preflight="sheets"]')).includes('Product Sheet: belum ada'), false, `${tag}: produk tidak lagi kurang`);
+    assert.ok((await text('[data-preflight="assets"]')).includes('Sudah ada: Product Sheet'), `${tag}: Product Sheet tercatat ada`);
+    assert.equal((await text('[data-preflight="assets"]')).includes('Product Sheet: belum ada'), false, `${tag}: produk tidak lagi kurang`);
     await page.waitForSelector('#flow-setup-sheets [data-setup-sheet-download="PROD_01"]:not([disabled])');
     // Foto karakter melengkapi: Sheet lolos dan judul turun satu.
     await page.evaluate(pixel => { const p = getActiveProject(); p.character.setImages = [{ id: 'set-front', dataUrl: pixel }]; p.character.images = [{ id: 'closeup', dataUrl: pixel }]; renderFlowWorkbench(); }, PIXEL);
-    assert.equal(await state('sheets'), 'pass', `${tag}: Sheet lolos setelah foto ada`);
+    // Proyek uji ini belum punya storyboard, jadi item gabungan tetap Kurang, tapi hanya karena storyboard.
+    const assetsNote = await text('[data-preflight="assets"]');
+    assert.ok(!/Character Sheet:|Product Sheet:/.test(assetsNote) && assetsNote.includes('storyboard'), `${tag}: Sheet tidak lagi disebut kurang setelah foto ada`);
     const after = await failsOf();
-    assert.ok(after < fails, `${tag}: jumlah Kurang turun (${fails} ke ${after})`);
-    assert.ok((await summary()).startsWith(after ? `${after} dari 7 item belum lolos.` : 'Semua item'), `${tag}: judul ikut turun`);
+    assert.ok(after <= fails, `${tag}: jumlah Kurang tidak naik (${fails} ke ${after})`);
+    assert.ok((await summary()).startsWith(after ? `${after} dari 6 item belum lolos.` : 'Semua item'), `${tag}: judul ikut turun`);
     assert.ok(await noHorizontalScroll(), `${tag}: Render tanpa scroll horizontal`);
     // Lencana Langkah 1 jadi Siap setelah foto produk ada.
     await page.evaluate(() => goToStep(1));

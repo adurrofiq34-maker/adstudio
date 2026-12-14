@@ -156,7 +156,7 @@ try {
     });
     const renderIdentity = await page.locator('[data-render-identity-note]').textContent();
     // P14c (1.34.0): acuan wajah utama = foto wajah depan, Character Sheet pendukung.
-    assert.ok(renderIdentity.includes('sudah masuk Sheet itu') && renderIdentity.includes('Acuan wajah utama adalah foto wajah depan'), `${tag}: penjelasan foto identitas di Render`);
+    assert.ok(renderIdentity.includes('Satu potret wajah depan yang sama') && renderIdentity.includes('Character Sheet menjadi pendukung'), `${tag}: penjelasan foto identitas di Render`);
     const sceneCount = await page.evaluate(() => getActiveProject().storyboard.length);
     const labels = await page.locator('[data-scene-pose]').allTextContents();
     assert.equal(labels.length, sceneCount, `${tag}: label pose di tiap adegan`);

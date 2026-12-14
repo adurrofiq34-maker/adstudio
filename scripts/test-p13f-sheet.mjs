@@ -15,8 +15,8 @@ import { pasangLisensiUji } from './lisensi.mjs';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const file = name => ({ name, mimeType: 'image/png', buffer: PNG });
 const UPLOAD_NOTE = 'Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.';
-const REUPLOAD = 'Render tidak terjadi di AdStudio. Buka Flow, daftarkan foto wajah depan di menu Karakter, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet dan Location Sheet), lalu tempel promptnya.';
-const LANDING_LINE = 'AdStudio tidak me-render video. Render dilakukan di Google Flow / Kling / Higgsfield / Seedance dengan akun dan biaya Anda sendiri.';
+const REUPLOAD = 'Daftarkan foto wajah depan di menu Karakter Flow, unggah 3 Sheet di bawah ini (Character Sheet, Product Sheet dan Location Sheet), lalu tempel promptnya.';
+const LANDING_LINE = 'AdStudio tidak me-render video. Render dilakukan di Google Flow dengan akun dan biaya Anda sendiri.';
 // 13s-2: kredit harian dihitung dari total durasi adegan proyek (proyek contoh 32 detik).
 // 13y-1: kuota gratis Flow dihitung per bulan, render uji 360p x1 (dicek 11 Desember 2026).
 const FLOW_CREDIT = '50 kredit gratis per bulan. Proyek ini 32 detik × 1 kredit/detik = ±32 kredit di 360p x1 (render uji), muat dalam kuota gratis bulan ini bila kreditmu masih utuh. Tanpa biaya tambahan di luar akun Google Anda.';
@@ -81,7 +81,6 @@ try {
   await page.locator('#character-lock-row').getByRole('button', { name: /^Kunci/ }).click();
   assert.ok((await page.locator('#pose-lock-reason').textContent()).startsWith('Tokoh terkunci, klik Ubah kunci dulu'), 'petak pose saat terkunci memberi alasan');
   assert.ok(await page.locator('#character-lock-reason').isVisible(), 'alasan contoh dan kolom terkunci terlihat');
-  assert.equal(await page.locator('#character-presets').isDisabled(), true, 'menu contoh mati saat terkunci');
   assert.ok(await page.locator('#identity-set-reason').isVisible(), 'alasan set foto terkunci terlihat');
   await page.evaluate(() => startCharacterWithoutPreset());
   await toastHas('Tokoh terkunci, klik Ubah kunci dulu');
@@ -96,7 +95,7 @@ try {
   await toastHas('Foto karakter ditambahkan ke pose ini');
 
   // Contoh tidak wajib: menu berisi 9 contoh, Kosongkan kolom membuka kolom kosong
-  assert.equal(await page.locator('#character-presets option:not([value=""])').count(), 9, '9 contoh di menu');
+  assert.equal(await page.locator('#character-presets').count(), 0, 'menu Mulai dari contoh sudah dibuang');
   assert.equal(await page.evaluate(() => /10 preset/i.test(document.body.innerText)), false, 'tidak ada tulisan 10 preset');
   await page.locator('#btn-no-preset').click();
   assert.equal(await page.locator('#char-hair').inputValue(), '', 'kolom rambut dikosongkan');
@@ -206,21 +205,14 @@ try {
   assert.deepEqual(await page.evaluate(() => getActiveProject().sceneBgPhotos.slice(0, 2)), ['loc-wide', 'own'], 'pilihan foto latar tersimpan');
   assert.ok(await noHorizontalScroll(), 'Langkah 6 375px tanpa scroll horizontal');
 
-  // ===== 13f-6: lencana Flow di pemilih engine (Langkah 6 dan 7) =====
-  await bukaLanjutan(page); // 13y-3: buka Cara lanjutan
-  const badge6 = page.locator('#step-6 [data-flow-recommended]');
-  assert.ok(await badge6.isVisible(), 'lencana Flow terlihat di Langkah 6');
-  assert.ok((await badge6.textContent()).includes('Recommended: paling hemat untuk pemula'), 'teks lencana');
-  assert.ok((await badge6.textContent()).includes(FLOW_CREDIT), 'teks kredit Flow kata per kata');
-  assert.ok((await badge6.textContent()).includes(FLOW_EXPIRE), 'teks kredit hangus');
-  // 13y-3: pemilih engine (dan lencananya) pindah ke lipatan Cara lanjutan di Storyboard.
-  assert.equal(await badge6.evaluate(el => el.closest('details')?.id), 'sb-adv', 'lencana ikut di lipatan Cara lanjutan');
+  // ===== 13f-6: lencana Flow ikut dibuang bersama pemilih engine (Rapikan UX); info kredit tetap di Render =====
+  assert.equal(await page.locator('[data-flow-recommended]').count(), 0, 'lencana pemilih engine sudah dibuang');
 
   // ===== 13f-5: Render, daftar bahan dan langkah unggah ulang =====
   await page.evaluate(() => goToStep(7));
   assert.equal((await page.locator('[data-render-reupload]').textContent()).trim(), REUPLOAD, 'teks unggah ulang di Render kata per kata');
   assert.ok(await page.locator('[data-render-reupload]').isVisible(), 'teks unggah ulang terlihat');
-  assert.ok((await page.locator('[data-render-photo-note]').textContent()).includes('bukan berarti AdStudio langsung membuat video dari foto itu'), 'penjelasan foto bukan video');
+  assert.ok((await page.locator('[data-render-photo-note]').textContent()).includes('Videonya tetap dibuat di Flow'), 'penjelasan foto bukan video');
   const materials = await page.locator('#render-materials-list').textContent();
   for (const part of ['set-wajah-depan', 'lokasi-wide.png', 'lokasi-props.png', 'produk-depan', 'produk-belakang', 'latar-adegan-02', '@latar_adegan_01', '@latar_adegan_02', 'Latar adegan 01']) {
     assert.ok(materials.includes(part), `daftar bahan memuat ${part}`);
@@ -231,16 +223,8 @@ try {
   const zipNames = await page.evaluate(() => flowDownloadFiles(getActiveProject()).map(f => f.name));
   assert.ok(zipNames.some(n => n.includes('-set-wajah-depan')) && zipNames.includes('lokasi-wide.png') && zipNames.some(n => n.startsWith('latar-adegan-02')), 'ZIP bahan memuat set, lokasi, dan latar sendiri');
   assert.equal(zipNames.filter(n => n === 'lokasi-wide.png').length, 1, 'foto lokasi yang dipakai latar tidak digandakan di ZIP');
-  // P13aa: pemilih, lencana, dan perbandingan engine hanya di Storyboard; Render menyebut engine aktif.
-  assert.equal(await page.locator('#step-7 [data-flow-recommended-slot]').count(), 0, 'Render tanpa pemilih engine kedua');
-  assert.ok(await page.locator('#engine-render-line').isVisible(), 'Render menyebut engine aktif');
-  const notes = await page.locator('#engine-notes').textContent();
-  for (const part of ['Paling stabil', 'Paling sinematik', 'studi kasus Aksara']) assert.ok(notes.includes(part), `kartu lain tetap: ${part}`);
-  for (const id of ['kling', 'higgsfield', 'seedance']) {
-    const cost = await page.locator(`[data-engine-cost="${id}"]`).textContent();
-    assert.ok(cost.includes('Belum kami verifikasi, cek di situs resminya'), `${id}: belum diverifikasi`);
-    assert.ok(!/\d/.test(cost.replace(/dicek \d{1,2} \w+ \d{4}/, '')), `${id}: tanpa angka biaya karangan`);
-  }
+  assert.equal(await page.locator('#engine-notes, [data-engine-cost]').count(), 0, 'perbandingan engine sudah dibuang');
+  assert.ok((await page.locator('[data-flow-daily-fit]').first().textContent()).includes('kredit'), 'info kredit Flow tetap ada (Langkah 3)');
   assert.ok(await noHorizontalScroll(), 'Langkah 7 375px tanpa scroll horizontal');
 
   // Tidak ada klaim wajah 100% sama atau foto otomatis ke Flow
