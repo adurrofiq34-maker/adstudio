@@ -4136,6 +4136,37 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         : `the smartphone is a ${color} phone, ${PHONE_SCREEN_GUARD}`;
     }
 
+    // 1.38.0 (resep Nalarka dan Aksara): kamera selalu dipegang atau diletakkan oleh orang, tidak
+    // pernah melayang. Gaya selfie (UGC, vlog, hybrid): HP perekam di satu tangan, disandarkan
+    // bila kedua tangan sibuk. Gaya lain kecuali Commercial dan Raw: HP disandarkan atau dipegang
+    // teman di luar frame. HP yang ditunjukkan ke kamera adalah HP lain, bukan HP perekam.
+    // Kata "phone" tidak dipakai di kalimat kamera supaya adegan tanpa HP tidak memunculkan HP.
+    const SELFIE_STYLE_IDS = ["ugc", "vlog", "hybrid"];
+    const SELFIE_CAMERA_HOLD = "the camera is held in the person's own hand at arm's length, whenever both hands are busy the camera is propped on a nearby surface instead, so it never floats, to show something the camera turns toward it and then back to the face";
+    const PROPPED_CAMERA_HOLD = "the camera is propped on a nearby surface or held by a friend just off-screen, at a believable height, it never floats or glides";
+    const SECOND_PHONE_NOTE = "any phone the person holds up is a different phone from the one filming";
+    // Pembuka jenis rekaman (Aksara "RAW SMARTPHONE ...", Nalarka "Casual handheld smartphone vlog
+    // footage filmed by ..."): ditaruh tepat setelah @nama Flow, sebelum ciri karakter.
+    function footageOpener(proj) {
+      if (formatOf(proj).stylized || isRawStyle(proj) || usesStudioLight(proj)) return "";
+      return SELFIE_STYLE_IDS.includes(contentStyleOf(proj)?.id)
+        ? "unedited iPhone video the person films of themselves, the kind a real creator posts"
+        : "unedited iPhone video, the kind a real creator posts";
+    }
+
+    // Daftar negatif tampilan di akhir prompt Flow dan frame awal (Aksara dan Nalarka menaruhnya
+    // di akhir). Commercial, animasi, dan Raw (punya larangannya sendiri) tidak memakainya.
+    const REAL_LOOK_AVOID = "Avoid: studio lighting, softbox, ring light, a commercial or cinematic look, beauty filter, smooth plastic skin, a floating camera.";
+    function realLookAvoid(proj) {
+      if (!proj || formatOf(proj).stylized || isRawStyle(proj) || usesStudioLight(proj)) return "";
+      return REAL_LOOK_AVOID;
+    }
+
+    function cameraHoldClause(proj) {
+      if (formatOf(proj).stylized || isRawStyle(proj) || usesStudioLight(proj)) return "";
+      return SELFIE_STYLE_IDS.includes(contentStyleOf(proj)?.id) ? SELFIE_CAMERA_HOLD : PROPPED_CAMERA_HOLD;
+    }
+
     // Kalimat realisme yang belum tertulis di teks visual scene.
     function realismClauses(proj, index, visual) {
       // 13o-4: kalimat gaya konten ("phone camera") bukan HP di adegan, jadi tidak ikut diperiksa.
@@ -4144,9 +4175,12 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const hands = duo ? DUO_HAND_GUARD : HAND_GUARD;
       const clauses = formatOf(proj).stylized
         ? [hands, backgroundLockClause(proj, index)]
-        : [hands, SKIN_GUARD, lightLockFor(proj), backgroundLockClause(proj, index)];
+        : [hands, SKIN_GUARD, lightLockFor(proj, index), backgroundLockClause(proj, index)];
       if (duo) clauses.push(DUO_POSITION_GUARD);
+      const hold = cameraHoldClause(proj);
+      if (hold) clauses.push(hold);
       if (PHONE_MENTION.test(text)) clauses.push(phoneClause(proj));
+      if (hold && PHONE_MENTION.test(text)) clauses.push(SECOND_PHONE_NOTE);
       const productLock = productLockClause(proj);
       if (productLock) clauses.push(productLock);
       return clauses.filter(clause => !text.includes(clause));
@@ -4219,6 +4253,8 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       let value = String(text || "");
       LEGACY_SKIN_GUARDS.forEach(old => { value = cutClause(value, old); });
       value = value.replace(/,?\s*faint acne scars/gi, "");
+      // 1.38.0: lampu studio lama di prompt tersimpan dibuang bila gaya ini memakai cahaya tempat.
+      if (!usesStudioLight(proj)) value = cutClause(value, LIGHT_LOCK);
       if (!hasProductPhoto(proj) && !isMentionOnly(proj)) {
         value = value.replace(/\b(?:from|in|shown in|matching) the (?:product )?reference photos?\b/gi, (match, offset, all) =>
           /product|holds?|holding|bottle|package|app|phone/i.test(all.slice(Math.max(0, offset - 90), offset)) || /product/i.test(match) ? NO_PRODUCT_PHOTO_PHRASE : match);
@@ -4382,7 +4418,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const moved = new Set([
         ...(on.has("setting") ? [background] : []),
         ...(on.has("antiAi") ? [hands, SKIN_GUARD] : []),
-        ...(on.has("global") ? [lightLockFor(proj)] : [])
+        ...(on.has("global") ? [lightLockFor(proj, index)] : [])
       ]);
       const realism = realismClauses(proj, index, [visual, ...links].join(", ")).filter(clause => !moved.has(clause));
       let main = [core, ...links, ...realism].filter(Boolean).join(", ");
@@ -4390,7 +4426,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
       const items = {
         global: stylized
           ? [ANIMATED_STYLE_TEXT, aspect.promptTag, "clean consistent 3D animation look with one soft color palette across the whole video"]
-          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video", lightLockFor(proj)],
+          : ["natural lighting, photorealistic", aspect.promptTag, "authentic social media video look, true-to-life colors with one natural color grade across the whole video", lightLockFor(proj, index)],
         camera: still ? [] : [formulaCameraMove(proj, index)],
         // Kalimat aktivitas sudah menyebut lokasinya, jadi kunci latar cukup tanpa mengulang nama tempat.
         setting: [activity, "the background stays exactly the same for the whole clip, no location change"],
@@ -12919,8 +12955,28 @@ ${productSheetRawOf(proj) ? `- Ciri fisik produk: ${productSheetRawOf(proj)}\n` 
     // Cahaya gaya Raw Amateur: cahaya tersedia, bukan lampu yang ditata, tapi arah cahaya, white
     // balance, dan warna kulit tetap dikunci sama di semua klip (pengganti LIGHT_LOCK).
     const RAW_LIGHT_LOCK = "natural available light from one direction, nothing looks lit, the light direction and the shadow side of the face stay the same in every clip, neutral white balance so whites stay white with no yellow or orange cast, skin tone matches the character reference, no global orange color grade";
-    function lightLockFor(proj) {
-      return isRawStyle(proj) ? RAW_LIGHT_LOCK : LIGHT_LOCK;
+    // 1.38.0 (tinjauan prompt adegan, 14 Des 2026): selain Commercial, cahaya keras tidak lagi
+    // ditulis sebagai lampu studio tanpa sumber ("key light", "fill light"), tapi bersumber dari
+    // tempatnya: matahari lewat jendela, matahari langsung di luar ruangan, atau cahaya terkuat
+    // di tempat itu. Sesuai Aksara 12.1: sumber, sisi wajah yang kena, dan jatuhnya bayangan
+    // ditulis, dan sisinya tetap sama di semua klip. Commercial tetap memakai LIGHT_LOCK studio.
+    const PLACE_LIGHT_OUTDOOR = /\b(outdoors?|outside|street|sidewalk|park|beach|garden|terrace|rooftop|market|road|field|courtyard|parking|stadium|track|pool|balcony|taman|jalan|pantai|pasar|lapangan|halaman|teras)\b/i;
+    function placeLightSource(place) {
+      const text = String(place || "");
+      if (/\b(window|jendela)\b/i.test(text)) return "hard daylight coming through the window";
+      if (PLACE_LIGHT_OUTDOOR.test(text)) return "direct sunlight";
+      return "the strongest real light source of this place, such as a window, an open door, or a ceiling lamp";
+    }
+    function placeLightLock(place) {
+      return `${placeLightSource(place)} from the left side of the frame lights one side of the face, the other side falls into shadow with a crisp natural edge, the light comes from the same side in every clip, no studio lights, neutral white balance so whites stay white with no yellow or orange cast, skin tone matches the character reference, no global orange color grade`;
+    }
+    function usesStudioLight(proj) {
+      return contentStyleOf(proj)?.id === "commercial";
+    }
+    function lightLockFor(proj, index = 0) {
+      if (isRawStyle(proj)) return RAW_LIGHT_LOCK;
+      if (usesStudioLight(proj)) return LIGHT_LOCK;
+      return placeLightLock(sceneBackground(proj, Math.max(0, index)));
     }
     const LEGACY_STYLE_MAP = { candid: "ugc", studio: "commercial", sinematik: "commercial", hangat: "lifestyle", ceria: "lifestyle", temaram: "storytelling", dokumenter: "documentary" };
     const FORMAT_STYLE_MAP = {
@@ -14575,9 +14631,15 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       const visual = realisticVisual(proj, index, { continuity: false, still: true });
       const openingPose = index > 0 ? sceneEndFrame(proj, index - 1) : "";
       const stylized = formatOf(proj).stylized;
+      // 1.38.0: selain Commercial, frame disebut potongan video HP kreator, bukan "video ad",
+      // dan teks karakter tidak ditulis dua kali (Scene sudah memuatnya).
       const lines = [stylized
         ? `Create one stylized 3D animated ${aspectFor(proj).imageLine} still frame for a short social media video ad.`
-        : `Create one photorealistic ${aspectFor(proj).imageLine} still frame for a short social media video ad.`];
+        : usesStudioLight(proj)
+          ? `Create one photorealistic ${aspectFor(proj).imageLine} still frame for a short social media video ad.`
+          : `Create one ${aspectFor(proj).imageLine} still frame taken from an unedited iPhone video posted by a real creator.`];
+      const sheetText = applyFormatStyle(proj, proj.character.sheet);
+      const sheetInScene = Boolean(sheetText) && visual.includes(sheetText.replace(/[.,\s]+$/, "").slice(0, 60));
       if (isDuoStoryboard(proj)) {
         // Blok pemeran kiri dan kanan sudah ada di teks Scene, jadi cukup aturan foto acuannya.
         lines.push("Two people in one frame: the person on the left and the person on the right, both fully visible.");
@@ -14592,7 +14654,7 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
           ? (stylized
             ? "Turn the person from the character reference photo into a 3D animated character with the same face shape, skin tone, hairstyle, and outfit."
             : "Keep the exact same person from the character reference photo: same face, skin tone, hairstyle, and outfit.")
-          : `Character: ${applyFormatStyle(proj, proj.character.sheet)}.`);
+          : sheetInScene ? "" : `Character: ${sheetText}.`);
       }
       if (refs.product.length) lines.push("Show the product exactly as in the product reference photo: same packaging shape, colors, label, and size. Do not invent a different logo or design.");
       else if (isMentionOnly(proj)) lines.push("The product is not shown in this frame: the person only talks about it, with nothing held in the hands unless the scene says so.");
@@ -14604,10 +14666,12 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       lines.push(`Scene: ${visual.replace(/[.\s]+$/, "")}.`);
       if (openingPose) lines.push(`Show the opening moment of this scene, in the same pose the previous scene ended on: ${openingPose}.`);
       // P14c (Q10): frame awal memakai kunci cahaya yang sama dengan prompt video, bukan cahaya lembut.
-      const lightLock = lightLockFor(proj);
+      const lightLock = lightLockFor(proj, index);
       lines.push(stylized ? "Warm animated lighting, no text, no subtitles, no watermark."
         : `${visual.includes(lightLock) ? "" : `Lighting: ${lightLock}. `}Candid real moment, ${PHOTO_TEXTURE}, no text, no subtitles, no watermark.`);
-      return lines.join(" ");
+      const avoid = realLookAvoid(proj);
+      if (avoid) lines.push(avoid);
+      return lines.filter(Boolean).join(" ");
     }
 
     // 13v-2 (1.27.0): Gambar scene menjadi Frame awal adegan, tampil di kartu adegan (bukan di
@@ -16053,7 +16117,10 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       const dialogue = spokenDialogueOf(proj, scene).replace(/"/g, "'");
       const parts = [];
       // Engine lain (P13d) tidak mengenal nama @ dari menu Karakter Flow, jadi karakter dipanggil lewat foto acuan.
-      parts.push(!isFlowEngine(proj) ? `${ENGINE_REFERENCE_SOLO} ${visual}` : flow.noCharMenu ? visual : `@${flow.charName}, ${visual}`);
+      // 1.38.0: jenis rekaman disebut di depan, sebelum ciri karakter.
+      const opener = footageOpener(proj);
+      const opened = opener ? `${opener}: ${visual}` : visual;
+      parts.push(!isFlowEngine(proj) ? `${ENGINE_REFERENCE_SOLO} ${opened}` : flow.noCharMenu ? `${opened.charAt(0).toUpperCase()}${opened.slice(1)}` : `@${flow.charName}, ${opened}`);
       let prompt = parts.join("") + ".";
       if (sceneImageFirst(proj, index)) prompt += ` ${IMAGE_FIRST_EN}`;
       // Barang fisik berfoto sudah membawa kalimat kunci produk di teks visualnya.
@@ -16092,6 +16159,8 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       const emphasis = engineEmphasis(proj);
       if (emphasis) text += ` ${emphasis}.`;
       if (fx?.blocks) text += ` ${fx.blocks}`;
+      const avoid = realLookAvoid(proj);
+      if (avoid) text += ` ${avoid}`;
       if (!fx?.noText) text += " No on-screen text, no subtitles.";
       return text;
     }

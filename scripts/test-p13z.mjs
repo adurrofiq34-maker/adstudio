@@ -180,7 +180,8 @@ try {
     }, OLD_STYLES);
     old.forEach(item => {
       RAW_MARKS.forEach(mark => assert.ok(!item.text.includes(mark), `${tag}: gaya ${item.id} tanpa "${mark}"`));
-      assert.ok(item.text.includes('one hard key light'), `${tag}: gaya ${item.id} tetap memakai kunci cahaya lama`);
+      // 1.38.0: Commercial tetap lampu studio; gaya lain memakai cahaya bersumber dari tempat.
+      assert.ok(item.id === 'commercial' ? item.text.includes('one hard key light') : (item.text.includes('crisp natural edge') && !item.text.includes('one hard key light')), `${tag}: gaya ${item.id} memakai kunci cahaya yang sesuai`);
       assert.ok(!item.ids.includes('dialog'), `${tag}: gaya ${item.id} tanpa item dialog baru di Cek`);
       assert.ok(!item.sb.includes('Raw Amateur'), `${tag}: gaya ${item.id} storyboard AI tanpa aturan Raw Amateur`);
     });

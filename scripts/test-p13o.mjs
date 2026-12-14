@@ -54,15 +54,17 @@ try {
       const poses = buildPosePrompts().join(' ');
       const animated = JSON.parse(JSON.stringify(proj));
       animated.formatId = 'animasi';
-      return { plain, formula, flow, txt, poses, animated: realisticScenePrompt(animated, 0), lock: LIGHT_LOCK };
+      // 1.38.0: kunci cahaya bersumber dari lokasi per adegan; lampu studio lama hanya untuk Commercial.
+      return { plain, formula, flow, txt, poses, animated: realisticScenePrompt(animated, 0), locks: proj.storyboard.map((_, i) => lightLockFor(proj, i)), studio: LIGHT_LOCK };
     }, [OLD_SKIN]);
     for (const [name, list] of [['biasa', light.plain], ['formula', light.formula], ['Flow', light.flow]]) {
       list.forEach((text, i) => {
         assert.ok(!/faint acne scars|visible pores|natural imperfections/i.test(text), `${tag}: prompt ${name} adegan ${i + 1} tanpa frasa jerawat`);
-        assert.equal(text.split(light.lock).length - 1, 1, `${tag}: kunci cahaya sekali di prompt ${name} adegan ${i + 1}`);
+        assert.equal(text.split(light.locks[i]).length - 1, 1, `${tag}: kunci cahaya sekali di prompt ${name} adegan ${i + 1}`);
+        assert.ok(!text.includes(light.studio), `${tag}: prompt ${name} adegan ${i + 1} tanpa lampu studio`);
       });
     }
-    assert.ok(light.lock.includes('one hard key light') && light.lock.includes('neutral white balance') && light.lock.includes('skin tone matches the character reference'), `${tag}: isi kunci cahaya`);
+    light.locks.forEach((lock, i) => assert.ok(/coming through the window|direct sunlight|strongest real light source/.test(lock) && lock.includes('crisp natural edge') && lock.includes('neutral white balance') && lock.includes('skin tone matches the character reference') && !/key light|fill light/.test(lock), `${tag}: isi kunci cahaya adegan ${i + 1} bersumber dari tempat`));
     assert.ok(!/faint acne scars/i.test(light.txt) && !/faint acne scars/i.test(light.poses), `${tag}: ekspor dan prompt pose tanpa frasa jerawat`);
     assert.ok(!light.animated.includes(light.lock), `${tag}: format animasi tanpa kunci cahaya foto`);
 

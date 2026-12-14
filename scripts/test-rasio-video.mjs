@@ -41,7 +41,7 @@ try {
   assert.equal(await cards.nth(0).getAttribute('aria-pressed'), 'true', '9:16 aktif sejak awal');
   const before = await prompts();
   assert.ok(before.final.every(text => text.includes('vertical 9:16')), 'prompt awal vertikal');
-  assert.ok(before.image.includes('photorealistic vertical 9:16 still frame'), 'gambar scene awal vertikal');
+  assert.ok(before.image.includes('Create one vertical 9:16 still frame taken from an unedited iPhone video'), 'gambar scene awal vertikal');
 
   // 2. Pilih 16:9: prompt tersimpan dan prompt akhir ikut berubah tanpa susun ulang.
   await cards.nth(1).click();
@@ -54,7 +54,7 @@ try {
   assert.ok(wide.flow.every(text => !text.includes('9:16')), 'prompt Flow tanpa sisa 9:16');
   assert.ok(wide.final[0].includes('16:9 widescreen video aesthetic'), 'penanda di Character Sheet contoh ikut lanskap');
   assert.equal(await page.evaluate(() => getActiveProject().character.sheet.includes('9:16 vertical video aesthetic')), true, 'Character Sheet tersimpan tidak diubah');
-  assert.ok(wide.image.includes('photorealistic horizontal 16:9 widescreen still frame'), 'gambar scene lanskap');
+  assert.ok(wide.image.includes('Create one horizontal 16:9 widescreen still frame taken from an unedited iPhone video'), 'gambar scene lanskap');
 
   // 3. Langkah 6: ringkasan, pengantar, dan bingkai gambar scene lanskap.
   await page.evaluate(() => goToStep(6));
