@@ -31,39 +31,39 @@ try {
     await page.evaluate(() => { dismissSampleNotice?.(); });
     const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-    // ===== 13t-1: dua slot baru di Foto identitas =====
+    // ===== 13t-1 (disesuaikan 1.37.0): petak sudut = 9 panel Sheet, slot lama terpisah =====
     await page.evaluate(() => goToStep(2));
-    const ids = await page.evaluate(() => IDENTITY_SET_SLOTS.map(s => s.id));
-    assert.deepEqual(ids.slice(-2), ['set-full-front', 'set-full-side'], `${tag}: slot badan penuh depan dan samping`);
-    for (const id of ['set-full-front', 'set-full-side']) {
-      assert.equal(await page.locator(`#identity-extra-grid [data-identity-row="${id}"]`).count(), 1, `${tag}: baris ${id} tampil di Foto tambahan`);
-      assert.equal(await page.locator(`[data-identity-copy="${id}"]`).count(), 0, `${tag}: ${id} tanpa Salin prompt per baris (P13aa)`);
-    }
-    assert.equal((await page.locator('#identity-set-count').textContent()).trim().endsWith('dari 9 terisi'), true, `${tag}: hitungan dari 9 (P13u)`);
+    const ids = await page.evaluate(() => ANGLE_SLOTS.map(s => s.id));
+    assert.deepEqual(ids, ['set-face-front', 'set-face-34', 'set-face-side', 'set-half-front', 'set-half-34', 'set-half-side', 'set-full-front', 'set-full-34', 'set-back'], `${tag}: 9 sudut sama dengan panel Sheet`);
+    assert.deepEqual(await page.evaluate(() => LEGACY_SET_SLOTS.map(s => s.id)), ['set-left', 'set-right', 'set-expression', 'set-detail', 'set-full-side'], `${tag}: slot lama tetap dikenal untuk data lama`);
 
-    // Seperti laporan Rofik: 6 foto lama terisi, tanpa pose. Semua 6 harus masuk Sheet.
+    // Seperti laporan Rofik: 6 foto lama terisi, tanpa pose. Samping kiri pindah ke 03, sisanya ke Foto dari versi lama.
     await page.evaluate(async () => {
       const img = color => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 40, 60); return c.toDataURL('image/png'); };
       const old = ['set-front', 'set-left', 'set-right', 'set-back', 'set-expression', 'set-detail'];
-      await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.filter(s => old.includes(s.id)).map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 50},60%,50%)`) })));
-      getActiveProject().character.images = [];
+      const character = getActiveProject().character;
+      character.setImages = IDENTITY_SET_SLOTS.filter(s => old.includes(s.id)).map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 50},60%,50%)`) }));
+      moveLegacySideAngle(character);
+      await writeIdentitySet(getActiveProject(), 'a', character.setImages);
+      character.images = [];
     });
     let spec = await page.evaluate(() => { const s = sheetSpecs(getActiveProject(), ['character'])[0]; return { labels: s.panels.map(p => p.label), n: s.filled, grid: [s.cols, s.rows] }; });
-    assert.deepEqual(spec.labels, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'CLOSE-UP · FACE', 'DETAIL · OUTFIT', 'FULL BODY · BACK'], `${tag}: keenam foto lama masuk Sheet, tanpa panel kosong`);
-    assert.deepEqual(spec.grid, [3, 2], `${tag}: 6 foto jadi 3x2`);
+    assert.deepEqual(spec.labels, ['FACE · FRONT', 'FACE · SIDE', 'FULL BODY · BACK'], `${tag}: foto lama yang punya pasangan masuk Sheet, urut seperti Sheet Gemini`);
+    assert.deepEqual(spec.grid, [3, 1], `${tag}: 3 foto jadi 3x1`);
+    await page.waitForSelector('[data-legacy-photo]', { state: 'attached' });
+    assert.deepEqual(await page.locator('[data-legacy-photo]').evaluateAll(els => els.map(el => el.dataset.legacyPhoto)), ['set-right', 'set-expression', 'set-detail'], `${tag}: foto lama tanpa pasangan tersimpan di Foto dari versi lama`);
 
-    // ===== 13t-2: laporan di bawah Sheet =====
-    await page.evaluate(() => { document.getElementById('identity-extra').open = true; }); // P13aa: pratinjau tersusun sendiri
+    // ===== 13t-2: laporan di bawah Sheet susunan =====
     await page.waitForSelector('[data-sheet-preview="character"] [data-sheet-report]');
     const report = (await page.locator('[data-sheet-preview="character"] figcaption').textContent()).replace(/\s+/g, ' ');
-    assert.ok(report.includes('Disusun dari 6 foto yang kamu unggah.'), `${tag}: laporan jumlah foto`);
-    assert.ok(report.includes('Opsional, belum diisi: Setengah badan depan, Badan penuh depan, Badan penuh samping.'), `${tag}: laporan menyebut slot opsional yang kosong`);
+    assert.ok(report.includes('Disusun dari 3 foto yang kamu unggah.'), `${tag}: laporan jumlah foto`);
+    assert.ok(report.includes('Opsional, belum diisi: Wajah tiga perempat, Setengah badan depan,'), `${tag}: laporan menyebut sudut yang kosong`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
 
     // Lengkapi: 9 foto + Pose 02 = 9 dari 9, canvas menggambar 9 panel.
     await page.evaluate(async () => {
       const img = color => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 40, 60); return c.toDataURL('image/png'); };
-      await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 40},60%,50%)`) })));
+      await writeIdentitySet(getActiveProject(), 'a', ANGLE_SLOTS.map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 40},60%,50%)`) })));
       getActiveProject().character.images = [{ id: 'medium', label: '02. Setengah Badan (Medium)', dataUrl: img('#cc3') }];
     });
     spec = await page.evaluate(() => { const s = sheetSpecs(getActiveProject(), ['character'])[0]; return { filled: s.filled, notes: s.notes }; });

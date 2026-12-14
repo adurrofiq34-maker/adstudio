@@ -188,7 +188,8 @@ try {
     }, PIXEL);
     await page.waitForSelector('[data-identity-row="set-front"]', { state: 'attached' });
     assert.equal(await page.locator('[data-identity-row="set-front"] [data-ref-id]').first().textContent(), 'CHAR_01 · Identitas karakter', `${tag}: slot foto identitas berlabel CHAR_01`);
-    assert.equal(await page.locator('[data-identity-row="set-detail"] [data-ref-id]').first().textContent(), 'WARD_01 · Baju', `${tag}: detail pakaian berlabel WARD_01`);
+    // 1.37.0: petak Detail pakaian dihapus (tidak punya pasangan panel Sheet); pakaian ada di Character Sheet.
+    assert.equal(await page.locator('[data-identity-row="set-detail"]').count(), 0, `${tag}: petak detail pakaian sudah tidak ada`);
     assert.ok(await page.locator('#location-photos-grid [data-ref-id="LOC_01"]').count() > 0, `${tag}: slot lokasi berlabel LOC_01`);
     await page.evaluate(() => goToStep(1));
     assert.ok(await page.locator('#product-photos-grid [data-ref-id="PROD_01"]').count() === 4, `${tag}: slot produk berlabel PROD_01`);

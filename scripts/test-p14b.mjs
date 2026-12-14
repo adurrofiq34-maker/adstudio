@@ -157,10 +157,13 @@ try {
     await page.waitForFunction(() => Boolean(identityFrontImage(getActiveProject().character)));
     await page.evaluate(() => { apiSettings.gemini = 'kunci-uji-lokal'; renderIdentitySet(); });
     const before = payloads.length;
-    await page.evaluate(() => generateIdentityAngle('set-left'));
+    await page.evaluate(() => generateIdentityAngle('set-face-side'));
     await page.waitForFunction(() => !identityAngleBusy);
     assert.equal(payloads.length, before + 1, `${tag}: satu permintaan foto identitas`);
     assert.deepEqual(payloads.at(-1).generationConfig.imageConfig, { aspectRatio: '3:4', imageSize: '2K' }, `${tag}: diminta 2K, rasio 3:4`);
+    // 1.37.0: Sheet unggahan mengisi kesembilan sudut, jadi tombol massal hanya muncul tanpa Sheet. Lepas Sheet di memori saja.
+    await page.evaluate(() => { getActiveProject().sheetUploads = []; angleView.manual[`${getActiveProject().id}:a`] = true; renderIdentitySet(); });
+    await page.waitForSelector('#identity-set-generate:not(.hidden)');
     const bulk = await page.locator('#btn-generate-set-label').textContent();
     assert.match(bulk, /total sekitar US\$\d+,\d\d\)$/, `${tag}: tombol massal menyebut total (${bulk})`);
     assert.ok((await page.locator('#identity-bulk-cost').textContent()).startsWith('US$0,101 per foto ukuran 2K'), `${tag}: harga 2K per foto disebut`);

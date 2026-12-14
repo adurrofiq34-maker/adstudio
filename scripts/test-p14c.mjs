@@ -108,14 +108,15 @@ try {
 
     // ===== (c) Q6: foto identitas lewat API =====
     const beforeId = payloads.length;
-    await page.evaluate(() => generateIdentityAngle('set-left'));
+    await page.evaluate(() => generateIdentityAngle('set-face-side'));
     await page.waitForFunction(() => !identityAngleBusy);
     assert.equal(payloads.length, beforeId + 1, `${tag}: satu permintaan foto identitas`);
     const idText = payloads.at(-1).contents[0].parts.find(p => p.text).text;
     assert.ok(idText.includes('seamless pure white background') && idText.includes('one hard key light'), `${tag}: identitas latar putih, cahaya keras`);
     assert.ok(!/softly lit|soft natural light/i.test(idText), `${tag}: identitas tanpa cahaya lembut`);
-    const expression = await page.evaluate(() => IDENTITY_SET_SLOTS.find(slot => slot.id === 'set-expression'));
-    assert.ok(/neutral relaxed expression/.test(expression.shot) && !/laugh/i.test(expression.shot), `${tag}: close-up wajah netral`);
+    // 1.37.0: semua sudut wajah memakai ekspresi netral (dulu close-up tertawa).
+    const faces = await page.evaluate(() => ANGLE_SLOTS.filter(slot => slot.id.startsWith('set-face')).map(slot => slot.shot));
+    assert.ok(faces.every(shot => /neutral relaxed expression/.test(shot) && !/laugh/i.test(shot)), `${tag}: sudut wajah netral`);
     await page.evaluate(() => { apiSettings.gemini = ''; });
 
     // ===== (d) Q2-Q5: prompt Muse tertanam =====

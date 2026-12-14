@@ -40,20 +40,21 @@ try {
     assert.equal(slot.label, 'Setengah badan depan', `${tag}: label slot`);
     assert.equal(slot.file, 'setengah-badan-depan', `${tag}: nama file slot`);
     assert.match(slot.shot, /waist up/, `${tag}: shot pinggang ke atas`);
-    assert.equal(await page.evaluate(() => IDENTITY_SET_SLOTS.length), 9, `${tag}: 9 slot foto identitas`);
-    assert.equal((await page.locator('#identity-set-count').textContent()).trim(), '0 dari 9 terisi', `${tag}: hitungan dari 9`);
-    assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), '0 dari 8', `${tag}: lipatan 0 dari 8`);
-    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 foto identitas (total sekitar US$0,91)', `${tag}: tombol massal 9 foto`);
-    assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('Delapan foto lain opsional'), `${tag}: teks delapan foto opsional`);
-    await page.locator('#identity-extra > summary').click(); // P13x: Cara lanjutan tertutup di semua ukuran
-    const row = page.locator('#identity-extra-grid [data-identity-row="set-half-front"]');
-    assert.equal(await row.count(), 1, `${tag}: baris setengah badan di Foto tambahan`);
-    // P13aa: baris cukup Unggah (dan Hapus bila berisi); tanpa Gemini Key tidak ada tombol generate atau Salin prompt.
-    assert.ok(await row.locator('[data-identity-upload="set-half-front"]').isVisible(), `${tag}: Unggah tampil`);
-    assert.equal(await row.locator('[data-identity-generate], [data-identity-copy]').count(), 0, `${tag}: tanpa generate dan Salin prompt per baris`);
+    // 1.37.0: setengah badan depan adalah sudut 04 dari 9 sudut karakter (sama dengan panel Sheet).
+    assert.equal(await page.evaluate(() => ANGLE_SLOTS.length), 9, `${tag}: 9 sudut karakter`);
+    assert.equal(await page.evaluate(() => ANGLE_SLOTS.find(s => s.id === 'set-half-front').n), '04', `${tag}: setengah badan depan = sudut 04`);
+    assert.equal((await page.locator('#angle-count').textContent()).trim(), '0 dari 9', `${tag}: hitungan dari 9`);
+    assert.equal(await page.locator('#btn-generate-set-label').textContent(), 'Buat 9 sudut yang kosong (total sekitar US$0,91)', `${tag}: tombol massal 9 sudut`);
+    assert.ok((await page.locator('[data-identity-optional]').textContent()).includes('dipotong jadi 9 sudut'), `${tag}: teks 9 sudut`);
+    await page.locator('[data-angle-manual]').click();
+    const row = page.locator('[data-angle-tile="set-half-front"]');
+    assert.equal(await row.count(), 1, `${tag}: petak setengah badan di kisi 9 sudut`);
+    assert.equal(await row.locator('[data-identity-generate], [data-identity-copy]').count(), 0, `${tag}: petak cukup satu tombol`);
     assert.ok(await page.locator('#identity-set-generate').isHidden(), `${tag}: tombol massal tersembunyi tanpa Gemini Key`);
+    await row.locator('[data-angle-ubah]').click();
+    assert.ok(await page.locator('[data-angle-actions] [data-angle-upload]').isVisible(), `${tag}: Unggah foto sendiri tampil`);
     assert.ok(await page.locator('[data-identity-free-key]').isVisible(), `${tag}: satu kalimat jalur tanpa key`);
-    assert.equal((await row.locator('[data-slot-tag]').textContent()).trim(), 'Opsional', `${tag}: slot berlabel Opsional`);
+    assert.equal((await row.locator('.angle-src').textContent()).trim(), 'Belum ada', `${tag}: petak kosong berlabel Belum ada`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 2 tanpa scroll horizontal`);
     if (SHOTS) await page.locator('#identity-set-wrap').screenshot({ path: resolve(SHOTS, `p13u-langkah2-${viewport.width}.png`) });
 
@@ -63,7 +64,7 @@ try {
     // ===== 13u-2: 9 dari 9 hanya dari Foto identitas, tanpa pose =====
     await page.evaluate(async () => {
       const img = color => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 40, 60); return c.toDataURL('image/png'); };
-      await writeIdentitySet(getActiveProject(), 'a', IDENTITY_SET_SLOTS.map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 40},60%,50%)`) })));
+      await writeIdentitySet(getActiveProject(), 'a', ANGLE_SLOTS.map((s, i) => ({ id: s.id, label: s.label, dataUrl: img(`hsl(${i * 40},60%,50%)`) })));
       getActiveProject().character.images = [];
     });
     let spec = await panelsOf();
@@ -76,7 +77,7 @@ try {
     await page.evaluate(src => { getActiveProject().character.images = [{ id: 'medium', label: '02. Setengah Badan (Medium)', dataUrl: src }]; }, await page.evaluate(img('#cc3')));
     spec = await panelsOf();
     assert.equal(spec.panels[3].src, halfSrc, `${tag}: slot menang atas Pose 02`);
-    await page.evaluate(() => { document.getElementById('identity-extra').open = true; renderIdentitySet(); }); // P13aa: pratinjau otomatis
+    await page.evaluate(() => renderIdentitySet()); // 1.37.0: Sheet susunan tampil sendiri tanpa Sheet unggahan
     await page.waitForFunction(() => /Disusun dari 9 foto/.test(document.querySelector('[data-sheet-preview="character"]')?.textContent || ''));
     assert.ok(await noHorizontalScroll(), `${tag}: Sheet tanpa scroll horizontal`);
     if (SHOTS) await page.locator('[data-sheet-preview="character"]').screenshot({ path: resolve(SHOTS, `p13u-sheet-${viewport.width}.png`) });

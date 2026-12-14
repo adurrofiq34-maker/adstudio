@@ -317,7 +317,6 @@
     .identity-row-actions .chip-btn:disabled { opacity: .5; cursor: not-allowed; }
     .qc-row .chip-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
     @media (max-width: 479px) { .identity-row:has([data-identity-generate]) .identity-row-actions { flex: 1 1 100%; } .identity-row:has([data-identity-generate]) .identity-row-actions .chip-btn:not(.icon-only) { flex: 1 1 auto; justify-content: center; } .identity-row-main { flex-basis: 160px; } }
-    #identity-extra .adv-body { gap: 12px; }
     /* P13l: kepala kartu foto identitas, petunjuk biru langit, dan petak di layar lebar */
     .cast-solo-name { max-width: 520px; }
     .cast-solo-name.hidden { display: none; }
@@ -378,20 +377,50 @@
     .identity-main { display: flex; flex-direction: column; gap: 8px; }
     .identity-col-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
     .identity-col-title .slot-tag { margin: 0; align-self: center; }
-    @media (min-width: 1024px) {
-      .identity-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; }
-      .identity-layout > #identity-extra { grid-column: 1 / -1; }
-      .identity-main { padding: 0 12px 14px; border-radius: 14px; background: var(--bg-muted); }
-      .identity-col-title { min-height: 56px; }
-      .identity-layout .identity-rows { display: grid; gap: 8px; }
-      #identity-extra-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .identity-layout .identity-row { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 10px; height: 100%; }
-      .identity-layout .identity-row-main { flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: 8px; }
-      .identity-layout .identity-thumb { width: 52px; }
-      .identity-layout .identity-row-actions { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; margin-top: auto; }
-      .identity-layout .identity-row-actions [data-identity-upload], .identity-layout .identity-row-actions [data-sheet-upload-pick], .identity-layout .identity-row-actions .row-remove, .identity-layout .identity-row-actions .gen-btn, .identity-layout .identity-row-actions [data-identity-copy] { grid-column: 1 / -1; justify-content: center; }
-      .identity-layout .identity-row-actions .chip-btn { padding: 0 8px; }
+    /* 1.37.0: tiga langkah berjejer (foto depan, Buat di Gemini, unggah Sheet), lalu kisi 9 sudut selebar kartu. */
+    .identity-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border-radius: 14px; background: var(--bg-muted); }
+    .identity-step .identity-col-title, .identity-step .sheet-path-title { min-height: 28px; }
+    @media (min-width: 900px) {
+      .identity-layout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+      .identity-layout .identity-row { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 10px; }
+      .identity-layout .identity-row-main { flex: 0 0 auto; }
+      .identity-layout .identity-row-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .identity-layout .identity-row-actions .chip-btn, .identity-layout .identity-row-actions .row-remove { justify-content: center; }
     }
+    .angle-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); }
+    .angle-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .angle-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .angle-wait { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px; border: 2px dashed var(--line-strong); border-radius: 14px; background: var(--bg-paper); }
+    .angle-wait p { font-size: 13px; font-weight: 600; line-height: 1.45; }
+    .angle-wait .chip-btn, .angle-actions .chip-btn { min-height: 44px; }
+    .angle-layout { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .angle-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .angle-side:empty { display: none; }
+    @media (min-width: 900px) {
+      .angle-layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
+      .angle-layout:has([data-angle-wait]) { grid-template-columns: minmax(0, 1fr); }
+    }
+    .angle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    @media (min-width: 768px) { .angle-grid { gap: 12px; } }
+    .angle-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px; border: 2px solid var(--ink); border-radius: 12px; background: var(--bg-card); }
+    @media (min-width: 768px) { .angle-tile { padding: 8px; } }
+    .angle-frame { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; overflow: hidden; border: 2px solid var(--ink); border-radius: 8px; background: #FDFCF8; }
+    .angle-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .angle-frame.is-empty { background: var(--sky); }
+    .angle-frame.is-empty svg { color: var(--ink); opacity: .5; }
+    .angle-label { font-size: 12px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .angle-src { align-self: flex-start; max-width: 100%; padding: 0 7px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 479px) { .angle-src { white-space: normal; border-radius: 8px; line-height: 1.3; padding: 1px 6px; font-size: 10.5px; } .angle-label { font-size: 11.5px; } }
+    .angle-src[data-src="own"] { background: var(--blush); }
+    .angle-src[data-src="ai"] { background: var(--sky); }
+    .angle-ubah { width: 100%; min-height: 44px; justify-content: center; padding: 0 6px; font-size: 13px; margin-top: auto; }
+    .angle-ubah[aria-expanded="true"] { background: var(--accent-lime); }
+    .angle-actions { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg-muted); }
+    .angle-actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .angle-actions-title { font-size: 14px; font-weight: 700; }
+    .angle-actions .row-remove { min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-decoration: underline; }
+    .angle-legacy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .angle-section .identity-bulk { align-items: flex-start; text-align: left; }
     .kind-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
     .slot-empty { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .product-slot-actions .slot-upload { padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg-card); color: var(--ink); text-decoration: none; }
@@ -589,6 +618,7 @@
     .sheet-panel-grid li { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11px; line-height: 1.3; color: var(--text-muted); }
     .sheet-panel-grid img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; border: 2px solid var(--ink); border-radius: 10px; background: #FDFCF8; }
     .sheet-merge { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+    .sheet-merge[hidden] { display: none; }
     .sheet-merge [data-sheet-preview] { display: flex; flex-direction: column; gap: 10px; width: 100%; }
     .sheet-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg-card); box-shadow: var(--sh-sm); }
     .sheet-preview img { width: 100%; max-width: 420px; height: auto; border: 2px solid var(--ink); border-radius: 12px; background: #FDFCF8; }
@@ -1411,7 +1441,7 @@
           <div class="flex flex-wrap items-center gap-2"><h2 id="identity-set-title" class="font-bold">Character Sheet dari 1 foto</h2><span class="kind-tag" data-kind="referensi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"></path><line x1="15" y1="10" x2="18" y2="10"></line><line x1="15" y1="13" x2="18" y2="13"></line></svg>Referensi</span></div>
           <p data-kind-hint>Satu foto depan, satu prompt, hasilnya satu Character Sheet untuk diunggah di Flow. Referensi wajah, dipakai Flow untuk mengenali karakter. Bukan jaminan wajahnya selalu sama.</p>
         </div>
-        <p class="hint-sky" data-identity-optional>Satu foto depan sudah cukup untuk jalur utama. Delapan foto lain opsional di Cara lanjutan; tanpa itu AdStudio tetap jalan, wajah di video bisa kurang konsisten. Sheet tidak menjamin wajah 100% sama.</p>
+        <p class="hint-sky" data-identity-optional>Satu foto depan sudah cukup. Sheet hasil Gemini dipotong jadi 9 sudut, dan tiap sudut bisa kamu ganti dengan foto sendiri. Sheet tidak menjamin wajah 100% sama.</p>
         <!-- P14d (1.35.0): Tokoh dari nol, jalur kedua untuk tokoh fiktif. Hasilnya satu potret yang diunggah ke slot foto depan. -->
         <fieldset class="builder-switch">
           <legend class="field-label">Wajah tokohnya dari mana?</legend>
@@ -1464,48 +1494,47 @@
           </details>
         </div>
         <p id="identity-set-reason" class="lock-reason hidden" role="status"></p>
+        <!-- 1.37.0: tiga langkah berjejer, lalu kisi 9 sudut selebar kartu. Petak sudut = 9 panel Sheet. -->
         <div class="identity-layout">
-          <div class="identity-main">
+          <div class="identity-step identity-main">
             <p class="identity-col-title"><span class="sheet-path-num" aria-hidden="true">1</span><span data-identity-col-title>Unggah 1 foto depan</span></p>
             <p class="field-help" data-identity-photo-rules>Wajah menghadap depan dan jelas, mata terbuka, tanpa kacamata hitam dan filter wajah, cahaya rata. Untuk tokoh anak, pakai foto buatan AI, jangan foto anak asli.</p>
             <div id="identity-set-grid" class="identity-rows" data-identity-main></div>
           </div>
-          <div class="sheet-path" data-sheet-path="character">
-            <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
-              <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="character" onclick="openGeminiHandoff('character', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="character" onclick="copyMuseSheetPrompt('character', this)">Salin prompt Character Sheet</button></div>
-              <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto depan, lalu membuka Gemini di tab baru. Untuk karakter, utamakan Gemini (Nano Banana) supaya wajahnya sama.</p>
-              <div class="gemini-steps" data-gemini-steps="character" role="status" aria-live="polite" hidden></div>
-            </div>
-            <div class="sheet-path-step">
-              <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Character Sheet hasilnya</p>
-              <div data-sheet-upload="character"></div>
-              <div data-sheet-panels="character"></div>
-              <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli. Sheet tidak menjamin wajah 100% sama.</p>
-            </div>
+          <div class="identity-step sheet-path-step" data-sheet-path="character">
+            <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">2</span>Buat di Gemini, atau salin prompt <span class="new-badge" data-new-badge="buat-di-gemini"></span></p>
+            <div class="gemini-actions"><button type="button" class="chip-btn is-ink btn-transition" data-gemini-handoff="character" onclick="openGeminiHandoff('character', this)">Buat di Gemini <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></button><button type="button" class="chip-btn btn-transition" data-sheet-copy="character" onclick="copyMuseSheetPrompt('character', this)">Salin prompt Character Sheet</button></div>
+            <p class="field-help">Buat di Gemini menyalin prompt, mengunduh foto depan, lalu membuka Gemini di tab baru. Untuk karakter, utamakan Gemini (Nano Banana) supaya wajahnya sama.</p>
+            <div class="gemini-steps" data-gemini-steps="character" role="status" aria-live="polite" hidden></div>
           </div>
-          <details id="identity-extra" class="adv-group">
-            <summary>
-              <span class="adv-text"><span class="adv-title">Cara lanjutan: foto tiap sudut (opsional)</span><span class="adv-sum">Samping, setengah badan, badan penuh. Sheet tersusun otomatis</span></span>
-              <span id="identity-extra-count" class="adv-count">0 dari 8</span>
-              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </summary>
-            <div class="adv-body">
-              <p class="field-help">Semua foto identitas: <span id="identity-set-count" class="set-count">0 dari 9 terisi</span></p>
-              <div id="identity-set-generate" class="identity-bulk">
-                <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat 9 foto identitas</span></button>
-                <p id="identity-bulk-cost" class="field-help">US$0,067 per foto, ditagih ke akun Gemini kamu.</p>
-              </div>
-              <div id="identity-extra-grid" class="identity-rows"></div>
-              <p class="text-xs text-ink" data-identity-free-key>Membuat foto tiap sudut langsung di sini butuh Gemini API Key dengan billing aktif. Tanpa itu, pakai Salin prompt Character Sheet di langkah 2, atau unggah foto sendiri ke tiap petak.</p>
-              <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
-              <div class="sheet-merge" data-sheet-merge="character">
-                <p class="field-help">Foto di atas otomatis disusun jadi satu Sheet. Hanya foto yang ada yang masuk, susunannya mengikuti jumlah foto.</p>
-                <div data-sheet-preview="character" aria-live="polite"></div>
-              </div>
-            </div>
-          </details>
+          <div class="identity-step sheet-path-step">
+            <p class="sheet-path-title"><span class="sheet-path-num" aria-hidden="true">3</span>Unggah Character Sheet hasilnya</p>
+            <div data-sheet-upload="character"></div>
+          </div>
         </div>
+        <section class="angle-section" id="angle-section" aria-labelledby="angle-title">
+          <div class="angle-head">
+            <h3 id="angle-title" class="angle-title">9 sudut karakter</h3>
+            <span id="angle-count" class="adv-count">0 dari 9</span>
+          </div>
+          <div class="angle-layout">
+          <div data-angle-body aria-live="polite"></div>
+          <div class="angle-side">
+          <div data-angle-side></div>
+          <div id="identity-set-generate" class="identity-bulk hidden">
+            <button type="button" id="btn-generate-set" onclick="generateIdentitySet()" class="chip-btn btn-transition"><span id="btn-generate-set-label">Buat sudut yang kosong</span></button>
+            <p id="identity-bulk-cost" class="field-help">US$0,101 per foto ukuran 2K, ditagih ke akun Gemini kamu.</p>
+          </div>
+          <p class="field-help" data-sheet-recon>Sudut yang tidak terlihat di foto referensi adalah rekonstruksi dari foto itu, bukan foto asli. Sheet tidak menjamin wajah 100% sama.</p>
+          <p class="text-xs text-inkMuted" data-identity-flow-note>Bawa ke Flow bila karaktermu sering menoleh atau bergerak. Bila hanya menghadap depan, foto depan sudah cukup. Diunggah sekali saat mendaftarkan Character di Flow, bukan per adegan.</p>
+          <div class="sheet-merge" data-sheet-merge="character" hidden>
+            <p class="field-help">Belum ada Sheet unggahan, jadi sudut yang terisi disusun jadi satu Sheet dengan urutan yang sama seperti Sheet Gemini. Hanya sudut yang ada fotonya yang masuk.</p>
+            <div data-sheet-preview="character" aria-live="polite"></div>
+          </div>
+          <div data-angle-legacy></div>
+          </div>
+          </div>
+        </section>
         <p id="identity-angle-status" class="text-xs text-ink" aria-live="polite"></p>
         <p id="identity-set-status" class="text-xs text-ink" aria-live="polite"></p>
         <p class="upload-note" data-upload-note>Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.</p>
@@ -2746,21 +2775,21 @@
     <div class="fixed inset-0 bg-ink/40" onclick="closeWhatsNewModal()"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paperCard border border-borderWarm rounded-card p-5 sm:p-7 shadow-xl">
       <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-4">
-        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.36.0</h2>
+        <h2 id="whats-new-title" class="text-2xl font-bold">Yang baru di versi 1.37.0</h2>
         <button type="button" onclick="closeWhatsNewModal()" class="min-w-[44px] min-h-[44px] rounded-full border border-borderWarm text-xl leading-none" aria-label="Tutup catatan pembaruan">&times;</button>
       </div>
       <ul class="list-disc pl-5 pt-5 space-y-3 text-sm text-inkMuted">
+        <li>Langkah Character Sheet ditata ulang: foto depan, Buat di Gemini, dan unggah Sheet kini berjejer, lalu kisi 9 sudut karakter selebar kartu di bawahnya.</li>
+        <li>Sheet yang kamu unggah langsung mengisi kesembilan sudut (wajah, setengah badan, badan penuh). Tiap sudut punya tombol Ubah untuk mengganti dengan foto sendiri, membuat ulang dengan Gemini, atau kembali ke panel Sheet. Foto depan tidak pernah diubah.</li>
+        <li>Cara lanjutan: foto tiap sudut dan tombol Isi dari panel dihapus. Foto samping lama pindah ke sudut Wajah samping; foto lama lain tetap tersimpan di Foto dari versi lama.</li>
+        <li>ZIP bahan: folder panel/ berisi satu file per sudut sesuai isi petaknya, tanpa gambar dobel di foto-sumber.</li>
+      </ul>
+      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.36.0</p>
+      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
         <li>Tampilan dirapikan supaya alurnya lebih jelas. Render kini lebih pendek: satu bagian Siapkan (cek otomatis ada di dalamnya), lalu Adegan, lalu Setelah render. Penjelasan panjang dipindah ke lipatan.</li>
         <li>Pilihan engine lain (Kling, Higgsfield, Seedance) dibuang. Prompt adegan disiapkan untuk Google Flow saja. Proyek dan backup lama yang memilih engine lain otomatis kembali ke Flow.</li>
         <li>Tombol Pass, Revise, dan Fail di tiap adegan diganti satu pertanyaan "Ada masalah di klip ini?" yang memberi satu saran perbaikan. Menu Mulai dari contoh karakter dan tombol Unduh Prompt Formula di Storyboard juga dibuang; file prompt .txt tetap ikut ZIP bahan.</li>
         <li>Location Sheet, karakter suara, gaya konten lain, dan rincian dialog per scene kini terlipat. Lipatan terbuka sendiri bila proyekmu sudah memakainya.</li>
-      </ul>
-      <p class="pt-5 text-sm font-semibold text-ink">Dari versi 1.35.1</p>
-      <ul class="list-disc pl-5 pt-3 space-y-3 text-sm text-inkMuted">
-        <li>Character Sheet yang kamu unggah kini dipotong otomatis jadi 9 panel di browser (wajah, setengah badan, badan penuh). Strip tulisan atau label dari Sheet lama dilewati. Panel hanya potongan Sheet, jadi resolusinya mengikuti Sheet sumber; foto wajah depan tetap acuan wajah utama.</li>
-        <li>Tombol Isi foto tiap sudut dari panel mengisi petak setengah badan depan, badan penuh depan, dan belakang di Cara lanjutan. Petak yang sudah berisi fotomu tidak ditimpa tanpa ditanya dulu. Foto depan tidak pernah diubah.</li>
-        <li>ZIP bahan di Render kini berisi Character Sheet utuh, folder panel/ dengan 9 PNG tiap pose dan sudut, dan Kartu Karakter.</li>
-        <li>Paket 24 pose dihapus. Wajah dijaga satu foto wajah depan dan Character Sheet, jadi 24 gambar terpisah tidak lagi dibutuhkan dan hanya menghabiskan kuota Gemini. Proyek lama tetap terbuka seperti biasa.</li>
       </ul>
 
       
@@ -3151,7 +3180,7 @@
     // =========================================================================
     // KONFIGURASI & STATE GLOBAL
     // =========================================================================
-    const APP_VERSION = "1.36.0";
+    const APP_VERSION = "1.37.0";
     const SUPPORT_EMAIL = "contact@stackdevv.com";
     const STORAGE_KEY_API = "svr_api_settings_v1";
     const STORAGE_KEY_BACKUP_META = "svr_backup_meta_v1";
@@ -5135,20 +5164,31 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
     // acuan. Foto hanya bahan referensi di perangkat pengguna, tidak dikirim ke Flow dan
     // tidak dipakai untuk me-render video di adstudio.
     const UPLOAD_NOTE = "Foto dan Sheet tidak otomatis terkirim ke Google Flow. Siapkan Sheet di sini, lalu unggah ulang Sheet itu di Flow sebagai Ingredients / Character.";
-    const IDENTITY_SET_SLOTS = [
-      { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens" },
-      { id: "set-left", label: "Samping kiri", file: "samping-kiri", shot: "left side profile of the head and shoulders, the person faces the left edge of the frame" },
-      { id: "set-right", label: "Samping kanan", file: "samping-kanan", shot: "right side profile of the head and shoulders, the person faces the right edge of the frame" },
-      // 13u-1 (1.26.1): slot setengah badan supaya panel UPPER BODY di Character Sheet terisi dari Foto identitas, bukan dari Pose 02.
-      { id: "set-half-front", label: "Setengah badan depan", file: "setengah-badan-depan", shot: "half-body shot from the waist up facing the camera, relaxed natural posture, the complete upper outfit visible" },
-      { id: "set-back", label: "Belakang (full body)", file: "belakang-full-body", shot: "full-body shot from head to toe seen from behind at a slight three-quarter angle, showing the hairstyle from the back and the complete outfit" },
-      // P14c (Q6): dulu tertawa. Sheet tetap netral, ekspresi diatur per adegan di prompt video.
-      { id: "set-expression", label: "Close-up wajah", file: "close-up-wajah", shot: "tight close-up of the face, neutral relaxed expression, mouth closed, eyes open looking into the lens" },
-      { id: "set-detail", label: "Detail pakaian dan aksesoris", file: "detail-pakaian", shot: "close-up detail of the outfit and accessories at chest height (fabric texture, buttons, jewelry, hijab pin or watch), the face partly out of frame" },
-      // 13t-1 (1.26.0): dua slot badan penuh supaya baris Full body di Character Sheet bisa terisi.
-      { id: "set-full-front", label: "Badan penuh depan", file: "badan-penuh-depan", shot: "full-body shot from head to toe facing the camera, standing naturally with relaxed arms, the complete outfit and shoes visible" },
-      { id: "set-full-side", label: "Badan penuh samping", file: "badan-penuh-samping", shot: "full-body shot from head to toe in side profile, the person faces the left edge of the frame, standing naturally, the complete outfit and shoes visible" }
+    // 1.37.0: petak sudut = 9 panel Character Sheet, urutan dan nama sama persis (01 sampai 09).
+    // Foto depan tetap slot terpisah (satu-satunya acuan wajah). Petak tanpa foto sendiri menampilkan
+    // panel Sheet unggahan; foto sendiri atau buatan AI menimpa panel itu.
+    const IDENTITY_FRONT_SLOT = { id: "set-front", label: "Potret wajah depan", file: "wajah-depan", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens" };
+    const ANGLE_SLOTS = [
+      { n: "01", id: "set-face-front", label: "Wajah depan", file: "wajah-depan", en: "FACE · FRONT", shot: "front-facing head and shoulders portrait, neutral relaxed expression, looking straight into the lens" },
+      { n: "02", id: "set-face-34", label: "Wajah tiga perempat", file: "wajah-tiga-perempat", en: "FACE · 3/4", shot: "mild three-quarter head-and-shoulders view, neutral relaxed expression" },
+      { n: "03", id: "set-face-side", label: "Wajah samping", file: "wajah-samping", en: "FACE · SIDE", shot: "conservative side angle, head-and-shoulders, neutral relaxed expression" },
+      { n: "04", id: "set-half-front", label: "Setengah badan depan", file: "setengah-badan-depan", en: "UPPER BODY · FRONT", shot: "half-body shot from the waist up facing the camera, relaxed natural posture, the complete upper outfit visible" },
+      { n: "05", id: "set-half-34", label: "Setengah badan tiga perempat", file: "setengah-badan-tiga-perempat", en: "UPPER BODY · 3/4", shot: "mild three-quarter upper-body view from the waist up, arms relaxed, the complete upper outfit visible" },
+      { n: "06", id: "set-half-side", label: "Setengah badan samping", file: "setengah-badan-samping", en: "UPPER BODY · SIDE", shot: "side-oriented upper-body view from the waist up, neutral posture, the complete upper outfit visible" },
+      { n: "07", id: "set-full-front", label: "Badan penuh depan", file: "badan-penuh-depan", en: "FULL BODY · FRONT", shot: "full-body shot from head to toe facing the camera, standing naturally with relaxed arms, the complete outfit and shoes visible" },
+      { n: "08", id: "set-full-34", label: "Badan penuh tiga perempat", file: "badan-penuh-tiga-perempat", en: "FULL BODY · 3/4", shot: "full-body mild three-quarter view, standing naturally, head to shoes visible, the complete outfit visible" },
+      { n: "09", id: "set-back", label: "Badan penuh belakang", file: "badan-penuh-belakang", en: "FULL BODY · BACK", shot: "full-body shot from head to toe seen from behind, showing the hairstyle from the back and the complete outfit and shoes" }
     ];
+    // Petak dari versi sebelum 1.37.0 yang tidak punya pasangan panel. Fotonya tetap disimpan,
+    // ikut ZIP dan backup, tapi tidak bisa ditambah lagi. Samping kiri/kanan pindah ke 03 bila kosong.
+    const LEGACY_SET_SLOTS = [
+      { id: "set-left", label: "Samping kiri", file: "samping-kiri" },
+      { id: "set-right", label: "Samping kanan", file: "samping-kanan" },
+      { id: "set-expression", label: "Close-up wajah", file: "close-up-wajah" },
+      { id: "set-detail", label: "Detail pakaian dan aksesoris", file: "detail-pakaian" },
+      { id: "set-full-side", label: "Badan penuh samping", file: "badan-penuh-samping" }
+    ];
+    const IDENTITY_SET_SLOTS = [IDENTITY_FRONT_SLOT, ...ANGLE_SLOTS, ...LEGACY_SET_SLOTS];
     const LOCATION_PHOTO_SLOTS = [
       { id: "loc-wide", label: "Wide shot lokasi", file: "lokasi-wide" },
       { id: "loc-left", label: "Sudut kiri", file: "lokasi-kiri" },
@@ -5872,6 +5912,7 @@ ${parts.map((list, i) => `- Scene ${i + 1}: ${partsLabel(list)}`).join("\n")}
         imageDb = await openImageDb();
         await migrateLegacyImages();
         await hydrateImages();
+        await migrateLegacyAngles();
         saveToStorage();
       } catch (err) {
         console.error("Gagal membuka penyimpanan foto:", err);
@@ -8380,6 +8421,80 @@ Tanpa tanda em dash.`;
       return IDENTITY_SET_SLOTS.filter(slot => (character?.setImages || []).some(img => img.id === slot.id && img.dataUrl)).length;
     }
 
+    // ----- 1.37.0: 9 sudut karakter -----
+    // Foto sendiri atau buatan AI untuk satu petak. Salinan panel lama (source "sheet-panel", dari
+    // tombol Isi dari panel di 1.35.1) bukan foto pengguna: panel Sheet yang hidup lebih diutamakan.
+    function angleOverride(character, id) {
+      return (character?.setImages || []).find(img => img.id === id && img.dataUrl && img.source !== "sheet-panel") || null;
+    }
+    function anglePanelCopy(character, id) {
+      return (character?.setImages || []).find(img => img.id === id && img.dataUrl && img.source === "sheet-panel") || null;
+    }
+    // Isi satu petak: foto sendiri/AI, lalu panel Sheet unggahan, lalu salinan panel lama.
+    function angleEffective(character, item, cut) {
+      const own = angleOverride(character, item.id);
+      if (own) return { img: own, src: own.source === "ai" ? "ai" : "own" };
+      const panel = cut?.panels?.find(p => p.n === item.n);
+      if (panel) return { img: panel, src: "sheet" };
+      const copy = anglePanelCopy(character, item.id);
+      return copy ? { img: copy, src: "sheet" } : null;
+    }
+    const ANGLE_SRC_LABEL = { sheet: "Dari Sheet", own: "Foto sendiri", ai: "Dibuat AI" };
+    // Hitungan tanpa memotong Sheet: Sheet unggahan selalu memberi 9 panel.
+    function angleFilledCount(character, hasSheet) {
+      if (hasSheet) return ANGLE_SLOTS.length;
+      return ANGLE_SLOTS.filter(item => angleOverride(character, item.id) || anglePanelCopy(character, item.id)).length;
+    }
+    function angleOwnCount(character) {
+      return ANGLE_SLOTS.filter(item => angleOverride(character, item.id)).length;
+    }
+    function legacySetPhotos(character) {
+      return LEGACY_SET_SLOTS.map(slot => ({ slot, img: findImg(character?.setImages, slot.id) })).filter(entry => entry.img);
+    }
+    function characterSlotsOf(proj) {
+      return isDuoStoryboard(proj) || isDuo(proj) ? CAST_SLOTS : ["a"];
+    }
+
+    // Samping kiri atau kanan (versi lama) pindah ke petak 03 Wajah samping bila petak itu kosong.
+    // Mengembalikan foto yang dipindah (id baru), atau null bila tidak ada yang berubah.
+    function moveLegacySideAngle(character) {
+      const set = character?.setImages;
+      if (!Array.isArray(set) || set.some(img => img.id === "set-face-side" && img.dataUrl)) return null;
+      const src = set.find(img => img.id === "set-left" && img.dataUrl) || set.find(img => img.id === "set-right" && img.dataUrl);
+      if (!src) return null;
+      const moved = { ...src, id: "set-face-side", label: "Wajah samping" };
+      character.setImages = sortBySlots([...set.filter(img => img !== src), moved], IDENTITY_SET_SLOTS);
+      return moved;
+    }
+
+    function putOwnerImage(owner, image) {
+      return new Promise((resolve, reject) => {
+        const tx = imageDb.transaction("images", "readwrite");
+        tx.objectStore("images").put({ key: owner + image.id, dataUrl: image.dataUrl });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    // Dijalankan sekali setelah foto dimuat. Foto baru ditulis dulu di kunci barunya (kunci lama
+    // dibiarkan), baru metadata disimpan, jadi foto tidak hilang bila browser tertutup di tengah jalan.
+    async function migrateLegacyAngles() {
+      if (!imageDb) return;
+      const owners = [
+        ...projects.map(p => [castSetOwner(p.id, "a"), p.character]),
+        ...projects.filter(p => p.character2 && typeof p.character2 === "object").map(p => [castSetOwner(p.id, "b"), p.character2]),
+        ...characterLibrary.map(c => [imageOwner("library-set", c.id), c.character])
+      ];
+      for (const [owner, character] of owners) {
+        const before = character?.setImages;
+        const moved = moveLegacySideAngle(character);
+        if (!moved) continue;
+        try { await putOwnerImage(owner, moved); }
+        catch (err) { character.setImages = before; console.error("Gagal memindah foto samping lama:", err); }
+      }
+    }
+
     // Satu slot foto: tombol Unggah tetap bisa diklik saat terkunci supaya alasannya terlihat.
     function photoSlotHtml(o) {
       return `
@@ -8415,15 +8530,10 @@ Tanpa tanda em dash.`;
     const ID_ICON_SPARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"></path></svg>`;
     const ID_ICON_PERSON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>`;
 
-    // P13aa (1.31.0): baris slot cukup Unggah/Ganti dan Hapus. Dulu tiap slot juga punya
-    // Buat dari foto depan dan Salin prompt (24 tombol setara di Cara lanjutan), padahal jalur
-    // Salin prompt Character Sheet sudah membuat semua sudut sekaligus. Generate lewat API kini
-    // satu tombol massal; Buat ulang kecil hanya muncul bila Gemini Key terpasang dan slot berisi.
+    // 1.37.0: baris di langkah 1 hanya foto depan. Sudut lain ada di kisi 9 sudut karakter.
     function identityRowHtml(item, index, image, locked) {
-      const isFront = item.id === "set-front";
       const label = escapeHtml(item.label);
       const lockAttr = locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : "";
-      const canRegen = !isFront && image && !locked && Boolean(apiSettings.gemini);
       return `
           <div class="identity-row" data-identity-row="${item.id}">
             <div class="identity-row-main">
@@ -8431,16 +8541,15 @@ Tanpa tanda em dash.`;
               <span class="identity-row-text">
                 <span class="identity-row-label">${label}</span>
                 <span class="identity-row-meta">
-                  <span class="slot-tag${isFront ? " is-main" : ""}" data-slot-tag="${isFront ? "main" : "optional"}">${isFront ? "Foto utama" : "Opsional"}</span>
-                  ${item.id === "set-detail" ? refTagHtml("WARD_01") : refTagHtml(charRefId(editSlot(getActiveProject())))}
-                  <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : isFront && uploadedSheet(getActiveProject(), sheetUploadId(getActiveProject(), "character")) ? "Tidak wajib, Sheet sudah ada" : "Belum ada"}</span>
+                  <span class="slot-tag is-main" data-slot-tag="main">Foto utama</span>
+                  ${refTagHtml(charRefId(editSlot(getActiveProject())))}
+                  <span data-row-state="${image ? "done" : "empty"}">${image ? "Sudah ada foto" : uploadedSheet(getActiveProject(), sheetUploadId(getActiveProject(), "character")) ? "Tidak wajib, Sheet sudah ada" : "Belum ada"}</span>
                 </span>
               </span>
             </div>
             <div class="identity-row-actions">
               <button type="button" class="chip-btn btn-transition" data-identity-upload="${item.id}" onclick="pickIdentityPhoto(${index})" ${lockAttr}>${image ? "Ganti" : "Unggah"}</button>
               <input id="identity-photo-${index}" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${label}" onchange="uploadIdentityPhoto(event, '${item.id}')">
-              ${canRegen ? `<button type="button" class="row-remove" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')" aria-label="Buat ulang ${label} dari foto depan" title="${escapeHtml(`Buat ulang dengan Gemini (${GEMINI_IMAGE_COST_2K})`)}">Buat ulang</button>` : ""}
               ${image && !locked ? `<button type="button" class="row-remove" onclick="removeIdentityPhoto('${item.id}')" aria-label="Hapus foto ${label}">Hapus</button>` : ""}
             </div>
           </div>`;
@@ -8453,37 +8562,60 @@ Tanpa tanda em dash.`;
       const slot = editSlot(proj);
       const character = castCharacter(proj, slot);
       const locked = Boolean(castLockOf(proj, slot));
-      const images = character.setImages || [];
-      const row = (item, index) => identityRowHtml(item, index, images.find(img => img.id === item.id && img.dataUrl), locked);
-      grid.innerHTML = row(IDENTITY_SET_SLOTS[0], 0);
-      const extra = IDENTITY_SET_SLOTS.slice(1);
-      document.getElementById("identity-extra-grid").innerHTML = extra.map((item, i) => row(item, i + 1)).join("");
-      const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
-      renderSheetStatusCounts(proj);
-      // P13x: Cara lanjutan tertutup untuk proyek baru; terbuka sendiri bila foto tiap sudut sudah dipakai.
-      openSheetAdvIfUsed("identity-extra", extraDone > 0);
-      scheduleSheetPreview("character");
-      renderSheetUploads();
-      const count = identitySetCount(character);
-      document.getElementById("identity-set-count").textContent = `${count} dari ${IDENTITY_SET_SLOTS.length} terisi`;
+      grid.innerHTML = identityRowHtml(IDENTITY_FRONT_SLOT, 0, findImg(character.setImages, "set-front"), locked);
       showReason("identity-set-reason", locked ? CHARACTER_UPLOAD_LOCKED : "");
-      const gen = document.getElementById("identity-set-generate");
-      if (gen) {
-        const missing = IDENTITY_SET_SLOTS.length - count;
-        const hasKey = Boolean(apiSettings.gemini);
-        gen.classList.toggle("hidden", !hasKey);
-        document.querySelector("[data-identity-free-key]")?.classList.toggle("hidden", hasKey);
-        // Biaya disebut sekali, di tombolnya. Tanpa API Key klik memberi pesan Atur API Key dulu.
-        document.getElementById("btn-generate-set-label").textContent = missing
-          ? `Buat ${missing} foto identitas (total sekitar US$${(missing * GEMINI_IMAGE_2K_USD).toFixed(2).replace(".", ",")})`
-          : "Semua foto sudah terisi";
-        const costNote = document.getElementById("identity-bulk-cost");
-        if (costNote) costNote.textContent = missing ? "US$0,101 per foto ukuran 2K, lebih tajam untuk panel Sheet. Ditagih ke akun Gemini kamu." : "Ganti foto lewat tombol di tiap petak.";
-      }
+      // renderSheetUploads juga menggambar ulang kisi 9 sudut, hitungan, dan tombol buat massal.
+      renderSheetUploads();
       // 13y-1: judul langkah, petak, dan hitungan membaca foto depan yang sama.
       renderCharacterHint();
       // P14d: tombol revisi dan ganti outfit Tokoh dari nol mengikuti foto depan.
       renderBuilderPanel({ keepInputs: "identity" });
+    }
+
+    // Hitungan, tombol buat massal, Sheet susunan, dan foto versi lama. Tanpa memotong Sheet.
+    function renderAngleExtras(proj, showGrid) {
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
+      const hasSheet = Boolean(uploadedSheet(proj, sheetUploadId(proj, "character")));
+      const filled = angleFilledCount(character, hasSheet);
+      const countEl = document.getElementById("angle-count");
+      if (countEl) countEl.textContent = `${filled} dari ${ANGLE_SLOTS.length}`;
+      const gen = document.getElementById("identity-set-generate");
+      if (gen) {
+        const missing = ANGLE_SLOTS.length - filled;
+        const show = Boolean(apiSettings.gemini) && showGrid && missing > 0 && !castLockOf(proj, slot);
+        gen.classList.toggle("hidden", !show);
+        document.getElementById("btn-generate-set-label").textContent =
+          `Buat ${missing} sudut yang kosong (total sekitar US$${(missing * GEMINI_IMAGE_2K_USD).toFixed(2).replace(".", ",")})`;
+      }
+      // Sheet susunan hanya bila belum ada Sheet unggahan dan ada sudut yang kamu isi sendiri.
+      const merge = document.querySelector('[data-sheet-merge="character"]');
+      if (merge) {
+        const showMerge = !hasSheet && angleFilledCount(character, false) > 0;
+        merge.hidden = !showMerge;
+        if (showMerge) scheduleSheetPreview("character");
+      }
+      const legacyBox = document.querySelector("[data-angle-legacy]");
+      if (legacyBox) {
+        const legacy = legacySetPhotos(character);
+        const locked = Boolean(castLockOf(proj, slot));
+        legacyBox.innerHTML = legacy.length ? `
+          <details class="adv-group" data-angle-legacy-list>
+            <summary>
+              <span class="adv-text"><span class="adv-title">Foto dari versi lama (${legacy.length})</span><span class="adv-sum">Tidak punya pasangan di 9 sudut. Tetap ikut ZIP dan backup</span></span>
+              <svg class="adv-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="adv-body">
+              <ul class="angle-legacy-list">
+                ${legacy.map(({ slot: item, img }) => `<li class="angle-tile" data-legacy-photo="${item.id}">
+                  <span class="angle-frame"><img src="${img.dataUrl}" alt="Foto lama: ${escapeHtml(item.label)}" loading="lazy"></span>
+                  <span class="angle-label">${escapeHtml(item.label)}</span>
+                  ${locked ? "" : `<button type="button" class="chip-btn btn-transition angle-ubah" onclick="removeIdentityPhoto('${item.id}')" aria-label="Hapus foto lama ${escapeHtml(item.label)}">Hapus</button>`}
+                </li>`).join("")}
+              </ul>
+            </div>
+          </details>` : "";
+      }
     }
 
     function pickIdentityPhoto(index) {
@@ -8500,6 +8632,7 @@ Tanpa tanda em dash.`;
       const sorted = sortBySlots(next, IDENTITY_SET_SLOTS);
       await replaceOwnerImages(castSetOwner(proj.id, slot), sorted);
       castCharacter(proj, slot).setImages = sorted;
+      angleView.edit = "";
       saveToStorage();
       renderIdentitySet();
     }
@@ -8518,7 +8651,7 @@ Tanpa tanda em dash.`;
         const next = (castCharacter(proj, slot).setImages || []).filter(img => img.id !== slotId);
         next.push({ id: slotId, label: item.label, dataUrl });
         await writeIdentitySet(proj, slot, next);
-        showToast(`Foto set ditambahkan: ${item.label}.`);
+        showToast(slotId === "set-front" ? "Foto depan tersimpan." : `Foto sendiri dipakai untuk sudut ${item.label.toLowerCase()}.`);
       } catch (err) {
         console.error("Gagal menyimpan foto set:", err);
         showToast("Foto belum tersimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
@@ -8557,12 +8690,12 @@ Tanpa tanda em dash.`;
       const proj = getActiveProject();
       const slot = editSlot(proj);
       const character = castCharacter(proj, slot);
-      const item = IDENTITY_SET_SLOTS.find(entry => entry.id === slotId);
+      const item = ANGLE_SLOTS.find(entry => entry.id === slotId);
       const status = document.getElementById("identity-angle-status");
-      if (!item || item.id === "set-front") return;
+      if (!item) return;
       if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
       if (!apiSettings.gemini) {
-        const text = `${GEMINI_KEY_FIRST} Kalau key kamu gratis, pakai Salin prompt Character Sheet di langkah 2.`;
+        const text = `${GEMINI_KEY_FIRST} Kalau key kamu gratis, pakai Salin prompt Character Sheet di langkah 2, atau unggah foto sendiri.`;
         status.textContent = text;
         showToast(text);
         return;
@@ -8588,9 +8721,9 @@ Tanpa tanda em dash.`;
         const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
         if (!part) throw { empty: true, provider: "gemini" };
         const next = (character.setImages || []).filter(img => img.id !== item.id);
-        next.push({ id: item.id, label: item.label, dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
+        next.push({ id: item.id, label: item.label, source: "ai", dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
         await writeIdentitySet(proj, slot, next);
-        status.textContent = `Foto ${item.label.toLowerCase()} berhasil dibuat dari foto depan.`;
+        status.textContent = `Sudut ${item.label.toLowerCase()} berhasil dibuat dari foto depan.`;
         showToast(status.textContent);
       } catch (err) {
         console.error("Kesalahan foto identitas:", err);
@@ -8613,8 +8746,10 @@ Tanpa tanda em dash.`;
       const status = document.getElementById("identity-set-status");
       if (castLockOf(proj, slot)) { showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED); showToast(CHARACTER_UPLOAD_LOCKED); return; }
       if (!apiSettings.gemini) { status.textContent = GEMINI_KEY_FIRST; showToast(GEMINI_KEY_FIRST); return; }
-      const missing = IDENTITY_SET_SLOTS.filter(item => !(character.setImages || []).some(img => img.id === item.id && img.dataUrl));
-      if (!missing.length) { showToast("Semua slot sudah terisi. Hapus satu foto dulu kalau mau dibuat ulang."); return; }
+      // 1.37.0: hanya sudut yang benar-benar kosong. Dengan Sheet unggahan, kesembilan sudut sudah terisi panel.
+      const hasSheet = Boolean(uploadedSheet(proj, sheetUploadId(proj, "character")));
+      const missing = hasSheet ? [] : ANGLE_SLOTS.filter(item => !angleOverride(character, item.id) && !anglePanelCopy(character, item.id));
+      if (!missing.length) { showToast("Semua sudut sudah terisi. Buat ulang satu sudut lewat tombol Ubah di petaknya."); return; }
       const sheet = castSheetOf(proj, slot);
       const baseImage = identityFrontImage(character);
       const base = baseImage ? await apiInlineData(baseImage.dataUrl) : null;
@@ -8623,7 +8758,7 @@ Tanpa tanda em dash.`;
       let made = 0;
       try {
         for (const item of missing) {
-          status.textContent = `Membuat foto set ${made + 1} dari ${missing.length}: ${item.label}...`;
+          status.textContent = `Membuat sudut ${made + 1} dari ${missing.length}: ${item.label}...`;
           const parts = [{ text: identityApiPrompt(item, sheet, Boolean(base)) }];
           if (base) parts.push({ inlineData: base });
           const result = await requestGeminiImage({
@@ -8633,12 +8768,12 @@ Tanpa tanda em dash.`;
           const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
           if (!part) throw { empty: true, provider: "gemini" };
           const next = (character.setImages || []).filter(img => img.id !== item.id);
-          next.push({ id: item.id, label: item.label, dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
+          next.push({ id: item.id, label: item.label, source: "ai", dataUrl: `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}` });
           await writeIdentitySet(proj, slot, next);
           made++;
         }
-        status.textContent = `${made} foto set berhasil dibuat.`;
-        showToast(`${made} foto set berhasil dibuat.`);
+        status.textContent = `${made} sudut berhasil dibuat.`;
+        showToast(status.textContent);
       } catch (err) {
         console.error("Kesalahan foto set:", err);
         status.textContent = err?.name === "QuotaExceededError"
@@ -9968,12 +10103,8 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     function renderSheetStatusCounts(proj) {
       if (!proj) return;
       const slot = editSlot(proj);
-      const images = castCharacter(proj, slot)?.setImages || [];
-      const extra = IDENTITY_SET_SLOTS.slice(1);
-      const extraDone = extra.filter(item => images.some(img => img.id === item.id && img.dataUrl)).length;
+      // 1.37.0: hitungan 9 sudut karakter ditulis renderAngleExtras.
       const locDone = locationPhotosInUse(proj).length;
-      const charEl = document.getElementById("identity-extra-count");
-      if (charEl) charEl.textContent = !extraDone && uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01") ? SHEET_COVERS_TEXT : `${extraDone} dari ${extra.length}`;
       const locEl = document.getElementById("location-photos-count");
       if (locEl) locEl.textContent = !locDone && uploadedSheet(proj, "LOC_01") ? SHEET_COVERS_TEXT : `${locDone} dari ${LOCATION_PHOTO_SLOTS.length} foto`;
     }
@@ -10131,17 +10262,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     // lalu memotong tiap panel dari gambar asli tanpa dikecilkan. Bila celah tidak terbaca, Sheet
     // dibagi rata 3 x 3 dan pengguna diberi tahu. Panel hanya potongan: resolusinya mengikuti Sheet
     // sumber, dan foto wajah depan tetap acuan wajah utama.
-    const SHEET_PANELS = [
-      { n: "01", file: "wajah-depan", label: "Wajah depan" },
-      { n: "02", file: "wajah-tiga-perempat", label: "Wajah tiga perempat" },
-      { n: "03", file: "wajah-samping", label: "Wajah samping" },
-      { n: "04", file: "setengah-badan-depan", label: "Setengah badan depan", slot: "set-half-front" },
-      { n: "05", file: "setengah-badan-tiga-perempat", label: "Setengah badan tiga perempat" },
-      { n: "06", file: "setengah-badan-samping", label: "Setengah badan samping" },
-      { n: "07", file: "badan-penuh-depan", label: "Badan penuh depan", slot: "set-full-front" },
-      { n: "08", file: "badan-penuh-tiga-perempat", label: "Badan penuh tiga perempat" },
-      { n: "09", file: "badan-penuh-belakang", label: "Badan penuh belakang", slot: "set-back" }
-    ];
+    const SHEET_PANELS = ANGLE_SLOTS.map(({ n, file, label, id }) => ({ n, file, label, slot: id }));
     const SHEET_PANEL_DIR = "panel/";
     const SHEET_PANEL_NOTE = "Panel adalah potongan Character Sheet, resolusinya mengikuti Sheet sumber. Acuan wajah utama tetap foto wajah depan.";
 
@@ -10311,103 +10432,144 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       return job;
     }
 
-    // Panel untuk ZIP: folder panel/, nama berurutan. Tokoh 2 memakai awalan tokoh-2-.
+    // ZIP: folder panel/, satu file per sudut sesuai isi petaknya (panel Sheet, foto sendiri, atau
+    // buatan AI). Tokoh 2 memakai awalan tokoh-2-. Sudut ini tidak lagi ikut foto-sumber, jadi tanpa duplikat.
     async function sheetPanelZipEntries(proj) {
       const out = [];
-      for (const spec of sheetSpecs(proj, ["character"]).filter(item => item.uploaded)) {
-        try {
-          const cut = await cutSheetPanels(spec.uploaded);
-          const prefix = spec.slot === "b" ? "tokoh-2-" : "";
-          cut.panels.forEach(panel => out.push({ name: `${SHEET_PANEL_DIR}${prefix}${panel.n}-${panel.file}.png`, dataUrl: panel.dataUrl }));
-        } catch (err) { console.error("Gagal memotong panel Sheet:", err); }
+      for (const slot of characterSlotsOf(proj)) {
+        const character = slot === "b" ? proj.character2 : proj.character;
+        if (!character) continue;
+        const sheet = uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01");
+        let cut = null;
+        if (sheet) {
+          try { cut = await cutSheetPanels(sheet.dataUrl); }
+          catch (err) { console.error("Gagal memotong panel Sheet:", err); }
+        }
+        const prefix = slot === "b" ? "tokoh-2-" : "";
+        ANGLE_SLOTS.forEach(item => {
+          const eff = angleEffective(character, item, cut);
+          if (eff) out.push({ name: `${SHEET_PANEL_DIR}${prefix}${item.n}-${item.file}.${imageExt(eff.img.dataUrl)}`, dataUrl: eff.img.dataUrl });
+        });
       }
       return out;
     }
+    // Jumlah file di panel/ tanpa memotong Sheet (untuk daftar Isi ZIP).
+    function anglePanelZipCount(proj) {
+      return characterSlotsOf(proj).reduce((sum, slot) => {
+        const character = slot === "b" ? proj.character2 : proj.character;
+        if (!character) return sum;
+        return sum + angleFilledCount(character, Boolean(uploadedSheet(proj, slot === "b" ? "CHAR_02" : "CHAR_01")));
+      }, 0);
+    }
 
-    const sheetPanelView = { token: 0, confirm: false };
+    // 1.37.0: kisi 9 sudut karakter. Sebelum ada Sheet cukup satu baris; kisi kosong dibuka bila diminta.
+    const angleView = { token: 0, edit: "", manual: {} };
+    function angleTileHtml(item, eff, locked) {
+      const open = angleView.edit === item.id;
+      const lockAttr = locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : "";
+      return `<li class="angle-tile" data-angle-tile="${item.id}" data-angle-src="${eff ? eff.src : "empty"}">
+            <span class="angle-frame${eff ? "" : " is-empty"}">${eff ? `<img src="${eff.img.dataUrl}" alt="Sudut ${item.n}: ${escapeHtml(item.label)}" loading="lazy">` : ID_ICON_PERSON}</span>
+            <span class="angle-label">${item.n}. ${escapeHtml(item.label)}</span>
+            <span class="angle-src" data-src="${eff ? eff.src : "empty"}">${eff ? ANGLE_SRC_LABEL[eff.src] : "Belum ada"}</span>
+            <button type="button" class="chip-btn btn-transition angle-ubah" data-angle-ubah="${item.id}" aria-expanded="${open}" aria-controls="angle-actions" onclick="toggleAngleEdit('${item.id}')" aria-label="${eff ? "Ubah" : "Isi"} sudut ${escapeHtml(item.label.toLowerCase())}" ${lockAttr}>${eff ? "Ubah" : "Isi"}</button>
+          </li>`;
+    }
+
+    function angleActionsHtml(character, cut) {
+      const item = ANGLE_SLOTS.find(entry => entry.id === angleView.edit);
+      if (!item) return "";
+      const own = angleOverride(character, item.id);
+      const hasPanel = Boolean(cut?.panels?.length);
+      const filled = Boolean(own || hasPanel || anglePanelCopy(character, item.id));
+      const canGen = Boolean(apiSettings.gemini);
+      const label = escapeHtml(item.label);
+      return `<div class="angle-actions" id="angle-actions" data-angle-actions="${item.id}">
+            <p class="angle-actions-title">${item.n}. ${label}</p>
+            <div class="angle-actions-row">
+              <button type="button" class="chip-btn btn-transition" data-angle-upload onclick="pickAnglePhoto()">${filled ? "Ganti dengan foto sendiri" : "Unggah foto sendiri"}</button>
+              ${canGen ? `<button type="button" class="chip-btn btn-transition" data-identity-generate="${item.id}" onclick="generateIdentityAngle('${item.id}')">${filled ? "Buat ulang dengan Gemini" : "Buat dengan Gemini"}</button>` : ""}
+              ${own && hasPanel ? `<button type="button" class="chip-btn btn-transition" data-angle-restore onclick="removeIdentityPhoto('${item.id}')">Kembalikan ke panel Sheet</button>` : ""}
+              ${!hasPanel && filled ? `<button type="button" class="row-remove" data-angle-remove onclick="removeIdentityPhoto('${item.id}')">Hapus foto</button>` : ""}
+              <button type="button" class="row-remove" data-angle-close onclick="toggleAngleEdit('')">Tutup</button>
+            </div>
+            <p class="text-xs text-inkMuted" ${canGen ? "data-angle-cost" : "data-identity-free-key"}>${canGen
+              ? `Buat dengan Gemini memakai foto depan sebagai acuan, ${escapeHtml(GEMINI_IMAGE_COST_2K)}, ditagih ke akun Gemini kamu.`
+              : "Membuat sudut langsung di sini butuh Gemini API Key dengan billing aktif. Tanpa itu, unggah foto sendiri."}</p>
+            <input id="angle-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-label="Foto ${label}" onchange="uploadIdentityPhoto(event, '${item.id}')">
+          </div>`;
+    }
+
     async function renderSheetPanels() {
-      const box = document.querySelector('[data-sheet-panels="character"]');
+      const box = document.querySelector("[data-angle-body]");
+      const side = document.querySelector("[data-angle-side]");
       const proj = getActiveProject();
       if (!box || !proj) return;
+      const slot = editSlot(proj);
+      const character = castCharacter(proj, slot);
       const sheet = uploadedSheet(proj, sheetUploadId(proj, "character"));
-      const token = ++sheetPanelView.token;
-      if (!sheet) { box.innerHTML = ""; sheetPanelView.confirm = false; return; }
-      if (!box.querySelector(`[data-panel-key="${sheetPanelKey(sheet.dataUrl)}"]`)) box.innerHTML = `<p class="text-xs text-inkMuted" data-sheet-panels-busy>Memotong Sheet jadi 9 panel...</p>`;
-      let cut;
-      try { cut = await cutSheetPanels(sheet.dataUrl); }
-      catch (err) {
-        if (token === sheetPanelView.token) box.innerHTML = `<p class="text-xs text-ink" role="status" data-sheet-panels-error>Sheet belum bisa dipotong jadi panel di browser ini. Sheet utuh tetap dipakai di Render dan ZIP.</p>`;
+      const token = ++angleView.token;
+      const stored = ANGLE_SLOTS.some(item => angleOverride(character, item.id) || anglePanelCopy(character, item.id));
+      const showGrid = Boolean(sheet || stored || angleView.manual[`${proj.id}:${slot}`]);
+      renderAngleExtras(proj, showGrid);
+      if (!showGrid) {
+        angleView.edit = "";
+        if (side) side.innerHTML = "";
+        box.innerHTML = `<div class="angle-wait" data-angle-wait>
+            <p>9 sudut karakter muncul di sini setelah Sheet diunggah.</p>
+            <button type="button" class="chip-btn btn-transition" data-angle-manual onclick="openAngleManual()">Isi sendiri per sudut</button>
+          </div>`;
         return;
       }
-      if (token !== sheetPanelView.token) return;
-      const slot = editSlot(proj);
+      let cut = null;
+      let cutError = false;
+      if (sheet) {
+        if (!box.querySelector(`[data-panel-key="${sheetPanelKey(sheet.dataUrl)}"]`)) box.innerHTML = `<p class="text-xs text-inkMuted" data-sheet-panels-busy>Memotong Sheet jadi 9 sudut...</p>`;
+        try { cut = await cutSheetPanels(sheet.dataUrl); }
+        catch (err) { cutError = true; console.error("Gagal memotong Sheet:", err); }
+        if (token !== angleView.token) return;
+      }
       const locked = Boolean(castLockOf(proj, slot));
-      const images = castCharacter(proj, slot).setImages || [];
-      const targets = SHEET_PANELS.filter(item => item.slot);
-      const taken = targets.filter(item => images.some(img => img.id === item.slot && img.dataUrl && img.source !== "sheet-panel"));
-      const size = cut.panels[0] ? `${cut.panels[0].w} x ${cut.panels[0].h} px` : "";
+      if (locked) angleView.edit = "";
       box.innerHTML = `
-        <div class="sheet-panels" data-panel-key="${sheetPanelKey(sheet.dataUrl)}">
-          <p class="text-sm font-bold">9 panel dari Sheet${size ? ` <span class="text-xs font-semibold text-inkMuted" data-sheet-panel-size>sekitar ${escapeHtml(size)} per panel</span>` : ""}</p>
-          <ol class="sheet-panel-grid" aria-label="Panel potongan Character Sheet">
-            ${cut.panels.map(panel => `<li><img src="${panel.dataUrl}" alt="Panel ${panel.n}: ${escapeHtml(panel.label)}" loading="lazy"><span>${panel.n}. ${escapeHtml(panel.label)}</span></li>`).join("")}
+        <div class="flex flex-col gap-2.5" data-panel-key="${sheet ? sheetPanelKey(sheet.dataUrl) : "manual"}">
+          ${cutError ? `<p class="text-xs text-ink" role="status" data-sheet-panels-error>Sheet belum bisa dipotong jadi 9 sudut di browser ini. Sheet utuh tetap dipakai di Render dan ZIP.</p>` : ""}
+          <ol class="angle-grid" aria-label="9 sudut karakter">
+            ${ANGLE_SLOTS.map(item => angleTileHtml(item, angleEffective(character, item, cut), locked)).join("")}
           </ol>
-          ${cut.fallback ? `<p class="soft-warn" data-sheet-panels-fallback>Garis antar panel tidak terbaca jelas, jadi Sheet dibagi rata 3 x 3. Periksa potongannya sebelum dipakai.</p>` : ""}
-          <p class="field-help" data-sheet-panel-note>${escapeHtml(SHEET_PANEL_NOTE)} Ikut ZIP bahan di Render dalam folder panel/.</p>
-          <button type="button" class="chip-btn btn-transition self-start" data-sheet-panels-fill onclick="fillAnglesFromPanels()" ${locked ? `aria-disabled="true" title="${escapeHtml(CHARACTER_UPLOAD_LOCKED)}"` : ""}>Isi foto tiap sudut dari panel</button>
-          <p class="text-xs text-inkMuted">Mengisi petak ${targets.map(item => IDENTITY_SET_SLOTS.find(entry => entry.id === item.slot).label.toLowerCase()).join(", ")} di Cara lanjutan. Foto depan tidak diubah.</p>
-          <div class="confirm-panel" role="alertdialog" aria-labelledby="sheet-panels-confirm-title" data-sheet-panels-confirm ${sheetPanelView.confirm && taken.length ? "" : "hidden"}>
-            <p id="sheet-panels-confirm-title" class="confirm-title">Timpa foto yang sudah kamu unggah?</p>
-            <p class="field-help">Petak ini sudah berisi foto: ${escapeHtml(taken.map(item => IDENTITY_SET_SLOTS.find(entry => entry.id === item.slot).label).join(", "))}.</p>
-            <div class="confirm-actions">
-              <button type="button" class="chip-btn" onclick="cancelFillAnglesFromPanels()">Batal</button>
-              <button type="button" class="chip-btn" data-sheet-panels-empty-only onclick="fillAnglesFromPanels('empty')">Isi yang kosong saja</button>
-              <button type="button" class="chip-btn is-danger" data-sheet-panels-overwrite onclick="fillAnglesFromPanels('all')">Ya, timpa</button>
-            </div>
-          </div>
         </div>`;
+      if (side) side.innerHTML = `
+          ${cut?.fallback ? `<p class="soft-warn" data-sheet-panels-fallback>Garis antar panel tidak terbaca jelas, jadi Sheet dibagi rata 3 x 3. Periksa potongannya; sudut yang meleset bisa kamu ganti lewat Ubah.</p>` : ""}
+          ${angleActionsHtml(character, cut) || (locked ? "" : `<p class="field-help" data-angle-tip>Sudut yang kurang pas? Klik Ubah di petaknya untuk mengganti satu sudut saja.</p>`)}
+          ${sheet && !cutError ? `<p class="field-help" data-sheet-panel-note>${escapeHtml(SHEET_PANEL_NOTE)} Ikut ZIP bahan di Render dalam folder panel/, satu file per sudut.</p>` : ""}`;
     }
 
-    function cancelFillAnglesFromPanels() {
-      sheetPanelView.confirm = false;
-      document.querySelector("[data-sheet-panels-confirm]")?.setAttribute("hidden", "");
-      document.querySelector("[data-sheet-panels-fill]")?.focus();
+    function toggleAngleEdit(id) {
+      const proj = getActiveProject();
+      if (id && castLockOf(proj, editSlot(proj))) {
+        showReason("identity-set-reason", CHARACTER_UPLOAD_LOCKED);
+        showToast(CHARACTER_UPLOAD_LOCKED);
+        return;
+      }
+      angleView.edit = angleView.edit === id ? "" : id;
+      renderSheetPanels().then(() => {
+        const target = angleView.edit
+          ? document.querySelector("[data-angle-actions] [data-angle-upload]")
+          : document.querySelector(`[data-angle-ubah="${id}"]`);
+        target?.focus();
+      });
     }
 
-    // mode: undefined = tanya dulu bila ada foto pengguna, "empty" = isi yang kosong, "all" = timpa.
-    async function fillAnglesFromPanels(mode) {
+    function openAngleManual() {
       const proj = getActiveProject();
       if (!proj) return;
-      const slot = editSlot(proj);
-      if (castLockOf(proj, slot)) { showToast(CHARACTER_UPLOAD_LOCKED); return; }
-      const sheet = uploadedSheet(proj, sheetUploadId(proj, "character"));
-      if (!sheet) { showToast("Unggah Character Sheet dulu."); return; }
-      const images = castCharacter(proj, slot).setImages || [];
-      const targets = SHEET_PANELS.filter(item => item.slot);
-      const isUser = item => images.some(img => img.id === item.slot && img.dataUrl && img.source !== "sheet-panel");
-      if (!mode && targets.some(isUser)) {
-        sheetPanelView.confirm = true;
-        await renderSheetPanels();
-        document.querySelector("[data-sheet-panels-confirm]")?.removeAttribute("hidden");
-        document.querySelector("[data-sheet-panels-empty-only]")?.focus();
-        return;
-      }
-      sheetPanelView.confirm = false;
-      try {
-        const cut = await cutSheetPanels(sheet.dataUrl);
-        const chosen = targets.filter(item => mode === "all" || !isUser(item));
-        const next = images.filter(img => !chosen.some(item => item.slot === img.id));
-        chosen.forEach(item => {
-          const panel = cut.panels.find(p => p.n === item.n);
-          const entry = IDENTITY_SET_SLOTS.find(e => e.id === item.slot);
-          next.push({ id: item.slot, label: entry.label, dataUrl: panel.dataUrl, source: "sheet-panel" });
-        });
-        await writeIdentitySet(proj, slot, next);
-        showToast(chosen.length ? `${chosen.length} petak foto tiap sudut diisi dari panel Sheet.` : "Tidak ada petak kosong. Foto yang kamu unggah tetap dipakai.");
-      } catch (err) {
-        console.error("Gagal mengisi dari panel:", err);
-        showToast("Panel belum bisa disimpan. Periksa ruang penyimpanan browser, lalu coba lagi.");
-      }
+      angleView.manual[`${proj.id}:${editSlot(proj)}`] = true;
+      renderSheetPanels().then(() => document.querySelector("[data-angle-ubah]")?.focus());
+    }
+
+    function pickAnglePhoto() {
+      const proj = getActiveProject();
+      if (castLockOf(proj, editSlot(proj))) { showToast(CHARACTER_UPLOAD_LOCKED); return; }
+      document.getElementById("angle-file")?.click();
     }
 
     // Cara lanjutan terbuka sendiri di proyek yang sudah memakai foto tiap sudut, supaya
@@ -10448,22 +10610,17 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
     }
 
     // Tiap panel punya sumber foto; name dan fill dipakai untuk saran slot yang belum diisi.
+    // 1.37.0: urutan dan label sama dengan Sheet Gemini (01 sampai 09). Petak 01 memakai foto depan
+    // bila belum diisi; 04 memakai Pose 02 lama supaya proyek lama tetap sama.
     function characterSheetPanels(character) {
       const set = character?.setImages || [];
       const poses = character?.images || [];
-      const slotPanel = (label, id, name) => ({ label, img: findImg(set, id), name, fill: `isi ${name} di Foto identitas, Langkah 2` });
-      return [
-        slotPanel("FACE · FRONT", "set-front", "Potret wajah depan"),
-        slotPanel("FACE · LEFT", "set-left", "Samping kiri"),
-        slotPanel("FACE · RIGHT", "set-right", "Samping kanan"),
-        // 13u-2: slot Setengah badan depan dulu; bila kosong jatuh ke Pose 02 supaya proyek lama tetap sama.
-        { label: "UPPER BODY · FRONT", img: findImg(set, "set-half-front") || findImg(poses, "medium"), name: "Setengah badan depan", fill: "isi Setengah badan depan di Foto identitas, Langkah 2" },
-        slotPanel("CLOSE-UP · FACE", "set-expression", "Close-up wajah"),
-        slotPanel("DETAIL · OUTFIT", "set-detail", "Detail pakaian dan aksesoris"),
-        slotPanel("FULL BODY · FRONT", "set-full-front", "Badan penuh depan"),
-        slotPanel("FULL BODY · SIDE", "set-full-side", "Badan penuh samping"),
-        slotPanel("FULL BODY · BACK", "set-back", "Belakang (full body)")
-      ];
+      return ANGLE_SLOTS.map(item => {
+        let img = angleOverride(character, item.id) || anglePanelCopy(character, item.id);
+        if (!img && item.id === "set-face-front") img = findImg(set, "set-front");
+        if (!img && item.id === "set-half-front") img = findImg(poses, "medium");
+        return { label: item.en, img, name: item.label, fill: `isi ${item.label} di 9 sudut karakter, Langkah 2` };
+      });
     }
 
     // Laporan jujur di bawah Character Sheet: berapa foto masuk, dan slot opsional yang belum diisi.
@@ -10656,7 +10813,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
 
     // P13aa: pratinjau Sheet dari foto tiap sudut tersusun sendiri setiap foto berubah, tanpa
     // tombol Gabung. Hanya dibuat saat Cara lanjutan terbuka; Render dan ZIP menyusunnya sendiri.
-    const SHEET_PREVIEW_DETAILS = { character: "identity-extra", product: "product-sheet-adv", location: "location-sheet-adv" };
+    const SHEET_PREVIEW_DETAILS = { character: "angle-section", product: "product-sheet-adv", location: "location-sheet-adv" };
     const sheetPreviewState = { character: { key: "", token: 0 }, product: { key: "", token: 0 }, location: { key: "", token: 0 } };
     const sheetPreviewTimers = {};
 
@@ -10669,7 +10826,8 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       const box = document.querySelector(`[data-sheet-preview="${kind}"]`);
       const details = document.getElementById(SHEET_PREVIEW_DETAILS[kind]);
       const proj = getActiveProject();
-      if (!box || !proj || (details && !details.open)) return;
+      if (!box || !proj || (details?.tagName === "DETAILS" && !details.open)) return;
+      if (box.closest("[data-sheet-merge]")?.hidden) return;
       const state = sheetPreviewState[kind];
       const spec = sheetSpecs(proj, [kind], { ignoreUploads: true })[0] || null;
       const key = spec ? `${proj.id}|${spec.title}|${spec.meta.map(m => m[1]).join(",")}|${spec.panels.map(p => `${p.label}:${p.img.dataUrl.length}:${p.img.dataUrl.slice(-24)}`).join("|")}|${uploadedSheet(proj, spec.id) ? 1 : 0}` : `${proj.id}|empty`;
@@ -10696,7 +10854,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
             </figcaption>
           </figure>
           <p class="text-xs text-inkMuted">Sheet tidak menjamin wajah atau produk 100% sama. Foto sumber tetap acuan utama.</p>`
-          + (uploadedSheet(proj, spec.id) ? `<p class="text-xs text-ink" data-sheet-upload-wins>Render dan ZIP memakai Sheet yang kamu unggah di atas (poin 3 kartu ini). Hapus unggahan itu untuk memakai Sheet dari foto tiap sudut ini.</p>` : "");
+          + (uploadedSheet(proj, spec.id) ? `<p class="text-xs text-ink" data-sheet-upload-wins>Render dan ZIP memakai Sheet yang kamu unggah (langkah 3). Hapus unggahan itu untuk memakai Sheet susunan ini.</p>` : "");
         box.querySelector("[data-sheet-download]").addEventListener("click", () => downloadSingleImage(dataUrl, spec.file));
       } catch (err) {
         console.error("Gagal menyusun Sheet:", err);
@@ -10730,7 +10888,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
           const item = IDENTITY_SET_SLOTS.find(entry => entry.id === img.id);
           if (!item) return;
           items.push({
-            kind: "set", group: who, label: `${who}: set ${item.label.toLowerCase()}`,
+            kind: "set", setId: item.id, group: who, label: `${who}: set ${item.label.toLowerCase()}`,
             name: `${name}-set-${item.file}.${imageExt(img)}`, flowName: `@${name}`, where: "Menu Karakter (Character)", dataUrl: img.dataUrl
           });
         });
@@ -11311,7 +11469,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
       }
       updateCharacterLibCount();
       const setCount = identitySetCount(entry.character);
-      showToast(`Karakter disimpan sebagai satu entri: sheet, foto pose, dan ${setCount} dari ${IDENTITY_SET_SLOTS.length} foto set. Ganti namanya di Perpustakaan karakter.`);
+      showToast(`Karakter disimpan sebagai satu entri: sheet, foto pose, dan ${setCount} foto set. Ganti namanya di Perpustakaan karakter.`);
     }
 
     function updateCharacterLibCount() {
@@ -11347,7 +11505,7 @@ Photorealistic, natural skin texture, no text, no subtitles, no watermark.`;
           <div class="space-y-1.5 min-w-0 flex-1">
             <input type="text" value="${escapeHtml(libraryEntryName(item))}" maxlength="60" onchange="renameLibraryCharacter('${item.id}', this.value)"
               aria-label="Nama karakter" class="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-paperCard border border-borderWarm text-base sm:text-sm font-bold">
-            <div class="text-xs text-inkMuted">${escapeHtml(item.summary)} · ${poses} foto pose · <span data-lib-set-count>${setCount} dari ${IDENTITY_SET_SLOTS.length} foto set</span>${hasRef ? " · foto referensi" : ""}</div>
+            <div class="text-xs text-inkMuted">${escapeHtml(item.summary)} · ${poses} foto pose · <span data-lib-set-count>${setCount} foto set</span>${hasRef ? " · foto referensi" : ""}</div>
             <p class="text-xs text-inkMuted line-clamp-2 font-mono">${escapeHtml(item.character.sheet)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -14833,7 +14991,10 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
       if (VOICE_PROFILES.some(voice => voice.id === raw.voice)) character.voice = raw.voice;
       character.images = readBackupImages(raw.images, POSE_DEFINITIONS);
       // Set foto identitas (P13f): backup lama tanpa field ini tetap terbaca.
-      if (Array.isArray(raw.setImages)) character.setImages = readBackupImages(raw.setImages, IDENTITY_SET_SLOTS);
+      if (Array.isArray(raw.setImages)) {
+        character.setImages = readBackupImages(raw.setImages, IDENTITY_SET_SLOTS);
+        moveLegacySideAngle(character);
+      }
       character.refImages = readBackupImages(raw.refImages, REFERENCE_SLOTS)
         .map(image => ({ ...image, name: safeBackupText(raw.refImages.find(item => item?.id === image.id)?.name).slice(0, 120) }));
       migrateCharacterSheet(character);
@@ -14851,7 +15012,9 @@ ${String(proj.script || "").trim() || "(kosong, video tanpa dialog)"}`;
         id: image.id,
         label: slots.find(slot => slot.id === image.id).label,
         dataUrl: image.dataUrl,
-        ...(Number.isInteger(image.w) && Number.isInteger(image.h) && image.w > 0 && image.h > 0 ? { w: image.w, h: image.h } : {})
+        ...(Number.isInteger(image.w) && Number.isInteger(image.h) && image.w > 0 && image.h > 0 ? { w: image.w, h: image.h } : {}),
+        // 1.37.0: sumber sudut (buatan AI atau salinan panel) ikut backup supaya labelnya tetap benar.
+        ...(["ai", "sheet-panel"].includes(image.source) ? { source: image.source } : {})
       }));
     }
 
@@ -16436,14 +16599,14 @@ ${proj.script}`;
     function zipContentsHtml(proj) {
       const sheets = sheetSpecs(proj);
       const sources = flowDownloadFiles(proj).length;
-      const panelSheets = sheets.filter(spec => spec.kind === "character" && spec.uploaded).length;
+      const panelFiles = anglePanelZipCount(proj);
       const rows = [
         `<li><code>${escapeHtml(promptFormulaFileName(proj))}</code>, semua prompt adegan</li>`,
         // 1.35.1: daftar mengikuti isi ZIP. Kartu Karakter dan foto wajah depan memang ikut ZIP (zipTextEntries, flowZipEntries).
         ...characterCardFiles(proj).map(file => `<li data-zip-card><code>${escapeHtml(file.name)}</code>, Kartu Karakter (.txt)</li>`),
         ...faceAnchorItems(proj).filter(face => face.img).map(face => `<li><code>${escapeHtml(face.name)}</code>, ${escapeHtml(face.label.toLowerCase())}, acuan wajah utama</li>`),
         ...sheets.map(spec => `<li><code>${escapeHtml(spec.file)}</code>, ${escapeHtml(spec.title)}</li>`),
-        panelSheets ? `<li><code>${SHEET_PANEL_DIR}</code>, ${panelSheets * SHEET_PANELS.length} panel potongan Character Sheet (PNG)</li>` : "",
+        panelFiles ? `<li><code>${SHEET_PANEL_DIR}</code>, ${panelFiles} sudut karakter, satu file per sudut</li>` : "",
         sources ? `<li><code>${ZIP_SOURCE_DIR}</code>, ${sources} foto sumber</li>` : ""
       ].filter(Boolean);
       return `<div class="mt-3 space-y-1" data-zip-contents>
@@ -16974,7 +17137,8 @@ ${proj.script}`;
       (proj.sceneImages || []).filter(img => img.dataUrl && Number(img.id.split("-")[1]) <= (proj.storyboard || []).length)
         .forEach(img => files.push({ dataUrl: img.dataUrl, name: `${charName}-${img.id}.${ext(img)}` }));
       // Set foto identitas, foto lokasi, dan foto latar sendiri (P13f) ikut ZIP bahan.
-      flowMaterialItems(proj).filter(item => ["set", "location", "scene-bg"].includes(item.kind) && !item.duplicate)
+      // 1.37.0: 9 sudut karakter sudah ada di folder panel/, jadi tidak diulang di foto-sumber.
+      flowMaterialItems(proj).filter(item => ["set", "location", "scene-bg"].includes(item.kind) && !item.duplicate && !ANGLE_SLOTS.some(angle => angle.id === item.setId))
         .forEach(item => files.push({ dataUrl: item.dataUrl, name: item.name }));
       return files;
     }

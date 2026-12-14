@@ -42,7 +42,7 @@ try {
       proj.product.kind = 'fisik';
       proj.character.setImages = [
         { id: 'set-front', label: 'Potret wajah depan', dataUrl: img('#c33') },
-        { id: 'set-left', label: 'Samping kiri', dataUrl: img('#3c3') },
+        { id: 'set-face-side', label: 'Wajah samping', dataUrl: img('#3c3') },
         { id: 'set-back', label: 'Belakang (full body)', dataUrl: img('#33c') }
       ];
       proj.character.images = [{ id: 'medium', label: '02. Setengah Badan (Medium)', dataUrl: img('#cc3') }];
@@ -62,8 +62,8 @@ try {
     })));
     assert.deepEqual(specs.map(s => s.kind), ['character', 'product', 'location'], `${tag}: 3 Sheet`);
     const [ch, pr, lo] = specs;
-    assert.deepEqual(ch.all, ['FACE · FRONT', 'FACE · LEFT', 'FACE · RIGHT', 'UPPER BODY · FRONT', 'CLOSE-UP · FACE', 'DETAIL · OUTFIT', 'FULL BODY · FRONT', 'FULL BODY · SIDE', 'FULL BODY · BACK'], `${tag}: 9 slot karakter`);
-    assert.deepEqual(ch.labels, ['FACE · FRONT', 'FACE · LEFT', 'UPPER BODY · FRONT', 'FULL BODY · BACK'], `${tag}: Character Sheet hanya panel berfoto`);
+    assert.deepEqual(ch.all, ['FACE · FRONT', 'FACE · 3/4', 'FACE · SIDE', 'UPPER BODY · FRONT', 'UPPER BODY · 3/4', 'UPPER BODY · SIDE', 'FULL BODY · FRONT', 'FULL BODY · 3/4', 'FULL BODY · BACK'], `${tag}: 9 sudut karakter, urutan Sheet Gemini`);
+    assert.deepEqual(ch.labels, ['FACE · FRONT', 'FACE · SIDE', 'UPPER BODY · FRONT', 'FULL BODY · BACK'], `${tag}: Character Sheet hanya panel berfoto`);
     assert.deepEqual([ch.cols, ch.rows], [2, 2], `${tag}: 4 foto karakter jadi 2x2`);
     assert.deepEqual(ch.meta.map(m => m[0]), ['NAME', 'GENDER', 'HEIGHT', 'WEIGHT'], `${tag}: strip metadata`);
     assert.equal(ch.meta[2][1], 'Not provided', `${tag}: tinggi tidak ditebak`);
@@ -125,7 +125,7 @@ try {
     assert.match(await page.locator('[data-sheet-preview="product"]').textContent(), /belum diisi: Tulisan label/, `${tag}: saran slot kosong ditulis di layar, bukan di gambar`);
     assert.ok(await noHorizontalScroll(), `${tag}: Langkah 1 tanpa scroll horizontal`);
     await page.evaluate(() => goToStep(2));
-    await page.evaluate(() => { document.getElementById('identity-extra').open = true; });
+    await page.evaluate(() => renderIdentitySet()); // 1.37.0: Sheet susunan tampil di bawah 9 sudut bila belum ada Sheet unggahan
     await page.locator('[data-sheet-preview="character"] .sheet-preview img').waitFor();
     assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /Disusun dari 4 foto/, `${tag}: jumlah foto karakter`);
     assert.match(await page.locator('[data-sheet-preview="character"]').textContent(), /tidak menjamin wajah atau produk 100% sama/, `${tag}: tanpa klaim 100% sama`);
@@ -144,7 +144,9 @@ try {
     const zipNames = await page.evaluate(async () => (await flowZipEntries(getActiveProject())).map(f => f.name));
     // P14c (1.34.0): foto wajah depan (acuan wajah utama) ikut di folder utama, sebelum Sheet.
     assert.deepEqual(zipNames.filter(n => !n.includes('/') && !/-wajah-depan\./.test(n)), ['CHAR_01-character-sheet.png', 'PROD_01-product-sheet.png', 'LOC_01-location-sheet.png'], `${tag}: ZIP berisi 3 Sheet`);
-    assert.ok(zipNames.filter(n => n.includes('/')).every(n => n.startsWith('foto-sumber/')) && zipNames.length > 3, `${tag}: foto sumber di folder foto-sumber`);
+    // 1.37.0: sudut karakter di panel/ (satu file per sudut), foto sumber lain di foto-sumber/.
+    assert.ok(zipNames.filter(n => n.includes('/')).every(n => n.startsWith('foto-sumber/') || n.startsWith('panel/')) && zipNames.length > 3, `${tag}: foto sumber di folder foto-sumber`);
+    assert.deepEqual(zipNames.filter(n => n.startsWith('panel/')), ['panel/03-wajah-samping.png', 'panel/09-badan-penuh-belakang.png'], `${tag}: sudut berisi foto masuk panel/`);
 
     // ===== 13q-2: durasi per adegan =====
     await page.evaluate(() => goToStep(6));

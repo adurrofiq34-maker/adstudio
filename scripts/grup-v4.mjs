@@ -28,3 +28,13 @@ export const LIPATAN_13Y = ['char-result-adv', 'loc-adv', 'format-adv', 'sb-adv'
 export async function bukaLanjutan(page) {
   await page.evaluate(ids => ids.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }), LIPATAN_13Y);
 }
+
+// 1.37.0: 9 sudut karakter. Unggah foto sendiri ke satu sudut lewat tombol Isi/Ubah di petaknya,
+// seperti pengguna. Sebelum ada Sheet, kisi dibuka dulu lewat Isi sendiri per sudut.
+export async function unggahSudut(page, id, file) {
+  if (await page.locator('[data-angle-manual]').count()) await page.locator('[data-angle-manual]').click();
+  await page.locator(`[data-angle-ubah="${id}"]`).waitFor();
+  if ((await page.locator(`[data-angle-actions="${id}"]`).count()) === 0) await page.locator(`[data-angle-ubah="${id}"]`).click();
+  await page.locator('#angle-file').setInputFiles(file);
+  await page.waitForFunction(slot => (getActiveProject().character.setImages || []).some(img => img.id === slot && img.dataUrl), id);
+}

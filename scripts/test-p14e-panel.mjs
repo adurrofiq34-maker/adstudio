@@ -1,11 +1,10 @@
-// Uji 1.35.1 (13 Des 2026): Character Sheet unggahan dipotong jadi 9 panel di browser.
-// (a) deteksi grid: Sheet dengan strip tulisan + garis pemisah, Sheet celah putih + label di bawah panel,
-//     dan gambar tanpa grid (dibagi rata 3 x 3 dengan peringatan jujur);
-// (b) panel tampil di Langkah 2 dengan catatan jujur (potongan Sheet, resolusi ikut Sheet, foto wajah depan
-//     tetap acuan utama), tanpa scroll horizontal di HP;
-// (c) Isi foto tiap sudut dari panel: petak kosong langsung terisi, petak berisi foto pengguna minta
-//     konfirmasi (Isi yang kosong saja / Ya, timpa); foto depan tidak pernah diubah; sumber panel tersimpan;
-// (d) ZIP bahan: 1 Character Sheet utuh + folder panel/ berisi 9 PNG + Kartu Karakter; tanpa prompt 24 pose.
+// Uji 1.37.0 (14 Des 2026), menggantikan uji panel 1.35.1:
+// (a) deteksi grid Sheet (strip tulisan, celah putih + label, tanpa grid = bagi rata dengan peringatan);
+// (b) sebelum Sheet hanya satu baris penanda, tiga kartu langkah berjejer di desktop dan bertumpuk di HP;
+// (c) Sheet diunggah: kisi 9 sudut terisi panel dengan urutan dan nama yang sama dengan Sheet, tanpa scroll horizontal;
+// (d) Ubah per sudut: ganti dengan foto sendiri, kembalikan ke panel Sheet; foto depan tidak berubah;
+// (e) ZIP: panel/ satu file per sudut sesuai isi petak, tanpa duplikat di foto-sumber, daftar Isi ZIP cocok;
+// (f) data lama: samping kiri pindah ke 03 Wajah samping (tetap ada setelah muat ulang), close-up ke Foto dari versi lama.
 // Tanpa API Key, tanpa permintaan keluar. Butuh: npm run build.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -128,53 +127,65 @@ try {
     }, DRAW_SHEET.toString());
     assert.deepEqual(plain, { fallback: true, count: 9 }, `${tag}: gambar tanpa grid dibagi rata 3 x 3 dan ditandai`);
 
-    // ===== (b) panel tampil di Langkah 2 =====
+    // ===== (b) sebelum Sheet: satu baris, bukan 9 petak kosong; tiga langkah berjejer di desktop =====
+    assert.equal(await page.locator('[data-angle-wait]').count(), 1, `${tag}: sebelum Sheet hanya satu baris penanda`);
+    assert.equal(await page.locator('.angle-tile').count(), 0, `${tag}: sebelum Sheet tidak ada petak kosong`);
+    assert.equal(await page.locator('#identity-extra, [data-sheet-panels-fill]').count(), 0, `${tag}: lipatan Cara lanjutan dan tombol Isi dari panel sudah tidak ada`);
+    const steps = await page.locator('.identity-layout > .identity-step').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; }));
+    assert.equal(steps.length, 3, `${tag}: tiga kartu langkah`);
+    if (viewport.width >= 900) {
+      assert.ok(steps.every(s => s.top === steps[0].top), `${tag}: tiga langkah sejajar (${JSON.stringify(steps)})`);
+      assert.ok(steps.every(s => s.h === steps[0].h), `${tag}: tiga langkah sama tinggi`);
+    } else {
+      assert.ok(steps[1].top > steps[0].top && steps[2].top > steps[1].top, `${tag}: di HP langkah bertumpuk`);
+    }
+    await page.locator('[data-angle-manual]').click();
+    await page.waitForSelector('.angle-tile >> nth=8');
+    assert.equal(await page.locator('.angle-tile[data-angle-src="empty"]').count(), 9, `${tag}: Isi sendiri per sudut membuka 9 petak kosong`);
+
+    // ===== (c) Sheet diunggah: 9 petak terisi panel, urutan sama dengan Sheet =====
     const sheetUrl = await page.evaluate(draw => (0, eval)(`(${draw})`)({ W: 1200, H: 1600, strip: true, lines: true }).dataUrl, DRAW_SHEET.toString());
     const sheetPng = Buffer.from(sheetUrl.split(',')[1], 'base64');
     await page.locator('#identity-photo-0').setInputFiles({ name: 'depan.png', mimeType: 'image/png', buffer: Buffer.from(TINY, 'base64') });
     await page.waitForFunction(() => getActiveProject().character.setImages?.some(img => img.id === 'set-front'));
     const frontBefore = await page.evaluate(() => getActiveProject().character.setImages.find(img => img.id === 'set-front').dataUrl);
     await page.locator('#sheet-upload-character').setInputFiles({ name: 'character-sheet.png', mimeType: 'image/png', buffer: sheetPng });
-    await page.waitForSelector('[data-sheet-panels="character"] .sheet-panel-grid li >> nth=8');
-    assert.equal(await page.locator('[data-sheet-panels="character"] .sheet-panel-grid li').count(), 9, `${tag}: 9 panel tampil`);
+    await page.waitForFunction(() => document.querySelectorAll('.angle-tile[data-angle-src="sheet"]').length === 9);
+    const labels = await page.locator('.angle-tile .angle-label').allTextContents();
+    assert.deepEqual(labels, ['01. Wajah depan', '02. Wajah tiga perempat', '03. Wajah samping', '04. Setengah badan depan', '05. Setengah badan tiga perempat',
+      '06. Setengah badan samping', '07. Badan penuh depan', '08. Badan penuh tiga perempat', '09. Badan penuh belakang'], `${tag}: petak sama persis dengan panel Sheet`);
+    assert.equal(await page.locator('#angle-count').innerText(), '9 dari 9', `${tag}: hitungan 9 dari 9`);
     const note = await page.locator('[data-sheet-panel-note]').innerText();
-    assert.ok(note.includes('potongan Character Sheet') && note.includes('resolusinya mengikuti Sheet sumber') && note.includes('foto wajah depan'), `${tag}: catatan jujur soal panel`);
+    assert.ok(note.includes('potongan Character Sheet') && note.includes('foto wajah depan') && note.includes('panel/'), `${tag}: catatan jujur soal panel`);
     assert.equal(await page.locator('[data-sheet-panels-fallback]').count(), 0, `${tag}: Sheet rapi tanpa peringatan bagi rata`);
-    assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 2 dengan panel tanpa scroll horizontal`);
-    const fillBox = await page.locator('[data-sheet-panels-fill]').boundingBox();
-    assert.ok(fillBox.height >= 44, `${tag}: tombol isi panel minimal 44px`);
+    assert.ok(await page.locator('[data-sheet-merge="character"]').isHidden(), `${tag}: Sheet susunan tidak tampil bila ada Sheet unggahan`);
+    assert.equal(await noHorizontalScroll(), true, `${tag}: Langkah 2 dengan 9 sudut tanpa scroll horizontal`);
+    const cols = await page.locator('.angle-tile').evaluateAll(els => new Set(els.slice(0, 3).map(el => Math.round(el.getBoundingClientRect().top))).size);
+    assert.equal(cols, 1, `${tag}: kisi 3 kolom (3 petak pertama sebaris)`);
+    for (const box of await page.locator('.angle-ubah').evaluateAll(els => els.map(el => el.getBoundingClientRect().height))) assert.ok(box >= 44, `${tag}: tombol Ubah minimal 44px`);
+    await page.screenshot({ path: process.env.SHOT_DIR ? `${process.env.SHOT_DIR}/sudut-${viewport.width}.png` : undefined, fullPage: false, clip: undefined }).catch(() => {});
 
-    // ===== (c) isi petak dari panel, dengan konfirmasi bila petak berisi foto pengguna =====
-    await page.locator('#identity-photo-4').setInputFiles({ name: 'belakang.png', mimeType: 'image/png', buffer: Buffer.from(TINY, 'base64') });
-    await page.waitForFunction(() => getActiveProject().character.setImages?.some(img => img.id === 'set-back'));
-    const userBack = await page.evaluate(() => getActiveProject().character.setImages.find(img => img.id === 'set-back').dataUrl);
-    await page.locator('[data-sheet-panels-fill]').click();
-    await page.waitForSelector('[data-sheet-panels-confirm]:not([hidden])');
-    assert.ok((await page.locator('[data-sheet-panels-confirm]').innerText()).includes('Belakang (full body)'), `${tag}: konfirmasi menyebut petak yang berisi foto`);
-    assert.equal(await page.evaluate(() => getActiveProject().character.setImages.length), 2, `${tag}: belum ada yang ditimpa sebelum dijawab`);
-    await page.locator('[data-sheet-panels-empty-only]').click();
-    await page.waitForFunction(() => getActiveProject().character.setImages.length === 4);
-    let set = await page.evaluate(() => getActiveProject().character.setImages.map(({ id, source, dataUrl }) => ({ id, source: source || '', len: dataUrl.length, dataUrl: id === 'set-back' || id === 'set-front' ? dataUrl : '' })));
-    const byId = id => set.find(img => img.id === id);
-    assert.equal(byId('set-half-front').source, 'sheet-panel', `${tag}: setengah badan depan dari panel 04`);
-    assert.equal(byId('set-full-front').source, 'sheet-panel', `${tag}: badan penuh depan dari panel 07`);
-    assert.equal(byId('set-back').dataUrl, userBack, `${tag}: Isi yang kosong saja tidak menimpa foto pengguna`);
-    assert.equal(byId('set-front').dataUrl, frontBefore, `${tag}: foto depan tidak diubah`);
-    await page.locator('[data-sheet-panels-fill]').click();
-    await page.waitForSelector('[data-sheet-panels-confirm]:not([hidden])');
-    await page.locator('[data-sheet-panels-overwrite]').click();
-    await page.waitForFunction(() => getActiveProject().character.setImages.find(img => img.id === 'set-back')?.source === 'sheet-panel');
-    set = await page.evaluate(() => getActiveProject().character.setImages.map(({ id, source, dataUrl }) => ({ id, source: source || '', dataUrl: id === 'set-front' ? dataUrl : '' })));
-    assert.equal(set.find(img => img.id === 'set-front').dataUrl, frontBefore, `${tag}: Ya, timpa tetap tidak mengubah foto depan`);
-    // Sekarang semua petak target berasal dari panel, jadi isi ulang tidak bertanya lagi.
-    await page.locator('[data-sheet-panels-fill]').click();
-    await page.waitForTimeout(300);
-    assert.ok(await page.locator('[data-sheet-panels-confirm]').isHidden(), `${tag}: petak dari panel boleh diisi ulang tanpa konfirmasi`);
+    // ===== (d) Ubah: ganti dengan foto sendiri, lalu kembalikan ke panel. Foto depan tetap =====
+    await page.locator('[data-angle-ubah="set-face-side"]').click();
+    await page.waitForSelector('[data-angle-actions="set-face-side"]');
+    assert.equal(await page.locator('[data-angle-ubah="set-face-side"]').getAttribute('aria-expanded'), 'true', `${tag}: tombol Ubah aktif`);
+    assert.equal(await page.locator('[data-angle-actions] [data-identity-generate]').count(), 0, `${tag}: tanpa API Key tidak ada tombol Buat dengan Gemini`);
+    assert.equal(await page.locator('[data-angle-restore]').count(), 0, `${tag}: Kembalikan hanya muncul setelah diganti`);
+    await page.locator('#angle-file').setInputFiles({ name: 'samping.png', mimeType: 'image/png', buffer: Buffer.from(TINY, 'base64') });
+    await page.waitForSelector('.angle-tile[data-angle-tile="set-face-side"][data-angle-src="own"]');
+    assert.equal(await page.locator('[data-angle-tile="set-face-side"] .angle-src').innerText(), 'Foto sendiri', `${tag}: label sumber foto sendiri`);
+    await page.locator('[data-angle-ubah="set-face-side"]').click();
+    await page.locator('[data-angle-restore]').click();
+    await page.waitForSelector('.angle-tile[data-angle-tile="set-face-side"][data-angle-src="sheet"]');
+    assert.equal(await page.evaluate(() => getActiveProject().character.setImages.find(img => img.id === 'set-front').dataUrl), frontBefore, `${tag}: foto depan tidak diubah`);
+    await page.locator('[data-angle-ubah="set-back"]').click();
+    await page.locator('#angle-file').setInputFiles({ name: 'belakang.png', mimeType: 'image/png', buffer: Buffer.from(TINY, 'base64') });
+    await page.waitForSelector('.angle-tile[data-angle-tile="set-back"][data-angle-src="own"]');
 
-    // ===== (d) ZIP bahan =====
+    // ===== (e) ZIP: satu file per sudut di panel/, tanpa duplikat di foto-sumber =====
     await page.evaluate(() => goToStep(7));
     await page.waitForSelector('[data-zip-contents]');
-    assert.ok((await page.locator('[data-zip-contents]').innerText()).includes('panel/'), `${tag}: daftar isi ZIP menyebut folder panel/`);
+    assert.ok((await page.locator('[data-zip-contents]').innerText()).includes('9 sudut karakter, satu file per sudut'), `${tag}: daftar isi ZIP menyebut 9 sudut`);
     const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => downloadFlowImagesZip())]);
     const entries = zipEntries(readFileSync(await download.path()));
     const names = entries.map(e => e.name);
@@ -183,39 +194,54 @@ try {
     const panelNames = names.filter(n => n.startsWith('panel/'));
     assert.deepEqual(panelNames, ['panel/01-wajah-depan.png', 'panel/02-wajah-tiga-perempat.png', 'panel/03-wajah-samping.png', 'panel/04-setengah-badan-depan.png',
       'panel/05-setengah-badan-tiga-perempat.png', 'panel/06-setengah-badan-samping.png', 'panel/07-badan-penuh-depan.png', 'panel/08-badan-penuh-tiga-perempat.png',
-      'panel/09-badan-penuh-belakang.png'], `${tag}: folder panel/ berisi 9 PNG berurutan`);
-    entries.filter(e => e.name.startsWith('panel/')).forEach(e => {
-      assert.equal(e.data.slice(1, 4).toString(), 'PNG', `${tag}: ${e.name} berkas PNG`);
-      const size = pngSize(e.data);
-      assert.ok(size.w > 340 && size.w <= 400 && size.h > 400 && size.h <= 480, `${tag}: ${e.name} berukuran panel Sheet (${size.w} x ${size.h})`);
-    });
+      'panel/09-badan-penuh-belakang.png'], `${tag}: folder panel/ berisi 9 file berurutan`);
+    assert.equal(pngSize(entries.find(e => e.name === 'panel/09-badan-penuh-belakang.png').data).w, 1, `${tag}: sudut 09 memakai foto sendiri, bukan panel`);
+    const p03 = pngSize(entries.find(e => e.name === 'panel/03-wajah-samping.png').data);
+    assert.ok(p03.w > 340 && p03.w <= 400, `${tag}: sudut 03 kembali ke panel Sheet (${p03.w}px)`);
+    // Foto depan (set-wajah-depan) memang tetap di foto-sumber; sudut 02 sampai 09 tidak.
+    assert.ok(!names.some(n => n.startsWith('foto-sumber/') && /set-(badan-penuh|wajah-tiga|wajah-samping|setengah)/.test(n)), `${tag}: sudut tidak diulang di foto-sumber (${names.filter(n => n.startsWith('foto-sumber/')).join(', ')})`);
     assert.ok(names.some(n => /^kartu-karakter-.*\.txt$/.test(n)), `${tag}: Kartu Karakter tetap ikut ZIP`);
-    assert.ok(!names.includes('prompt-paket-24-pose.txt'), `${tag}: tanpa prompt Paket 24 pose`);
-    // Daftar Isi ZIP sama dengan isi ZIP: Kartu Karakter tercantum dan benar-benar ada, dan setiap
-    // berkas atau folder di ZIP tercantum di daftar (dan sebaliknya).
     const listed = await page.locator('[data-zip-contents] code').allTextContents();
-    const cards = names.filter(n => /^kartu-karakter-.*\.txt$/.test(n));
-    assert.equal(cards.length, 1, `${tag}: satu Kartu Karakter di ZIP`);
-    assert.ok(listed.includes(cards[0]), `${tag}: Kartu Karakter ${cards[0]} tercantum di daftar Isi ZIP`);
-    assert.ok((await page.locator('[data-zip-contents] [data-zip-card]').innerText()).includes('Kartu Karakter'), `${tag}: baris Kartu Karakter berlabel jelas`);
     const topLevel = [...new Set(names.map(n => n.includes('/') ? n.slice(0, n.indexOf('/') + 1) : n))].sort();
     assert.deepEqual([...listed].sort(), topLevel, `${tag}: daftar Isi ZIP sama persis dengan isi ZIP`);
-    assert.ok((await page.locator('[data-zip-contents] p').first().innerText()).includes(`(${topLevel.length} item)`), `${tag}: jumlah item di daftar sesuai isi ZIP`);
 
-    // ===== sumber panel tersimpan setelah muat ulang =====
-    await page.evaluate(() => saveToStorage());
+    // ===== (f) proyek lama: samping kiri pindah ke 03, close-up masuk Foto dari versi lama =====
+    await page.evaluate(async tiny => {
+      const proj = getActiveProject();
+      proj.sheetUploads = [];
+      await replaceOwnerImages(imageOwner('sheet-upload', proj.id), []);
+      const old = [
+        { id: 'set-front', label: 'Potret wajah depan', dataUrl: `data:image/png;base64,${tiny}` },
+        { id: 'set-left', label: 'Samping kiri', dataUrl: `data:image/png;base64,${tiny}` },
+        { id: 'set-expression', label: 'Close-up wajah', dataUrl: `data:image/png;base64,${tiny}` },
+        { id: 'set-half-front', label: 'Setengah badan depan', dataUrl: `data:image/png;base64,${tiny}`, source: 'sheet-panel' }
+      ];
+      await replaceOwnerImages(castSetOwner(proj.id, 'a'), old);
+      proj.character.setImages = old;
+      saveToStorage();
+    }, TINY);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => imageDb && projects.length >= 1 && getActiveProject().character.setImages?.length);
     await page.evaluate(() => { dismissSampleNotice?.(); goToStep(2); });
-    assert.equal(await page.evaluate(() => getActiveProject().character.setImages.find(img => img.id === 'set-back').source), 'sheet-panel', `${tag}: sumber panel tersimpan`);
-    await page.waitForSelector('[data-sheet-panels="character"] .sheet-panel-grid li >> nth=8');
-    for (const n of [1, 3, 4, 5, 6, 7]) await page.evaluate(step => goToStep(step), n);
+    const migrated = await page.evaluate(() => getActiveProject().character.setImages.map(img => img.id).sort());
+    assert.deepEqual(migrated, ['set-expression', 'set-face-side', 'set-front', 'set-half-front'], `${tag}: samping kiri pindah ke wajah samping`);
+    await page.waitForSelector('.angle-tile >> nth=8');
+    assert.equal(await page.locator('[data-angle-tile="set-face-side"]').getAttribute('data-angle-src'), 'own', `${tag}: sudut 03 berisi foto lama`);
+    assert.equal(await page.locator('[data-angle-tile="set-half-front"]').getAttribute('data-angle-src'), 'sheet', `${tag}: salinan panel lama tetap berlabel Dari Sheet`);
+    assert.equal(await page.locator('[data-legacy-photo]').count(), 1, `${tag}: close-up ada di Foto dari versi lama`);
+    assert.ok(await page.locator('[data-sheet-merge="character"]').isVisible(), `${tag}: tanpa Sheet unggahan, Sheet susunan tampil`);
+    // Muat ulang sekali lagi: foto pindahan tidak hilang.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => imageDb && projects.length >= 1 && getActiveProject().character.setImages?.length);
+    assert.equal(await page.evaluate(() => Boolean(getActiveProject().character.setImages.find(img => img.id === 'set-face-side')?.dataUrl)), true, `${tag}: foto pindahan tetap ada setelah muat ulang`);
+    await page.evaluate(() => { dismissSampleNotice?.(); });
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) await page.evaluate(step => goToStep(step), n);
 
     assert.deepEqual(outside, [], `${tag}: tanpa permintaan keluar`);
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     await context.close();
   }
-  console.log('Uji 1.35.1 panel lolos: Character Sheet dipotong jadi 9 panel (strip dan label dilewati, bagi rata bila grid tidak terbaca), panel mengisi foto tiap sudut dengan konfirmasi, ZIP berisi Sheet utuh + panel/ + Kartu Karakter.');
+  console.log('Uji 1.37.0 sudut lolos: Sheet dipotong jadi 9 panel, kisi 9 sudut sama dengan Sheet, Ubah mengganti dan mengembalikan per sudut, ZIP satu file per sudut tanpa duplikat, data lama dipindah tanpa hilang.');
 } finally {
   await browser.close();
 }

@@ -99,13 +99,13 @@ try {
 
     // ===== Langkah 2: karakter dan lokasi =====
     await page.evaluate(() => goToStep(2));
-    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), false, `${tag}: Cara lanjutan karakter tertutup`);
-    assert.equal((await page.locator('#identity-extra > summary .adv-title').textContent()).trim(), 'Cara lanjutan: foto tiap sudut (opsional)', `${tag}: judul Cara lanjutan karakter sama dengan produk dan lokasi (P13aa)`);
+    // 1.37.0: Cara lanjutan foto tiap sudut karakter diganti kisi 9 sudut.
+    assert.equal(await page.locator('#identity-extra').count(), 0, `${tag}: lipatan foto tiap sudut karakter sudah dihapus`);
     assert.equal(await page.locator('#identity-set-grid [data-identity-row="set-front"]').isVisible(), true, `${tag}: foto depan terlihat`);
     assert.equal(await page.locator('[data-sheet-copy="character"]').isVisible(), true, `${tag}: Salin prompt Character Sheet terlihat`);
     assert.equal(await page.locator('[data-sheet-upload-pick="character"]').isVisible(), true, `${tag}: Unggah Character Sheet terlihat`);
-    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), false, `${tag}: pratinjau karakter di Cara lanjutan`);
-    assert.equal(await page.locator('#identity-extra-grid [data-identity-row]').count(), 8, `${tag}: delapan slot tambahan tetap ada`);
+    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), false, `${tag}: Sheet susunan tersembunyi tanpa foto sudut`);
+    assert.equal(await page.locator('[data-angle-wait]').isVisible(), true, `${tag}: 9 sudut menunggu Sheet, satu baris`);
     assert.equal(await page.locator('#location-sheet-adv').evaluate(el => el.open), false, `${tag}: Cara lanjutan lokasi tertutup`);
     assert.equal(await page.locator('#location-photos-grid .product-slot').count(), 4, `${tag}: keempat slot lokasi tetap ada`);
     assert.equal(await page.locator('#location-photo-adv').evaluate(el => el.open), false, `${tag}: Location Sheet opsional terlipat`);
@@ -139,18 +139,13 @@ try {
     assert.equal(await lastCopied(), fill(MUSE.location, bg ? [['LOCATION: [ROOM TYPE, e.g. bedroom / kitchen / living room]', `LOCATION: ${bg}`]] : []), `${tag}: prompt lokasi = file Muse + Latar`);
     assert.ok((await lastCopied()).includes('Time of day: [morning / afternoon / evening / night]'), `${tag}: waktu tidak ditebak`);
 
-    // Cara lanjutan karakter bisa dibuka dan pratinjau Sheet ada.
-    await page.locator('#identity-extra > summary').click();
-    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), true, `${tag}: pratinjau karakter terlihat setelah dibuka`);
-    // Proyek yang sudah memakai foto tiap sudut membuka Cara lanjutan sendiri.
+    // Proyek yang sudah memakai foto sudut langsung menampilkan kisi dan Sheet susunannya.
     await page.evaluate(async png => {
       const proj = getActiveProject();
-      await writeIdentitySet(proj, 'a', [{ id: 'set-left', label: 'Samping kiri', dataUrl: png }]);
-      document.getElementById('identity-extra').open = false;
-      delete sheetAdvOpenedFor['identity-extra'];
-      renderIdentitySet();
+      await writeIdentitySet(proj, 'a', [{ id: 'set-face-side', label: 'Wajah samping', dataUrl: png }]);
     }, `data:image/png;base64,${PNG.toString('base64')}`);
-    assert.equal(await page.locator('#identity-extra').evaluate(el => el.open), true, `${tag}: Cara lanjutan terbuka di proyek yang sudah punya foto sudut`);
+    await page.waitForSelector('[data-angle-tile="set-face-side"][data-angle-src="own"]');
+    assert.equal(await page.locator('[data-sheet-merge="character"]').isVisible(), true, `${tag}: Sheet susunan terlihat di proyek yang sudah punya foto sudut`);
 
     // Unggah Character Sheet dan Location Sheet.
     await page.setInputFiles('#sheet-upload-character', { name: 'character-sheet.png', mimeType: 'image/png', buffer: PNG });
@@ -179,7 +174,8 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('[data-setup-sheet-report]').length === 3);
     assert.ok((await page.locator('[data-setup-sheet-report="PROD_01"]').textContent()).includes('Sheet unggahan dari jalur 1 foto'), `${tag}: Render menyebut Sheet unggahan`);
     assert.equal(await noHorizontalScroll(), true, `${tag}: Render tanpa scroll horizontal`);
-    assert.equal(await page.locator('[data-identity-free-key]').count(), 1, `${tag}: satu baris jalur tanpa key di Cara lanjutan karakter`);
+    // 1.37.0: catatan jalur tanpa key hanya muncul di panel Ubah sudut yang sedang dibuka.
+    assert.ok(await page.locator('[data-identity-free-key]').count() <= 1, `${tag}: paling banyak satu baris jalur tanpa key`);
 
     assert.deepEqual(errors, [], `${tag}: tanpa error halaman`);
     assert.deepEqual(outside, [], `${tag}: tanpa permintaan ke API AI`);

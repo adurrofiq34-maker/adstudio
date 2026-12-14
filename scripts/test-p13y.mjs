@@ -105,9 +105,10 @@ try {
       assert.equal(await page.locator(`[data-sheet-copy="${kind}"]`).isVisible(), true, `${tag}: Salin prompt ${kind} terlihat`);
       assert.equal(await page.locator(`[data-sheet-upload-pick="${kind}"]`).isVisible(), true, `${tag}: Unggah ${kind} Sheet terlihat`);
     }
-    for (const id of ['identity-extra', 'char-result-adv', 'loc-adv', 'location-sheet-adv']) assert.equal(await isOpen(id), false, `${tag}: ${id} tertutup`);
-    assert.equal(await page.locator('#btn-generate-set').isVisible(), false, `${tag}: Buat 9 foto di Cara lanjutan`);
-    assert.equal(await page.locator('#btn-generate-set').count(), 1, `${tag}: Buat 9 foto tetap ada`);
+    for (const id of ['char-result-adv', 'loc-adv', 'location-sheet-adv']) assert.equal(await isOpen(id), false, `${tag}: ${id} tertutup`);
+    // 1.37.0: tombol buat sudut massal hanya tampil dengan Gemini Key dan kisi 9 sudut terbuka.
+    assert.equal(await page.locator('#btn-generate-set').isVisible(), false, `${tag}: Buat sudut tersembunyi tanpa key`);
+    assert.equal(await page.locator('#btn-generate-set').count(), 1, `${tag}: Buat sudut tetap ada`);
     assert.equal(await page.locator('#btn-generate-char').count(), 1, `${tag}: Buat 4 pose tetap ada`);
     assert.equal(await page.locator('input[name="character-mode"]').count(), 0, `${tag}: 13ab tanpa pilihan mode foto`);
     assert.equal(await page.locator('#location-lock-row').isVisible(), false, `${tag}: Kunci lokasi di Cara lanjutan`);

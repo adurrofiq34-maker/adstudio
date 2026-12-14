@@ -58,12 +58,12 @@ try {
     const px = await pngBuffer(page);
 
     // ===== 14a-4: versi dan badge Baru =====
-    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.36.0', `${tag}: versi 1.36.0`);
+    assert.equal(await page.locator('#app-version-label').textContent(), 'Versi 1.37.0', `${tag}: versi 1.37.0`);
     await page.evaluate(() => goToStep(1));
     const badge = page.locator('#product-visual-wrap [data-new-badge="buat-di-gemini"]');
     // Rapikan UX: badge Baru hanya bertahan satu rilis minor, jadi Buat di Gemini (1.33.0) sudah tanpa badge.
     assert.equal((await badge.textContent()).trim(), '', `${tag}: badge Buat di Gemini sudah hilang`);
-    assert.equal(await page.evaluate(() => isNewFeature('tokoh-nol')), true, `${tag}: fitur 1.35.0 masih Baru`);
+    assert.equal(await page.evaluate(() => isNewFeature('tokoh-nol')), false, `${tag}: fitur 1.35.0 tidak lagi Baru di 1.37.0 (satu rilis minor)`);
 
     // ===== 14a-1: Product Sheet tanpa foto =====
     await page.locator('[data-sheet-copy="product"]').click();
@@ -133,7 +133,8 @@ try {
     assert.equal((await page.locator('#location-photos-grid [data-photo-main] .slot-empty').textContent()).trim(), 'Tidak wajib, Sheet sudah ada', `${tag}: slot utama lokasi tidak lagi Belum ada`);
     await page.locator('#sheet-upload-character').setInputFiles({ name: 'sheet.png', mimeType: 'image/png', buffer: px });
     await page.waitForFunction(() => getActiveProject().sheetUploads?.some(s => s.id === 'CHAR_01'));
-    assert.equal((await page.locator('#identity-extra-count').textContent()).trim(), 'Opsional, Sheet sudah ada', `${tag}: hitungan karakter tidak lagi 0 dari 8 saat Sheet ada`);
+    // 1.37.0: Sheet unggahan mengisi kesembilan sudut.
+    await page.waitForFunction(() => document.getElementById('angle-count').textContent.trim() === '9 dari 9');
     assert.equal(await page.locator('[data-sheet-upload-wins]').count() === 0 || !(await page.locator('[data-sheet-upload-wins]').first().textContent()).includes('di langkah 3'), true, `${tag}: catatan tidak lagi menyebut "di langkah 3"`);
 
     // ===== 14a-5: Paket 24 pose dihapus (1.35.1) =====
